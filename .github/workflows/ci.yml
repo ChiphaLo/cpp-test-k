@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    name: ${{ matrix.compiler }} / ${{ matrix.build_type }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: g++
+            build_type: Debug
+            flags: -fsanitize=address,undefined -fno-sanitize-recover=undefined
+          - compiler: g++
+            build_type: Release
+            flags: ""
+          - compiler: clang++
+            build_type: Release
+            flags: ""
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build clang \
+            libyaml-cpp-dev nlohmann-json3-dev libssl-dev libpcre2-dev \
+            libcurl4-openssl-dev libgtest-dev libgmock-dev
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          -DCMAKE_CXX_FLAGS="${{ matrix.flags }}"
+      - name: Build
+        run: cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  golden-up-to-date:
+    name: Goldens match upstream Rust
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Regenerate expected results with upstream koipy-core
+        run: |
+          cargo build --release --manifest-path tools/rust-oracle/Cargo.toml
+          for f in tests/golden/*.json; do
+            tools/rust-oracle/target/release/koipy-rust-oracle < "$f" > "$f.new"
+            mv "$f.new" "$f"
+          done
+      - name: Fail if any expected result changed
+        run: git diff --exit-code -- tests/golden
