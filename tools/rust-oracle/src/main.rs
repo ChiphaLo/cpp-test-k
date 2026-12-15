@@ -9,7 +9,8 @@ use koipy_core::miaospeed::signature::hash_ms;
 use koipy_core::parser::command::{YamlCommandExecutor, detect_type, infer_and_parse_value, parse_command};
 use koipy_core::parser::yaml_path::YamlPathHandler;
 use koipy_core::safe;
-use koipy_core::config::Script;
+use koipy_core::config::{Script, SlaveOption};
+use koipy_core::miaospeed as ms;
 use koipy_core::types::ipcheck::{NetworkMetricResult, NetworkMetrics};
 use koipy_core::types::items::{self, ItemType};
 use koipy_core::types::subinfo::{self, SubInfo};
@@ -254,6 +255,59 @@ fn run(case: &J) -> Result<J, String> {
             items::sort_items_by_rank(&mut resolved);
             json!({"sorted": resolved.iter().map(item_json).collect::<Vec<_>>(), "found": found})
         }
+        "ms_request" => {
+            let parsed: J = serde_json::from_str(input).map_err(|e| e.to_string())?;
+            let mut req = ms::SlaveRequest::from_obj(&parsed);
+            if let Some(extra) = case.get("extra") {
+                req.apply_extra(Some(extra));
+            }
+            if let Some(raw) = case.get("extra_raw").and_then(J::as_str) {
+                let extra: J = serde_json::from_str(raw).map_err(|e| e.to_string())?;
+                req.apply_extra(Some(&extra));
+            }
+            let signed = req.signed(s(case, "token"), s(case, "build_token"));
+            json!({"json": req.to_json(), "wire": serde_json::to_string(&req.to_wire_value()).unwrap(),
+                   "signed": signed.to_json(), "challenge": signed.Challenge})
+        }
+        "ms_response" => {
+            let parsed: J = serde_json::from_str(input).map_err(|e| e.to_string())?;
+            J::String(serde_json::to_string(&ms::SlaveResponse::from_obj(&parsed).to_wire_value()).unwrap())
+        }
+        "ms_scheme" => {
+            let parsed: J = serde_json::from_str(input).map_err(|e| e.to_string())?;
+            J::String(serde_json::to_string(&ms::MiaoSpeedSchemeData::from_obj(&parsed).to_wire_value()).unwrap())
+        }
+        "ms_configs" => {
+            let parsed: J = serde_json::from_str(input).map_err(|e| e.to_string())?;
+            let mut cfg = match case.get("option") {
+                Some(o) => ms::SlaveRequestConfigs::from_option(
+                    &serde_json::from_value::<SlaveOption>(o.clone()).map_err(|e| e.to_string())?),
+                None => ms::SlaveRequestConfigs::from_obj(&parsed),
+            };
+            if let Some(rt) = case.get("runtime") {
+                let runtime = ms::types::SlaveRuntimeOption {
+                    pingURL: rt.get("pingURL").and_then(J::as_str).map(str::to_string),
+                    speedFiles: str_list(rt, "speedFiles"),
+                    speedThreads: rt.get("speedThreads").and_then(J::as_i64),
+                    stunURL: rt.get("stunURL").and_then(J::as_str).map(str::to_string),
+                    duration: rt.get("duration").and_then(J::as_i64),
+                    enableDNSInject: rt.get("enableDNSInject").and_then(J::as_bool),
+                };
+                cfg.merge_runtime(Some(&runtime), case.get("dns"), case.get("hosts"));
+            }
+            let check = if b(case, "check", true) { cfg.check().err().map(|e| e.to_string()) } else { None };
+            json!({"check": check, "wire": serde_json::to_string(&cfg.to_wire_value()).unwrap()})
+        }
+        "ms_dns" => {
+            let injector = ms::MihomoDnsInjector::new(case.get("dns"), case.get("hosts"));
+            let servers = case.get("servers").and_then(J::as_array).cloned().unwrap_or_default();
+            let flags: Vec<bool> = servers.iter().map(ms::MihomoDnsInjector::is_token).collect();
+            json!({"token": injector.encode_token().map_err(|e| e.to_string()),
+                   "applied": injector.apply(&servers, b(case, "enabled", true)), "is_token": flags})
+        }
+        "ms_matrix" => json!({"type": ms::SlaveRequestMatrixType::from_wire(input).as_str(),
+                              "vendor": ms::VendorType::from_wire(input).as_str(),
+                              "script": ms::ScriptType::from_wire(input).as_str()}),
         other => return Err(format!("unknown op {other}")),
     })
 }

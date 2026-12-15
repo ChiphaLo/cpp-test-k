@@ -22,6 +22,8 @@
 #include "koipy/localization/pack.hpp"
 #include "koipy/localization/parser.hpp"
 #include "koipy/miaospeed/signature.hpp"
+#include "koipy/error.hpp"
+#include "koipy/miaospeed/types.hpp"
 #include "koipy/parser/command.hpp"
 #include "koipy/parser/yaml_path.hpp"
 #include "koipy/safe/safe.hpp"
@@ -139,6 +141,100 @@ Value str_span(std::span<const std::string_view> items) {
     return out;
 }
 
+Value str_list_value(const Value& c, const char* key) {
+    Value out = Value::array();
+    if (auto it = c.find(key); it != c.end() && it->is_array()) {
+        for (const auto& v : *it)
+            if (v.is_string()) out.push_back(v);
+    }
+    return out;
+}
+
+Value run_miaospeed_case(const std::string& op, const std::string& input, const Value& c) {
+    using namespace koipy;
+    namespace ms = koipy::miaospeed;
+    auto opt = [&](const char* key) -> const Value* {
+        auto it = c.find(key);
+        return it == c.end() ? nullptr : &*it;
+    };
+    auto compact = [](const Value& v) { return to_json_string(v, false); };
+    if (op == "ms_request") {
+        auto req = ms::SlaveRequest::from_obj(load_json(input));
+        if (const Value* extra = opt("extra")) req.apply_extra(extra);
+        if (const Value* raw = opt("extra_raw")) {
+            const Value extra = load_json(raw->get<std::string>());
+            req.apply_extra(&extra);
+        }
+        const auto signed_req = req.signed_with(str(c, "token"), str(c, "build_token"));
+        return {{"json", req.to_json()},
+                {"wire", compact(req.to_wire_value())},
+                {"signed", signed_req.to_json()},
+                {"challenge", signed_req.Challenge}};
+    }
+    if (op == "ms_response") return compact(ms::SlaveResponse::from_obj(load_json(input)).to_wire_value());
+    if (op == "ms_scheme") return compact(ms::MiaoSpeedSchemeData::from_obj(load_json(input)).to_wire_value());
+    if (op == "ms_configs") {
+        ms::SlaveRequestConfigs cfg;
+        if (const Value* option = opt("option")) {
+            config::SlaveOption parsed;
+            serde::de(*option, parsed);
+            cfg = ms::SlaveRequestConfigs::from_option(parsed);
+        } else {
+            cfg = ms::SlaveRequestConfigs::from_obj(load_json(input));
+        }
+        if (const Value* rt = opt("runtime")) {
+            ms::SlaveRuntimeOption runtime;
+            auto s_opt = [&](const char* k) -> std::optional<std::string> {
+                auto it = rt->find(k);
+                if (it != rt->end() && it->is_string()) return it->get<std::string>();
+                return std::nullopt;
+            };
+            auto i_opt = [&](const char* k) -> std::optional<std::int64_t> {
+                auto it = rt->find(k);
+                if (it != rt->end() && it->is_number_integer()) return it->get<std::int64_t>();
+                return std::nullopt;
+            };
+            runtime.pingURL = s_opt("pingURL");
+            for (const auto& f : str_list_value(*rt, "speedFiles")) runtime.speedFiles.push_back(f.get<std::string>());
+            runtime.speedThreads = i_opt("speedThreads");
+            runtime.stunURL = s_opt("stunURL");
+            runtime.duration = i_opt("duration");
+            if (auto it = rt->find("enableDNSInject"); it != rt->end() && it->is_boolean())
+                runtime.enableDNSInject = it->get<bool>();
+            cfg.merge_runtime(&runtime, opt("dns"), opt("hosts"));
+        }
+        Value check = nullptr;
+        if (flag(c, "check", true)) {
+            try {
+                cfg.check();
+            } catch (const koipy::Error& e) {
+                check = e.what();
+            }
+        }
+        return {{"check", check}, {"wire", compact(cfg.to_wire_value())}};
+    }
+    if (op == "ms_dns") {
+        const ms::MihomoDnsInjector injector(opt("dns"), opt("hosts"));
+        std::vector<Value> servers;
+        if (const Value* list = opt("servers")) servers.assign(list->begin(), list->end());
+        Value flags = Value::array();
+        for (const auto& s : servers) flags.push_back(ms::MihomoDnsInjector::is_token(s));
+        Value token;
+        try {
+            token = {{"Ok", injector.encode_token()}};
+        } catch (const koipy::Error& e) {
+            token = {{"Err", e.what()}};
+        }
+        return {{"token", token}, {"applied", injector.apply(servers, flag(c, "enabled", true))}, {"is_token", flags}};
+    }
+    if (op == "ms_matrix") {
+        return {{"type", std::string(ms::matrix_type_str(ms::matrix_type_from_wire(input)))},
+                {"vendor", std::string(ms::vendor_type_str(ms::vendor_type_from_wire(input)))},
+                {"script", std::string(ms::script_type_str(ms::script_type_from_wire(input)))}};
+    }
+    throw std::logic_error("unknown op " + op);
+}
+
 Value run_types_case(const std::string& op, const std::string& input, const Value& c) {
     using namespace koipy;
     using namespace koipy::types;
@@ -205,7 +301,7 @@ Value run_types_case(const std::string& op, const std::string& input, const Valu
         for (const auto& i : resolved) sorted.push_back(item_json(i));
         return {{"sorted", sorted}, {"found", found ? item_json(*found) : Value(nullptr)}};
     }
-    throw std::logic_error("unknown op " + op);
+    return run_miaospeed_case(op, input, c);
 }
 
 Value run_case(const Value& c) {
@@ -419,6 +515,6 @@ TEST_P(GoldenTest, MatchesRustOracle) {
 INSTANTIATE_TEST_SUITE_P(Upstream, GoldenTest,
                          ::testing::Values("subconvert_parse_line", "subconvert_subscription", "subconvert_convert",
                                            "subconvert_util", "yaml_dump", "parser", "cleaner", "safe", "yaml",
-                                           "config", "localization", "types"));
+                                           "config", "localization", "types", "miaospeed"));
 
 }  // namespace
