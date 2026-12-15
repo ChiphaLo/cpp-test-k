@@ -336,7 +336,11 @@ fn run(case: &J) -> Result<J, String> {
                     "check_hostname": spec.check_hostname, "verify_disabled": spec.verify_disabled,
                     "use_system_roots": spec.use_system_roots, "ca_files": spec.ca_files.len(),
                     "client_cert": spec.client_cert_file.is_some(), "client_key": spec.client_key_file.is_some()}}),
-                Err(e) => json!({"scheme": factory.scheme(), "error": e.to_string()}),
+                // Absolute paths depend on the checkout location.
+                Err(e) => {
+                    let root = format!("{}/", std::env::current_dir().map(|p| p.display().to_string()).unwrap_or_default());
+                    json!({"scheme": factory.scheme(), "error": e.to_string().replace(&root, "{ROOT}/")})
+                }
             }
         }
         other => return Err(format!("unknown op {other}")),
