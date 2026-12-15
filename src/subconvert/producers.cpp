@@ -1,0 +1,180 @@
+// Port of utils/src/subconvet/producers.rs and converter.rs.
+#include "koipy/subconvert/producers.hpp"
+
+#include <algorithm>
+
+#include "koipy/json_writer.hpp"
+#include "koipy/strutil.hpp"
+#include "koipy/subconvert/yaml_dump.hpp"
+
+namespace koipy::subconvert {
+
+const std::vector<std::string> CLASHMETA_TARGETS = {"clash", "clashmeta", "clash.meta", "meta", "mihomo", "stash"};
+const std::vector<std::string> JSON_TARGETS = {"json", "plain json", "plainjson"};
+
+std::string normalize_target(const std::optional<std::string>& target) {
+    return std::string(trim(target.value_or("ClashMeta")));
+}
+
+namespace {
+
+bool target_matches(const std::vector<std::string>& targets, const std::optional<std::string>& target) {
+    std::string lowered = ascii_lower(normalize_target(target));
+    return std::find(targets.begin(), targets.end(), lowered) != targets.end();
+}
+
+std::optional<std::int64_t> python_int(const Value& value) {
+    if (value.is_boolean()) return value.get<bool>() ? 1 : 0;
+    if (value.is_number()) return number_as_i64(value);
+    if (value.is_string()) return parse_i64(trim(value.get_ref<const std::string&>()));
+    return std::nullopt;
+}
+
+std::string py_repr(const Value& value) {
+    if (value.is_string()) {
+        const auto& s = value.get_ref<const std::string&>();
+        if (s.find('\'') != std::string::npos && s.find('"') == std::string::npos) return "\"" + s + "\"";
+        return "'" + s + "'";
+    }
+    return py_str(value);
+}
+
+bool is_compact_falsy(const Value& v) {
+    return v.is_null() || (v.is_string() && v.get_ref<const std::string&>().empty()) ||
+           ((v.is_array() || v.is_object()) && v.empty());
+}
+
+Value compact(const Value& value) {
+    if (value.is_object()) {
+        Value out = Value::object();
+        for (auto it = value.begin(); it != value.end(); ++it) {
+            if (is_compact_falsy(it.value())) continue;
+            out[it.key()] = compact(it.value());
+        }
+        return out;
+    }
+    if (value.is_array()) {
+        Value out = Value::array();
+        for (const auto& v : value) {
+            if (v.is_null() || (v.is_string() && v.get_ref<const std::string&>().empty())) continue;
+            out.push_back(compact(v));
+        }
+        return out;
+    }
+    return value;
+}
+
+std::vector<std::string> comment_lines(const Value& value) {
+    std::vector<std::string> out;
+    if (value.is_array()) {
+        for (const auto& v : value) out.push_back(py_str(v));
+    } else if (value.is_string()) {
+        for (char32_t c : utf8_decode(value.get<std::string>())) out.push_back(utf8_encode(std::u32string(1, c)));
+    } else if (value.is_object()) {
+        for (auto it = value.begin(); it != value.end(); ++it) out.push_back(it.key());
+    }
+    return out;
+}
+
+}  // namespace
+
+std::string py_str(const Value& value) {
+    switch (value.type()) {
+        case Value::value_t::string: return value.get<std::string>();
+        case Value::value_t::boolean: return value.get<bool>() ? "True" : "False";
+        case Value::value_t::number_integer: return std::to_string(value.get<std::int64_t>());
+        case Value::value_t::number_unsigned: return std::to_string(value.get<std::uint64_t>());
+        case Value::value_t::number_float: return py_float_repr(value.get<double>());
+        case Value::value_t::array: {
+            std::vector<std::string> inner;
+            for (const auto& v : value) inner.push_back(py_repr(v));
+            return "[" + join(inner, ", ") + "]";
+        }
+        case Value::value_t::object: {
+            std::vector<std::string> inner;
+            for (auto it = value.begin(); it != value.end(); ++it) {
+                inner.push_back(py_repr(Value(it.key())) + ": " + py_repr(it.value()));
+            }
+            return "{" + join(inner, ", ") + "}";
+        }
+        default: return "None";
+    }
+}
+
+Proxy producer_normalize_proxy(const Proxy& proxy) {
+    Value item = proxy;
+    if (const Value* t = get(item, "type"); t && t->is_string()) {
+        std::string lowered = ascii_lower(t->get<std::string>());
+        if (lowered != t->get<std::string>()) item["type"] = lowered;
+    }
+    if (const Value* p = get(item, "port")) {
+        if (auto converted = python_int(*p)) item["port"] = *converted;
+    }
+    const Value* n = get(item, "name");
+    bool name_empty = !n || n->is_null() || (n->is_string() && n->get_ref<const std::string&>().empty());
+    if (name_empty) {
+        const Value* s = get(item, "server");
+        const Value* p = get(item, "port");
+        const Value* t = get(item, "type");
+        std::string text = (t ? py_str(*t) : "proxy") + " " + (s ? py_str(*s) : "proxy") + ":" + (p ? py_str(*p) : "");
+        while (!text.empty() && text.back() == ':') text.pop_back();
+        item["name"] = text;
+    }
+    return compact(item);
+}
+
+std::string produce_clashmeta(const std::vector<Proxy>& proxies, const Value* metadata) {
+    Value payload = metadata && metadata->is_object() ? *metadata : Value::object();
+    std::optional<Value> comments = swap_remove_key(payload, "_comments");
+    Value list = Value::array();
+    for (const auto& p : proxies) list.push_back(producer_normalize_proxy(p));
+    payload["proxies"] = list;
+    std::string text = yaml_dump(payload, {true, false});
+    std::vector<std::string> lines = comments ? comment_lines(*comments) : std::vector<std::string>{};
+    if (lines.empty()) return text;
+    return join(lines, "\n") + "\n" + text;
+}
+
+std::string produce_json(const std::vector<Proxy>& proxies) {
+    Value arr = Value::array();
+    for (const auto& p : proxies) arr.push_back(producer_normalize_proxy(p));
+    return to_json_string(arr, true);
+}
+
+std::string produce(const std::vector<Proxy>& proxies, const std::optional<std::string>& target,
+                    const Value* metadata) {
+    std::string normalized = normalize_target(target);
+    if (target_matches(CLASHMETA_TARGETS, target)) return produce_clashmeta(proxies, metadata);
+    if (target_matches(JSON_TARGETS, target)) return produce_json(proxies);
+    throw SubConvertError(SubConvertError::Kind::UnsupportedTarget, "Unsupported target platform: " + normalized);
+}
+
+std::string SubscriptionConverter::produce(const std::vector<Proxy>& proxies, const Value* metadata) const {
+    return subconvert::produce(proxies, target_, metadata);
+}
+
+std::string SubscriptionConverter::convert(std::string_view raw) const {
+    SubscriptionDocument document = parser_.parse_document(raw);
+    if (document.proxies.empty()) {
+        throw SubConvertError(SubConvertError::Kind::Parse, "No valid proxy found in subscription content");
+    }
+    Value metadata = document.metadata;
+    if (!document.comments.empty()) {
+        Value list = Value::array();
+        for (const auto& c : document.comments) list.push_back(c);
+        metadata["_comments"] = list;
+    }
+    return produce(document.proxies, &metadata);
+}
+
+std::string convert(std::string_view raw, const std::string& target, bool strict) {
+    return SubscriptionConverter(target, strict).convert(raw);
+}
+
+std::string ensure_text(std::string_view raw) {
+    std::string text = utf8_lossy(raw);
+    if (text.rfind("\xEF\xBB\xBF", 0) == 0) text.erase(0, 3);
+    return text;
+}
+
+}  // namespace koipy::subconvert
