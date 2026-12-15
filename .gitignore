@@ -1,0 +1,5 @@
+/build/
+/build-*/
+/tools/rust-oracle/target/
+/tools/rust-oracle/Cargo.lock
+compile_commands.json
