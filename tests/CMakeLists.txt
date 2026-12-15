@@ -8,6 +8,7 @@ add_executable(koipy_tests
     miaospeed_types_test.cpp
     transport_test.cpp
     golden_test.cpp
+    golden_bot_cases.cpp
     unit_test.cpp
 )
 target_link_libraries(koipy_tests PRIVATE koipy::core GTest::gtest GTest::gtest_main)

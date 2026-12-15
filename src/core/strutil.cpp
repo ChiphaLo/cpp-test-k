@@ -1,6 +1,9 @@
 // String helpers with Rust std / Python semantics.
 #include "koipy/strutil.hpp"
 
+#include <locale.h>
+#include <wctype.h>
+
 #include <array>
 #include <charconv>
 #include <cstdio>
@@ -456,6 +459,39 @@ std::string hex_encode(std::string_view bytes) {
         out.push_back(digits[c & 0xF]);
     }
     return out;
+}
+
+std::string unicode_lowercase(std::string_view text) {
+    bool ascii = true;
+    for (unsigned char c : text) ascii = ascii && c < 0x80;
+    if (ascii) return ascii_lower(text);
+    static locale_t loc = newlocale(LC_CTYPE_MASK, "C.UTF-8", static_cast<locale_t>(nullptr));
+    std::u32string cps = utf8_decode(text);
+    auto lower = [&](char32_t cp) -> char32_t {
+        if (cp < 0x80) return (cp >= 'A' && cp <= 'Z') ? cp + 32 : cp;
+        if (!loc) return cp;
+        return static_cast<char32_t>(towlower_l(static_cast<wint_t>(cp), loc));
+    };
+    auto cased = [&](char32_t cp) {
+        if (!loc) return false;
+        return iswupper_l(static_cast<wint_t>(cp), loc) || iswlower_l(static_cast<wint_t>(cp), loc);
+    };
+    std::u32string out;
+    out.reserve(cps.size());
+    for (std::size_t i = 0; i < cps.size(); ++i) {
+        char32_t cp = cps[i];
+        if (cp == 0x130) {
+            out += U'i';
+            out += char32_t{0x307};
+        } else if (cp == 0x3A3) {
+            bool before = i > 0 && cased(cps[i - 1]);
+            bool after = i + 1 < cps.size() && cased(cps[i + 1]);
+            out += (before && !after) ? char32_t{0x3C2} : char32_t{0x3C3};
+        } else {
+            out += lower(cp);
+        }
+    }
+    return utf8_encode(out);
 }
 
 }  // namespace koipy

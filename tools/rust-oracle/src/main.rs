@@ -2,6 +2,8 @@
 //! upstream koipy-core, and prints the cases with an `expected` field added
 //! (`{"ok": ...}` or `{"err": "..."}`).
 
+mod bot_ops;
+
 use koipy_core::cleaner::{self, ArgCleaner};
 use koipy_core::config::{KoiConfig, ParsedSlave, SubConverterCfg};
 use koipy_core::localization::{self, EntityKind, LanguagePack};
@@ -363,7 +365,7 @@ fn run(case: &J) -> Result<J, String> {
                 }
             }
         }
-        other => return Err(format!("unknown op {other}")),
+        other => return bot_ops::run(other, case),
     })
 }
 

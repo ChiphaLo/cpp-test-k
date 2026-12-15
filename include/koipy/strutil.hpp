@@ -11,6 +11,9 @@ namespace koipy {
 
 std::string ascii_lower(std::string_view text);
 std::string ascii_upper(std::string_view text);
+// Rust str::to_lowercase: Unicode simple case mapping (C.UTF-8 towlower) plus
+// the two special cases Rust applies (U+0130 and word-final sigma).
+std::string unicode_lowercase(std::string_view text);
 
 // Unicode White_Space aware trimming, like Rust str::trim.
 std::string_view trim(std::string_view text);

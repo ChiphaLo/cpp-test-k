@@ -41,6 +41,9 @@
 #include "koipy/subconvert/yaml_dump.hpp"
 #include "koipy/value.hpp"
 
+// Bot cases live in golden_bot_cases.cpp.
+std::optional<koipy::Value> run_bot_case(const std::string& op, const std::string& input, const koipy::Value& c);
+
 namespace {
 
 using koipy::Value;
@@ -239,6 +242,7 @@ Value run_transport_case(const std::string& op, const std::string& input, const 
             }
         });
     }
+    if (auto bot = run_bot_case(op, input, c)) return *bot;
     throw std::logic_error("unknown op " + op);
 }
 
@@ -607,6 +611,6 @@ TEST_P(GoldenTest, MatchesRustOracle) {
 INSTANTIATE_TEST_SUITE_P(Upstream, GoldenTest,
                          ::testing::Values("subconvert_parse_line", "subconvert_subscription", "subconvert_convert",
                                            "subconvert_util", "yaml_dump", "parser", "cleaner", "safe", "yaml",
-                                           "config", "localization", "types", "miaospeed", "transport", "reverse"));
+                                           "config", "localization", "types", "miaospeed", "transport", "reverse", "bot_base"));
 
 }  // namespace
