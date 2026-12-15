@@ -1,0 +1,114 @@
+// PCRE2 backed regular expressions.
+#define PCRE2_CODE_UNIT_WIDTH 8
+#include "koipy/regex.hpp"
+
+#include <pcre2.h>
+
+#include <stdexcept>
+
+namespace koipy {
+
+struct Regex::Impl {
+    pcre2_code* code = nullptr;
+    pcre2_code* anchored = nullptr;
+    ~Impl() {
+        if (code) pcre2_code_free(code);
+        if (anchored) pcre2_code_free(anchored);
+    }
+};
+
+namespace {
+
+pcre2_code* compile(std::string_view pattern, bool ci) {
+    int err = 0;
+    PCRE2_SIZE offset = 0;
+    std::uint32_t flags = PCRE2_UTF | PCRE2_UCP | PCRE2_MATCH_INVALID_UTF | PCRE2_DOLLAR_ENDONLY;
+    if (ci) flags |= PCRE2_CASELESS;
+    pcre2_code* code = pcre2_compile(reinterpret_cast<PCRE2_SPTR>(pattern.data()), pattern.size(), flags,
+                                     &err, &offset, nullptr);
+    if (!code) {
+        PCRE2_UCHAR buf[256];
+        pcre2_get_error_message(err, buf, sizeof(buf));
+        throw std::invalid_argument("invalid regex: " + std::string(reinterpret_cast<char*>(buf)));
+    }
+    pcre2_jit_compile(code, PCRE2_JIT_COMPLETE);
+    return code;
+}
+
+std::optional<RegexMatch> run(pcre2_code* code, std::string_view subject, std::size_t offset) {
+    pcre2_match_data* md = pcre2_match_data_create_from_pattern(code, nullptr);
+    int rc = pcre2_match(code, reinterpret_cast<PCRE2_SPTR>(subject.data()), subject.size(), offset, 0, md,
+                         nullptr);
+    if (rc < 0) {
+        pcre2_match_data_free(md);
+        return std::nullopt;
+    }
+    PCRE2_SIZE* ov = pcre2_get_ovector_pointer(md);
+    std::uint32_t count = pcre2_get_ovector_count(md);
+    RegexMatch m;
+    m.start = ov[0];
+    m.end = ov[1];
+    m.text = std::string(subject.substr(m.start, m.end - m.start));
+    for (std::uint32_t i = 1; i < count; ++i) {
+        if (static_cast<int>(i) >= rc || ov[2 * i] == PCRE2_UNSET) {
+            m.groups.emplace_back(std::nullopt);
+        } else {
+            m.groups.emplace_back(std::string(subject.substr(ov[2 * i], ov[2 * i + 1] - ov[2 * i])));
+        }
+    }
+    pcre2_match_data_free(md);
+    return m;
+}
+
+}  // namespace
+
+Regex::Regex(std::string_view pattern, bool case_insensitive) : impl_(std::make_unique<Impl>()) {
+    impl_->code = compile(pattern, case_insensitive);
+    impl_->anchored = compile("(?:" + std::string(pattern) + ")\\z", case_insensitive);
+}
+
+Regex::~Regex() = default;
+Regex::Regex(Regex&&) noexcept = default;
+Regex& Regex::operator=(Regex&&) noexcept = default;
+
+bool Regex::is_match(std::string_view subject) const { return run(impl_->code, subject, 0).has_value(); }
+
+bool Regex::full_match(std::string_view subject) const {
+    auto m = run(impl_->anchored, subject, 0);
+    return m && m->start == 0;
+}
+
+std::optional<RegexMatch> Regex::find(std::string_view subject, std::size_t offset) const {
+    return run(impl_->code, subject, offset);
+}
+
+std::vector<RegexMatch> Regex::find_all(std::string_view subject) const {
+    std::vector<RegexMatch> out;
+    std::size_t offset = 0;
+    while (offset <= subject.size()) {
+        auto m = run(impl_->code, subject, offset);
+        if (!m) break;
+        std::size_t next = m->end;
+        if (m->end == m->start) {
+            next = m->end + 1;
+            while (next < subject.size() && (static_cast<unsigned char>(subject[next]) & 0xC0) == 0x80) ++next;
+        }
+        out.push_back(std::move(*m));
+        offset = next;
+    }
+    return out;
+}
+
+std::string Regex::replace_all(std::string_view subject, std::string_view replacement) const {
+    std::string out;
+    std::size_t last = 0;
+    for (const auto& m : find_all(subject)) {
+        out.append(subject.substr(last, m.start - last));
+        out.append(replacement);
+        last = m.end;
+    }
+    out.append(subject.substr(last));
+    return out;
+}
+
+}  // namespace koipy
