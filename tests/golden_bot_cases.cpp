@@ -77,6 +77,8 @@ std::pair<std::string, std::string> pair_of(const Value& p) {
 
 }  // namespace
 
+std::optional<Value> run_bot_cmd_case(const std::string& op, const Value& c);
+
 std::optional<Value> run_bot_case(const std::string& op, const std::string& input, const Value& c) {
     if (op == "bot_parse_invocation") {
         auto inv = bot::parse_invocation(input);
@@ -204,7 +206,7 @@ std::optional<Value> run_bot_case(const std::string& op, const std::string& inpu
     }
     if (op == "bot_config_label") return Value(bot::ConfigButtonLabel::render(u(c, "index", 0), c.at("item")));
     if (op == "bot_api_check") return Value(nullptr);  // constants are compile-time checked below
-    return std::nullopt;
+    return run_bot_cmd_case(op, c);
 }
 
 // api::check(): every route must fit Telegram's 64-byte callback_data.

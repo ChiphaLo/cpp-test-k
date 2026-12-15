@@ -9,6 +9,8 @@ add_executable(koipy_tests
     transport_test.cpp
     golden_test.cpp
     golden_bot_cases.cpp
+    golden_bot_cmd_cases.cpp
+    bot_command_test.cpp
     unit_test.cpp
 )
 target_link_libraries(koipy_tests PRIVATE koipy::core GTest::gtest GTest::gtest_main)

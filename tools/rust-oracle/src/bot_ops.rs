@@ -247,6 +247,6 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
             Ok(()) => J::Null,
             Err(e) => return Err(e),
         },
-        other => return Err(format!("unknown op {other}")),
+        other => return crate::bot_cmd_ops::run(other, case),
     })
 }

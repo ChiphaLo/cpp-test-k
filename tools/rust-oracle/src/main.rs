@@ -2,6 +2,7 @@
 //! upstream koipy-core, and prints the cases with an `expected` field added
 //! (`{"ok": ...}` or `{"err": "..."}`).
 
+mod bot_cmd_ops;
 mod bot_ops;
 
 use koipy_core::cleaner::{self, ArgCleaner};

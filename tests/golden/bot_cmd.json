@@ -1,0 +1,5221 @@
+[
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/start",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "start",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/start@KoiBot",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "not_in_private_chat",
+          "detail": null
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/id",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "not_addressed",
+          "detail": null
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/id",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1001,
+      "replies_to_bot": true
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "id",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/id@otherbot",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "addressed_to_other",
+          "detail": "otherbot"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/id@",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "addressed_to_other",
+          "detail": ""
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/id@KOIBOT a  b",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "id",
+            "target": "koibot",
+            "args": [
+              "a",
+              "b"
+            ],
+            "raw_args": "a  b"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/id@Koi_Alt_Bot",
+      "kind": "channel",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "id",
+            "target": "koi_alt_bot",
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/nosuchcmd",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "unknown_command",
+          "detail": "nosuchcmd"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "hello",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "not_a_command",
+          "detail": null
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "not_a_command",
+          "detail": null
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/test sub",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "deny": "not_user",
+          "reply": "❌您没有用户权限，无法使用~"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/test sub",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "test",
+            "target": null,
+            "args": [
+              "sub"
+            ],
+            "raw_args": "sub"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/test sub",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "repeat": 1,
+    "gate_deny": "❌许可证无效",
+    "expected": {
+      "ok": [
+        {
+          "deny": "license",
+          "reply": "❌许可证无效"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/test sub",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1
+    },
+    "repeat": 1,
+    "gate_deny": "no license",
+    "expected": {
+      "ok": [
+        {
+          "deny": "license",
+          "reply": "no license"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  inviteGroup: [-100123]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/invite@KoiBot",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 555
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "invite",
+            "target": "koibot",
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  inviteGroup: [-100999]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/invite@KoiBot",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 555
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "deny": "not_user",
+          "reply": "❌您没有用户权限，无法使用~"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  inviteGroup: ['-100123']\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/invite@KoiBot",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 555
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "deny": "not_user",
+          "reply": "❌您没有用户权限，无法使用~"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  inviteGroup: [1001]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/invite",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 555
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "deny": "not_user",
+          "reply": "❌您没有用户权限，无法使用~"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1, Alice]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/killme",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001,
+      "username": null
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "deny": "not_admin",
+          "reply": "❌您不是bot的管理员，无法操作~"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1, Alice]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/killme",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1,
+      "username": null
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "killme",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1, Alice]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/killme",
+      "kind": "private",
+      "message_id": 7,
+      "username": null
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "deny": "not_admin",
+          "reply": "❌您不是bot的管理员，无法操作~"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1, Alice]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/killme",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 9,
+      "username": "Alice"
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "killme",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1, Alice]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/killme",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 9,
+      "username": "alice"
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "killme",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/demo",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "demo",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/license",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "deny": "not_user",
+          "reply": "❌您没有用户权限，无法使用~"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/about",
+      "kind": "private",
+      "message_id": 7
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "about",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/help@KoiBot extra",
+      "kind": "group",
+      "message_id": 7
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "help",
+            "target": "koibot",
+            "args": [
+              "extra"
+            ],
+            "raw_args": "extra"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  bypassMode: true\n  commands:\n  - name: /foo\n    enable: true\n  - name: /id\n    enable: false\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/foo",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "unknown_command",
+          "detail": "foo"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  bypassMode: true\n  commands:\n  - name: /foo\n    enable: true\n  - name: /id\n    enable: false\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/id",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "bypass_mode",
+          "detail": null
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  bypassMode: true\n  commands:\n  - name: /foo\n    enable: true\n  - name: /id\n    enable: false\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/help",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "bypass_mode",
+          "detail": null
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  commands:\n  - name: /mytask\n    rule: r1\n  - name: test\n    enable: false\n  - name: /analyze\n    enable: false\n  - name: ''\n  - name: /norule\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/mytask",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "mytask",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  commands:\n  - name: /mytask\n    rule: r1\n  - name: test\n    enable: false\n  - name: /analyze\n    enable: false\n  - name: ''\n  - name: /norule\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/test",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "unknown_command",
+          "detail": "test"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  commands:\n  - name: /mytask\n    rule: r1\n  - name: test\n    enable: false\n  - name: /analyze\n    enable: false\n  - name: ''\n  - name: /norule\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/topo",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "unknown_command",
+          "detail": "topo"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  commands:\n  - name: /mytask\n    rule: r1\n  - name: test\n    enable: false\n  - name: /analyze\n    enable: false\n  - name: ''\n  - name: /norule\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/analyze",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "unknown_command",
+          "detail": "analyze"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  commands:\n  - name: /mytask\n    rule: r1\n  - name: test\n    enable: false\n  - name: /analyze\n    enable: false\n  - name: ''\n  - name: /norule\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/speed",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "speed",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  commands:\n  - name: /mytask\n    rule: r1\n  - name: test\n    enable: false\n  - name: /analyze\n    enable: false\n  - name: ''\n  - name: /norule\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/norule",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "unknown_command",
+          "detail": "norule"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  commands:\n  - name: /mytask\n    rule: r1\n  - name: test\n    enable: false\n  - name: /analyze\n    enable: false\n  - name: ''\n  - name: /norule\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/uspeed",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "uspeed",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/id",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 3,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "id",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        },
+        {
+          "ignore": "flood_limited",
+          "detail": null
+        },
+        {
+          "ignore": "flood_limited",
+          "detail": null
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  echoLimit: 0\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/id",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 2,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "id",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        },
+        {
+          "handle": {
+            "name": "id",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/id",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1001,
+      "replies_to_bot": true
+    },
+    "repeat": 2,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "id",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        },
+        {
+          "handle": {
+            "name": "id",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/名字",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "ignore": "unknown_command",
+          "detail": "名字"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/START",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "start",
+            "target": null,
+            "args": [],
+            "raw_args": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/Grant@koibot 5",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "handle": {
+            "name": "grant",
+            "target": "koibot",
+            "args": [
+              "5"
+            ],
+            "raw_args": "5"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_decide",
+    "config": "admin: [1]\nuser: [2]\n",
+    "bot_usernames": [
+      "KoiBot",
+      "koi_alt_bot"
+    ],
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/set a b",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "repeat": 1,
+    "expected": {
+      "ok": [
+        {
+          "deny": "not_admin",
+          "reply": "❌您不是bot的管理员，无法操作~"
+        }
+      ]
+    }
+  },
+  {
+    "op": "bot_registry",
+    "names": [
+      "start",
+      "help",
+      "id",
+      "version",
+      "killme",
+      "kill",
+      "restart",
+      "reboot",
+      "system",
+      "nightshift",
+      "setantigroup",
+      "leave",
+      "reload",
+      "grant",
+      "ungrant",
+      "log",
+      "logs",
+      "panel",
+      "get",
+      "set",
+      "del",
+      "lang",
+      "license",
+      "rule",
+      "new",
+      "remove",
+      "demo",
+      "about",
+      "test",
+      "nosuch"
+    ],
+    "expected": {
+      "ok": [
+        {
+          "permission": "tourist",
+          "private_only": true,
+          "licensed": false
+        },
+        {
+          "permission": "tourist",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "tourist",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "tourist",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "admin",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "user",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "user",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "user",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "user",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "user",
+          "private_only": false,
+          "licensed": false
+        },
+        {
+          "permission": "tourist",
+          "private_only": false,
+          "licensed": false
+        },
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "op": "bot_task_handlers",
+    "config": "{}",
+    "expected": {
+      "ok": [
+        "analyze",
+        "invite",
+        "speed",
+        "test",
+        "topo",
+        "uspeed"
+      ]
+    }
+  },
+  {
+    "op": "bot_task_handlers",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  commands:\n  - name: /mytask\n    rule: r1\n  - name: test\n    enable: false\n  - name: /analyze\n    enable: false\n  - name: ''\n  - name: /norule\n",
+    "expected": {
+      "ok": [
+        "invite",
+        "mytask",
+        "speed",
+        "uspeed"
+      ]
+    }
+  },
+  {
+    "op": "bot_task_handlers",
+    "config": "bot:\n  commands:\n  - name: topo\n    enable: false\n",
+    "expected": {
+      "ok": [
+        "invite",
+        "speed",
+        "test",
+        "uspeed"
+      ]
+    }
+  },
+  {
+    "op": "bot_task_handlers",
+    "config": "bot:\n  commands:\n  - name: /x\n    rule: ''\n  - name: /y\n    rule: q\n    enable: false\n",
+    "expected": {
+      "ok": [
+        "analyze",
+        "invite",
+        "speed",
+        "test",
+        "topo",
+        "uspeed"
+      ]
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "null",
+    "expected": {
+      "ok": "Null"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "~",
+    "expected": {
+      "ok": "Null"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "true",
+    "expected": {
+      "ok": "Bool(true)"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "false",
+    "expected": {
+      "ok": "Bool(false)"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "1",
+    "expected": {
+      "ok": "Number(1)"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "-5",
+    "expected": {
+      "ok": "Number(-5)"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "18446744073709551615",
+    "expected": {
+      "ok": "Number(18446744073709551615)"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "1.5",
+    "expected": {
+      "ok": "Number(1.5)"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "1e100",
+    "expected": {
+      "ok": "Number(1e100)"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "0.1",
+    "expected": {
+      "ok": "Number(0.1)"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "-0.0",
+    "expected": {
+      "ok": "Number(-0.0)"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": ".nan",
+    "expected": {
+      "ok": "Number(.nan)"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": ".inf",
+    "expected": {
+      "ok": "Number(.inf)"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "-.inf",
+    "expected": {
+      "ok": "Number(-.inf)"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "'s'",
+    "expected": {
+      "ok": "String(\"s\")"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "\"a\\nb\\t\\\"q\\\"\"",
+    "expected": {
+      "ok": "String(\"a\\nb\\t\\\"q\\\"\")"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "[1, a, null]",
+    "expected": {
+      "ok": "Sequence [Number(1), String(\"a\"), Null]"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "{a: 1, b: [x, {c: d}]}",
+    "expected": {
+      "ok": "Mapping {\"a\": Number(1), \"b\": Sequence [String(\"x\"), Mapping {\"c\": String(\"d\")}]}"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "{}",
+    "expected": {
+      "ok": "Mapping {}"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "[]",
+    "expected": {
+      "ok": "Sequence []"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "\"中文\"",
+    "expected": {
+      "ok": "String(\"中文\")"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "'\\u0001'",
+    "expected": {
+      "ok": "String(\"\\\\u0001\")"
+    }
+  },
+  {
+    "op": "bot_yaml_debug",
+    "input": "2.0",
+    "expected": {
+      "ok": "Number(2.0)"
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "start",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/start",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "输入 /help 查看使用说明",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "start",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/start  abc   def",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "invite_pass",
+            "params": "abc def"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "start",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/start@KoiBot",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "输入 /help 查看使用说明",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "help",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/help",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "ephemeral",
+            "text": "节点测试BOT，可用指令如下：\n\n**>/help [游客]获取帮助菜单\n>/version [游客]输出版本信息(3.0.0)\n>/id [游客]获取你的用户UID信息\n>/subinfo [游客受限]查询订阅流量\n>/about [游客]关于此bot||\n\n",
+            "format": "plain",
+            "delete_after_secs": 10
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "help",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/help",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "ephemeral",
+            "text": "节点测试BOT，可用指令如下：\n\n**>/help [游客]获取帮助菜单\n>/version [游客]输出版本信息(3.0.0)\n>/id [游客]获取你的用户UID信息\n>/subinfo [游客受限]查询订阅流量\n>/about [游客]关于此bot||\n\n🚗测试指令\n**>/test <目标> [用户]发起测试任务\n>/topo <目标> [用户]节点出入口分析\n>/speed <目标> [用户]下行速度测试\n>/uspeed <目标> [用户]上行速度测试\n>/invite [用户]邀请一个目标进行测试\n>/re [用户]快速重测||\n\n🍿其他指令\n**>/checkslave [用户]检查后端在线情况\n>/rule [用户]添加规则\n>/remove [用户]删除规则\n>/demo [用户]展示一些样例\n>/license [用户]展示许可证信息\n\n",
+            "format": "plain",
+            "delete_after_secs": 10
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "help",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/help",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "ephemeral",
+            "text": "节点测试BOT，可用指令如下：\n\n**>/help [游客]获取帮助菜单\n>/version [游客]输出版本信息(3.0.0)\n>/id [游客]获取你的用户UID信息\n>/subinfo [游客受限]查询订阅流量\n>/about [游客]关于此bot||\n\n🚗测试指令\n**>/test <目标> [用户]发起测试任务\n>/topo <目标> [用户]节点出入口分析\n>/speed <目标> [用户]下行速度测试\n>/uspeed <目标> [用户]上行速度测试\n>/invite [用户]邀请一个目标进行测试\n>/re [用户]快速重测||\n\n🍿其他指令\n**>/checkslave [用户]检查后端在线情况\n>/rule [用户]添加规则\n>/remove [用户]删除规则\n>/demo [用户]展示一些样例\n>/license [用户]展示许可证信息\n\n>/reboot [管理]重启整个程序\n>/reload [管理]热重载配置文件\n>/grant [管理]授权一个目标\n>/log [管理]查看日志\n>/leave [管理]让bot离开群组\n>/nightshift [管理]开启/关闭夜间模式\n>/setantigroup [管理]设置防拉群模式\n>/panel [管理]打开控制面板\n>/get [管理]获取配置文件的某个值\n>/set [管理]临时覆写配置文件的某个值\n>/lang [管理]切换语言/switch language\n>killme [管理]杀死bot的自身进程||\n\n",
+            "format": "plain",
+            "delete_after_secs": 10
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "help",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/help",
+      "kind": "private",
+      "message_id": 7
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "ephemeral",
+            "text": "节点测试BOT，可用指令如下：\n\n**>/help [游客]获取帮助菜单\n>/version [游客]输出版本信息(3.0.0)\n>/id [游客]获取你的用户UID信息\n>/subinfo [游客受限]查询订阅流量\n>/about [游客]关于此bot||\n\n",
+            "format": "plain",
+            "delete_after_secs": 10
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "id",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/id",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "您的UID为 `1001`\n群组ID: `-100123`",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "id",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/id",
+      "kind": "private",
+      "message_id": 7
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "您的UID为 `0`\n群组ID: `1001`",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "killme",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/killme",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "shutdown",
+            "text": [
+              "再见~",
+              "plain"
+            ],
+            "restart": false
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "restart",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/restart",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "shutdown",
+            "text": [
+              "️开始重启(大约等待五秒)...",
+              "plain"
+            ],
+            "restart": true
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "nightshift",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/nightshift",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "🌙 夜间模式当前状态： ✅ 已启用",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": true,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "nightshift",
+    "config": "admin: [1]\nuser: [2]\nimage:\n  invert: true\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/nightshift",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "🌙 夜间模式当前状态： ❌ 已禁用",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "leave",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/leave",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌ 该指令仅能在群组生效，莫非想抛弃我😭",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "leave",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/leave",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "leave",
+            "chat_id": -100123
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "leave",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/leave -100777",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "leave",
+            "chat_id": -100777
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "leave",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/leave abc",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌发生错误:abc",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "leave",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/leave +5",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "leave",
+            "chat_id": 5
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "leave",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/leave  ",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "leave",
+            "chat_id": -100123
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "leave",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/setantigroup",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "🔒 开启了防拉群，现在BOT只能被管理员邀请加入群组",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": true,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "leave",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/setantigroup@KoiBot",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "🔒 开启了防拉群，现在BOT只能被管理员邀请加入群组",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": true,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "leave",
+    "config": "admin: [1]\nuser: [2]\nbot:\n  antiGroup: true\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/setantigroup",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "🔓 关闭了防拉群，现在BOT可以被任何人邀请加入群组",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "reload",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/reload",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❓您希望如何重载配置文件\n\n‣ 选项1 保存内存中的配置文件改动并重载\n‣ 选项2 丢弃内存中的改动重新读取配置文件",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "grant",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/grant",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "使用方法1: /grant 或 /ungrant <UID> <UID2> <UID3> ... <UID99999>\n使用方法2: /grant 或 /ungrant <回复一个目标>",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "grant",
+    "config": "user: [1, 2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/grant 3 4",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "以下UID已被加入到授权列表: \n[3, 4]",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [],
+          "user": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "grant",
+    "config": "user: [1, 2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/grant 2 3",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "以下UID已被加入到授权列表: \n[2, 3]",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [],
+          "user": [
+            1,
+            2,
+            3
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "grant",
+    "config": "user: [1, 2, 3]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/ungrant 2",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "以下UID已被移出授权列表: \n[2]",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [],
+          "user": [
+            1,
+            3
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "grant",
+    "config": "user: [1]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/grant abc",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌UID需要是全数字，授权失败。",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [],
+          "user": [
+            1
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "grant",
+    "config": "user: [1]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/grant 3 x",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌UID需要是全数字，授权失败。",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [],
+          "user": [
+            1
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "grant",
+    "config": "user: [1]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/grant",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001,
+      "reply_to_sender_id": 77
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "以下UID已被加入到授权列表: \n[77]",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [],
+          "user": [
+            1,
+            77
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "grant",
+    "config": "user: ['5', abc, 5.0, 6]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/grant 9",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "以下UID已被加入到授权列表: \n[9]",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [],
+          "user": [
+            5,
+            6,
+            9
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "grant",
+    "config": "user: ['5', 5]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/ungrant 5",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "以下UID已被移出授权列表: \n[5]",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "grant",
+    "config": "user: []\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/grant  +8   9 ",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "以下UID已被加入到授权列表: \n[8, 9]",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [],
+          "user": [
+            8,
+            9
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "grant",
+    "config": "user: []\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/grant 99999999999999999999",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌UID需要是全数字，授权失败。",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "get_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/get",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "使用方法: /get <JSON路径表达式>",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "get_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/get bot.antiGroup",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "指令：\r/get bot.antiGroup\n执行结果：\r成功 \n执行时间：\r{T} \n消息：\rSuccessfully got value \n类型：\rboolean (bool) \n值：\rfalse ",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "get_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/get $.",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "指令：\r/get $.\n执行结果：\r成功 \n执行时间：\r{T} \n消息：\rSuccessfully got value \n类型：\rdict \n值：\r{\n    \"admin\": [\n        1\n    ],\n    \"bot\": {\n        \"antiGroup\": false,\n        \"bypassMode\": false\n    },\n    \"image\": {\n        \"invert\": false,\n        \"title\": \"测试\"\n    },\n    \"rules\": [\n        {\n            \"name\": \"r1\",\n            \"url\": \"https://a.example/x\"\n        }\n    ]\n} ",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "get_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/get image",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "指令：\r/get image\n执行结果：\r成功 \n执行时间：\r{T} \n消息：\rSuccessfully got value \n类型：\rdict \n值：\r{\n    \"invert\": false,\n    \"title\": \"测试\"\n} ",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "get_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/get nonexistent.path",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "指令：\r/get nonexistent.path\n执行结果：\r失败 \n执行时间：\r{T} \n消息：\rError executing command: Key not found: nonexistent \n",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "get_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/get rules[0]",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "指令：\r/get rules[0]\n执行结果：\r成功 \n执行时间：\r{T} \n消息：\rSuccessfully got value \n类型：\rdict \n值：\r{\n    \"name\": \"r1\",\n    \"url\": \"https://a.example/x\"\n} ",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "get_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/get rules[5]",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "指令：\r/get rules[5]\n执行结果：\r失败 \n执行时间：\r{T} \n消息：\rError executing command: List index out of range: 5 \n",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "get_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/get bot..x",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "指令：\r/get bot..x\n执行结果：\r失败 \n执行时间：\r{T} \n消息：\rError executing command: Invalid path syntax: $.bot..x \n",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "set_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/set bot.antiGroup",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "使用方法: /set <JSON路径表达式> <值>",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "set_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/set image.invert true",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "keyboard",
+            "text": "指令：\r/set image.invert true\n执行结果：\r成功 \n执行时间：\r{T} \n消息：\rSuccessfully set value \n类型：\rnull (None) \n值：\rnull ",
+            "format": "plain",
+            "buttons": [
+              [
+                [
+                  "♻️重载配置",
+                  "/api/config/reloadPage",
+                  null
+                ]
+              ]
+            ]
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": true,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "set_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/set image.title  hello   world ",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "keyboard",
+            "text": "指令：\r/set image.title hello   world \n执行结果：\r成功 \n执行时间：\r{T} \n消息：\rSuccessfully set value \n类型：\rnull (None) \n值：\rnull ",
+            "format": "plain",
+            "buttons": [
+              [
+                [
+                  "♻️重载配置",
+                  "/api/config/reloadPage",
+                  null
+                ]
+              ]
+            ]
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "set_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/set image.newkey {x: 1, y: [a]}",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "keyboard",
+            "text": "指令：\r/set image.newkey {x: 1, y: [a]}\n执行结果：\r成功 \n执行时间：\r{T} \n消息：\rSuccessfully set value \n类型：\rnull (None) \n值：\rnull ",
+            "format": "plain",
+            "buttons": [
+              [
+                [
+                  "♻️重载配置",
+                  "/api/config/reloadPage",
+                  null
+                ]
+              ]
+            ]
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "set_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/set  bot.bypassMode   yes",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "keyboard",
+            "text": "指令：\r/set bot.bypassMode yes\n执行结果：\r成功 \n执行时间：\r{T} \n消息：\rSuccessfully set value \n类型：\rnull (None) \n值：\rnull ",
+            "format": "plain",
+            "buttons": [
+              [
+                [
+                  "♻️重载配置",
+                  "/api/config/reloadPage",
+                  null
+                ]
+              ]
+            ]
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "set_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/set rules[0].url https://b.example/y",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "keyboard",
+            "text": "指令：\r/set rules[0].url https://b.example/y\n执行结果：\r成功 \n执行时间：\r{T} \n消息：\rSuccessfully set value \n类型：\rnull (None) \n值：\rnull ",
+            "format": "plain",
+            "buttons": [
+              [
+                [
+                  "♻️重载配置",
+                  "/api/config/reloadPage",
+                  null
+                ]
+              ]
+            ]
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://b.example/y",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "set_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/set image.title multi\nline",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "keyboard",
+            "text": "指令：\r/set image.title multi\nline\n执行结果：\r成功 \n执行时间：\r{T} \n消息：\rSuccessfully set value \n类型：\rnull (None) \n值：\rnull ",
+            "format": "plain",
+            "buttons": [
+              [
+                [
+                  "♻️重载配置",
+                  "/api/config/reloadPage",
+                  null
+                ]
+              ]
+            ]
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "del_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/del",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "使用方法: /get <JSON路径表达式>",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "del_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/del image.title",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "指令：\r/del image.title\n执行结果：\r成功 \n执行时间：\r{T} \n消息：\rSuccessfully deleted value \n类型：\rnull (None) \n值：\rnull ",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "del_cfg",
+    "config": "admin: [1]\nbot:\n  antiGroup: false\n  bypassMode: false\nimage:\n  invert: false\n  title: 测试\nrules:\n- name: r1\n  url: https://a.example/x\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/del nope",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "指令：\r/del nope\n执行结果：\r失败 \n执行时间：\r{T} \n消息：\rError executing command: Key not found: nope \n",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "r1",
+              "https://a.example/x",
+              null
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "lang",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/lang",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "resources_dir": "/nonexistent-koipy-res",
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "keyboard",
+            "text": "请选择语言/Please select a language: \n\n当前语言：zh_CN",
+            "format": "plain",
+            "buttons": [
+              [
+                [
+                  "zh_CN",
+                  "/api/lang?code=zh_CN",
+                  null
+                ]
+              ]
+            ]
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "lang",
+    "config": "translation:\n  lang: en\n  resources:\n    en: lang/en.yml\n    ja: /abs/ja.yml\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/lang",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "resources_dir": "/nonexistent-koipy-res",
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "keyboard",
+            "text": "请选择语言/Please select a language: \n\n当前语言：en",
+            "format": "plain",
+            "buttons": [
+              [
+                [
+                  "en",
+                  "/api/lang?code=en",
+                  null
+                ]
+              ],
+              [
+                [
+                  "ja",
+                  "/api/lang?code=ja",
+                  null
+                ]
+              ],
+              [
+                [
+                  "zh_CN",
+                  "/api/lang?code=zh_CN",
+                  null
+                ]
+              ]
+            ]
+          }
+        ],
+        "after": {
+          "admin": [],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "system",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/system",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌ 该指令已弃用，请使用 /panel 替代",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "license",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/license",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "⚠️ license 解析尚未接入（SEC-02），暂时无法展示许可证信息",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "license",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/license abc.def",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "⚠️ 无效的许可证\n\nError: license parsing is not integrated yet (SEC-02)",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "license",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/license abc",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "⚠️ license 解析尚未接入（SEC-02），暂时无法展示许可证信息",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "license",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/license   a+/=_-.b-_  ",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "⚠️ 无效的许可证\n\nError: license parsing is not integrated yet (SEC-02)",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "license",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/license a.b.c",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "⚠️ license 解析尚未接入（SEC-02），暂时无法展示许可证信息",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "license",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/license@KoiBot x.y",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "⚠️ 无效的许可证\n\nError: license parsing is not integrated yet (SEC-02)",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "demo",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/demo",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1001
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "keyboard",
+            "text": "这是demo合集，以下是可供测试的用例：\n",
+            "format": "plain",
+            "buttons": [
+              [
+                [
+                  "🖼️ 生成绘图示例",
+                  "/api/demo/image",
+                  null
+                ]
+              ],
+              [
+                [
+                  "🔗 打开调色版",
+                  "",
+                  "https://color.on-fleek.app"
+                ]
+              ]
+            ]
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "keyboard",
+            "text": "当前已保存的规则如下： \n\n",
+            "format": "plain",
+            "buttons": [
+              [
+                [
+                  "mine",
+                  "/api/rule?name=mine",
+                  null
+                ]
+              ],
+              [
+                [
+                  "nourl",
+                  "/api/rule?name=nourl",
+                  null
+                ]
+              ],
+              [
+                [
+                  "        ",
+                  "blank",
+                  null
+                ],
+                [
+                  "1/1",
+                  "blank",
+                  null
+                ],
+                [
+                  "        ",
+                  "blank",
+                  null
+                ]
+              ],
+              [
+                [
+                  "➕创建规则",
+                  "/api/rule/new",
+                  null
+                ],
+                [
+                  "❌关闭页面",
+                  "/api/rule/close",
+                  null
+                ]
+              ]
+            ]
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "keyboard",
+            "text": "当前已保存的规则如下： \n\n",
+            "format": "plain",
+            "buttons": [
+              [
+                [
+                  "mine",
+                  "/api/rule?name=mine",
+                  null
+                ]
+              ],
+              [
+                [
+                  "other",
+                  "/api/rule?name=other",
+                  null
+                ]
+              ],
+              [
+                [
+                  "pub",
+                  "/api/rule?name=pub",
+                  null
+                ]
+              ],
+              [
+                [
+                  "nourl",
+                  "/api/rule?name=nourl",
+                  null
+                ]
+              ],
+              [
+                [
+                  "        ",
+                  "blank",
+                  null
+                ],
+                [
+                  "1/1",
+                  "blank",
+                  null
+                ],
+                [
+                  "        ",
+                  "blank",
+                  null
+                ]
+              ],
+              [
+                [
+                  "➕创建规则",
+                  "/api/rule/new",
+                  null
+                ],
+                [
+                  "❌关闭页面",
+                  "/api/rule/close",
+                  null
+                ]
+              ]
+            ]
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 99
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "keyboard",
+            "text": "❌没有找到保存的规则\n使用方法: /rule <订阅链接> <订阅名:可选>",
+            "format": "plain",
+            "buttons": [
+              [
+                [
+                  "➕创建规则",
+                  "/api/rule/new",
+                  null
+                ],
+                [
+                  "❌关闭页面",
+                  "/api/rule/close",
+                  null
+                ]
+              ]
+            ]
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule mine",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "Rule.name: `mine`\nRule.url: `https://sub.example/a?token=1`\nRule.script: `[\"s1\", \"q\\\"\"]`\nRule.slaveid: `[\"1\"]`\nRule.runtime: `Some(Mapping {\"pingURL\": Null, \"speedFiles\": Null, \"speedNodes\": Null, \"speedThreads\": Null, \"ipstack\": Null, \"duration\": Null, \"entrance\": Null, \"includeFilter\": Null, \"excludeFilter\": Null, \"sort\": Null, \"output\": Null, \"realtime\": Null, \"disableSubCvt\": Null, \"protectContent\": Null, \"enableDNSInject\": Null, \"a\": Number(1), \"b\": Sequence [String(\"x\"), Number(2.5)]})`\nRule.owner: `Some(2)`",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/rule mine",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "Rule.name: `mine`\nRule.url: `已隐藏`\nRule.script: `[\"s1\", \"q\\\"\"]`\nRule.slaveid: `[\"1\"]`\nRule.runtime: `Some(Mapping {\"pingURL\": Null, \"speedFiles\": Null, \"speedNodes\": Null, \"speedThreads\": Null, \"ipstack\": Null, \"duration\": Null, \"entrance\": Null, \"includeFilter\": Null, \"excludeFilter\": Null, \"sort\": Null, \"output\": Null, \"realtime\": Null, \"disableSubCvt\": Null, \"protectContent\": Null, \"enableDNSInject\": Null, \"a\": Number(1), \"b\": Sequence [String(\"x\"), Number(2.5)]})`\nRule.owner: `Some(2)`",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule mine",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 3
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌你没有权限应用此规则",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/rule mine",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 1
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "Rule.name: `mine`\nRule.url: `已隐藏`\nRule.script: `[\"s1\", \"q\\\"\"]`\nRule.slaveid: `[\"1\"]`\nRule.runtime: `Some(Mapping {\"pingURL\": Null, \"speedFiles\": Null, \"speedNodes\": Null, \"speedThreads\": Null, \"ipstack\": Null, \"duration\": Null, \"entrance\": Null, \"includeFilter\": Null, \"excludeFilter\": Null, \"sort\": Null, \"output\": Null, \"realtime\": Null, \"disableSubCvt\": Null, \"protectContent\": Null, \"enableDNSInject\": Null, \"a\": Number(1), \"b\": Sequence [String(\"x\"), Number(2.5)]})`\nRule.owner: `Some(2)`",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": -100123,
+      "text": "/rule nourl",
+      "kind": "group",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "已隐藏R已隐藏u已隐藏l已隐藏e已隐藏.已隐藏n已隐藏a已隐藏m已隐藏e已隐藏:已隐藏 已隐藏`已隐藏n已隐藏o已隐藏u已隐藏r已隐藏l已隐藏`已隐藏\n已隐藏R已隐藏u已隐藏l已隐藏e已隐藏.已隐藏u已隐藏r已隐藏l已隐藏:已隐藏 已隐藏`已隐藏`已隐藏\n已隐藏R已隐藏u已隐藏l已隐藏e已隐藏.已隐藏s已隐藏c已隐藏r已隐藏i已隐藏p已隐藏t已隐藏:已隐藏 已隐藏`已隐藏[已隐藏]已隐藏`已隐藏\n已隐藏R已隐藏u已隐藏l已隐藏e已隐藏.已隐藏s已隐藏l已隐藏a已隐藏v已隐藏e已隐藏i已隐藏d已隐藏:已隐藏 已隐藏`已隐藏[已隐藏]已隐藏`已隐藏\n已隐藏R已隐藏u已隐藏l已隐藏e已隐藏.已隐藏r已隐藏u已隐藏n已隐藏t已隐藏i已隐藏m已隐藏e已隐藏:已隐藏 已隐藏`已隐藏N已隐藏o已隐藏n已隐藏e已隐藏`已隐藏\n已隐藏R已隐藏u已隐藏l已隐藏e已隐藏.已隐藏o已隐藏w已隐藏n已隐藏e已隐藏r已隐藏:已隐藏 已隐藏`已隐藏S已隐藏o已隐藏m已隐藏e已隐藏(已隐藏2已隐藏)已隐藏`已隐藏",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule missing",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌没有找到保存的规则",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule other",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 3
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "Rule.name: `other`\nRule.url: `https://sub.example/b`\nRule.script: `[]`\nRule.slaveid: `[]`\nRule.runtime: `None`\nRule.owner: `Some(3)`",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule pub",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 5
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌你没有权限应用此规则",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule https://new.example/s newname",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "✅规则设置成功：newname",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ],
+            [
+              "newname",
+              "https://new.example/s",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule https://new.example/s mine",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "✅规则覆盖成功：mine",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://new.example/s",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule https://new.example/s other",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌此规则名已被占用",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule https://new.example/s test",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌无法使用内部关键字作为规则名",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/new http://x.example/y pub",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌此规则名已被占用",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule ftp://x.example/y n",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌没有找到保存的规则",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_new",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/rule  https://new.example/s   spaced",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "✅规则设置成功：spaced",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ],
+            [
+              "spaced",
+              "https://new.example/s",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_remove",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/remove",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "使用方法: /remove <规则名1> <规则名2> ...",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_remove",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/remove mine other missing",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "✅成功移除以下规则: `mine`\n\n❌以下规则移除失败，无法找到或者权限不够: `other` `missing`",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_remove",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/remove mine other pub",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 1
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "✅成功移除以下规则: `mine` `other` `pub`\n\n❌以下规则移除失败，无法找到或者权限不够: ``",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_remove",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/remove pub",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 5
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "✅成功移除以下规则: ``\n\n❌以下规则移除失败，无法找到或者权限不够: `pub`",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "mine",
+              "https://sub.example/a?token=1",
+              2
+            ],
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "rule_remove",
+    "config": "admin: [1]\nrules:\n- name: mine\n  url: https://sub.example/a?token=1\n  owner: 2\n  script: [s1, \"q\\\"\"]\n  slaveid: ['1']\n  runtime: {a: 1, b: [x, 2.5], c: null}\n- name: other\n  url: https://sub.example/b\n  owner: 3\n- name: pub\n  owner: 0\n- name: nourl\n  owner: 2\n  url: ''\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/remove  mine  mine",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "✅成功移除以下规则: `mine`\n\n❌以下规则移除失败，无法找到或者权限不够: `mine`",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [],
+          "invert": false,
+          "antiGroup": false,
+          "rules": [
+            [
+              "other",
+              "https://sub.example/b",
+              3
+            ],
+            [
+              "pub",
+              null,
+              0
+            ],
+            [
+              "nourl",
+              "",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_handler",
+    "handler": "task_stub",
+    "config": "admin: [1]\nuser: [2]\n",
+    "ctx": {
+      "chat_id": 1001,
+      "text": "/test https://a.example/sub",
+      "kind": "private",
+      "message_id": 7,
+      "sender_id": 2
+    },
+    "expected": {
+      "ok": {
+        "actions": [
+          {
+            "type": "reply",
+            "text": "❌任务执行链路尚未接入，请稍后再试",
+            "format": "plain"
+          }
+        ],
+        "after": {
+          "admin": [
+            1
+          ],
+          "user": [
+            2
+          ],
+          "invert": false,
+          "antiGroup": false,
+          "rules": []
+        }
+      }
+    }
+  }
+]

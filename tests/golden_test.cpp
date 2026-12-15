@@ -611,6 +611,6 @@ TEST_P(GoldenTest, MatchesRustOracle) {
 INSTANTIATE_TEST_SUITE_P(Upstream, GoldenTest,
                          ::testing::Values("subconvert_parse_line", "subconvert_subscription", "subconvert_convert",
                                            "subconvert_util", "yaml_dump", "parser", "cleaner", "safe", "yaml",
-                                           "config", "localization", "types", "miaospeed", "transport", "reverse", "bot_base"));
+                                           "config", "localization", "types", "miaospeed", "transport", "reverse", "bot_base", "bot_cmd"));
 
 }  // namespace
