@@ -60,7 +60,7 @@ add_library(koipy::core ALIAS koipy_core)
 target_include_directories(koipy_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(koipy_core
   PUBLIC nlohmann_json::nlohmann_json
-  PRIVATE PkgConfig::LIBYAML OpenSSL::SSL OpenSSL::Crypto PkgConfig::PCRE2 Boost::headers Threads::Threads)
+  PRIVATE PkgConfig::LIBYAML OpenSSL::SSL OpenSSL::Crypto PkgConfig::PCRE2 Boost::headers Threads::Threads ${CMAKE_DL_LIBS})
 if(KOIPY_WITH_CURL)
   target_link_libraries(koipy_core PRIVATE CURL::libcurl)
   target_compile_definitions(koipy_core PUBLIC KOIPY_WITH_CURL=1)

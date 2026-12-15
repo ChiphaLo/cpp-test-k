@@ -12,6 +12,7 @@ add_executable(koipy_tests
     golden_bot_cmd_cases.cpp
     bot_command_test.cpp
     telegram_runner_test.cpp
+    tdlib_test.cpp
     unit_test.cpp
 )
 target_link_libraries(koipy_tests PRIVATE koipy::core GTest::gtest GTest::gtest_main)
