@@ -1,0 +1,562 @@
+[
+  {
+    "op": "infer_value",
+    "input": "\"quoted\"",
+    "expected": {
+      "ok": {
+        "value": "quoted",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "'single'",
+    "expected": {
+      "ok": {
+        "value": "single",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "null",
+    "expected": {
+      "ok": {
+        "value": null,
+        "type": "null (None)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "NULL",
+    "expected": {
+      "ok": {
+        "value": null,
+        "type": "null (None)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "True",
+    "expected": {
+      "ok": {
+        "value": true,
+        "type": "boolean (bool)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "false",
+    "expected": {
+      "ok": {
+        "value": false,
+        "type": "boolean (bool)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "None",
+    "expected": {
+      "ok": {
+        "value": null,
+        "type": "null (None)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "123",
+    "expected": {
+      "ok": {
+        "value": 123,
+        "type": "integer (int)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "-45",
+    "expected": {
+      "ok": {
+        "value": -45,
+        "type": "integer (int)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "007",
+    "expected": {
+      "ok": {
+        "value": 7,
+        "type": "integer (int)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "1.5",
+    "expected": {
+      "ok": {
+        "value": 1.5,
+        "type": "float"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "-2.5e3",
+    "expected": {
+      "ok": {
+        "value": -2500.0,
+        "type": "float"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "inf",
+    "expected": {
+      "ok": {
+        "value": null,
+        "type": "float"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "NaN",
+    "expected": {
+      "ok": {
+        "value": null,
+        "type": "float"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "[1,2]",
+    "expected": {
+      "ok": {
+        "value": [
+          1,
+          2
+        ],
+        "type": "list"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "{\"a\":1}",
+    "expected": {
+      "ok": {
+        "value": {
+          "a": 1
+        },
+        "type": "dict"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "2024-01-01 12:00:00",
+    "expected": {
+      "ok": {
+        "value": "2024-01-01 12:00:00",
+        "type": "datetime"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "2024/1/2 3:4:5",
+    "expected": {
+      "ok": {
+        "value": "2024/1/2 3:4:5",
+        "type": "datetime"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "2024-01-01",
+    "expected": {
+      "ok": {
+        "value": "2024-01-01",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "hello world",
+    "expected": {
+      "ok": {
+        "value": "hello world",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "1e400",
+    "expected": {
+      "ok": {
+        "value": null,
+        "type": "float"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "9223372036854775808",
+    "expected": {
+      "ok": {
+        "value": 9223372036854775808,
+        "type": "integer (int)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "+5",
+    "expected": {
+      "ok": {
+        "value": 5.0,
+        "type": "float"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "0x10",
+    "expected": {
+      "ok": {
+        "value": "0x10",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "\"\"",
+    "expected": {
+      "ok": {
+        "value": "",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "   spaced  ",
+    "expected": {
+      "ok": {
+        "value": "spaced",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "中文",
+    "expected": {
+      "ok": {
+        "value": "中文",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set a.b 1",
+    "expected": {
+      "ok": {
+        "operation": "set",
+        "path": "a.b",
+        "value": 1
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/get a.b",
+    "expected": {
+      "ok": {
+        "operation": "get",
+        "path": "a.b",
+        "value": null
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/del a",
+    "expected": {
+      "ok": {
+        "operation": "del",
+        "path": "a",
+        "value": null
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set",
+    "expected": {
+      "err": "Invalid command format. Expected: /command path <value>"
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "set a 1",
+    "expected": {
+      "err": "Invalid command format. Expected: /command path <value>"
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set a.b.c [1, 2]",
+    "expected": {
+      "ok": {
+        "operation": "set",
+        "path": "a.b.c",
+        "value": [
+          1,
+          2
+        ]
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set 列表[0] x",
+    "expected": {
+      "ok": {
+        "operation": "set",
+        "path": "列表[0]",
+        "value": "x"
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/get-x a",
+    "expected": {
+      "err": "Invalid command format. Expected: /command path <value>"
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set  a   hello world  ",
+    "expected": {
+      "err": "Invalid command format. Expected: /command path <value>"
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/SeT a true",
+    "expected": {
+      "ok": {
+        "operation": "SeT",
+        "path": "a",
+        "value": true
+      }
+    }
+  },
+  {
+    "op": "yaml_path",
+    "yaml": "a:\n  b: 1\n  list: [1, 2, {x: y}]\nc: text\nd: {e: {f: g}}\n",
+    "commands": [
+      "/get a.b",
+      "/set a.b 2",
+      "/get a.list[2].x",
+      "/set a.list[1] 9",
+      "/set a.list[5] 1",
+      "/del a.b",
+      "/get a.b",
+      "/set new.key value",
+      "/del a.list[0]",
+      "/get a.list",
+      "/get $.c",
+      "/bad a",
+      "/get x[",
+      "/del d.e",
+      "/set c.f 1",
+      "/get a.list[x]"
+    ],
+    "expected": {
+      "ok": {
+        "results": [
+          {
+            "ok": true,
+            "message": "Successfully got value",
+            "value": 1
+          },
+          {
+            "ok": true,
+            "message": "Successfully set value",
+            "value": null
+          },
+          {
+            "ok": true,
+            "message": "Successfully got value",
+            "value": "y"
+          },
+          {
+            "ok": true,
+            "message": "Successfully set value",
+            "value": null
+          },
+          {
+            "ok": false,
+            "message": "Error executing command: List index out of range: 5",
+            "value": null
+          },
+          {
+            "ok": true,
+            "message": "Successfully deleted value",
+            "value": null
+          },
+          {
+            "ok": false,
+            "message": "Error executing command: Key not found: b",
+            "value": null
+          },
+          {
+            "ok": false,
+            "message": "Error executing command: Key not found: new",
+            "value": null
+          },
+          {
+            "ok": true,
+            "message": "Successfully deleted value",
+            "value": null
+          },
+          {
+            "ok": true,
+            "message": "Successfully got value",
+            "value": [
+              9,
+              {
+                "x": "y"
+              }
+            ]
+          },
+          {
+            "ok": true,
+            "message": "Successfully got value",
+            "value": "text"
+          },
+          {
+            "ok": false,
+            "message": "Unknown operation: bad",
+            "value": null
+          },
+          {
+            "ok": false,
+            "message": "Error executing command: Invalid array index in path component: x[",
+            "value": null
+          },
+          {
+            "ok": true,
+            "message": "Successfully deleted value",
+            "value": null
+          },
+          {
+            "ok": false,
+            "message": "Error executing command: Expected dictionary at f",
+            "value": null
+          },
+          {
+            "ok": false,
+            "message": "Error executing command: Invalid array index in path component: list[x]",
+            "value": null
+          }
+        ],
+        "data": {
+          "a": {
+            "list": [
+              9,
+              {
+                "x": "y"
+              }
+            ]
+          },
+          "c": "text",
+          "d": {}
+        },
+        "paths": [
+          ".a",
+          ".a.list",
+          ".a.list[0]",
+          ".a.list[1]",
+          ".a.list[1].x",
+          ".c",
+          ".d"
+        ]
+      }
+    }
+  },
+  {
+    "op": "yaml_path",
+    "yaml": "- 1\n- 2\n",
+    "commands": [
+      "/get [0]",
+      "/set [1] 3",
+      "/del [0]"
+    ],
+    "expected": {
+      "ok": {
+        "results": [
+          {
+            "ok": false,
+            "message": "Error executing command: Invalid path syntax: $.[0]",
+            "value": null
+          },
+          {
+            "ok": false,
+            "message": "Error executing command: Invalid path syntax: $.[1]",
+            "value": null
+          },
+          {
+            "ok": false,
+            "message": "Error executing command: Invalid path syntax: $.[0]",
+            "value": null
+          }
+        ],
+        "data": [
+          1,
+          2
+        ],
+        "paths": [
+          "[0]",
+          "[1]"
+        ]
+      }
+    }
+  },
+  {
+    "op": "yaml_path",
+    "yaml": "just a scalar",
+    "commands": [],
+    "expected": {
+      "err": "Root YAML content must be a dictionary or list"
+    }
+  },
+  {
+    "op": "yaml_path",
+    "yaml": "a: [unclosed",
+    "commands": [],
+    "expected": {
+      "err": "Invalid YAML content: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 4"
+    }
+  }
+]

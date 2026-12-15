@@ -1,0 +1,2562 @@
+[
+  {
+    "op": "parse_url",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "expected": {
+      "ok": "https://sub.example.com/api?token=abc&flag=clash"
+    }
+  },
+  {
+    "op": "parse_site",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "expected": {
+      "ok": "*.*.com"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": "https://sub.example.com/api?token=abc&flag=clash"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "https://sub.example.com/api?token=abc&flag=clash"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "https://sub.example.com/api?token=abc&flag=clash"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "https://sub.example.com/api?token=abc&flag=clash"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": "https://sub.example.com/api?token=abc&flag=clash"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": "http://sc.example.com:25500/sub?target=clash&url=https%3A//sub.example.com/api%3Ftoken%3Dabc%26flag%3Dclash&insert=false"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": "http://sc.example.com:25500/sub?target=clash&url=https%3A//sub.example.com/api%3Ftoken%3Dabc%26flag%3Dclash&insert=false"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": "https://sub.example.com/api?token=abc&flag=clash"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": "http://127.0.0.1:3000/download/sub?url=$EncodedUrl&target=ClashMeta"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": "http://127.0.0.1:3000/download/sub?url=$EncodedUrl&target=ClashMeta"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": "https://sub.example.com/api?token=abc&flag=clash"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": "https://conv.example.com/sub?target=&url=https%3A//sub.example.com/api%3Ftoken%3Dabc%26flag%3Dclash&k=AK&k2=AK"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": "https://conv.example.com/sub?target=&url=https%3A//sub.example.com/api%3Ftoken%3Dabc%26flag%3Dclash&k=AK&k2=AK"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": "https://sub.example.com/api?token=abc&flag=clash"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "https://sub.example.com/api?token=abc&flag=clash",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/sub https://sub.example.com/x",
+    "expected": {
+      "ok": "https://sub.example.com/x"
+    }
+  },
+  {
+    "op": "parse_site",
+    "input": "/sub https://sub.example.com/x",
+    "expected": {
+      "ok": "*.*.com"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": "https://sub.example.com/x"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "https://sub.example.com/x"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "/sub https://sub.example.com/x"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "/sub https://sub.example.com/x"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": "https://sub.example.com/x"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": "http://sc.example.com:25500/sub?target=clash&url=/sub%20https%3A//sub.example.com/x&insert=false"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": "http://sc.example.com:25500/sub?target=clash&url=/sub%20https%3A//sub.example.com/x&insert=false"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": "https://sub.example.com/x"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": "http://127.0.0.1:3000/download/sub?url=$EncodedUrl&target=ClashMeta"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": "http://127.0.0.1:3000/download/sub?url=$EncodedUrl&target=ClashMeta"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": "https://sub.example.com/x"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": "https://conv.example.com/sub?target=&url=/sub%20https%3A//sub.example.com/x&k=AK&k2=AK"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": "https://conv.example.com/sub?target=&url=/sub%20https%3A//sub.example.com/x&k=AK&k2=AK"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": "https://sub.example.com/x"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/sub https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_site",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "expected": {
+      "ok": "ID-893d6b4d"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "ss://YWVzOnB3@1.2.3.4:443#n"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "ss://YWVzOnB3@1.2.3.4:443#n"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "ss://YWVzOnB3@1.2.3.4:443#n"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": "http://sc.example.com:25500/sub?target=clash&url=ss%3A//YWVzOnB3%401.2.3.4%3A443%23n&insert=false"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": "http://sc.example.com:25500/sub?target=clash&url=ss%3A//YWVzOnB3%401.2.3.4%3A443%23n&insert=false"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": "http://sc.example.com:25500/sub?target=clash&url=ss%3A//YWVzOnB3%401.2.3.4%3A443%23n&insert=false"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": "http://127.0.0.1:3000/download/sub?url=$EncodedUrl&target=ClashMeta"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": "http://127.0.0.1:3000/download/sub?url=$EncodedUrl&target=ClashMeta"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": "http://127.0.0.1:3000/download/sub?url=$EncodedUrl&target=ClashMeta"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": "https://conv.example.com/sub?target=&url=ss%3A//YWVzOnB3%401.2.3.4%3A443%23n&k=AK&k2=AK"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": "https://conv.example.com/sub?target=&url=ss%3A//YWVzOnB3%401.2.3.4%3A443%23n&k=AK&k2=AK"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": "https://conv.example.com/sub?target=&url=ss%3A//YWVzOnB3%401.2.3.4%3A443%23n&k=AK&k2=AK"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "ss://YWVzOnB3@1.2.3.4:443#n",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test vmess://abc",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_site",
+    "input": "/test vmess://abc",
+    "expected": {
+      "ok": "ID-e2f8995c"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "vmess://abc"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "/test vmess://abc"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "/test vmess://abc"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": "http://sc.example.com:25500/sub?target=clash&url=vmess%3A//abc&insert=false"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": "http://sc.example.com:25500/sub?target=clash&url=/test%20vmess%3A//abc&insert=false"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": "http://sc.example.com:25500/sub?target=clash&url=/test%20vmess%3A//abc&insert=false"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": "http://127.0.0.1:3000/download/sub?url=$EncodedUrl&target=ClashMeta"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": "http://127.0.0.1:3000/download/sub?url=$EncodedUrl&target=ClashMeta"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": "http://127.0.0.1:3000/download/sub?url=$EncodedUrl&target=ClashMeta"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": "https://conv.example.com/sub?target=&url=vmess%3A//abc&k=AK&k2=AK"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": "https://conv.example.com/sub?target=&url=/test%20vmess%3A//abc&k=AK&k2=AK"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": "https://conv.example.com/sub?target=&url=/test%20vmess%3A//abc&k=AK&k2=AK"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/test vmess://abc",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_site",
+    "input": "/test",
+    "expected": {
+      "ok": "ID-da39a3ee"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/test",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/test",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "/test"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "/test"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "not-a-link",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_site",
+    "input": "not-a-link",
+    "expected": {
+      "ok": "ID-8764e3e9"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "not-a-link"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "not-a-link"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "not-a-link"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "not-a-link",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_site",
+    "input": "",
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "://empty-scheme",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_site",
+    "input": "://empty-scheme",
+    "expected": {
+      "ok": "ID-a48d2125"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "://empty-scheme"
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "://empty-scheme"
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": "builtin"
+    },
+    "expected": {
+      "ok": "://empty-scheme"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "$Scheme://$Host:$Port/sub?target=$Target&url=$EncodedURL&insert=false"
+      },
+      "defaults": {
+        "host": "sc.example.com",
+        "port": 25500
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": "substore",
+      "template": {
+        "backend": "http://$host:$port/download/sub?url=$EncodedUrl&target=$target"
+      },
+      "defaults": {
+        "api_key": "k-1",
+        "custom_value": "中 文"
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": " SubConverter ",
+      "template": {
+        "backend": "https://conv.example.com/sub?target=$TARGET&url=$EncodedContent&k=$ApiKey&k2=$apiKey"
+      },
+      "defaults": {
+        "target": "",
+        "api-key": "AK",
+        "Port": null
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "sub_convert",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "protocol_join",
+    "input": "://empty-scheme",
+    "cfg": {
+      "enable": true,
+      "mode": "subconverter",
+      "template": {
+        "backend": "   "
+      }
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_site",
+    "input": "http://a.b.example.co.uk/p",
+    "expected": {
+      "ok": "*.*.*.*.uk"
+    }
+  },
+  {
+    "op": "parse_site",
+    "input": "https://localhost:8080/x",
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_site",
+    "input": "http://[::1]:8080/sub",
+    "expected": {
+      "ok": "ID-508d1907"
+    }
+  },
+  {
+    "op": "parse_site",
+    "input": "https://中文.例子/路径",
+    "expected": {
+      "ok": "*.例子"
+    }
+  },
+  {
+    "op": "parse_site",
+    "input": "ftp://x.y",
+    "expected": {
+      "ok": "ID-22f87a86"
+    }
+  },
+  {
+    "op": "parse_command_option",
+    "input": "/test?s=a,b&slave=b&sg=c&r=rule1&t=8&d=30&realtime=TRUE&nocvt=no&script=x,y&sort=RH&output=pic&unknown=1",
+    "expected": {
+      "ok": {
+        "rule": "rule1",
+        "thread": 8,
+        "duration": 30,
+        "realtime": true,
+        "script": [
+          "x",
+          "y"
+        ],
+        "sort": "HTTP降序",
+        "output": "pic",
+        "slaves": [
+          "a",
+          "b",
+          "c"
+        ],
+        "slave": "a"
+      }
+    }
+  },
+  {
+    "op": "parse_command_option",
+    "input": "/test?d=61&t=x&sort=自定义&sort=as",
+    "expected": {
+      "ok": {
+        "sort": "平均速度升序"
+      }
+    }
+  },
+  {
+    "op": "parse_command_option",
+    "input": "/test",
+    "expected": {
+      "ok": {}
+    }
+  },
+  {
+    "op": "parse_command_option",
+    "input": "/test?=&a&b=c=d&include=港&exclude=倍率",
+    "expected": {
+      "ok": {
+        "include": "港",
+        "exclude": "倍率"
+      }
+    }
+  },
+  {
+    "op": "parse_command_option",
+    "input": "/test?sort=HTTP升序&slaves= , ,z",
+    "expected": {
+      "ok": {
+        "sort": "HTTP升序",
+        "slaves": [
+          "z"
+        ],
+        "slave": "z"
+      }
+    }
+  },
+  {
+    "op": "hide_sensitive_address",
+    "input": "连接 1.2.3.4:443 失败",
+    "expected": {
+      "ok": "连接 ***:443 失败"
+    }
+  },
+  {
+    "op": "hide_sensitive_address",
+    "input": "host sub.example.com timed out",
+    "expected": {
+      "ok": "host *** timed out"
+    }
+  },
+  {
+    "op": "hide_sensitive_address",
+    "input": "ipv6 2001:db8::1 and fe80::1%eth0",
+    "expected": {
+      "ok": "ipv6 ***1 and ***1%eth0"
+    }
+  },
+  {
+    "op": "hide_sensitive_address",
+    "input": "999.1.1.1 and 10.0.0.256",
+    "expected": {
+      "ok": "999.1.1.1 and 10.0.0.256"
+    }
+  },
+  {
+    "op": "hide_sensitive_address",
+    "input": "mix a.io 127.0.0.1 [::ffff:192.168.0.1]",
+    "expected": {
+      "ok": "mix *** *** [***:***]"
+    }
+  },
+  {
+    "op": "is_valid_path",
+    "input": "/abs/path",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "is_valid_path",
+    "input": "rel/ok_1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "is_valid_path",
+    "input": "./a/../b",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "is_valid_path",
+    "input": "1bad",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "is_valid_path",
+    "input": "a-b",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "is_valid_path",
+    "input": "中文/路径",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "is_valid_path",
+    "input": "",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "is_valid_path",
+    "input": "a//b/",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "is_valid_path",
+    "input": "x/./y",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "is_valid_path",
+    "input": "a b",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "remove_mentions",
+    "input": "/test@Bot arg",
+    "usernames": "@bot",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "remove_mentions",
+    "input": "/test @MyBot arg1 @mybot",
+    "usernames": [
+      "@mybot"
+    ],
+    "expected": {
+      "ok": [
+        "/test",
+        "arg1"
+      ]
+    }
+  },
+  {
+    "op": "remove_mentions",
+    "input": "@other hi",
+    "usernames": [
+      "bot"
+    ],
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "remove_mentions",
+    "input": "no mention",
+    "usernames": [
+      "bot"
+    ],
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "remove_mentions",
+    "input": "@ @bot",
+    "usernames": [
+      "",
+      "@",
+      "bot"
+    ],
+    "expected": {
+      "ok": [
+        "@"
+      ]
+    }
+  },
+  {
+    "op": "getarg",
+    "input": "  a  b  ",
+    "sep": " ",
+    "expected": {
+      "ok": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  {
+    "op": "getarg",
+    "input": "a,,b",
+    "sep": ",",
+    "expected": {
+      "ok": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  {
+    "op": "getarg",
+    "input": "",
+    "sep": " ",
+    "expected": {
+      "ok": []
+    }
+  }
+]

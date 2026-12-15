@@ -1,0 +1,178 @@
+[
+  {
+    "op": "yaml_dump",
+    "input": "proxies:\n  - {name: a, type: ss, server: 1.1.1.1, port: 443, cipher: aes-128-gcm, password: x, udp: true}\n  - name: b\n    type: vmess\n    server: v.example.com\n    port: 8443\n    uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n    alterId: 0\n    cipher: auto\n    network: ws\n    ws-opts: {path: /x, headers: {Host: h.com}}\n    tls: true\n  - name: 'c: quoted'\n    type: trojan\n    server: t.example.com\n    port: 443\n    password: '123456'\n    sni: t.example.com\n    skip-cert-verify: false\nproxy-groups: []\n",
+    "expected": {
+      "ok": "proxies:\n- name: a\n  type: ss\n  server: 1.1.1.1\n  port: 443\n  cipher: aes-128-gcm\n  password: x\n  udp: true\n- name: b\n  type: vmess\n  server: v.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  network: ws\n  ws-opts:\n    path: /x\n    headers:\n      Host: h.com\n  tls: true\n- name: c: quoted\n  type: trojan\n  server: t.example.com\n  port: 443\n  password: '123456'\n  sni: t.example.com\n  skip-cert-verify: false\nproxy-groups: []\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "proxies:\n  - {name: a, type: ss, server: 1.1.1.1, port: 443, cipher: aes-128-gcm, password: x, udp: true}\n  - name: b\n    type: vmess\n    server: v.example.com\n    port: 8443\n    uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n    alterId: 0\n    cipher: auto\n    network: ws\n    ws-opts: {path: /x, headers: {Host: h.com}}\n    tls: true\n  - name: 'c: quoted'\n    type: trojan\n    server: t.example.com\n    port: 443\n    password: '123456'\n    sni: t.example.com\n    skip-cert-verify: false\nproxy-groups: []\n",
+    "allow_unicode": false,
+    "sort_keys": true,
+    "expected": {
+      "ok": "proxies:\n- cipher: aes-128-gcm\n  name: a\n  password: x\n  port: 443\n  server: 1.1.1.1\n  type: ss\n  udp: true\n- alterId: 0\n  cipher: auto\n  name: b\n  network: ws\n  port: 8443\n  server: v.example.com\n  tls: true\n  type: vmess\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  ws-opts:\n    headers:\n      Host: h.com\n    path: /x\n- name: c: quoted\n  password: '123456'\n  port: 443\n  server: t.example.com\n  skip-cert-verify: false\n  sni: t.example.com\n  type: trojan\nproxy-groups: []\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "a: 1\nb: [1, 2.5, -3, 1e10, .inf, -.inf, .nan]\nc: {d: null, e: ~, f: true, g: 'yes', h: 'no', i: '0x1F', j: '1_000'}\n",
+    "expected": {
+      "ok": "a: 1\nb:\n- 1\n- 2.5\n- -3\n- 10000000000.0\n- .inf\n- -.inf\n- .nan\nc:\n  d: null\n  e: null\n  f: true\n  g: 'yes'\n  h: 'no'\n  i: '0x1F'\n  j: '1_000'\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "a: 1\nb: [1, 2.5, -3, 1e10, .inf, -.inf, .nan]\nc: {d: null, e: ~, f: true, g: 'yes', h: 'no', i: '0x1F', j: '1_000'}\n",
+    "allow_unicode": false,
+    "sort_keys": true,
+    "expected": {
+      "ok": "a: 1\nb:\n- 1\n- 2.5\n- -3\n- 10000000000.0\n- .inf\n- -.inf\n- .nan\nc:\n  d: null\n  e: null\n  f: true\n  g: 'yes'\n  h: 'no'\n  i: '0x1F'\n  j: '1_000'\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "s: \"multi\\nline\"\nt: ' leading'\nu: 'trailing '\nv: ''\nw: \"tab\\there\"\nx: \"emoji 😀 中文\"\ny: '#notcomment'\nz: 'a: b'\n",
+    "expected": {
+      "ok": "s: 'multi\n\n  line'\nt: ' leading'\nu: 'trailing '\nv: ''\nw: \"tab\\there\"\nx: emoji 😀 中文\ny: '#notcomment'\nz: a: b\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "s: \"multi\\nline\"\nt: ' leading'\nu: 'trailing '\nv: ''\nw: \"tab\\there\"\nx: \"emoji 😀 中文\"\ny: '#notcomment'\nz: 'a: b'\n",
+    "allow_unicode": false,
+    "sort_keys": true,
+    "expected": {
+      "ok": "s: 'multi\n\n  line'\nt: ' leading'\nu: 'trailing '\nv: ''\nw: \"tab\\there\"\nx: \"emoji \\U0001F600 \\u4E2D\\u6587\"\ny: '#notcomment'\nz: a: b\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "list:\n  - - nested\n    - list\n  - {}\n  - []\n  - key: value\n    other: 2\n",
+    "expected": {
+      "ok": "list:\n- - nested\n  - list\n- {}\n- []\n- key: value\n  other: 2\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "list:\n  - - nested\n    - list\n  - {}\n  - []\n  - key: value\n    other: 2\n",
+    "allow_unicode": false,
+    "sort_keys": true,
+    "expected": {
+      "ok": "list:\n- - nested\n  - list\n- {}\n- []\n- key: value\n  other: 2\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "num_str: '123'\nfloat_str: '1.5'\nbool_str: 'true'\nnull_str: 'null'\ndate: '2024-01-01'\ntime: '12:30'\nver: '1.0'\n",
+    "expected": {
+      "ok": "num_str: '123'\nfloat_str: '1.5'\nbool_str: 'true'\nnull_str: 'null'\ndate: '2024-01-01'\ntime: '12:30'\nver: '1.0'\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "num_str: '123'\nfloat_str: '1.5'\nbool_str: 'true'\nnull_str: 'null'\ndate: '2024-01-01'\ntime: '12:30'\nver: '1.0'\n",
+    "allow_unicode": false,
+    "sort_keys": true,
+    "expected": {
+      "ok": "bool_str: 'true'\ndate: '2024-01-01'\nfloat_str: '1.5'\nnull_str: 'null'\nnum_str: '123'\ntime: '12:30'\nver: '1.0'\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "big: 12345678901234567890\nneg: -9223372036854775808\nsmall: 1.0e-7\nhuge: 1.0e+30\nzero: 0.0\nnegzero: -0.0\nhalf: 0.5\nthird: 0.3333333333333333\n",
+    "expected": {
+      "ok": "big: 12345678901234567890\nneg: -9223372036854775808\nsmall: 1.0e-07\nhuge: 1.0e+30\nzero: 0.0\nnegzero: -0.0\nhalf: 0.5\nthird: 0.3333333333333333\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "big: 12345678901234567890\nneg: -9223372036854775808\nsmall: 1.0e-7\nhuge: 1.0e+30\nzero: 0.0\nnegzero: -0.0\nhalf: 0.5\nthird: 0.3333333333333333\n",
+    "allow_unicode": false,
+    "sort_keys": true,
+    "expected": {
+      "ok": "big: 12345678901234567890\nhalf: 0.5\nhuge: 1.0e+30\nneg: -9223372036854775808\nnegzero: -0.0\nsmall: 1.0e-07\nthird: 0.3333333333333333\nzero: 0.0\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "z: 1\na: 2\nm: {y: 1, b: 2}\n",
+    "expected": {
+      "ok": "z: 1\na: 2\nm:\n  y: 1\n  b: 2\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "z: 1\na: 2\nm: {y: 1, b: 2}\n",
+    "allow_unicode": false,
+    "sort_keys": true,
+    "expected": {
+      "ok": "a: 2\nm:\n  b: 2\n  y: 1\nz: 1\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "control: \"\\u0007bell\\u0085nel\"\nlong: 'word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word '\n",
+    "expected": {
+      "ok": "control: \"\\abell\\Nnel\"\nlong: 'word word word word word word word word word word word word word word word\n  word word word word word word word word word word word word word word word '\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "control: \"\\u0007bell\\u0085nel\"\nlong: 'word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word '\n",
+    "allow_unicode": false,
+    "sort_keys": true,
+    "expected": {
+      "ok": "control: \"\\abell\\Nnel\"\nlong: 'word word word word word word word word word word word word word word word\n  word word word word word word word word word word word word word word word '\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "[1, 2, 3]\n",
+    "expected": {
+      "ok": "- 1\n- 2\n- 3\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "[1, 2, 3]\n",
+    "allow_unicode": false,
+    "sort_keys": true,
+    "expected": {
+      "ok": "- 1\n- 2\n- 3\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "plain scalar\n",
+    "expected": {
+      "ok": "plain scalar\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "plain scalar\n",
+    "allow_unicode": false,
+    "sort_keys": true,
+    "expected": {
+      "ok": "plain scalar\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "\"!tag\": '!value'\n'*star': '&anchor'\n'-dash': '- item'\n'?q': '? q'\n",
+    "expected": {
+      "ok": "'!tag': '!value'\n'*star': '&anchor'\n-dash: '- item'\n?q: '? q'\n"
+    }
+  },
+  {
+    "op": "yaml_dump",
+    "input": "\"!tag\": '!value'\n'*star': '&anchor'\n'-dash': '- item'\n'?q': '? q'\n",
+    "allow_unicode": false,
+    "sort_keys": true,
+    "expected": {
+      "ok": "'!tag': '!value'\n'*star': '&anchor'\n-dash: '- item'\n?q: '? q'\n"
+    }
+  }
+]

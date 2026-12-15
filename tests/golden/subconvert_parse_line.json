@@ -1,0 +1,717 @@
+[
+  {
+    "op": "parse_line",
+    "input": "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ@1.2.3.4:8388#SS%20Node",
+    "expected": {
+      "ok": {
+        "name": "SS Node",
+        "type": "ss",
+        "server": "1.2.3.4",
+        "port": 8388,
+        "cipher": "aes-256-gcm",
+        "password": "password"
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwQHNzOncwcmRANS42LjcuODo0NDM=#legacy",
+    "expected": {
+      "ok": {
+        "name": "legacy",
+        "type": "ss",
+        "server": "5.6.7.8",
+        "port": 443,
+        "cipher": "chacha20-ietf-poly1305",
+        "password": "p@ss:w0rd"
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "ss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Dbing.com#obfs",
+    "expected": {
+      "ok": {
+        "name": "obfs",
+        "type": "ss",
+        "server": "example.com",
+        "port": null,
+        "cipher": "aes-128-gcm",
+        "password": "test",
+        "plugin": "obfs",
+        "plugin-opts": {
+          "mode": "http",
+          "host": "bing.com"
+        }
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "ss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Btls%3Bhost%3Dv.example.com%3Bpath%3D%2Fws#v2ray",
+    "expected": {
+      "ok": {
+        "name": "v2ray",
+        "type": "ss",
+        "server": "example.com",
+        "port": null,
+        "cipher": "aes-128-gcm",
+        "password": "test",
+        "plugin": "v2ray-plugin",
+        "plugin-opts": {
+          "mode": "websocket",
+          "host": "v.example.com",
+          "path": "/ws",
+          "tls": true
+        }
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "ss://2022-blake3-aes-128-gcm:YctPZ6U7xPPcU%2Bgp3u%2B0tx%2FtRizJN9K8y%2BuKlW2qjlI%3D@[2001:db8::1]:443#ipv6",
+    "expected": {
+      "ok": {
+        "name": "ipv6",
+        "type": "ss",
+        "server": "2001:db8::1",
+        "port": 443,
+        "cipher": "2022-blake3-aes-128-gcm",
+        "password": "YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI="
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "ssr://c3NyLmV4YW1wbGUuY29tOjQ0MzphdXRoX2FlczEyOF9tZDU6YWVzLTI1Ni1jZmI6dGxzMS4yX3RpY2tldF9hdXRoOmMyVmpjbVYwLz9vYmZzcGFyYW09YjJKbWN5NWxlR0Z0Y0d4bExtTnZiUSZwcm90b3BhcmFtPU16STZZV0pqJnJlbWFya3M9VTFOU0lPaUtndWVDdVEmZ3JvdXA9WjNKdw",
+    "expected": {
+      "ok": {
+        "name": "SSR 节点",
+        "type": "ssr",
+        "server": "ssr.example.com",
+        "port": 443,
+        "cipher": "aes-256-cfb",
+        "password": "secret",
+        "protocol": "auth_aes128_md5",
+        "obfs": "tls1.2_ticket_auth",
+        "protocol-param": "32:abc",
+        "obfs-param": "obfs.example.com"
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "vmess://eyJ2IjogIjIiLCAicHMiOiAiVk0g6IqC54K5IiwgImFkZCI6ICJ2bS5leGFtcGxlLmNvbSIsICJwb3J0IjogIjQ0MyIsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogIndzIiwgInR5cGUiOiAibm9uZSIsICJob3N0IjogImNkbi5leGFtcGxlLmNvbSIsICJwYXRoIjogIi9yYXk/ZWQ9MjA0OCIsICJ0bHMiOiAidGxzIiwgInNuaSI6ICJzbmkuZXhhbXBsZS5jb20iLCAiYWxwbiI6ICJoMixodHRwLzEuMSIsICJmcCI6ICJjaHJvbWUifQ==",
+    "expected": {
+      "ok": {
+        "name": "VM 节点",
+        "type": "vmess",
+        "server": "vm.example.com",
+        "port": 443,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "alterId": 0,
+        "cipher": "auto",
+        "tls": true,
+        "servername": "sni.example.com",
+        "sni": "sni.example.com",
+        "client-fingerprint": "chrome",
+        "alpn": [
+          "h2",
+          "http/1.1"
+        ],
+        "network": "ws",
+        "ws-opts": {
+          "path": "/ray?ed=2048",
+          "headers": {
+            "Host": "cdn.example.com"
+          }
+        }
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "vmess://eyJ2IjogIjIiLCAicHMiOiAiZ3JwYyIsICJhZGQiOiAidm0uZXhhbXBsZS5jb20iLCAicG9ydCI6IDg0NDMsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogImdycGMiLCAidHlwZSI6ICJub25lIiwgImhvc3QiOiAiY2RuLmV4YW1wbGUuY29tIiwgInBhdGgiOiAic3ZjIiwgInRscyI6ICIiLCAic25pIjogInNuaS5leGFtcGxlLmNvbSIsICJhbHBuIjogImgyLGh0dHAvMS4xIiwgImZwIjogImNocm9tZSJ9",
+    "expected": {
+      "ok": {
+        "name": "grpc",
+        "type": "vmess",
+        "server": "vm.example.com",
+        "port": 8443,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "alterId": 0,
+        "cipher": "auto",
+        "servername": "sni.example.com",
+        "sni": "sni.example.com",
+        "client-fingerprint": "chrome",
+        "alpn": [
+          "h2",
+          "http/1.1"
+        ],
+        "network": "grpc",
+        "grpc-opts": {}
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "vmess://eyJ2IjogIjIiLCAicHMiOiAiaDJub2RlIiwgImFkZCI6ICJ2bS5leGFtcGxlLmNvbSIsICJwb3J0IjogIjQ0MyIsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogImgyIiwgInR5cGUiOiAibm9uZSIsICJob3N0IjogImNkbi5leGFtcGxlLmNvbSIsICJwYXRoIjogIi9yYXk/ZWQ9MjA0OCIsICJ0bHMiOiAidGxzIiwgInNuaSI6ICJzbmkuZXhhbXBsZS5jb20iLCAiYWxwbiI6ICJoMixodHRwLzEuMSIsICJmcCI6ICJjaHJvbWUifQ==",
+    "expected": {
+      "ok": {
+        "name": "h2node",
+        "type": "vmess",
+        "server": "vm.example.com",
+        "port": 443,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "alterId": 0,
+        "cipher": "auto",
+        "tls": true,
+        "servername": "sni.example.com",
+        "sni": "sni.example.com",
+        "client-fingerprint": "chrome",
+        "alpn": [
+          "h2",
+          "http/1.1"
+        ],
+        "network": "h2",
+        "h2-opts": {
+          "path": "/ray?ed=2048",
+          "host": [
+            "cdn.example.com"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "vmess://not-base64!!",
+    "expected": {
+      "err": "invalid vmess json: EOF while parsing a value at line 1 column 0"
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "vless://b831381d-6324-4d53-ad4f-8cda48b30811@vl.example.com:443?encryption=none&security=reality&sni=www.microsoft.com&fp=chrome&pbk=SomePublicKey123&sid=abcd&type=tcp&flow=xtls-rprx-vision#Reality",
+    "expected": {
+      "ok": {
+        "name": "Reality",
+        "type": "vless",
+        "server": "vl.example.com",
+        "port": 443,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "udp": true,
+        "flow": "xtls-rprx-vision",
+        "tls": true,
+        "servername": "www.microsoft.com",
+        "sni": "www.microsoft.com",
+        "client-fingerprint": "chrome",
+        "reality-opts": {
+          "public-key": "SomePublicKey123",
+          "short-id": "abcd"
+        }
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "vless://b831381d-6324-4d53-ad4f-8cda48b30811@vl.example.com:443?security=tls&type=ws&host=cdn.example.com&path=%2Fpath&sni=a.com&alpn=h2%2Chttp%2F1.1&allowInsecure=1#ws-tls",
+    "expected": {
+      "ok": {
+        "name": "ws-tls",
+        "type": "vless",
+        "server": "vl.example.com",
+        "port": 443,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "udp": true,
+        "tls": true,
+        "servername": "a.com",
+        "sni": "a.com",
+        "alpn": [
+          "h2",
+          "http/1.1"
+        ],
+        "skip-cert-verify": true,
+        "network": "ws",
+        "ws-opts": {
+          "path": "/path",
+          "headers": {
+            "Host": "cdn.example.com"
+          }
+        }
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "vless://b831381d-6324-4d53-ad4f-8cda48b30811@vl.example.com:443?security=tls&type=grpc&serviceName=gsvc&mode=multi#grpc",
+    "expected": {
+      "ok": {
+        "name": "grpc",
+        "type": "vless",
+        "server": "vl.example.com",
+        "port": 443,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "udp": true,
+        "tls": true,
+        "network": "grpc",
+        "grpc-opts": {
+          "grpc-service-name": "gsvc"
+        }
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "vless://b831381d-6324-4d53-ad4f-8cda48b30811@vl.example.com:80?type=httpupgrade&host=h.example.com&path=%2Fup#hu",
+    "expected": {
+      "ok": {
+        "name": "hu",
+        "type": "vless",
+        "server": "vl.example.com",
+        "port": 80,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "udp": true,
+        "network": "ws",
+        "ws-opts": {
+          "v2ray-http-upgrade": true,
+          "path": "/up",
+          "headers": {
+            "Host": "h.example.com"
+          }
+        }
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "trojan://p%40ssword@tj.example.com:443?sni=tj.example.com&allowInsecure=1&type=ws&path=%2Ftj&host=tj.example.com#Trojan%20WS",
+    "expected": {
+      "ok": {
+        "name": "Trojan WS",
+        "type": "trojan",
+        "server": "tj.example.com",
+        "port": 443,
+        "password": "p@ssword",
+        "udp": true,
+        "tls": true,
+        "servername": "tj.example.com",
+        "sni": "tj.example.com",
+        "skip-cert-verify": true,
+        "network": "ws",
+        "ws-opts": {
+          "path": "/tj",
+          "headers": {
+            "Host": "tj.example.com"
+          }
+        }
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "trojan://password@tj.example.com:443#plain",
+    "expected": {
+      "ok": {
+        "name": "plain",
+        "type": "trojan",
+        "server": "tj.example.com",
+        "port": 443,
+        "password": "password",
+        "udp": true,
+        "tls": true
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "hysteria2://auth-pass@hy2.example.com:443?sni=hy2.example.com&insecure=1&obfs=salamander&obfs-password=obfspw&up=100&down=200#HY2",
+    "expected": {
+      "ok": {
+        "name": "HY2",
+        "type": "hysteria2",
+        "server": "hy2.example.com",
+        "port": 443,
+        "password": "auth-pass",
+        "sni": "hy2.example.com",
+        "obfs": "salamander",
+        "obfs-password": "obfspw",
+        "skip-cert-verify": true
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "hy2://auth@[2001:db8::2]:8443/?sni=x.com#hy2-v6",
+    "expected": {
+      "ok": {
+        "name": "hy2-v6",
+        "type": "hysteria2",
+        "server": "2001:db8::2",
+        "port": 8443,
+        "password": "auth",
+        "sni": "x.com"
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "hysteria2://auth@hy.example.com:20000-30000?mport=20000-30000#ports",
+    "expected": {
+      "ok": {
+        "name": "ports",
+        "type": "hysteria2",
+        "server": "hy.example.com",
+        "port": null,
+        "password": "auth",
+        "ports": "20000-30000"
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "hysteria://hy.example.com:443?protocol=udp&auth=authstr&peer=hy.example.com&insecure=1&upmbps=50&downmbps=100&alpn=hysteria&obfs=xplus&obfsParam=key#HY1",
+    "expected": {
+      "ok": {
+        "name": "HY1",
+        "type": "hysteria",
+        "server": "hy.example.com",
+        "port": 443,
+        "auth-str": "authstr",
+        "protocol": "udp",
+        "sni": "hy.example.com",
+        "obfs": "xplus",
+        "up": "50",
+        "down": "100",
+        "skip-cert-verify": true
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "tuic://b831381d-6324-4d53-ad4f-8cda48b30811:pass@tuic.example.com:443?congestion_control=bbr&udp_relay_mode=native&alpn=h3&sni=tuic.example.com&allow_insecure=1#TUIC",
+    "expected": {
+      "ok": {
+        "name": "TUIC",
+        "type": "tuic",
+        "server": "tuic.example.com",
+        "port": 443,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "password": "pass",
+        "udp": true,
+        "congestion-controller": "bbr",
+        "udp-relay-mode": "native",
+        "sni": "tuic.example.com",
+        "alpn": [
+          "h3"
+        ],
+        "skip-cert-verify": true
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "anytls://pass@any.example.com:443?sni=any.example.com&insecure=1#AnyTLS",
+    "expected": {
+      "ok": {
+        "name": "AnyTLS",
+        "type": "anytls",
+        "server": "any.example.com",
+        "port": 443,
+        "password": "pass",
+        "tls": true,
+        "servername": "any.example.com",
+        "sni": "any.example.com",
+        "skip-cert-verify": true
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "socks5://user:pass@socks.example.com:1080#SOCKS",
+    "expected": {
+      "ok": {
+        "name": "SOCKS",
+        "type": "socks5",
+        "server": "socks.example.com",
+        "port": 1080,
+        "username": "user",
+        "password": "pass"
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "socks://dXNlcjpwYXNz@socks.example.com:1080#socks-b64",
+    "expected": {
+      "ok": {
+        "name": "socks-b64",
+        "type": "socks5",
+        "server": "socks.example.com",
+        "port": 1080,
+        "username": "dXNlcjpwYXNz"
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "http://user:pass@http.example.com:8080#HTTP",
+    "expected": {
+      "ok": {
+        "name": "HTTP",
+        "type": "http",
+        "server": "http.example.com",
+        "port": 8080,
+        "tls": false,
+        "username": "user",
+        "password": "pass"
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "https://http.example.com:443#HTTPS",
+    "expected": {
+      "ok": {
+        "name": "HTTPS",
+        "type": "http",
+        "server": "http.example.com",
+        "port": 443,
+        "tls": true
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "wireguard://privkey%3D@wg.example.com:51820?publickey=pubkey%3D&address=10.0.0.2%2F32&mtu=1420&reserved=1,2,3#WG",
+    "expected": {
+      "ok": {
+        "name": "WG",
+        "type": "wireguard",
+        "server": "wg.example.com",
+        "port": 51820,
+        "private-key": null,
+        "public-key": null,
+        "ip": "10.0.0.2/32",
+        "udp": true,
+        "reserved": [
+          1,
+          2,
+          3
+        ]
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "wg://privkey@wg.example.com:51820?publicKey=pk&ip=10.0.0.3&ipv6=fd00::3#wg2",
+    "expected": {
+      "err": "not a supported platform line"
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "unknown://foo",
+    "expected": {
+      "err": "unsupported line: unknown://foo"
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "ss://broken",
+    "expected": {
+      "err": "invalid ss userinfo"
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "trojan://@host:443",
+    "expected": {
+      "ok": {
+        "name": "trojan host:443",
+        "type": "trojan",
+        "server": "host",
+        "port": 443,
+        "password": "",
+        "udp": true,
+        "tls": true
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "  ",
+    "expected": {
+      "err": "empty line"
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "vless://uuid@host:notaport#bad-port",
+    "expected": {
+      "ok": {
+        "name": "bad-port",
+        "type": "vless",
+        "server": "host",
+        "port": null,
+        "uuid": "uuid",
+        "udp": true
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "vmess://dm1lc3MtdGV4dC13aXRob3V0LWpzb24=",
+    "expected": {
+      "err": "invalid vmess json: expected value at line 1 column 1"
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "SS 节点 = ss, 1.2.3.4, 8388, encrypt-method=aes-256-gcm, password=pass, obfs=http, obfs-host=bing.com, udp-relay=true",
+    "expected": {
+      "ok": {
+        "name": "SS 节点",
+        "type": "ss",
+        "server": "1.2.3.4",
+        "port": 8388,
+        "cipher": "aes-256-gcm",
+        "password": "pass"
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "VM = vmess, vm.example.com, 443, username=b831381d-6324-4d53-ad4f-8cda48b30811, ws=true, ws-path=/p, ws-headers=Host:cdn.example.com, tls=true, sni=a.com, skip-cert-verify=true",
+    "expected": {
+      "ok": {
+        "name": "VM",
+        "type": "vmess",
+        "server": "vm.example.com",
+        "port": 443,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "alterId": 0,
+        "cipher": "auto",
+        "tls": true,
+        "sni": "a.com",
+        "skip-cert-verify": true,
+        "network": "ws",
+        "ws-opts": {
+          "path": "/p"
+        }
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "TJ = trojan, tj.example.com, 443, password=pw, sni=tj.example.com, skip-cert-verify=true",
+    "expected": {
+      "ok": {
+        "name": "TJ",
+        "type": "trojan",
+        "server": "tj.example.com",
+        "port": 443,
+        "password": "pw",
+        "udp": true,
+        "sni": "tj.example.com",
+        "skip-cert-verify": true
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "H = http, h.example.com, 8080, user, pass",
+    "expected": {
+      "ok": {
+        "name": "H",
+        "type": "http",
+        "server": "h.example.com",
+        "port": 8080
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "S5 = socks5, s.example.com, 1080, user, pass, tls=true",
+    "expected": {
+      "ok": {
+        "name": "S5",
+        "type": "socks5",
+        "server": "s.example.com",
+        "port": 1080,
+        "tls": true
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "HY2 = hysteria2, hy.example.com, 443, password=pw, sni=hy.example.com",
+    "expected": {
+      "err": "not a supported platform line"
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "TUIC = tuic, t.example.com, 443, token=tok, alpn=h3",
+    "expected": {
+      "err": "not a supported platform line"
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "shadowsocks=1.2.3.4:443, method=chacha20-ietf-poly1305, password=pwd, obfs=wss, obfs-host=cdn.com, obfs-uri=/ws, fast-open=false, udp-relay=true, tag=QX-SS",
+    "expected": {
+      "ok": {
+        "name": "QX-SS",
+        "type": "ss",
+        "server": "1.2.3.4",
+        "port": 443,
+        "cipher": "chacha20-ietf-poly1305",
+        "password": "pwd"
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "vmess=vm.example.com:443, method=aes-128-gcm, password=b831381d-6324-4d53-ad4f-8cda48b30811, obfs=over-tls, obfs-host=vm.example.com, tag=QX-VM",
+    "expected": {
+      "ok": {
+        "name": "QX-VM",
+        "type": "vmess",
+        "server": "vm.example.com",
+        "port": 443,
+        "uuid": null,
+        "alterId": 0,
+        "cipher": "auto"
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "trojan=tj.example.com:443, password=pw, over-tls=true, tls-host=tj.example.com, tls-verification=false, tag=QX-TJ",
+    "expected": {
+      "ok": {
+        "name": "QX-TJ",
+        "type": "trojan",
+        "server": "tj.example.com",
+        "port": 443,
+        "password": "pw",
+        "udp": true
+      }
+    }
+  },
+  {
+    "op": "parse_line",
+    "input": "http=h.example.com:443, username=u, password=p, over-tls=true, tag=QX-H",
+    "expected": {
+      "ok": {
+        "name": "QX-H",
+        "type": "http",
+        "server": "h.example.com",
+        "port": 443,
+        "username": "u",
+        "password": "p"
+      }
+    }
+  }
+]
