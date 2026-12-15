@@ -64,6 +64,15 @@ std::string ryu_format(double value) {
     return out;
 }
 
+std::string zmij_format(double value) {
+    std::string out = ryu_format(value);
+    // zmij uses the same digits and fixed-notation range as ryu (first-digit
+    // exponent -5..=15); it only writes the exponent sign explicitly.
+    const auto e = out.find('e');
+    if (e != std::string::npos && out[e + 1] != '-') out.insert(e + 1, "+");
+    return out;
+}
+
 std::string rust_display_float(double value) {
     if (std::isnan(value)) return "NaN";
     if (std::isinf(value)) return value < 0 ? "-inf" : "inf";
@@ -144,7 +153,7 @@ void write(const Value& value, bool pretty, int depth, std::string& out) {
             return;
         case Value::value_t::number_float: {
             double f = value.get<double>();
-            out += std::isfinite(f) ? ryu_format(f) : "null";
+            out += std::isfinite(f) ? zmij_format(f) : "null";
             return;
         }
         case Value::value_t::string:

@@ -19,6 +19,10 @@ FloatDigits float_digits(double value);
 // Formats a finite float like the Rust `ryu` crate (serde_json / serde_yaml output).
 std::string ryu_format(double value);
 
+// Formats a finite float like the Rust `zmij` crate, which serde_json uses
+// since 1.0.146: ryu's digits, but exponents carry a sign ("1e+21").
+std::string zmij_format(double value);
+
 // Formats a finite float like Rust's `{}` Display (never scientific).
 std::string rust_display_float(double value);
 
