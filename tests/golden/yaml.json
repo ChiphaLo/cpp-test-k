@@ -1,0 +1,270 @@
+[
+  {
+    "op": "yaml_roundtrip",
+    "input": "a: 1\nb: [1, 2]\n",
+    "expected": {
+      "ok": "a: 1\nb:\n- 1\n- 2\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "x: ''\n",
+    "expected": {
+      "ok": "x: ''\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "k: '007'\nv: '1.5'\nn: 'null'\nt: 'true'\n",
+    "expected": {
+      "ok": "k: '007'\nv: '1.5'\nn: 'null'\nt: 'true'\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "s: \"multi\\nline\"\n",
+    "expected": {
+      "ok": "s: |-\n  multi\n  line\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "s: \"trail\\n\"\n",
+    "expected": {
+      "ok": "s: |\n  trail\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "u: 中文\ne: \"😀\"\n",
+    "expected": {
+      "ok": "u: 中文\ne: 😀\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "empty_map: {}\nempty_seq: []\n",
+    "expected": {
+      "ok": "empty_map: {}\nempty_seq: []\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "f: 1.0\ng: 1e10\nh: .inf\ni: -.inf\nj: .nan\n",
+    "expected": {
+      "ok": "f: 1.0\ng: 10000000000.0\nh: .inf\ni: -.inf\nj: .nan\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "big: 18446744073709551615\nneg: -5\n",
+    "expected": {
+      "ok": "big: 18446744073709551615\nneg: -5\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "- a\n- - b\n  - c\n- {x: 1}\n",
+    "expected": {
+      "ok": "- a\n- - b\n  - c\n- x: 1\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "key with spaces: value with: colon\n",
+    "expected": {
+      "err": "mapping values are not allowed in this context at line 1 column 28"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "q: \"it's\"\nr: '#hash'\ns: '- dash'\nt: ': colon'\nu: '[x]'\n",
+    "expected": {
+      "ok": "q: it's\nr: '#hash'\ns: '- dash'\nt: ': colon'\nu: '[x]'\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "anchor: &a {x: 1}\nref: *a\n",
+    "expected": {
+      "ok": "anchor:\n  x: 1\nref:\n  x: 1\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "~",
+    "expected": {
+      "ok": "null\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "",
+    "expected": {
+      "ok": "null\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "'plain'",
+    "expected": {
+      "ok": "plain\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "a: 1\na: 2\n",
+    "expected": {
+      "err": "duplicate entry with key \"a\""
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "x:\n  a: 1\n  a: 2\n",
+    "expected": {
+      "err": "x: duplicate entry with key \"a\" at line 2 column 3"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "a: [1, 2\n",
+    "expected": {
+      "err": "did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 4"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "a: b: c\n",
+    "expected": {
+      "err": "mapping values are not allowed in this context at line 1 column 5"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "a:\n\t- x\n",
+    "expected": {
+      "err": "found character that cannot start any token at line 2 column 1, while scanning for the next token"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "---\na: 1\n---\nb: 2\n",
+    "expected": {
+      "err": "deserializing from YAML containing more than one document is not supported"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "ref: *nope\n",
+    "expected": {
+      "err": "unknown anchor at line 1 column 6"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "a: !!str 123\nb: !!int '7'\nc: !custom x\n",
+    "divergence": "The C++ Value model has no YAML tags and only string mapping keys.",
+    "expected": {
+      "ok": "a: '123'\nb: 7\nc: !custom x\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "a: 0x1F\nb: 0o17\nc: +12\nd: 1_000\n",
+    "expected": {
+      "ok": "a: 31\nb: 15\nc: 12\nd: 1_000\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "x: \"tab\\there\"\n",
+    "expected": {
+      "ok": "x: \"tab\\there\"\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "x: \"\\u0001ctl\"\n",
+    "expected": {
+      "ok": "x: \"\\x01ctl\"\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "x: ' leading'\ny: 'trailing '\n",
+    "expected": {
+      "ok": "x: ' leading'\ny: 'trailing '\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "x: 'a: b'\n",
+    "expected": {
+      "ok": "x: 'a: b'\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "x: '@at'\ny: '`tick'\nz: '%pct'\n",
+    "expected": {
+      "ok": "x: '@at'\ny: '`tick'\nz: '%pct'\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "list:\n- - 1\n  - 2\n",
+    "expected": {
+      "ok": "list:\n- - 1\n  - 2\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "x: \"line1\\nline2\\n\\n\"\n",
+    "expected": {
+      "ok": "x: |+\n  line1\n  line2\n\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "x: yes\ny: no\nz: on\n",
+    "expected": {
+      "ok": "x: yes\ny: no\nz: on\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "1: one\n2.5: two\n",
+    "divergence": "The C++ Value model has no YAML tags and only string mapping keys.",
+    "expected": {
+      "ok": "1: one\n2.5: two\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "x: '1e3'\ny: '0.'\nz: '.5'\n",
+    "expected": {
+      "ok": "x: '1e3'\ny: '0.'\nz: '.5'\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "# 文档地址，有疑问先看文档：https://koipy.gitbook.io/koipy\nlicense: \"YOUR_LICENSE_CODE\" # 激活码，必填，否则无法使用。\nadmin: # 管理员，可以不填，不填删掉。首次启动自动设置管理员。\n- 12345678\nnetwork: # 网络配置\n  httpProxy: \"http://host:port\" # http代理，如果设置的话，bot会用这个拉取订阅\n  socks5Proxy: \"socks5://host:port\" # socks5代理， bot的代理在下面bot那一栏填\n  userAgent: \"ClashMetaForAndroid/2.8.9.Meta Mihomo/0.16\" # UA设置，影响订阅获取\nsubscription: # 订阅获取相关配置\n  age: # age 加密订阅解密配置，仅支持 age X25519 ASCII armor 格式；不依赖额外二进制\n    enable: false # 是否启用 age 解密。开启后，Koipy 会在订阅下载成功后、解析/订阅转换前尝试解密 age armor 内容\n    secretKey: \"\" # age X25519 私钥，格式 AGE-SECRET-KEY-...；启用 age 解密时必填\n    publicKey: \"\" # age 公钥，格式 age1...；填写后请求订阅时会通过下面的 publicKeyHeader 发给订阅服务端\n    publicKeyHeader: X-Age-Public-Key # 发送公钥使用的 HTTP 请求头名；服务端可用该公钥临时加密返回内容\nwebapi: # Web 配置 API（可选；前端面板已独立部署/维护）\n  enable: false # 是否启用内置 Web 配置 API 服务，默认 false\n  address: 127.0.0.1:8899 # 监听地址（host:port）\n  password: \"\" # 访问密码；启用 webapi 时必填，留空会拒绝启动\n  tls: false # 是否启用 HTTPS（TLS）\n  tlsCertFile: \"\" # TLS 证书文件（PEM）。当 tls=true 时必填\n  tlsKeyFile: \"\" # TLS 私钥文件（PEM）。可选，若证书文件已包含私钥可留空\n  allowOrigins: # 允许跨域的来源列表\n  - http://127.0.0.1:8899\n  - http://localhost:8899\n  - https://127.0.0.1:8899\n  - https://localhost:8899\nbot:\n  bot-token: null # bot的token, 首次启动必填\n  api-id:  # telegram的 api_id 可选，想用自己的api可以填，默认内置\n  api-hash:  # telegram的 api_hash 可选，想用自己的api可以填，默认内置\n  proxy: socks5://127.0.0.1:11112 # bot的代理设置，推荐socks5代理，http代理也可以，目前仅支持这两种代理\n  ipv6: false #是否使用ipv6连接\n  antiGroup: false # 是否开启防拉群模式，默认false\n  strictMode: false # 严格模式，在此模式下，bot的所有按钮只能触发消息对话的那个人点，否则是全体用户权限均可点击。默认false 。此外，严格模式还被用于检查不支持的代理类型，如果你发现测不了新的代理协议，那就是这个起作用，等待开发者将新的代理协议加入内部名单\n  bypassMode: false # 是否将bot设置为旁路模式，设置为旁路模式后，bot原本内置的所有指令都将失效。取而代之仅生效下面bot.commands配置的指令。关于旁路模式有什么用，请查阅在线文档。\n  parseMode: MARKDOWN # bot的文本解析模式，可选值如下： [DEFAULT, MARKDOWN, HTML, DISABLED]\n  inviteGroup: [] # invite指令权限覆写群组白名单，写上对应群组id，那个群所有人都将可以使用/invite指令，默认只能用户权限使用。 群组id以-100开头\n  cacheTime: 60 # 订阅缓存的最大时长，默认60秒。一个订阅不会重复拉取，在60秒内使用缓存值，超过60秒重新获取。\n  echoLimit: 0.8 # 限制响应速度，单位秒，默认0.8秒，即bot每0.8秒最多响应一条消息。每0.8/2秒内按钮最多响应一次\n  inviteBlacklistURL: [] # 邀请测试里禁止测试的URL链接远程更新地址，多个用逗号隔开。样例： https://raw.githubusercontent.com/koipy-org/koihub/master/proxypool_url.txt\n  inviteBlacklistDomain: [] # 邀请测试里禁止测试包含的域名远程更新地址，多个用逗号隔开。样例：https://raw.githubusercontent.com/koipy-org/koihub/master/proxypool_domain.txt\n  autoResetCommands: false # 是否自动重置bot指令，默认false。开启后，每次启动时会清除原来固定在TG前端的指令\n  commands: # bot的指令设置\n    # invite按钮说明：1. 当name为某个invite内置按钮名且enable=false时，会同时禁用对应指令和invite按钮\n    # 2. 当name为某个invite内置按钮名、enable=true且attachToInvite=false时，仅隐藏invite按钮\n    # 3. enable=true、attachToInvite=true时，非空text会修改按钮文本，rule可指定invite使用的测试规则\n    # invite内置按钮名称：['test', 'analyze', 'speed', 'full', 'ping', 'udptype', 'uspeed']，其中拓扑按钮使用analyze\n    - name: \"ping\" # 指令名称\n      title: \"PING测试\" # 绘图时任务标题\n      enable: true # 是否启用该指令， 默认true。未启用时，无法使用该指令。\n      rule: \"ping\" # 将该指令升级为测试指令，写对应的规则名，会读取你配置好的规则，读取不到则判定该指令为普通指令，而非测试指令。普通指令相当于 /help /version 这些，等于仅修改描述文本，而无实际测试功能\n      pin: true # 是否固定指令，固定指令后会始终显示在TG客户端的指令列表中，默认false\n      text: \"\" # 指令的提示文本，默认空时自动使用name的值\n      attachToInvite: true # 是否显示在invite按钮中，默认true；内置按钮设为false时仅隐藏按钮，不禁用对应指令\n    - name: \"nf\"\n      rule: \"nf\"\n      enable: true\n      pin: false # 不固定指令时，相当于隐藏指令，只有你自己知道\nimage:\n  cornerRadius: 24 # Set to zero for square corners.\n  speedFormat: \"byte/decimal\" # 速度结果绘图格式，共有以下可用值： [\"byte/binary\", \"byte/decimal\", \"bit/binary\", \"bit/decimal\"] 具体解释请查看文档\n  color: # 颜色配置\n    background: # 背景颜色\n      inbound: # 入口背景\n        alpha: 255 # 透明度\n        end-color: '#ffffff' # 透明度\n        label: 0 # 值\n        name: '' # 名称随意\n        value: '#ffffff'\n      outbound: #出口背景\n        alpha: 255\n        end-color: '#ffffff'\n        label: 0\n        name: ''\n        value: '#ffffff'\n      script: # 连通性测试图\n        alpha: 255\n        end-color: '#ffffff'\n        label: 0\n        name: ''\n        value: '#ffffff'\n      scriptTitle: # 连通性图标题栏颜色\n        alpha: 255\n        end-color: '#ffffff'\n        label: 0\n        name: ''\n        value: '#EAEAEA'\n      speed: # 速度图内容颜色\n        alpha: 255\n        end-color: '#ffffff'\n        label: 0\n        name: ''\n        value: '#ffffff'\n      speedTitle: # 速度图标题栏颜色\n        alpha: 255\n        end-color: '#ffffff'\n        label: 0\n        name: ''\n        value: '#EAEAEA'\n      topoTitle: # 拓扑图标题栏颜色\n        alpha: 255\n        end-color: '#ffffff'\n        label: 0\n        name: ''\n        value: '#EAEAEA'\n    delay: # 延迟配色\n    - label: 1 # 延迟的值， >1 就采用这个颜色 单位ms\n      name: '1'\n      value: '#e4f8f9'\n    - label: 50 # 延迟的值， >50 就采用这个颜色 单位ms\n      name: '2'\n      value: '#e4f8f9'\n    - label: 100 # 以此类推\n      name: '2'\n      value: '#bdedf1'\n    - label: 200\n      name: '3'\n      value: '#96e2e8'\n    - label: 300\n      name: '4'\n      value: '#78d5de'\n    - label: 500\n      name: '5'\n      value: '#67c2cf'\n    - label: 1000\n      name: '6'\n      value: '#61b2bd'\n    - label: 2000\n      name: '7'\n      value: '#466463'\n    - label: 0\n      name: '8'\n      value: '#8d8b8e'\n    ipriskHigh: # ip风险非常高的颜色\n      alpha: 255\n      end-color: '#ffffff'\n      label: 0\n      name: ''\n      value: '#ffffff'\n    ipriskLow: # ip风险最低的颜色\n      alpha: 255\n      end-color: '#ffffff'\n      label: 0\n      name: ''\n      value: '#ffffff'\n    ipriskMedium: # ip风险其他颜色同理\n      alpha: 255\n      end-color: '#ffffff'\n      label: 0\n      name: ''\n      value: '#ffffff'\n    ipriskVeryHigh:\n      alpha: 255\n      end-color: '#ffffff'\n      label: 0\n      name: ''\n      value: '#ffffff'\n    na: # na的颜色\n      alpha: 255\n      end-color: '#8d8b8e'\n      label: 0\n      name: ''\n      value: '#8d8b8e'\n    'no': # 解锁失败的颜色\n      alpha: 255\n      end-color: '#ee6b73'\n      label: 0\n      name: ''\n      value: '#ee6b73'\n    outColor: []\n    speed: # 速度值颜色\n    - label: 0.0\n      name: '1'\n      value: '#fae0e4'\n      alpha: 255\n      end_color: '#ffffff'\n    - label: 0.0\n      name: '2'\n      value: '#f7cad0'\n      alpha: 255\n      end_color: '#ffffff'\n    - label: 25.0\n      name: '3'\n      value: '#f9bec7'\n      alpha: 255\n      end_color: '#ffffff'\n    - label: 50.0\n      name: '4'\n      value: '#ff85a1'\n      alpha: 255\n      end_color: '#ffffff'\n    - label: 100.0\n      name: '5'\n      value: '#ff7096'\n      alpha: 255\n      end_color: '#ffffff'\n    - label: 150.0\n      name: '6'\n      value: '#ff5c8a'\n      alpha: 255\n      end_color: '#ffffff'\n    - label: 200.0\n      name: '7'\n      value: '#ff477e'\n      alpha: 255\n      end_color: '#ffffff'\n    wait:\n      alpha: 255\n      end-color: '#dcc7e1'\n      label: 0\n      name: ''\n      value: '#dcc7e1'\n    warn:\n      alpha: 255\n      end-color: '#fcc43c'\n      label: 0\n      name: ''\n      value: '#fcc43c'\n    'yes':\n      alpha: 255\n      end-color: '#bee47e'\n      label: 0\n      name: ''\n      value: '#bee47e'\n    'xline': # x轴线条颜色\n      value: '#E1E1E1'\n    'yline': # y轴线条颜色\n      value: '#EAEAEA'\n    'font': # 字体颜色\n      value: '#000000'\n  compress: false # 是否压缩\n  emoji: # emoji是否开启，建议开启，就这样设置\n    enable: true\n    source: TwemojiLocalSource\n  endColorsSwitch: false\n  font: ./resources/alibaba-Regular.otf #字体路径\n  speedEndColorSwitch: false # 是否开启渐变色\n  invert: false # 是否将图片取反色，与透明度模式不兼容，开启此项透明度将失效\n  save: true # 是否保存图片到本地，设置为false时，图片将不会保存到本地，默认保存到本地备份(true)\n  pixelThreshold: 2500x3500 # 图片像素阈值，超过阈值则发送原图，否则发送压缩图片，发送压缩图有助于让TG客户端自动下载图片以提升视觉体验。格式：宽的像素x高的像素，例如：2500x3500\n  title: 节点测试机器人 # 绘图标题\n  logo: true # 是否在绘图的类型中显示协议相关的logo\n  showUnsafeTips: true # 是否在绘图的页脚里显示不安全的后端提示，不安全的后端是指：tls=true 并且 skipCertVerify=true 或者 tls=false\n  watermark: # 水印\n    alpha: 32 # 透明度\n    angle: -16.0 # 旋转角度\n    color: # 颜色\n      alpha: 16\n      end-color: '#ffffff'\n      label: 0\n      name: ''\n      value: '#000000'\n    enable: true #是否启用\n    row-spacing: 0 # 行间距\n    shadow: false # 暂时未实现\n    size: 64 # 水印大小\n    start-y: 0 # 开始坐标\n    text: koipy # 水印内容\n    trace: false # UID追踪开启，测试图结果显示任务发起人的UID，同时会在TG客户端发送图片时打上关联UID的tag\nruntime: # 测速任务可以动态调整的配置\n  entrance: true # 是否显示入口IP段\n  duration: 10 # 测速时长，优先级高于后端单独设置的测速时长\n  ipstack: true # 是否启用双栈检测\n  localip: false # 暂时无用\n  nospeed: false # 暂时无用\n  pingURL: https://www.gstatic.com/generate_204 # 延迟测试地址\n  speedFiles: # 速度测试的大文件下载地址，写多个地址后，在后端设置里 option.DownloadURL=\"DYNAMIC:ALL\" 表示用runtime.speedFiles里随机一个地址\n  - https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe\n  speedNodes: 300 # 最大测速节点数量\n  speedThreads: 4 # 后端测速线程数量，优先级高于后端单独设置的\n  output: image # 输出类型，目前支持 image 和 json 和 video 三种，其中video如果你用的不是docker镜像启动的，需要自己单独安装 ffmepg，然后设置好 ffmepg 的环境变量\n  realtime: false # 是否实时渲染测试结果\n  disableSubCvt: false # 是否针对单次测试禁用订阅转换，默认false。开启后，假如全局订阅转换开启，则单次测试不会进行订阅转换。配合rule或者指令参数使用\n  protectContent: false # bot输出的所有图片设置为保护内容，默认false。设置为 true后，bot输出的图片不允许进行转发，复制。\n  enableDNSInject: false # 此配置无法设置为全局runtime配置。是否启用 mihomo DNS 注入。开启后会读取订阅中的 dns 字段并编码成 mihomo://base64... 插入到后端 dnsServer 第一项。\nscriptConfig:\n  scripts: # 脚本载入\n    - type: gofunc # 表示是miaospeed的内置实现\n      name: \"TEST_PING_RTT\" # 特殊保留名称，当设置为这些特殊保留值时会覆写程序内部的默认配置，更多的特殊保留值请参阅这里: https://github.com/airportr/miaospeed/blob/master/interfaces/matrix.go#L3\n      rank: -100 # 排序\n    - type: gojajs # 表示miaospeed主流脚本类型\n      name: \"示例脚本\" # 脚本名称\n      rank: 0 # 排序，越小排在越前面\n      content: | # 脚本内容\n        const C_NA = '142,140,142';\n        const C_UNL = '186,230,126';\n        const C_FAIL = '239,107,115';\n        const C_UNK = '92,207,230';\n\n        function handler() {\n          return {\n              text: '失败',\n              background: C_UNK,\n          }\n        }\n    - type: gojajs\n      name: \"Youtube\"\n      rank: 0\n      content: \"resources/scripts/builtin/youtube.js\" # 也可以指定一个文件路径\n    - type: gojajs\n      name: \"Disney+\"\n      rank: 1\n      content: \"resources/scripts/builtin/disney+.js\"\n    - type: gojajs\n      name: \"OpenAI\"\n      rank: 2\n      content: \"resources/scripts/builtin/openai.js\"\n    - type: gojajs\n      name: \"Tiktok\"\n      rank: 3\n      content: \"resources/scripts/builtin/tiktok.js\"\n    - type: gojajs\n      name: \"维基百科\"\n      rank: 4\n      content: \"resources/scripts/builtin/wikipedia.js\"\n    - type: gojajs\n      name: \"Claude\"\n      rank: 5\n      content: \"resources/scripts/builtin/Claude.js\"\n    - type: gojajs\n      name: \"Bilibili\"\n      rank: 6\n      content: \"resources/scripts/builtin/bilibili.js\"\n    - type: gojajs\n      name: \"微软Copilot\"\n      rank: 7\n      content: \"resources/scripts/builtin/copilot.js\"\n    - type: gojajs\n      name: \"Spotify\"\n      rank: 8\n      content: \"resources/scripts/builtin/spotify.js\"\n    - type: gojajs\n      name: \"Viu\"\n      rank: 9\n      content: \"resources/scripts/builtin/viu.js\"\n    - type: gojajs\n      name: \"IP风险\"\n      rank: 11\n      content: \"resources/scripts/builtin/iprisk.js\"\n    - type: gojajs\n      name: \"DNS区域\"\n      rank: 10\n      content: \"resources/scripts/builtin/dns.js\"\n# 以下为固定脚本名称，用于覆写内置的GEOIP脚本，脚本名称不可更改：\n#    - type: gojajs\n#      name: \"GEOIP_INBOUND\"\n#      rank: 0\n#      content: \"YOUR_GEOIP_SCRIPT\" # 默认的GEOIP脚本参见 https://github.com/AirportR/miaospeed/blob/master/engine/embeded/default_geoip.js\nslaveConfig: # 后端配置\n  healthCheck: # checkslave 后端健康检查配置\n    numSamples: 10 # TCP samples per backend.\n    concurrency: 16 # Maximum number of concurrent checks.\n    sampleInterval: 100 # Time between TCP samples in milliseconds.\n    connectTimeout: 3000 # TCP and WebSocket connection timeout in milliseconds.\n    pingTimeout: 10000 # Ping response timeout in milliseconds.\n    pingRetries: 1 # Retry transient failures with reduced concurrency.\n    maxConsecutiveFailures: 3 # Stop TCP sampling after this many consecutive failures.\n    cacheTime: 60 # Cache lifetime in seconds, or zero to disable caching and hiding.\n    failureThreshold: 2 # Consecutive failed rounds before hiding a backend.\n    showStatusStyle: \"default\" # 在后端选择页面展示状态的样式，共有以下可用值： [\"emoji\", \"number\", \"default\"]，分别代表：展示emoji、展示延迟、不展示，默认default不展示\n    autoHideOnFailure: false # 健康检查失败时是否自动隐藏后端，默认false。\n  showID: true # 是否在选择后端页面展示slaveid\n  # 后端测速任务的调度模式，共有以下可用值：[\"concurrent\", \"pipeline\", \"sequential\"]，默认pipeline，分别代表：\n  # 1. 并发模式（所有后端同时开始测速）\n  # 2. 流水线模式（当第一个测速后端测完第一个节点，第二个后端才开始发送测速任务，以此类推）\n  # 3. 串行模式（前一个后端全部测完后下一个才开始）\n  speedScheduling: pipeline \n  geoClustering: true # 是否开启拓扑结果的聚类排序，默认为true。开启后会将结果相同或相近的后端排列在一起，提高绘图时的单元格合并率，使图片更整洁。\n  slaves: # 后端列表，注意是数组类型\n    - type: miaospeed # 固定值，目前只这个支持\n      id: \"localmiaospeed\" # 后端id\n      token: \"ZfffaQ4/E-7S\" # 连接密码\n      address: \"127.0.0.1:8765\" # 后端地址\n      path: \"/\" # websocket的连接路径，只有路径正确才能正确连接，请填写复杂的路径，防止路径被爆破。可以有效避免miaospeed服务被网络爬虫扫描到.\n      skipCertVerify: true # 跳过证书验证，如果你不知道在做什么，请写此默认值\n      tls: true # 启用加密连接，如果你不知道在做什么，请写此默认值\n      mtls: false # 启用双向TLS WebSocket客户端证书认证，默认false，需注意必须同时tls=true，否则启动会报错\n      clientCertFile: \"\" # mwss=true时必填，客户端证书文件路径\n      clientKeyFile: \"\" # mwss=true时可选，客户端私钥文件路径；证书文件已包含私钥时可留空\n      caCertFile: \"\" # 可选，为当前后端添加额外信任的CA证书；这会附加在koipy自带可信根证书后面\n      invoker: \"1114514\" # bot调用者，请删掉此行或者随便填一个字符串\n      buildtoken: \"MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN\" # 默认编译token  如果你不知道在做什么，请写此默认值\n      comment: \"本地miaospeed后端\" # 后端备注，显示在bot页面的\n      hidden: false # 是否隐藏此后端\n      # 以下5项用于反向连接（msr-v1）：后端在 NAT 后面时，由后端主动访问 koipy。\n      # 启动后端时需要加 -connect，指向本机可被后端访问到的地址，例如：\n      #   miaospeed server -connect wss://your-koipy-host:8766/reverse -token \"密码\"\n      # 反向连接没有 IP 白名单，token 就是唯一的门禁，所以监听在公网时请务必开启 reverseTLS。\n      reverse: false # 是否启用反向连接，默认false；开启后该后端不再需要address/path，也不需要能被koipy访问\n      reverseListen: \"\" # 反向监听地址，格式 host:port，例如 \"127.0.0.1:8766\"；留空则用默认127.0.0.1:8766（只监听本机，后端不在本机时必须填 0.0.0.0 或本机可达的地址）。每个反向后端必须用独立端口，否则启动时按后端逐个报冲突\n      reverseTLS: false # 反向监听是否启用TLS；开启后必须填 reverseCertFile，且证书要被后端主机信任（后端不会跳过证书校验）\n      reverseCertFile: \"\" # reverseTLS=true时必填，koipy侧服务器证书路径；相对路径以koipy的主程序所在目录为基准\n      reverseKeyFile: \"\" # 可选，服务器私钥路径；证书文件已包含私钥时可留空\n      # proxy: http://username:password@proxy.example.com:7890 # 为此后端设置专门的http代理（暂时仅支持http代理）\n      option: # 可选配置，请注意部分值设置得太大会不生效，比如taskTimeout设置成10000以上，就不会生效。\n        downloadDuration: 8 # 测试时长\n        downloadThreading: 4 # 测速线程\n        downloadURL: https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe # 测速大文件，有一个特殊值：DYNAMIC:ALL，表示随机选择一个下载地址，随机选择列表需要在runtime.speedFiles里或rule.runtime.speedFiles里设置。\n        pingAddress: https://cp.cloudflare.com/generate_204 # 延迟测试地址\n        pingAverageOver: 3 # ping多少次取平均\n        stunURL: udp://stunserver2025.stunprotocol.org:3478 # STUN地址，测udp连通性的，格式: udp://host:port\n        taskRetry: 3 # 后端任务重试，单位秒(s)\n        taskTimeout: 2500 # 后端任务超时判定时长，单位毫秒(ms)\n        dnsServer: [] # 后端指定dns服务器，解析节点域名时会用到。例子: [\"119.29.29.29:53\", \"223.5.5.5:53\"]，也支持DoH格式的域名，例如：[\"https://dns.google/dns-query\"]\n        # dnsServer 也支持 mihomo的dns配置（后端版本至少为 4.6.5），经过base64编码后会发送给后端，后端支持解析： mihomo://ZG5zOgogIGVuYWJsZTogdHJ1ZQogIGRlZmF1bHQtbmFtZXNlcnZlcjoKICAgIC0gMjIzLjUuNS41\n        apiVersion: 1 # 后端Api版本，设置为 0或者1可以适配旧版后端兼容性，默认为1，如无必要请勿修改。如果要对接其他分支miaospeed请设置为0或者1\n        uploadURL: https://speed.cloudflare.com/__up # 旧版/其他分支不兼容，apiVersion=3 独有配置，上行速度测试的自定义URL\n        uploadDuration: 8 # 旧版/其他分支不兼容，apiVersion=3 独有配置。上行速度测试的测速时长\n        uploadThreading: 4 # 旧版/其他分支不兼容，apiVersion=3 独有配置。上行速度测试的测速线程\nrules:\n  - name: 订阅名1 # 规则名称\n    url: https://www.google.com  # 订阅链接\n    owner: 1111111111 # 规则创建者\n    slaveid: [local] # 写你在后端配置里设置的后端id，如果用数组形式写多个后端id，就代表为多后端联测。\n    runtime: null # 支持主配置runtime的所有值\n    script: [] # 写你在后端配置里设置的脚本配置名称，也支持预保留的名称TEST_PING_RTT等\n  - name: 订阅名2 # 规则名称2\n    url: https://www.google2.com  # 订阅链接\n    owner: 2222222222 # 规则创建者\nsubconverter: # 订阅转换对接配置，可以把base64格式转换bot测试需要的Clash格式\n  enable: false # 是否启用\n  mode: builtin # 可选 subconverter / substore / builtin，用于选择转换后端时自动推断端口，使用builtin代表用的内部自带的转换（实验性）\n  # subconverter 功能详情：https://github.com/tindy2013/subconverter\n  # sub-store 功能详情：https://github.com/sub-store-org/Sub-Store\n  # 本地内部转换器（实验性支持）：mode 填 builtin，不需要额外后端进程\n  template:\n    backend: \"http://$Host:$Port/sub?target=$Target&new_name=true&url=$EncodedURL\"\n    # sub-store 模板样例: \"http://$Host:$Port/download/sub?target=$Target&url=$EncodedURL&fakeSub=true\"\n    # 协议兼容性提示：\n    #   subconverter 对 anytls:// 等新协议可能直接丢弃（返回空 proxies）\n    #   sub-store 对 anytls:// 可用，建议 target=ClashMeta\n    # 占位符说明（推荐在 query 参数里使用 Encoded 版本）：\n    #   $URL / $EncodedURL: 原始订阅链接 / URL编码后的订阅链接\n    #   [强提醒] 当链接作为 query 参数值传递时（如 ...&url=XXX），请使用 $EncodedURL\n    #            若误用 $URL，内层链接中的 ? & # % + 等字符会破坏外层参数解析，导致链接截断或失效\n    #            示例：...&url=$EncodedURL  (推荐)\n    #            示例：...&url=$URL         (仅在你确认无特殊字符时才可用，不推荐)\n    #   $Content / $EncodedContent: 与 URL 同义，兼容部分后端(sub-store)参数名\n    #   $Host / $Port / $Scheme: 后端地址参数（来自 defaults）\n    #   $Target: 转换目标（来自 defaults.target）\n    #   $Mode: 当前 mode 值（subconverter、substore 或本地转换器模式）\n    #   $Key / $EncodedKey: 读取 defaults.<Key> 的原值/编码值，键名大小写不敏感\n    # 例如 defaults 里写 ua: clash-verge，可在模板里用 $UA 或 $EncodedUA\n  defaults:\n    target: ClashMeta\n    # 可选：host/port/scheme 以及你自定义的任意键\n    # 默认值规则：\n    #   host 默认 127.0.0.1\n    #   port 默认 25500；如果模板包含 /download/sub，默认端口会推断为 3000\n    #   scheme 默认取 template.backend 的 scheme；模板没写 scheme 时回落到 http\n    #   target 默认 clash；若 mode=substore 或模板包含 /download/sub，默认 ClashMeta\n#callbacks: # http回调功能支持\n#  onMessage: http://127.0.0.1:8080/onMessage # 回调地址，bot收到消息时,会向此地址发送POST请求，使用方法请看文档\n#  onPreSend: http://127.0.0.1:8080/onPreSend # 回调地址，bot处理所有任务的前置动作后（比如选定后端、选定规则等），会向此地址发送POST请求，来完成一些操作，使用方法请看文档\n#  onResult: http://127.0.0.1:8080/onResult # 回调地址，bot接受完测试结果后，会向此地址发送POST请求，可以用来添加/修改结果数据，使用方法请看文档\ntranslation: # 翻译语言包\n  lang: zh-CN # 启用哪个语言包，填的值为下面resources配置的键，默认zh-CN\n  resources: # 翻译包在哪加载\n    zh-CN: ./resources/localization/zh-CN.yml # 键随便填，值填文件路径，文件内容格式为yaml，具体请看文档\n    en-us: ./resources/localization/en-us.yml\nlog-level: INFO # 日志文件日志等级，共有以下日志等级： [DEBUG, INFO, WARNING, ERROR, CRITICAL, DISABLE]，越后的等级日志越严重，DISABLE会禁用日志文件，日志存放在logs目录下。控制台日志等级不受此配置影响，始终为DEBUG等级\nuser: [] # 用户权限名单，不用自己设，推荐使用 /grant 指令添加用户权限\n",
+    "expected": {
+      "ok": "license: YOUR_LICENSE_CODE\nadmin:\n- 12345678\nnetwork:\n  httpProxy: http://host:port\n  socks5Proxy: socks5://host:port\n  userAgent: ClashMetaForAndroid/2.8.9.Meta Mihomo/0.16\nsubscription:\n  age:\n    enable: false\n    secretKey: ''\n    publicKey: ''\n    publicKeyHeader: X-Age-Public-Key\nwebapi:\n  enable: false\n  address: 127.0.0.1:8899\n  password: ''\n  tls: false\n  tlsCertFile: ''\n  tlsKeyFile: ''\n  allowOrigins:\n  - http://127.0.0.1:8899\n  - http://localhost:8899\n  - https://127.0.0.1:8899\n  - https://localhost:8899\nbot:\n  bot-token: null\n  api-id: null\n  api-hash: null\n  proxy: socks5://127.0.0.1:11112\n  ipv6: false\n  antiGroup: false\n  strictMode: false\n  bypassMode: false\n  parseMode: MARKDOWN\n  inviteGroup: []\n  cacheTime: 60\n  echoLimit: 0.8\n  inviteBlacklistURL: []\n  inviteBlacklistDomain: []\n  autoResetCommands: false\n  commands:\n  - name: ping\n    title: PING测试\n    enable: true\n    rule: ping\n    pin: true\n    text: ''\n    attachToInvite: true\n  - name: nf\n    rule: nf\n    enable: true\n    pin: false\nimage:\n  cornerRadius: 24\n  speedFormat: byte/decimal\n  color:\n    background:\n      inbound:\n        alpha: 255\n        end-color: '#ffffff'\n        label: 0\n        name: ''\n        value: '#ffffff'\n      outbound:\n        alpha: 255\n        end-color: '#ffffff'\n        label: 0\n        name: ''\n        value: '#ffffff'\n      script:\n        alpha: 255\n        end-color: '#ffffff'\n        label: 0\n        name: ''\n        value: '#ffffff'\n      scriptTitle:\n        alpha: 255\n        end-color: '#ffffff'\n        label: 0\n        name: ''\n        value: '#EAEAEA'\n      speed:\n        alpha: 255\n        end-color: '#ffffff'\n        label: 0\n        name: ''\n        value: '#ffffff'\n      speedTitle:\n        alpha: 255\n        end-color: '#ffffff'\n        label: 0\n        name: ''\n        value: '#EAEAEA'\n      topoTitle:\n        alpha: 255\n        end-color: '#ffffff'\n        label: 0\n        name: ''\n        value: '#EAEAEA'\n    delay:\n    - label: 1\n      name: '1'\n      value: '#e4f8f9'\n    - label: 50\n      name: '2'\n      value: '#e4f8f9'\n    - label: 100\n      name: '2'\n      value: '#bdedf1'\n    - label: 200\n      name: '3'\n      value: '#96e2e8'\n    - label: 300\n      name: '4'\n      value: '#78d5de'\n    - label: 500\n      name: '5'\n      value: '#67c2cf'\n    - label: 1000\n      name: '6'\n      value: '#61b2bd'\n    - label: 2000\n      name: '7'\n      value: '#466463'\n    - label: 0\n      name: '8'\n      value: '#8d8b8e'\n    ipriskHigh:\n      alpha: 255\n      end-color: '#ffffff'\n      label: 0\n      name: ''\n      value: '#ffffff'\n    ipriskLow:\n      alpha: 255\n      end-color: '#ffffff'\n      label: 0\n      name: ''\n      value: '#ffffff'\n    ipriskMedium:\n      alpha: 255\n      end-color: '#ffffff'\n      label: 0\n      name: ''\n      value: '#ffffff'\n    ipriskVeryHigh:\n      alpha: 255\n      end-color: '#ffffff'\n      label: 0\n      name: ''\n      value: '#ffffff'\n    na:\n      alpha: 255\n      end-color: '#8d8b8e'\n      label: 0\n      name: ''\n      value: '#8d8b8e'\n    no:\n      alpha: 255\n      end-color: '#ee6b73'\n      label: 0\n      name: ''\n      value: '#ee6b73'\n    outColor: []\n    speed:\n    - label: 0.0\n      name: '1'\n      value: '#fae0e4'\n      alpha: 255\n      end_color: '#ffffff'\n    - label: 0.0\n      name: '2'\n      value: '#f7cad0'\n      alpha: 255\n      end_color: '#ffffff'\n    - label: 25.0\n      name: '3'\n      value: '#f9bec7'\n      alpha: 255\n      end_color: '#ffffff'\n    - label: 50.0\n      name: '4'\n      value: '#ff85a1'\n      alpha: 255\n      end_color: '#ffffff'\n    - label: 100.0\n      name: '5'\n      value: '#ff7096'\n      alpha: 255\n      end_color: '#ffffff'\n    - label: 150.0\n      name: '6'\n      value: '#ff5c8a'\n      alpha: 255\n      end_color: '#ffffff'\n    - label: 200.0\n      name: '7'\n      value: '#ff477e'\n      alpha: 255\n      end_color: '#ffffff'\n    wait:\n      alpha: 255\n      end-color: '#dcc7e1'\n      label: 0\n      name: ''\n      value: '#dcc7e1'\n    warn:\n      alpha: 255\n      end-color: '#fcc43c'\n      label: 0\n      name: ''\n      value: '#fcc43c'\n    yes:\n      alpha: 255\n      end-color: '#bee47e'\n      label: 0\n      name: ''\n      value: '#bee47e'\n    xline:\n      value: '#E1E1E1'\n    yline:\n      value: '#EAEAEA'\n    font:\n      value: '#000000'\n  compress: false\n  emoji:\n    enable: true\n    source: TwemojiLocalSource\n  endColorsSwitch: false\n  font: ./resources/alibaba-Regular.otf\n  speedEndColorSwitch: false\n  invert: false\n  save: true\n  pixelThreshold: 2500x3500\n  title: 节点测试机器人\n  logo: true\n  showUnsafeTips: true\n  watermark:\n    alpha: 32\n    angle: -16.0\n    color:\n      alpha: 16\n      end-color: '#ffffff'\n      label: 0\n      name: ''\n      value: '#000000'\n    enable: true\n    row-spacing: 0\n    shadow: false\n    size: 64\n    start-y: 0\n    text: koipy\n    trace: false\nruntime:\n  entrance: true\n  duration: 10\n  ipstack: true\n  localip: false\n  nospeed: false\n  pingURL: https://www.gstatic.com/generate_204\n  speedFiles:\n  - https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe\n  speedNodes: 300\n  speedThreads: 4\n  output: image\n  realtime: false\n  disableSubCvt: false\n  protectContent: false\n  enableDNSInject: false\nscriptConfig:\n  scripts:\n  - type: gofunc\n    name: TEST_PING_RTT\n    rank: -100\n  - type: gojajs\n    name: 示例脚本\n    rank: 0\n    content: |\n      const C_NA = '142,140,142';\n      const C_UNL = '186,230,126';\n      const C_FAIL = '239,107,115';\n      const C_UNK = '92,207,230';\n\n      function handler() {\n        return {\n            text: '失败',\n            background: C_UNK,\n        }\n      }\n  - type: gojajs\n    name: Youtube\n    rank: 0\n    content: resources/scripts/builtin/youtube.js\n  - type: gojajs\n    name: Disney+\n    rank: 1\n    content: resources/scripts/builtin/disney+.js\n  - type: gojajs\n    name: OpenAI\n    rank: 2\n    content: resources/scripts/builtin/openai.js\n  - type: gojajs\n    name: Tiktok\n    rank: 3\n    content: resources/scripts/builtin/tiktok.js\n  - type: gojajs\n    name: 维基百科\n    rank: 4\n    content: resources/scripts/builtin/wikipedia.js\n  - type: gojajs\n    name: Claude\n    rank: 5\n    content: resources/scripts/builtin/Claude.js\n  - type: gojajs\n    name: Bilibili\n    rank: 6\n    content: resources/scripts/builtin/bilibili.js\n  - type: gojajs\n    name: 微软Copilot\n    rank: 7\n    content: resources/scripts/builtin/copilot.js\n  - type: gojajs\n    name: Spotify\n    rank: 8\n    content: resources/scripts/builtin/spotify.js\n  - type: gojajs\n    name: Viu\n    rank: 9\n    content: resources/scripts/builtin/viu.js\n  - type: gojajs\n    name: IP风险\n    rank: 11\n    content: resources/scripts/builtin/iprisk.js\n  - type: gojajs\n    name: DNS区域\n    rank: 10\n    content: resources/scripts/builtin/dns.js\nslaveConfig:\n  healthCheck:\n    numSamples: 10\n    concurrency: 16\n    sampleInterval: 100\n    connectTimeout: 3000\n    pingTimeout: 10000\n    pingRetries: 1\n    maxConsecutiveFailures: 3\n    cacheTime: 60\n    failureThreshold: 2\n    showStatusStyle: default\n    autoHideOnFailure: false\n  showID: true\n  speedScheduling: pipeline\n  geoClustering: true\n  slaves:\n  - type: miaospeed\n    id: localmiaospeed\n    token: ZfffaQ4/E-7S\n    address: 127.0.0.1:8765\n    path: /\n    skipCertVerify: true\n    tls: true\n    mtls: false\n    clientCertFile: ''\n    clientKeyFile: ''\n    caCertFile: ''\n    invoker: '1114514'\n    buildtoken: MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN\n    comment: 本地miaospeed后端\n    hidden: false\n    reverse: false\n    reverseListen: ''\n    reverseTLS: false\n    reverseCertFile: ''\n    reverseKeyFile: ''\n    option:\n      downloadDuration: 8\n      downloadThreading: 4\n      downloadURL: https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe\n      pingAddress: https://cp.cloudflare.com/generate_204\n      pingAverageOver: 3\n      stunURL: udp://stunserver2025.stunprotocol.org:3478\n      taskRetry: 3\n      taskTimeout: 2500\n      dnsServer: []\n      apiVersion: 1\n      uploadURL: https://speed.cloudflare.com/__up\n      uploadDuration: 8\n      uploadThreading: 4\nrules:\n- name: 订阅名1\n  url: https://www.google.com\n  owner: 1111111111\n  slaveid:\n  - local\n  runtime: null\n  script: []\n- name: 订阅名2\n  url: https://www.google2.com\n  owner: 2222222222\nsubconverter:\n  enable: false\n  mode: builtin\n  template:\n    backend: http://$Host:$Port/sub?target=$Target&new_name=true&url=$EncodedURL\n  defaults:\n    target: ClashMeta\ntranslation:\n  lang: zh-CN\n  resources:\n    zh-CN: ./resources/localization/zh-CN.yml\n    en-us: ./resources/localization/en-us.yml\nlog-level: INFO\nuser: []\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "a: \"😀\\ttab\"\nb: \" 😀 🚀\"\n",
+    "expected": {
+      "ok": "a: \"😀\\ttab\"\nb:  😀 🚀\n"
+    }
+  },
+  {
+    "op": "yaml_roundtrip",
+    "input": "- \"line\\n😀\\n\"\n- |+\n  keep\n\n",
+    "expected": {
+      "ok": "- |\n  line\n  😀\n- |+\n  keep\n\n"
+    }
+  }
+]

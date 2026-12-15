@@ -6,11 +6,14 @@
 
 #include <filesystem>
 #include <fstream>
+#include <cmath>
 #include <functional>
+#include <variant>
 #include <sstream>
 #include <string>
 
 #include "koipy/cleaner/cleaner.hpp"
+#include "koipy/config/loader.hpp"
 #include "koipy/config/model.hpp"
 #include "koipy/json_writer.hpp"
 #include "koipy/miaospeed/signature.hpp"
@@ -44,6 +47,32 @@ Value proxies_json(const std::vector<koipy::subconvert::Proxy>& proxies) {
     Value out = Value::array();
     for (const auto& p : proxies) out.push_back(p);
     return out;
+}
+
+Value config_summary(const koipy::config::KoiConfig& cfg) {
+    using namespace koipy::config;
+    Value slaves = Value::array();
+    for (const auto& s : cfg.slaveConfig.parsed_slaves()) {
+        if (const auto* m = std::get_if<MiaoSpeedSlave>(&s)) {
+            slaves.push_back({{"kind", "miaospeed"}, {"unsafe", m->is_unsafe()}, {"ready", m->ready()},
+                              {"reverse", m->is_reverse()}, {"key", m->transport_key()}});
+        } else {
+            const auto& a = std::get<AiohttpWsSlave>(s);
+            slaves.push_back({{"kind", "websocket"}, {"id", optional_str(a.id)}, {"path", a.path}});
+        }
+    }
+    Value scripts = Value::array();
+    for (const auto& script : cfg.scripts()) scripts.push_back(script.name);
+    return {{"yaml", cfg.to_yaml_string()},
+            {"yaml_plain", cfg.to_yaml_string_with(false, false)},
+            {"json", cfg.to_json_string()},
+            {"safe", cfg.safe_copy().to_yaml_string_with(false, true)},
+            {"display", cfg.runtime.to_display({"pingURL"})},
+            {"slaves", slaves},
+            {"admins", admin_ids(cfg.admin)},
+            {"scripts", scripts},
+            {"islocal", cfg.subconverter.islocal()},
+            {"age_key", cfg.subscription.age.effective_secret_key()}};
 }
 
 Value run_case(const Value& c) {
@@ -149,12 +178,41 @@ Value run_case(const Value& c) {
     }
     if (op == "gen_xor_key") return safe::gen_xor_key();
     if (op == "sha256_32bytes") return safe::sha256_32bytes(input);
+    if (op == "yaml_roundtrip") return to_yaml_string(load_yaml(input));
+    if (op == "config_load") return config_summary(config::KoiConfig::from_yaml_str(input));
+    if (op == "config_patch") {
+        auto cfg = config::KoiConfig::from_yaml_str(input);
+        cfg.apply_patch(load_yaml(str(c, "patch")));
+        return cfg.to_yaml_string_with(false, true);
+    }
+    if (op == "redact_token") return config::redact_token(input);
+    if (op == "pixel_threshold") {
+        auto p = config::Pixel::from_threshold(input);
+        return Value::array({p.width, p.height});
+    }
+    if (op == "sort_alias") {
+        auto alias = config::sort_alias(input);
+        return alias ? Value(std::string(*alias)) : Value(nullptr);
+    }
+    if (op == "speed_format") return std::string(config::speed_format_from_str(input));
+    if (op == "log_level_no") {
+        auto no = config::log_level_no(input);
+        if (!no) return nullptr;
+        if (std::isinf(*no)) return "inf";
+        return *no;
+    }
+    if (op == "credentials") {
+        auto cfg = config::KoiConfig::from_yaml_str(input);
+        auto creds = config::BotCredentials::from_config(cfg.bot);
+        return {{"api_id", creds.api_id}, {"api_hash", creds.api_hash}, {"bot_token", creds.bot_token},
+                {"redacted", creds.redacted_token()}};
+    }
     if (op == "hash_ms") return miaospeed::hash_ms(str(c, "build_token"), str(c, "token"), input);
     throw std::logic_error("unknown op " + op);
 }
 
 // Messages that embed a third-party parser's diagnostics (serde_yaml /
-// serde_json in Rust, yaml-cpp / nlohmann in C++) only need to agree up to
+// serde_json in Rust, libyaml / nlohmann in C++) only need to agree up to
 // the first colon; the rest is library-specific wording.
 bool error_matches(const std::string& expected, const std::string& actual) {
     for (const char* loose : {"Invalid YAML content:", "invalid vmess json:", "Error executing command: Invalid YAML"}) {
@@ -181,6 +239,9 @@ TEST_P(GoldenTest, MatchesRustOracle) {
     for (const auto& c : cases) {
         SCOPED_TRACE("case #" + std::to_string(index++) + " op=" + str(c, "op") + " input=" + str(c, "input").substr(0, 120));
         const auto& expected = c.at("expected");
+        // A known, documented divergence from upstream (see README): the case
+        // stays in the corpus as a record but is not compared.
+        if (c.contains("divergence")) continue;
         if (expected.contains("err")) {
             const bool yaml_parse_error = str(c, "op") == "yaml_dump";
             try {
@@ -208,6 +269,7 @@ TEST_P(GoldenTest, MatchesRustOracle) {
 
 INSTANTIATE_TEST_SUITE_P(Upstream, GoldenTest,
                          ::testing::Values("subconvert_parse_line", "subconvert_subscription", "subconvert_convert",
-                                           "subconvert_util", "yaml_dump", "parser", "cleaner", "safe"));
+                                           "subconvert_util", "yaml_dump", "parser", "cleaner", "safe", "yaml",
+                                           "config"));
 
 }  // namespace

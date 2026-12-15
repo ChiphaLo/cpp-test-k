@@ -3,7 +3,7 @@
 //! (`{"ok": ...}` or `{"err": "..."}`).
 
 use koipy_core::cleaner::{self, ArgCleaner};
-use koipy_core::config::SubConverterCfg;
+use koipy_core::config::{KoiConfig, ParsedSlave, SubConverterCfg};
 use koipy_core::miaospeed::signature::hash_ms;
 use koipy_core::parser::command::{YamlCommandExecutor, detect_type, infer_and_parse_value, parse_command};
 use koipy_core::parser::yaml_path::YamlPathHandler;
@@ -125,8 +125,65 @@ fn run(case: &J) -> Result<J, String> {
         "gen_xor_key" => J::String(safe::gen_xor_key()),
         "sha256_32bytes" => J::String(String::from_utf8_lossy(&safe::sha256_32bytes(input)).into_owned()),
         "hash_ms" => J::String(hash_ms(s(case, "build_token"), s(case, "token"), input)),
+        "yaml_roundtrip" => {
+            let value: serde_yaml::Value = serde_yaml::from_str(input).map_err(|e| e.to_string())?;
+            J::String(serde_yaml::to_string(&value).map_err(|e| e.to_string())?)
+        }
+        "config_load" => {
+            let cfg = KoiConfig::from_yaml_str(input).map_err(|e| e.to_string())?;
+            config_summary(&cfg)?
+        }
+        "config_patch" => {
+            let mut cfg = KoiConfig::from_yaml_str(input).map_err(|e| e.to_string())?;
+            let patch: serde_yaml::Value = serde_yaml::from_str(s(case, "patch")).map_err(|e| e.to_string())?;
+            cfg.apply_patch(&patch).map_err(|e| e.to_string())?;
+            J::String(cfg.to_yaml_string_with(false, true).map_err(|e| e.to_string())?)
+        }
+        "redact_token" => J::String(koipy_core::config::redact_token(input)),
+        "pixel_threshold" => {
+            let p = koipy_core::config::Pixel::from_threshold(input);
+            json!([p.width, p.height])
+        }
+        "sort_alias" => opt_str(koipy_core::config::sort_alias(input).map(str::to_string)),
+        "speed_format" => J::String(koipy_core::config::speed_format_from_str(input).to_string()),
+        "log_level_no" => match koipy_core::config::log_level_no(input) {
+            Some(v) if v.is_infinite() => J::String("inf".into()),
+            Some(v) => json!(v),
+            None => J::Null,
+        },
+        "credentials" => {
+            let cfg = KoiConfig::from_yaml_str(input).map_err(|e| e.to_string())?;
+            let c = koipy_core::config::BotCredentials::from_config(&cfg.bot).map_err(|e| e.to_string())?;
+            json!({"api_id": c.api_id, "api_hash": c.api_hash, "bot_token": c.bot_token, "redacted": c.redacted_token()})
+        }
         other => return Err(format!("unknown op {other}")),
     })
+}
+
+fn config_summary(cfg: &KoiConfig) -> Result<J, String> {
+    let e = |e: koipy_core::Error| e.to_string();
+    let slaves: Vec<J> = cfg
+        .slaveConfig
+        .parsed_slaves()
+        .iter()
+        .map(|s| match s {
+            ParsedSlave::MiaoSpeed(m) => json!({"kind": "miaospeed", "unsafe": m.is_unsafe(), "ready": m.ready(),
+                                                 "reverse": m.is_reverse(), "key": m.transport_key()}),
+            ParsedSlave::AiohttpWs(a) => json!({"kind": "websocket", "id": a.id, "path": a.path}),
+        })
+        .collect();
+    Ok(json!({
+        "yaml": cfg.to_yaml_string().map_err(e)?,
+        "yaml_plain": cfg.to_yaml_string_with(false, false).map_err(e)?,
+        "json": cfg.to_json_string().map_err(e)?,
+        "safe": cfg.safe_copy().to_yaml_string_with(false, true).map_err(e)?,
+        "display": cfg.runtime.to_display(&["pingURL"]),
+        "slaves": slaves,
+        "admins": koipy_core::config::admin_ids(&cfg.admin),
+        "scripts": cfg.scripts().iter().map(|s| s.name.clone()).collect::<Vec<_>>(),
+        "islocal": cfg.subconverter.islocal(),
+        "age_key": cfg.subscription.age.effective_secret_key(),
+    }))
 }
 
 fn main() {
