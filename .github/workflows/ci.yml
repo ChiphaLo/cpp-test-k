@@ -23,7 +23,17 @@ jobs:
             build_type: Release
             flags: ""
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses SHA-256 object IDs; actions/checkout initialises a
+      # SHA-1 repository and cannot fetch them, so check out by hand.
+      - name: Checkout (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          git fetch -q --no-tags --depth=1 origin "${GITHUB_REF}"
+          git checkout -q --detach FETCH_HEAD
+          git log --oneline -1
       - name: Install dependencies
         run: |
           sudo apt-get update
@@ -45,7 +55,17 @@ jobs:
     name: Goldens match upstream Rust
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses SHA-256 object IDs; actions/checkout initialises a
+      # SHA-1 repository and cannot fetch them, so check out by hand.
+      - name: Checkout (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          git fetch -q --no-tags --depth=1 origin "${GITHUB_REF}"
+          git checkout -q --detach FETCH_HEAD
+          git log --oneline -1
       - uses: dtolnay/rust-toolchain@stable
       - name: Regenerate expected results with upstream koipy-core
         run: |
