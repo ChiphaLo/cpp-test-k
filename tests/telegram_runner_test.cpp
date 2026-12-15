@@ -1,0 +1,414 @@
+// Tests for the Telegram update loop (bot/src/telegram/mod.rs) and the
+// delete queue (bot/src/queue, bot/src/cron.rs) against a fake client.
+#include <gtest/gtest.h>
+
+#include <atomic>
+#include <deque>
+#include <map>
+#include <thread>
+
+#include "koipy/bot/command.hpp"
+#include "koipy/bot/queue.hpp"
+#include "koipy/bot/state.hpp"
+#include "koipy/error.hpp"
+#include "koipy/telegram/runner.hpp"
+#include "koipy/telegram/transport.hpp"
+#include "koipy/value.hpp"
+
+namespace bot = koipy::bot;
+namespace tg = koipy::telegram;
+
+namespace {
+
+struct Call {
+    std::string kind;
+    std::int64_t chat_id = 0;
+    std::int32_t message_id = 0;
+    std::optional<std::int32_t> reply_to;
+    std::string text;
+    bool has_entities = false;
+    bot::Keyboard buttons;
+};
+
+class FakeTransport : public tg::Transport {
+public:
+    std::deque<tg::Update> updates;
+    std::vector<Call> calls;
+    std::map<std::pair<std::int64_t, std::int32_t>, tg::ReplyInfo> replies;
+    std::map<std::pair<std::int64_t, std::int32_t>, std::int64_t> dates;
+    std::optional<std::string> document_bytes;
+    tg::BotIdentity identity{777, "KoiBot", {"KoiBot", "koibot", "OtherAlias"}, "Koi"};
+    std::int64_t now = 1000;
+    std::int32_t next_id = 100;
+    bool fail_sends = false;
+
+    std::optional<tg::Update> poll(std::chrono::milliseconds) override {
+        if (updates.empty()) return std::nullopt;
+        tg::Update u = updates.front();
+        updates.pop_front();
+        return u;
+    }
+    tg::BotIdentity me() override { return identity; }
+
+    tg::SentMessage send_text(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
+                              const tg::FormattedText& text, const bot::Keyboard* buttons) override {
+        if (fail_sends) throw koipy::Error::transport("send refused");
+        const std::int32_t id = next_id++;
+        dates[{chat_id, id}] = now;
+        calls.push_back({"send", chat_id, id, reply_to, text.text, !text.entities.empty(),
+                         buttons ? *buttons : bot::Keyboard{}});
+        return {chat_id, id};
+    }
+    void edit_text(std::int64_t chat_id, std::int32_t msg_id, const tg::FormattedText& text,
+                   const bot::Keyboard* buttons) override {
+        calls.push_back({"edit", chat_id, msg_id, std::nullopt, text.text, !text.entities.empty(),
+                         buttons ? *buttons : bot::Keyboard{}});
+    }
+    tg::SentMessage send_file(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
+                              const std::optional<std::string>& path, const std::string& data,
+                              const std::string& name, const std::optional<tg::FormattedText>& caption,
+                              bool as_document) override {
+        const std::int32_t id = next_id++;
+        dates[{chat_id, id}] = now;
+        calls.push_back({as_document ? "document" : "photo", chat_id, id, reply_to,
+                         (path ? *path : name + ":" + data) + "|" + (caption ? caption->text : ""), false, {}});
+        return {chat_id, id};
+    }
+    void delete_message(std::int64_t chat_id, std::int32_t msg_id, bool) override {
+        dates.erase({chat_id, msg_id});
+        calls.push_back({"delete", chat_id, msg_id, std::nullopt, "", false, {}});
+    }
+    std::optional<std::int64_t> message_date(std::int64_t chat_id, std::int32_t msg_id) override {
+        auto it = dates.find({chat_id, msg_id});
+        if (it == dates.end()) return std::nullopt;
+        return it->second;
+    }
+    void send_chat_action(std::int64_t chat_id, bool) override {
+        calls.push_back({"action", chat_id, 0, std::nullopt, "", false, {}});
+    }
+    void answer_callback(const std::string& query_id, const std::string& text, bool) override {
+        calls.push_back({"answer", 0, 0, std::nullopt, query_id + "|" + text, false, {}});
+    }
+    void leave_chat(std::int64_t chat_id) override {
+        calls.push_back({"leave", chat_id, 0, std::nullopt, "", false, {}});
+    }
+    std::optional<tg::ReplyInfo> get_reply(std::int64_t chat_id, std::int32_t msg_id) override {
+        calls.push_back({"get_reply", chat_id, msg_id, std::nullopt, "", false, {}});
+        auto it = replies.find({chat_id, msg_id});
+        if (it == replies.end()) return std::nullopt;
+        return it->second;
+    }
+    std::string download(const tg::IncomingDocument&) override {
+        if (!document_bytes) throw koipy::Error::transport("no file");
+        return *document_bytes;
+    }
+    tg::FormattedText parse_html(std::string_view text) override { return {"<html>" + std::string(text), {}}; }
+    tg::FormattedText parse_markdown(std::string_view text) override { return {"<md>" + std::string(text), {}}; }
+
+    std::vector<Call> of(const std::string& kind) const {
+        std::vector<Call> out;
+        for (const auto& c : calls) {
+            if (c.kind == kind) out.push_back(c);
+        }
+        return out;
+    }
+};
+
+class FakeClock : public bot::Clock {
+public:
+    std::int64_t now = 1000;
+    std::int64_t now_secs() const override { return now; }
+};
+
+tg::IncomingMessage msg(std::string text, std::int64_t sender = 42, std::int32_t id = 5) {
+    tg::IncomingMessage m;
+    m.ctx.chat_id = sender;
+    m.ctx.sender_id = sender;
+    m.ctx.message_id = id;
+    m.ctx.text = std::move(text);
+    return m;
+}
+
+koipy::config::KoiConfig admin_config(std::int64_t admin = 42) {
+    koipy::config::KoiConfig config;
+    config.admin = {koipy::Value(admin)};
+    return config;
+}
+
+struct Fixture {
+    FakeTransport transport;
+    FakeClock clock;
+    bot::AppState state;
+    bot::PermissiveGate gate;
+    tg::BotRunner runner;
+
+    explicit Fixture(koipy::config::KoiConfig config = admin_config(),
+                     bot::Registry registry = bot::Registry::with_all())
+        : state(std::move(config), bot::builtin_language()),
+          runner(transport, state, std::move(registry), gate, clock) {
+        runner.start();
+    }
+};
+
+// A test handler that records the context the runner passed in.
+bot::MessageContext g_seen;
+std::vector<bot::Action> record_handler(const bot::MessageContext& ctx, bot::AppState&) {
+    g_seen = ctx;
+    return {bot::plain("ok")};
+}
+
+}  // namespace
+
+TEST(TelegramRunner, StartStoresIdentityAndDistinctUsernames) {
+    Fixture f;
+    EXPECT_EQ(f.state.bot_id(), 777);
+    EXPECT_EQ(f.state.bot_username(), "KoiBot");
+    EXPECT_EQ(f.runner.bot_usernames(), (std::vector<std::string>{"KoiBot", "OtherAlias"}));
+}
+
+TEST(TelegramRunner, CommandRepliesToTheMessage) {
+    Fixture f;
+    EXPECT_FALSE(f.runner.handle_update(msg("/version")));
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 1u);
+    EXPECT_EQ(sends[0].chat_id, 42);
+    EXPECT_EQ(sends[0].reply_to, 5);
+    // Default parse mode is strict koipy Markdown: `3.0.0` becomes a code entity.
+    EXPECT_NE(sends[0].text.find("3.0.0"), std::string::npos);
+    EXPECT_EQ(sends[0].text.find('`'), std::string::npos) << sends[0].text;
+    EXPECT_TRUE(sends[0].has_entities);
+}
+
+TEST(TelegramRunner, OutgoingAndPlainTextAreIgnored) {
+    Fixture f;
+    auto out = msg("/version");
+    out.outgoing = true;
+    f.runner.handle_update(out);
+    f.runner.handle_update(msg("hello there"));
+    EXPECT_TRUE(f.transport.calls.empty());
+}
+
+TEST(TelegramRunner, DeniedCommandSendsEphemeralReplyThatCronDeletes) {
+    Fixture f;
+    f.runner.handle_update(msg("/reload", 9));
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 1u);
+    EXPECT_EQ(f.runner.delete_queue().len(), 1u);
+
+    f.clock.now = 1010;  // date + 10 is not yet in the past
+    f.runner.cron_tick();
+    EXPECT_TRUE(f.transport.of("delete").empty());
+    EXPECT_EQ(f.runner.delete_queue().len(), 1u);
+
+    f.clock.now = 1011;
+    f.runner.cron_tick();
+    auto deletes = f.transport.of("delete");
+    ASSERT_EQ(deletes.size(), 1u);
+    EXPECT_EQ(deletes[0].message_id, sends[0].message_id);
+    EXPECT_TRUE(f.runner.delete_queue().is_empty());
+}
+
+TEST(TelegramRunner, KillmeAndRestartStopTheLoop) {
+    {
+        Fixture f;
+        f.transport.updates.push_back(msg("/killme"));
+        f.transport.updates.push_back(msg("/version"));
+        std::atomic<bool> stop{false};
+        tg::RunOutcome out = f.runner.run(stop);
+        EXPECT_TRUE(out.by_command);
+        EXPECT_FALSE(out.restart);
+        ASSERT_EQ(f.transport.of("send").size(), 1u);  // the bye text; /version never ran
+        EXPECT_EQ(f.transport.updates.size(), 1u);
+    }
+    {
+        Fixture f;
+        f.transport.updates.push_back(msg("/restart"));
+        std::atomic<bool> stop{false};
+        tg::RunOutcome out = f.runner.run(stop);
+        EXPECT_TRUE(out.by_command);
+        EXPECT_TRUE(out.restart);
+    }
+}
+
+TEST(TelegramRunner, StopFlagEndsTheLoopAndSendErrorsAreSurvived) {
+    Fixture f;
+    f.transport.fail_sends = true;
+    f.transport.updates.push_back(msg("/version"));
+    std::atomic<bool> stop{false};
+    std::thread stopper([&] {
+        while (!f.transport.updates.empty()) std::this_thread::yield();
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        stop = true;
+    });
+    tg::RunOutcome out = f.runner.run(stop);
+    stopper.join();
+    EXPECT_FALSE(out.by_command);
+}
+
+TEST(TelegramRunner, ReplyInfoIsFilledForCommands) {
+    bot::Registry registry = bot::Registry::with_builtins();
+    registry.register_command("probe", record_handler, bot::Access::tourist());
+    Fixture f(admin_config(), std::move(registry));
+    f.transport.replies[{42, 4}] = tg::ReplyInfo{777, "quoted text"};
+
+    auto m = msg("/probe");
+    m.ctx.reply_to_message_id = 4;
+    f.runner.handle_update(m);
+    EXPECT_EQ(g_seen.reply_to_sender_id, 777);
+    EXPECT_TRUE(g_seen.replies_to_bot);
+    EXPECT_EQ(g_seen.reply_text, "quoted text");
+
+    // Plain messages never cost a lookup.
+    auto plain = msg("just chatting");
+    plain.ctx.reply_to_message_id = 4;
+    const auto before = f.transport.of("get_reply").size();
+    f.runner.handle_update(plain);
+    EXPECT_EQ(f.transport.of("get_reply").size(), before);
+}
+
+TEST(TelegramRunner, ConfigUpdateFromAdminReplacesConfig) {
+    Fixture f;
+    f.transport.document_bytes = "admin:\n  - 42\nbot:\n  parseMode: HTML\n";
+    auto m = msg("#koipy_config_update");
+    m.document = tg::IncomingDocument{"file-1", "config.yaml", 40};
+    f.runner.handle_update(m);
+    EXPECT_EQ(f.state.config()->bot.parseMode, "HTML");
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    EXPECT_EQ(edits[0].text, f.state.language()->get_or("reload_ok2", "") + "\n");
+    EXPECT_NE(edits[0].text, "\n");
+    ASSERT_EQ(edits[0].buttons.size(), 1u);
+    EXPECT_EQ(edits[0].buttons[0][0].callback_data, "/api/config/reloadPage");
+
+    // The new parse mode applies to the next reply.
+    f.runner.handle_update(msg("/version"));
+    EXPECT_EQ(f.transport.of("send").back().text.rfind("<html>", 0), 0u);
+}
+
+TEST(TelegramRunner, ConfigUpdateReportsErrorsAndIgnoresNonAdmins) {
+    Fixture f;
+    auto m = msg("#koipy_config_update");
+    f.runner.handle_update(m);  // no document attached
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    EXPECT_NE(edits[0].text.find("无法读取上传的配置文件"), std::string::npos) << edits[0].text;
+    EXPECT_TRUE(edits[0].buttons.empty());
+
+    Fixture g;
+    g.runner.handle_update(msg("#koipy_config_update", 9));
+    EXPECT_TRUE(g.transport.calls.empty());
+}
+
+TEST(TelegramRunner, AboutUsesFallbackTextWithButtons) {
+    Fixture f;
+    f.runner.handle_update(msg("/about"));
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 1u);
+    EXPECT_NE(sends[0].text.find("koipy-cpp"), std::string::npos);
+    EXPECT_FALSE(sends[0].buttons.empty());
+}
+
+TEST(TelegramRunner, CallbacksAreAcknowledged) {
+    Fixture f;
+    tg::CallbackQuery q;
+    q.query_id = "q1";
+    q.data = "/api/close";
+    f.runner.handle_update(q);
+    auto answers = f.transport.of("answer");
+    ASSERT_EQ(answers.size(), 1u);
+    EXPECT_EQ(answers[0].text, "q1|");
+}
+
+TEST(TelegramRunner, LeaveChatAndDocumentActions) {
+    Fixture f;
+    f.runner.handle_update(msg("/leave -100123"));
+    auto leaves = f.transport.of("leave");
+    ASSERT_EQ(leaves.size(), 1u);
+    EXPECT_EQ(leaves[0].chat_id, -100123);
+}
+
+TEST(TelegramRunner, TaskHelpers) {
+    koipy::config::KoiConfig config;
+    EXPECT_TRUE(tg::is_task_command("test", config));
+    EXPECT_FALSE(tg::is_task_command("start", config));
+    EXPECT_TRUE(tg::needs_reply_text("re", config));
+    EXPECT_TRUE(tg::needs_reply_text("speed", config));
+}
+
+TEST(TelegramOps, ParseModes) {
+    koipy::config::KoiConfig config;
+    EXPECT_EQ(tg::resolve_parse_mode(config), tg::ParseMode::Markdown);
+    for (auto [raw, mode] : std::vector<std::pair<std::string, tg::ParseMode>>{
+             {"DEFAULT", tg::ParseMode::Default},
+             {"MARKDOWN", tg::ParseMode::Markdown},
+             {"HTML", tg::ParseMode::Html},
+             {"DISABLED", tg::ParseMode::Disabled},
+             {"html", tg::ParseMode::Default}}) {
+        config.bot.parseMode = raw;
+        EXPECT_EQ(tg::resolve_parse_mode(config), mode) << raw;
+    }
+    FakeTransport t;
+    tg::TelegramOps ops(t, tg::ParseMode::Disabled);
+    EXPECT_EQ(ops.parse_plain("  **x**  ").text, "**x**");
+    ops.set_parse_mode(tg::ParseMode::Markdown);
+    EXPECT_EQ(ops.parse_plain("**x**").text, "x");
+    EXPECT_EQ(ops.build_input("<b>x</b>", bot::Format::Html).text, "<html><b>x</b>");
+    EXPECT_EQ(ops.build_input("x", bot::Format::Markdown).text, "<md>x");
+}
+
+// Ports of the upstream queue tests.
+TEST(BotQueue, BoundedMapClearsWhenFull) {
+    bot::BoundedOrderedMap<int, std::string> map(3);
+    map.insert(1, "a");
+    map.insert(2, "b");
+    map.insert(3, "c");
+    map.insert(4, "d");
+    EXPECT_EQ(map.len(), 1u);
+    EXPECT_TRUE(map.contains(4));
+}
+
+TEST(BotQueue, BoundedMapReplaceKeepsCapacity) {
+    bot::BoundedOrderedMap<int, std::string> map(3);
+    map.insert(1, "a");
+    map.insert(2, "b");
+    map.insert(1, "a2");
+    map.insert(3, "c");
+    ASSERT_NE(map.get(1), nullptr);
+    EXPECT_EQ(*map.get(1), "a2");
+    EXPECT_EQ(map.len(), 3u);
+}
+
+TEST(BotQueue, GroupLimitAtTwentyPerMinute) {
+    bot::CronCounters counters;
+    for (std::uint32_t i = 0; i < bot::BOT_PER_MINUTE_LIMIT; ++i) {
+        EXPECT_TRUE(bot::group_rate_limit_ok(counters, 42, 1000));
+    }
+    EXPECT_FALSE(bot::group_rate_limit_ok(counters, 42, 1030));
+    EXPECT_TRUE(bot::group_rate_limit_ok(counters, 42, 1000 + 61));
+}
+
+TEST(BotQueue, DeleteQueueMergesAndCaps) {
+    bot::MessageDeleteQueue queue;
+    queue.put(1, 2, 30, false);
+    queue.put(1, 2, 10, true);
+    queue.put(1, 3, 5, false);
+    auto batch = queue.drain();
+    ASSERT_EQ(batch.size(), 2u);
+    EXPECT_EQ(batch[0], (bot::DeleteRequest{1, 2, 10, true}));
+    EXPECT_EQ(batch[1], (bot::DeleteRequest{1, 3, 5, false}));
+
+    for (int i = 0; i < 1005; ++i) queue.put(1, i, 1, false);
+    EXPECT_EQ(queue.stats(), (std::pair<std::size_t, std::size_t>{1000, 5}));
+    EXPECT_EQ(queue.take_batch().size(), bot::MESSAGE_BATCH_SIZE);
+}
+
+TEST(BotQueue, CronDropsRequestsForUnknownMessages) {
+    FakeTransport t;
+    FakeClock clock;
+    tg::TelegramOps ops(t, tg::ParseMode::Markdown);
+    bot::MessageDeleteQueue queue;
+    queue.put(1, 99, 0, false);  // no date known: dropped, as upstream does
+    bot::cron_delete_message(queue, ops, clock);
+    EXPECT_TRUE(queue.is_empty());
+    EXPECT_TRUE(t.of("delete").empty());
+}
