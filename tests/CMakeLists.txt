@@ -6,6 +6,7 @@ add_executable(koipy_tests
     localization_test.cpp
     types_test.cpp
     miaospeed_types_test.cpp
+    transport_test.cpp
     golden_test.cpp
     unit_test.cpp
 )

@@ -308,6 +308,37 @@ fn run(case: &J) -> Result<J, String> {
         "ms_matrix" => json!({"type": ms::SlaveRequestMatrixType::from_wire(input).as_str(),
                               "vendor": ms::VendorType::from_wire(input).as_str(),
                               "script": ms::ScriptType::from_wire(input).as_str()}),
+        "ms_endpoint" => {
+            use koipy_core::miaospeed::transport::MiaoSpeedEndpoint;
+            let address = case.get("address").and_then(J::as_str);
+            let path = case.get("path").and_then(J::as_str);
+            match MiaoSpeedEndpoint::from_address(address, path) {
+                Ok(ep) => json!({"host": ep.host, "port": ep.port, "path": ep.path, "url_host": ep.url_host(),
+                                 "ws": ep.ws_url("ws"), "wss": ep.ws_url("wss")}),
+                Err(e) => json!({"error": e.to_string()}),
+            }
+        }
+        "ms_is_local" => json!(koipy_core::miaospeed::transport::is_local_address(input)),
+        "ms_ssl_param" => {
+            use koipy_core::miaospeed::transport::{MiaoSpeedSslContextFactory, MiaoSpeedTlsConfig, SslParam};
+            let cfg = MiaoSpeedTlsConfig {
+                tls: case["tls"].as_bool().unwrap_or(false),
+                mtls: case["mtls"].as_bool().unwrap_or(false),
+                skip_cert_verify: case["skip"].as_bool().unwrap_or(false),
+                client_cert_file: s(case, "cert").to_string(),
+                client_key_file: s(case, "key").to_string(),
+                ca_cert_file: s(case, "ca").to_string(),
+            };
+            let factory = MiaoSpeedSslContextFactory { tls_config: &cfg, host: input };
+            match factory.create_ssl_param() {
+                Ok(SslParam::Off) => json!({"scheme": factory.scheme(), "param": null}),
+                Ok(SslParam::Context(spec)) => json!({"scheme": factory.scheme(), "param": {
+                    "check_hostname": spec.check_hostname, "verify_disabled": spec.verify_disabled,
+                    "use_system_roots": spec.use_system_roots, "ca_files": spec.ca_files.len(),
+                    "client_cert": spec.client_cert_file.is_some(), "client_key": spec.client_key_file.is_some()}}),
+                Err(e) => json!({"scheme": factory.scheme(), "error": e.to_string()}),
+            }
+        }
         other => return Err(format!("unknown op {other}")),
     })
 }

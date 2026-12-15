@@ -1,0 +1,1171 @@
+[
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "expected": {
+      "ok": {
+        "error": "传输层错误: can not parse address: empty address"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "",
+    "expected": {
+      "ok": {
+        "error": "传输层错误: can not parse address: empty address"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "  ",
+    "expected": {
+      "ok": {
+        "error": "传输层错误: can not parse address: empty address"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "1.2.3.4:80",
+    "expected": {
+      "ok": {
+        "host": "1.2.3.4",
+        "port": 80,
+        "path": "/",
+        "url_host": "1.2.3.4",
+        "ws": "ws://1.2.3.4:80/",
+        "wss": "wss://1.2.3.4:80/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "1.2.3.4:80",
+    "path": "",
+    "expected": {
+      "ok": {
+        "host": "1.2.3.4",
+        "port": 80,
+        "path": "/",
+        "url_host": "1.2.3.4",
+        "ws": "ws://1.2.3.4:80/",
+        "wss": "wss://1.2.3.4:80/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "1.2.3.4:80",
+    "path": "  ",
+    "expected": {
+      "ok": {
+        "host": "1.2.3.4",
+        "port": 80,
+        "path": "/",
+        "url_host": "1.2.3.4",
+        "ws": "ws://1.2.3.4:80/",
+        "wss": "wss://1.2.3.4:80/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "1.2.3.4:80",
+    "path": "/",
+    "expected": {
+      "ok": {
+        "host": "1.2.3.4",
+        "port": 80,
+        "path": "/",
+        "url_host": "1.2.3.4",
+        "ws": "ws://1.2.3.4:80/",
+        "wss": "wss://1.2.3.4:80/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "1.2.3.4:80",
+    "path": "miaospeed",
+    "expected": {
+      "ok": {
+        "host": "1.2.3.4",
+        "port": 80,
+        "path": "/miaospeed",
+        "url_host": "1.2.3.4",
+        "ws": "ws://1.2.3.4:80/miaospeed",
+        "wss": "wss://1.2.3.4:80/miaospeed"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "1.2.3.4:80",
+    "path": "/x/",
+    "expected": {
+      "ok": {
+        "host": "1.2.3.4",
+        "port": 80,
+        "path": "/x/",
+        "url_host": "1.2.3.4",
+        "ws": "ws://1.2.3.4:80/x/",
+        "wss": "wss://1.2.3.4:80/x/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "1.2.3.4:80",
+    "path": "  /p  ",
+    "expected": {
+      "ok": {
+        "host": "1.2.3.4",
+        "port": 80,
+        "path": "/p",
+        "url_host": "1.2.3.4",
+        "ws": "ws://1.2.3.4:80/p",
+        "wss": "wss://1.2.3.4:80/p"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "1.2.3.4:80",
+    "path": "//double",
+    "expected": {
+      "ok": {
+        "host": "1.2.3.4",
+        "port": 80,
+        "path": "//double",
+        "url_host": "1.2.3.4",
+        "ws": "ws://1.2.3.4:80//double",
+        "wss": "wss://1.2.3.4:80//double"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "host:+443",
+    "expected": {
+      "ok": {
+        "host": "host",
+        "port": 443,
+        "path": "/",
+        "url_host": "host",
+        "ws": "ws://host:443/",
+        "wss": "wss://host:443/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "host: 8080 ",
+    "expected": {
+      "ok": {
+        "host": "host",
+        "port": 8080,
+        "path": "/",
+        "url_host": "host",
+        "ws": "ws://host:8080/",
+        "wss": "wss://host:8080/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "[::1]:9966",
+    "expected": {
+      "ok": {
+        "host": "::1",
+        "port": 9966,
+        "path": "/",
+        "url_host": "[::1]",
+        "ws": "ws://[::1]:9966/",
+        "wss": "wss://[::1]:9966/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "[::1]",
+    "expected": {
+      "ok": {
+        "error": "传输层错误: can not parse address: [::1]"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "[::1]x:1",
+    "expected": {
+      "ok": {
+        "error": "传输层错误: can not parse address: [::1]x:1"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "::1:9966",
+    "expected": {
+      "ok": {
+        "host": "::1",
+        "port": 9966,
+        "path": "/",
+        "url_host": "[::1]",
+        "ws": "ws://[::1]:9966/",
+        "wss": "wss://[::1]:9966/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "ws://a:1",
+    "expected": {
+      "ok": {
+        "error": "传输层错误: address must be host:port; use tls/mtls fields to choose websocket transport"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "a:b",
+    "expected": {
+      "ok": {
+        "error": "传输层错误: can not parse address: a:b"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "a:",
+    "expected": {
+      "ok": {
+        "error": "传输层错误: can not parse address: a:"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "a:-1",
+    "expected": {
+      "ok": {
+        "host": "a",
+        "port": -1,
+        "path": "/",
+        "url_host": "a",
+        "ws": "ws://a:-1/",
+        "wss": "wss://a:-1/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": ":80",
+    "expected": {
+      "ok": {
+        "error": "传输层错误: can not parse address: :80"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "host:99999999999999999999",
+    "expected": {
+      "ok": {
+        "error": "传输层错误: can not parse address: host:99999999999999999999"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "例子.cn:443",
+    "expected": {
+      "ok": {
+        "host": "例子.cn",
+        "port": 443,
+        "path": "/",
+        "url_host": "例子.cn",
+        "ws": "ws://例子.cn:443/",
+        "wss": "wss://例子.cn:443/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "a:1:2",
+    "expected": {
+      "ok": {
+        "host": "a:1",
+        "port": 2,
+        "path": "/",
+        "url_host": "[a:1]",
+        "ws": "ws://[a:1]:2/",
+        "wss": "wss://[a:1]:2/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "[fe80::1%eth0]:80",
+    "expected": {
+      "ok": {
+        "host": "fe80::1%eth0",
+        "port": 80,
+        "path": "/",
+        "url_host": "[fe80::1%eth0]",
+        "ws": "ws://[fe80::1%eth0]:80/",
+        "wss": "wss://[fe80::1%eth0]:80/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "[]:80",
+    "expected": {
+      "ok": {
+        "error": "传输层错误: can not parse address: []:80"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": "host:++1",
+    "expected": {
+      "ok": {
+        "host": "host",
+        "port": 1,
+        "path": "/",
+        "url_host": "host",
+        "ws": "ws://host:1/",
+        "wss": "wss://host:1/"
+      }
+    }
+  },
+  {
+    "op": "ms_endpoint",
+    "input": "",
+    "address": " h :1",
+    "expected": {
+      "ok": {
+        "host": "h ",
+        "port": 1,
+        "path": "/",
+        "url_host": "h ",
+        "ws": "ws://h :1/",
+        "wss": "wss://h :1/"
+      }
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "localhost",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "LOCALHOST.",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "a.localhost",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "localhost.com",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "xlocalhost",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "127.0.0.1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "127.255.1.1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "10.1.2.3",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "11.0.0.1",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "172.16.0.1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "172.32.0.1",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "192.168.1.1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "192.0.0.171",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "192.0.0.172",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "100.64.0.1",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "169.254.3.4",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "198.19.255.255",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "198.20.0.0",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "8.8.8.8",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "0.0.0.0",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "255.255.255.255",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "240.0.0.1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "224.0.0.1",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "[::1]",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "::1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "::",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "::ffff:127.0.0.1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "::ffff:8.8.8.8",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "::ffff:10.0.0.1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "fe80::1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "fc00::1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "fd12::1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "2001:db8::1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "2001:4860::1",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "2001:200::1",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "2002::1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "3fff::1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "2400::1",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "64:ff9b:1::1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "64:ff9b::1",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "100::1",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": " 10.0.0.1 ",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "[10.0.0.1]",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "010.0.0.1",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "1.2.3",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "example.com",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "  ",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "[]",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "fe80::1%eth0",
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "ms_is_local",
+    "input": "::ffff:0:0",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "example.com",
+    "tls": false,
+    "mtls": false,
+    "skip": false,
+    "expected": {
+      "ok": {
+        "scheme": "ws",
+        "param": null
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "example.com",
+    "tls": false,
+    "mtls": false,
+    "skip": true,
+    "expected": {
+      "ok": {
+        "scheme": "ws",
+        "param": null
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "example.com",
+    "tls": false,
+    "mtls": true,
+    "skip": false,
+    "expected": {
+      "ok": {
+        "scheme": "ws",
+        "error": "传输层错误: mtls requires tls=true"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "example.com",
+    "tls": false,
+    "mtls": true,
+    "skip": true,
+    "expected": {
+      "ok": {
+        "scheme": "ws",
+        "error": "传输层错误: mtls requires tls=true"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "example.com",
+    "tls": true,
+    "mtls": false,
+    "skip": false,
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "param": {
+          "check_hostname": true,
+          "verify_disabled": false,
+          "use_system_roots": false,
+          "ca_files": 1,
+          "client_cert": false,
+          "client_key": false
+        }
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "example.com",
+    "tls": true,
+    "mtls": false,
+    "skip": true,
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "param": null
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "example.com",
+    "tls": true,
+    "mtls": true,
+    "skip": false,
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "error": "传输层错误: mtls requires clientCertFile"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "example.com",
+    "tls": true,
+    "mtls": true,
+    "skip": true,
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "error": "传输层错误: mtls requires clientCertFile"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "127.0.0.1",
+    "tls": false,
+    "mtls": false,
+    "skip": false,
+    "expected": {
+      "ok": {
+        "scheme": "ws",
+        "param": null
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "127.0.0.1",
+    "tls": false,
+    "mtls": false,
+    "skip": true,
+    "expected": {
+      "ok": {
+        "scheme": "ws",
+        "param": null
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "127.0.0.1",
+    "tls": false,
+    "mtls": true,
+    "skip": false,
+    "expected": {
+      "ok": {
+        "scheme": "ws",
+        "error": "传输层错误: mtls requires tls=true"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "127.0.0.1",
+    "tls": false,
+    "mtls": true,
+    "skip": true,
+    "expected": {
+      "ok": {
+        "scheme": "ws",
+        "error": "传输层错误: mtls requires tls=true"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "127.0.0.1",
+    "tls": true,
+    "mtls": false,
+    "skip": false,
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "param": {
+          "check_hostname": false,
+          "verify_disabled": false,
+          "use_system_roots": false,
+          "ca_files": 1,
+          "client_cert": false,
+          "client_key": false
+        }
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "127.0.0.1",
+    "tls": true,
+    "mtls": false,
+    "skip": true,
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "param": null
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "127.0.0.1",
+    "tls": true,
+    "mtls": true,
+    "skip": false,
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "error": "传输层错误: mtls requires clientCertFile"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "127.0.0.1",
+    "tls": true,
+    "mtls": true,
+    "skip": true,
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "error": "传输层错误: mtls requires clientCertFile"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "localhost",
+    "tls": false,
+    "mtls": false,
+    "skip": false,
+    "expected": {
+      "ok": {
+        "scheme": "ws",
+        "param": null
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "localhost",
+    "tls": false,
+    "mtls": false,
+    "skip": true,
+    "expected": {
+      "ok": {
+        "scheme": "ws",
+        "param": null
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "localhost",
+    "tls": false,
+    "mtls": true,
+    "skip": false,
+    "expected": {
+      "ok": {
+        "scheme": "ws",
+        "error": "传输层错误: mtls requires tls=true"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "localhost",
+    "tls": false,
+    "mtls": true,
+    "skip": true,
+    "expected": {
+      "ok": {
+        "scheme": "ws",
+        "error": "传输层错误: mtls requires tls=true"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "localhost",
+    "tls": true,
+    "mtls": false,
+    "skip": false,
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "param": {
+          "check_hostname": false,
+          "verify_disabled": false,
+          "use_system_roots": false,
+          "ca_files": 1,
+          "client_cert": false,
+          "client_key": false
+        }
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "localhost",
+    "tls": true,
+    "mtls": false,
+    "skip": true,
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "param": null
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "localhost",
+    "tls": true,
+    "mtls": true,
+    "skip": false,
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "error": "传输层错误: mtls requires clientCertFile"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "localhost",
+    "tls": true,
+    "mtls": true,
+    "skip": true,
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "error": "传输层错误: mtls requires clientCertFile"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "example.com",
+    "tls": true,
+    "ca": "missing-ca.pem",
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "error": "传输层错误: caCertFile not found: {ROOT}/missing-ca.pem"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "example.com",
+    "tls": true,
+    "mtls": true,
+    "cert": "Cargo.toml",
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "error": "传输层错误: clientCertFile not found: {ROOT}/Cargo.toml"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "example.com",
+    "tls": true,
+    "mtls": true,
+    "cert": "CMakeLists.txt",
+    "key": "nope.key",
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "error": "传输层错误: clientKeyFile not found: {ROOT}/nope.key"
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "example.com",
+    "tls": true,
+    "mtls": true,
+    "cert": "CMakeLists.txt",
+    "key": "CMakeLists.txt",
+    "ca": "README.md",
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "param": {
+          "check_hostname": true,
+          "verify_disabled": false,
+          "use_system_roots": false,
+          "ca_files": 2,
+          "client_cert": true,
+          "client_key": true
+        }
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "example.com",
+    "tls": true,
+    "skip": true,
+    "ca": "README.md",
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "param": null
+      }
+    }
+  },
+  {
+    "op": "ms_ssl_param",
+    "input": "10.0.0.2",
+    "tls": true,
+    "ca": "README.md",
+    "expected": {
+      "ok": {
+        "scheme": "wss",
+        "param": {
+          "check_hostname": false,
+          "verify_disabled": false,
+          "use_system_roots": false,
+          "ca_files": 2,
+          "client_cert": false,
+          "client_key": false
+        }
+      }
+    }
+  }
+]

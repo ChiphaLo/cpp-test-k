@@ -7,6 +7,8 @@
 #include <filesystem>
 #include <fstream>
 #include <cmath>
+#include <cstdlib>
+#include <optional>
 #include <functional>
 #include <variant>
 #include <span>
@@ -24,6 +26,7 @@
 #include "koipy/miaospeed/signature.hpp"
 #include "koipy/error.hpp"
 #include "koipy/miaospeed/types.hpp"
+#include "koipy/miaospeed/transport.hpp"
 #include "koipy/parser/command.hpp"
 #include "koipy/parser/yaml_path.hpp"
 #include "koipy/safe/safe.hpp"
@@ -150,6 +153,76 @@ Value str_list_value(const Value& c, const char* key) {
     return out;
 }
 
+// Runs `fn` from the repository root with SSL_CERT_FILE unset, so relative
+// TLS paths and the bundled CA resolve as they do for the oracle.
+template <class F>
+Value in_repo_root(F&& fn) {
+    const auto root = std::filesystem::path(KOIPY_RESOURCES_DIR).parent_path();
+    const auto old_cwd = std::filesystem::current_path();
+    std::optional<std::string> old_cert;
+    if (const char* v = std::getenv("SSL_CERT_FILE")) old_cert = v;
+    ::unsetenv("SSL_CERT_FILE");
+    std::filesystem::current_path(root);
+    Value out;
+    try {
+        out = fn();
+    } catch (...) {
+        std::filesystem::current_path(old_cwd);
+        if (old_cert) ::setenv("SSL_CERT_FILE", old_cert->c_str(), 1);
+        throw;
+    }
+    std::filesystem::current_path(old_cwd);
+    if (old_cert) ::setenv("SSL_CERT_FILE", old_cert->c_str(), 1);
+    return koipy::load_json(koipy::replace_all(koipy::to_json_string(out, false), root.string() + "/", "{ROOT}/"));
+}
+
+Value run_transport_case(const std::string& op, const std::string& input, const Value& c) {
+    namespace ms = koipy::miaospeed;
+    auto opt_str = [&](const char* key) -> std::optional<std::string> {
+        auto it = c.find(key);
+        if (it == c.end() || !it->is_string()) return std::nullopt;
+        return it->get<std::string>();
+    };
+    if (op == "ms_endpoint") {
+        try {
+            const auto ep = ms::MiaoSpeedEndpoint::from_address(opt_str("address"), opt_str("path"));
+            return {{"host", ep.host}, {"port", ep.port}, {"path", ep.path},
+                    {"url_host", ep.url_host()}, {"ws", ep.ws_url("ws")}, {"wss", ep.ws_url("wss")}};
+        } catch (const koipy::Error& e) {
+            return {{"error", e.what()}};
+        }
+    }
+    if (op == "ms_is_local") return ms::is_local_address(input);
+    if (op == "ms_ssl_param") {
+        return in_repo_root([&]() -> Value {
+            ms::MiaoSpeedTlsConfig cfg;
+            cfg.tls = flag(c, "tls", false);
+            cfg.mtls = flag(c, "mtls", false);
+            cfg.skip_cert_verify = flag(c, "skip", false);
+            cfg.client_cert_file = str(c, "cert");
+            cfg.client_key_file = str(c, "key");
+            cfg.ca_cert_file = str(c, "ca");
+            const ms::MiaoSpeedSslContextFactory factory{cfg, input};
+            const std::string scheme(factory.scheme());
+            try {
+                const auto param = factory.create_ssl_param();
+                if (!param) return {{"scheme", scheme}, {"param", nullptr}};
+                return {{"scheme", scheme},
+                        {"param",
+                         {{"check_hostname", param->check_hostname},
+                          {"verify_disabled", param->verify_disabled},
+                          {"use_system_roots", param->use_system_roots},
+                          {"ca_files", param->ca_files.size()},
+                          {"client_cert", param->client_cert_file.has_value()},
+                          {"client_key", param->client_key_file.has_value()}}}};
+            } catch (const koipy::Error& e) {
+                return {{"scheme", scheme}, {"error", e.what()}};
+            }
+        });
+    }
+    throw std::logic_error("unknown op " + op);
+}
+
 Value run_miaospeed_case(const std::string& op, const std::string& input, const Value& c) {
     using namespace koipy;
     namespace ms = koipy::miaospeed;
@@ -232,7 +305,7 @@ Value run_miaospeed_case(const std::string& op, const std::string& input, const 
                 {"vendor", std::string(ms::vendor_type_str(ms::vendor_type_from_wire(input)))},
                 {"script", std::string(ms::script_type_str(ms::script_type_from_wire(input)))}};
     }
-    throw std::logic_error("unknown op " + op);
+    return run_transport_case(op, input, c);
 }
 
 Value run_types_case(const std::string& op, const std::string& input, const Value& c) {
@@ -515,6 +588,6 @@ TEST_P(GoldenTest, MatchesRustOracle) {
 INSTANTIATE_TEST_SUITE_P(Upstream, GoldenTest,
                          ::testing::Values("subconvert_parse_line", "subconvert_subscription", "subconvert_convert",
                                            "subconvert_util", "yaml_dump", "parser", "cleaner", "safe", "yaml",
-                                           "config", "localization", "types", "miaospeed"));
+                                           "config", "localization", "types", "miaospeed", "transport"));
 
 }  // namespace
