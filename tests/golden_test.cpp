@@ -9,6 +9,7 @@
 #include <cmath>
 #include <functional>
 #include <variant>
+#include <span>
 #include <sstream>
 #include <string>
 
@@ -28,6 +29,9 @@
 #include "koipy/subconvert/parsers.hpp"
 #include "koipy/subconvert/producers.hpp"
 #include "koipy/subconvert/util.hpp"
+#include "koipy/types/ipcheck.hpp"
+#include "koipy/types/items.hpp"
+#include "koipy/types/subinfo.hpp"
 #include "koipy/subconvert/yaml_dump.hpp"
 #include "koipy/value.hpp"
 
@@ -118,6 +122,90 @@ Value config_summary(const koipy::config::KoiConfig& cfg) {
             {"scripts", scripts},
             {"islocal", cfg.subconverter.islocal()},
             {"age_key", cfg.subscription.age.effective_secret_key()}};
+}
+
+Value item_json(const koipy::types::ItemType& item) {
+    Value script = nullptr;
+    if (item.script) {
+        script = {{"type", item.script->type}, {"name", item.script->name}, {"rank", item.script->rank},
+                  {"content", item.script->content}};
+    }
+    return {{"name", item.name}, {"script", script}};
+}
+
+Value str_span(std::span<const std::string_view> items) {
+    Value out = Value::array();
+    for (auto s : items) out.push_back(std::string(s));
+    return out;
+}
+
+Value run_types_case(const std::string& op, const std::string& input, const Value& c) {
+    using namespace koipy;
+    using namespace koipy::types;
+    auto num = [&](const char* key, double fallback) {
+        auto it = c.find(key);
+        return it != c.end() && it->is_number() ? it->get<double>() : fallback;
+    };
+    if (op == "format_ms") return NetworkMetrics::format_ms(num("ms", std::nan("")));
+    if (op == "metrics") {
+        NetworkMetricResult result;
+        try {
+            serde::de(load_json(input), result);
+        } catch (const std::exception& e) {
+            throw std::runtime_error(std::string("invalid metrics: ") + e.what());
+        }
+        Value flags = Value::array();
+        for (const auto& m : result.metrics) flags.push_back({m.available(), m.counts_as_failure(), m.is_present()});
+        return {{"json", result.to_json()}, {"truthy", result.is_truthy()}, {"flags", flags}};
+    }
+    if (op == "subinfo") {
+        const SubInfo info = SubInfo::from_obj(load_json(input));
+        const double now = num("now", 0.0);
+        const auto [d, h, m] = info.diff_at(now);
+        Value out = {{"info", serde::ser(info)},
+                     {"expired_at", info.expired_at(now)},
+                     {"diff", {d, h, m}},
+                     {"fmt", {info.format_upload(), info.format_download(), info.format_total(), info.format_used(),
+                              info.format_remain()}},
+                     {"units", {SubInfo::get_uint(info.upload).first, SubInfo::get_uint(info.used).first}}};
+        if (info.expire <= 0.0) {
+            const auto lang = str(c, "lang");
+            const auto pack = lang.empty() ? localization::LanguagePack{}
+                                           : localization::LanguagePack::from_yaml_file(
+                                                 std::string(KOIPY_RESOURCES_DIR) + "/localization/" + lang);
+            out["pretty"] = info.pretty_str(pack);
+            out["expstr"] = info.expstr();
+        }
+        return out;
+    }
+    if (op == "py_round") {
+        const double v = num("value", 0.0);
+        return {py_round(v), py_round1(v)};
+    }
+    if (op == "builtin_item") {
+        const auto merged = merge_item_by_name(input);
+        return {{"item", item_json(ItemType::from_name(input))},
+                {"uspeed", is_uspeed_item(input)},
+                {"speed", is_speed_item(input)},
+                {"geo", is_geo_item(input)},
+                {"ping", is_ping_item(input)},
+                {"builtin", is_builtin_item(input)},
+                {"merged", merged ? item_json(*merged) : Value(nullptr)},
+                {"preset", str_span(BuiltinItemPresetCatalog::items(input))},
+                {"command", str_span(BuiltinItemPresetCatalog::command_names(input))}};
+    }
+    if (op == "item_from_script") {
+        std::vector<config::Script> scripts;
+        serde::de(load_json(input), scripts);
+        std::vector<ItemType> resolved;
+        for (const auto& s : scripts) resolved.push_back(ItemType::from_script(s));
+        const auto found = script_item_from_scripts(str(c, "name"), scripts);
+        sort_items_by_rank(resolved);
+        Value sorted = Value::array();
+        for (const auto& i : resolved) sorted.push_back(item_json(i));
+        return {{"sorted", sorted}, {"found", found ? item_json(*found) : Value(nullptr)}};
+    }
+    throw std::logic_error("unknown op " + op);
 }
 
 Value run_case(const Value& c) {
@@ -268,14 +356,15 @@ Value run_case(const Value& c) {
         return {{"entries", entries}, {"yaml", pack.to_yaml()}, {"render", loc_meta(pack.render(str(c, "key"), str_list(c, "args")))}};
     }
     if (op == "hash_ms") return miaospeed::hash_ms(str(c, "build_token"), str(c, "token"), input);
-    throw std::logic_error("unknown op " + op);
+    return run_types_case(op, input, c);
 }
 
 // Messages that embed a third-party parser's diagnostics (serde_yaml /
 // serde_json in Rust, libyaml / nlohmann in C++) only need to agree up to
 // the first colon; the rest is library-specific wording.
 bool error_matches(const std::string& expected, const std::string& actual) {
-    for (const char* loose : {"Invalid YAML content:", "invalid vmess json:", "Error executing command: Invalid YAML"}) {
+    for (const char* loose : {"Invalid YAML content:", "invalid vmess json:", "Error executing command: Invalid YAML",
+                              "invalid metrics:"}) {
         const std::string prefix(loose);
         if (expected.rfind(prefix, 0) == 0) return actual.rfind(prefix, 0) == 0;
     }
@@ -330,6 +419,6 @@ TEST_P(GoldenTest, MatchesRustOracle) {
 INSTANTIATE_TEST_SUITE_P(Upstream, GoldenTest,
                          ::testing::Values("subconvert_parse_line", "subconvert_subscription", "subconvert_convert",
                                            "subconvert_util", "yaml_dump", "parser", "cleaner", "safe", "yaml",
-                                           "config", "localization"));
+                                           "config", "localization", "types"));
 
 }  // namespace

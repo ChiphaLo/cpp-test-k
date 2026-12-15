@@ -9,6 +9,10 @@ use koipy_core::miaospeed::signature::hash_ms;
 use koipy_core::parser::command::{YamlCommandExecutor, detect_type, infer_and_parse_value, parse_command};
 use koipy_core::parser::yaml_path::YamlPathHandler;
 use koipy_core::safe;
+use koipy_core::config::Script;
+use koipy_core::types::ipcheck::{NetworkMetricResult, NetworkMetrics};
+use koipy_core::types::items::{self, ItemType};
+use koipy_core::types::subinfo::{self, SubInfo};
 use koipy_core::subconvet::{self, parsers, producers, util, yaml_dump};
 use serde_json::{Value as J, json};
 use std::io::Read;
@@ -194,8 +198,69 @@ fn run(case: &J) -> Result<J, String> {
             json!({"entries": entries, "yaml": pack.to_yaml().map_err(|e| e.to_string())?,
                    "render": loc_meta(&pack.render(key, &str_list(case, "args")))})
         }
+        "format_ms" => J::String(NetworkMetrics::format_ms(case.get("ms").and_then(J::as_f64).unwrap_or(f64::NAN))),
+        "metrics" => {
+            let result: NetworkMetricResult =
+                serde_json::from_str(input).map_err(|e| format!("invalid metrics: {e}"))?;
+            let flags: Vec<J> = result
+                .metrics
+                .iter()
+                .map(|m| json!([m.available(), m.counts_as_failure(), m.is_present()]))
+                .collect();
+            json!({"json": result.to_json(), "truthy": result.is_truthy(), "flags": flags})
+        }
+        "subinfo" => {
+            let obj: J = serde_json::from_str(input).map_err(|e| e.to_string())?;
+            let info = SubInfo::from_obj(&obj);
+            let now = case.get("now").and_then(J::as_f64).unwrap_or(0.0);
+            let (d, h, m) = info.diff_at(now);
+            let mut out = json!({
+                "info": serde_json::to_value(&info).map_err(|e| e.to_string())?,
+                "expired_at": info.expired_at(now),
+                "diff": [d, h, m],
+                "fmt": [info.format_upload(), info.format_download(), info.format_total(),
+                        info.format_used(), info.format_remain()],
+                "units": [SubInfo::get_uint(info.upload).0, SubInfo::get_uint(info.used).0],
+            });
+            // pretty_str reads the clock only for a positive expire.
+            if info.expire <= 0.0 {
+                let pack = match s(case, "lang") {
+                    "" => LanguagePack::default(),
+                    file => LanguagePack::from_yaml_file(format!("resources/localization/{file}"))
+                        .map_err(|e| e.to_string())?,
+                };
+                out["pretty"] = J::String(info.pretty_str(&pack));
+                out["expstr"] = J::String(info.expstr());
+            }
+            out
+        }
+        "py_round" => {
+            let v = case.get("value").and_then(J::as_f64).unwrap_or(0.0);
+            json!([subinfo::py_round(v), subinfo::py_round1(v)])
+        }
+        "builtin_item" => {
+            let item = ItemType::from_name(input);
+            json!({"item": item_json(&item), "uspeed": items::is_uspeed_item(input), "speed": items::is_speed_item(input),
+                   "geo": items::is_geo_item(input), "ping": items::is_ping_item(input),
+                   "builtin": items::is_builtin_item(input),
+                   "merged": items::merge_item_by_name(input).map(|i| item_json(&i)),
+                   "preset": items::BuiltinItemPresetCatalog::items(input),
+                   "command": items::BuiltinItemPresetCatalog::command_names(input)})
+        }
+        "item_from_script" => {
+            let scripts: Vec<Script> = serde_json::from_str(input).map_err(|e| e.to_string())?;
+            let mut resolved: Vec<ItemType> = scripts.iter().map(ItemType::from_script).collect();
+            let found = items::script_item_from_scripts(s(case, "name"), &scripts).map(|i| item_json(&i));
+            items::sort_items_by_rank(&mut resolved);
+            json!({"sorted": resolved.iter().map(item_json).collect::<Vec<_>>(), "found": found})
+        }
         other => return Err(format!("unknown op {other}")),
     })
+}
+
+fn item_json(item: &ItemType) -> J {
+    json!({"name": item.name, "script": item.script.as_ref().map(|sc| json!({
+        "type": sc.r#type, "name": sc.name, "rank": sc.rank, "content": sc.content}))})
 }
 
 fn str_list(case: &J, key: &str) -> Vec<String> {
