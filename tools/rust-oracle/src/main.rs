@@ -318,6 +318,26 @@ fn run(case: &J) -> Result<J, String> {
                 Err(e) => json!({"error": e.to_string()}),
             }
         }
+        "ms_reverse" => {
+            use koipy_core::miaospeed::reverse::{ReverseDecodeError, ReverseFrame, ReverseSigner};
+            let parsed: J = serde_json::from_str(input).map_err(|e| e.to_string())?;
+            let err = |e: ReverseDecodeError| match e {
+                ReverseDecodeError::Silent(m) => json!({"silent": true, "message": m}),
+                ReverseDecodeError::Rejected(m) => json!({"silent": false, "message": m}),
+            };
+            let frame = match ReverseFrame::decode(&parsed) {
+                Ok(f) => json!({"wire": serde_json::to_string(&f.to_wire_value()).unwrap()}),
+                Err(e) => json!({"error": err(e)}),
+            };
+            let reply = match ReverseFrame::decode_reply(&parsed) {
+                Ok(f) => json!({"wire": f.to_json()}),
+                Err(e) => json!({"error": err(e)}),
+            };
+            let signer = ReverseSigner::new(s(case, "token"), s(case, "build_token"));
+            json!({"frame": frame, "reply": reply,
+                   "hello_sign": signer.hello(s(case, "nonce"), s(case, "ts")),
+                   "ack_sign": signer.ack(s(case, "nonce"))})
+        }
         "ms_is_local" => json!(koipy_core::miaospeed::transport::is_local_address(input)),
         "ms_ssl_param" => {
             use koipy_core::miaospeed::transport::{MiaoSpeedSslContextFactory, MiaoSpeedTlsConfig, SslParam};

@@ -10,6 +10,7 @@
 
 #include "koipy/error.hpp"
 #include "koipy/json_writer.hpp"
+#include "koipy/miaospeed/reverse.hpp"
 #include "koipy/miaospeed/signature.hpp"
 #include "koipy/miaospeed/types.hpp"
 
@@ -174,6 +175,25 @@ TEST(JsonWriter, FloatsUseZmijExponentSign) {
     EXPECT_EQ(zmij_format(1e15), "1000000000000000.0");
     EXPECT_EQ(zmij_format(0.00001), "0.00001");
     EXPECT_EQ(ryu_format(1e21), "1e21");  // serde_yaml still uses ryu
+}
+
+TEST(MiaospeedReverse, TimestampDrift) {
+    ReverseHello h;
+    h.Timestamp = 100;
+    EXPECT_DOUBLE_EQ(*h.timestamp_drift(130.5), 30.5);
+    h.Timestamp = " -20 ";
+    EXPECT_DOUBLE_EQ(*h.timestamp_drift(10.0), 30.0);
+    h.Timestamp = "1.5";
+    EXPECT_FALSE(h.timestamp_drift(10.0));
+    h.Timestamp = "-";
+    EXPECT_FALSE(h.timestamp_drift(10.0));
+    h.Timestamp = 2.5;
+    EXPECT_DOUBLE_EQ(*h.timestamp_drift(3.0), 0.5);
+    h.Timestamp = nullptr;
+    EXPECT_FALSE(h.timestamp_drift());
+    h.Timestamp = Value(std::uint64_t{18446744073709551615ULL});
+    EXPECT_TRUE(h.timestamp_drift().has_value());
+    EXPECT_TRUE(ReverseHello::from_obj(Value::parse(R"({"Role":"control"})")).is_control());
 }
 
 }  // namespace

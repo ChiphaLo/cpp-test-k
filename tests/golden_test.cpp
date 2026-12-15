@@ -27,6 +27,7 @@
 #include "koipy/error.hpp"
 #include "koipy/miaospeed/types.hpp"
 #include "koipy/miaospeed/transport.hpp"
+#include "koipy/miaospeed/reverse.hpp"
 #include "koipy/parser/command.hpp"
 #include "koipy/parser/yaml_path.hpp"
 #include "koipy/safe/safe.hpp"
@@ -193,6 +194,24 @@ Value run_transport_case(const std::string& op, const std::string& input, const 
         }
     }
     if (op == "ms_is_local") return ms::is_local_address(input);
+    if (op == "ms_reverse") {
+        const Value parsed = koipy::load_json(input);
+        auto err = [](const ms::ReverseDecodeError& e) { return Value{{"silent", e.silent}, {"message", e.message}}; };
+        Value frame, reply;
+        auto f = ms::decode_reverse_frame(parsed);
+        if (auto* ok = std::get_if<ms::ReverseFrame>(&f))
+            frame = {{"wire", koipy::to_json_string(ms::reverse_frame_wire_value(*ok), false)}};
+        else
+            frame = {{"error", err(std::get<ms::ReverseDecodeError>(f))}};
+        auto r = ms::decode_reverse_reply(parsed);
+        if (auto* ok = std::get_if<ms::ReverseScaleAck>(&r))
+            reply = {{"wire", ok->to_json()}};
+        else
+            reply = {{"error", err(std::get<ms::ReverseDecodeError>(r))}};
+        const ms::ReverseSigner signer{str(c, "token"), str(c, "build_token")};
+        return {{"frame", frame}, {"reply", reply}, {"hello_sign", signer.hello(str(c, "nonce"), str(c, "ts"))},
+                {"ack_sign", signer.ack(str(c, "nonce"))}};
+    }
     if (op == "ms_ssl_param") {
         return in_repo_root([&]() -> Value {
             ms::MiaoSpeedTlsConfig cfg;
@@ -588,6 +607,6 @@ TEST_P(GoldenTest, MatchesRustOracle) {
 INSTANTIATE_TEST_SUITE_P(Upstream, GoldenTest,
                          ::testing::Values("subconvert_parse_line", "subconvert_subscription", "subconvert_convert",
                                            "subconvert_util", "yaml_dump", "parser", "cleaner", "safe", "yaml",
-                                           "config", "localization", "types", "miaospeed", "transport"));
+                                           "config", "localization", "types", "miaospeed", "transport", "reverse"));
 
 }  // namespace
