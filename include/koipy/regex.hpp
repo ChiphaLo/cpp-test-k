@@ -39,4 +39,7 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
+// Rust char::is_alphanumeric (Unicode Alphabetic or Numeric), via PCRE2.
+bool unicode_is_alphanumeric(char32_t cp);
+
 }  // namespace koipy

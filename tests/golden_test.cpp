@@ -16,6 +16,10 @@
 #include "koipy/config/loader.hpp"
 #include "koipy/config/model.hpp"
 #include "koipy/json_writer.hpp"
+#include "koipy/localization/color.hpp"
+#include "koipy/localization/markdown.hpp"
+#include "koipy/localization/pack.hpp"
+#include "koipy/localization/parser.hpp"
 #include "koipy/miaospeed/signature.hpp"
 #include "koipy/parser/command.hpp"
 #include "koipy/parser/yaml_path.hpp"
@@ -47,6 +51,47 @@ Value proxies_json(const std::vector<koipy::subconvert::Proxy>& proxies) {
     Value out = Value::array();
     for (const auto& p : proxies) out.push_back(p);
     return out;
+}
+
+std::vector<std::string> str_list(const Value& c, const char* key) {
+    std::vector<std::string> out;
+    auto it = c.find(key);
+    if (it != c.end() && it->is_array()) {
+        for (const auto& v : *it) {
+            if (v.is_string()) out.push_back(v.get<std::string>());
+        }
+    }
+    return out;
+}
+
+Value loc_meta(const koipy::localization::LocMetadata& meta) {
+    Value spans = Value::array();
+    for (const auto& sp : meta.spans) {
+        Value color = sp.color ? Value{{"value", sp.color->value}, {"rgb", sp.color->is_rgb()}} : Value(nullptr);
+        spans.push_back({{"text", sp.text}, {"color", color}, {"emoji_id", sp.emoji_id ? Value(*sp.emoji_id) : Value(nullptr)}});
+    }
+    auto semantic = meta.semantic_color();
+    return {{"text", meta.text}, {"spans", spans}, {"semantic", optional_str(semantic)}};
+}
+
+Value entity_json(const koipy::localization::TextEntity& e) {
+    using T = koipy::localization::EntityKind::Type;
+    Value kind;
+    switch (e.kind.type) {
+        case T::Bold: kind = {{"type", "Bold"}}; break;
+        case T::Italic: kind = {{"type", "Italic"}}; break;
+        case T::Underline: kind = {{"type", "Underline"}}; break;
+        case T::Strike: kind = {{"type", "Strike"}}; break;
+        case T::Spoiler: kind = {{"type", "Spoiler"}}; break;
+        case T::Code: kind = {{"type", "Code"}}; break;
+        case T::Pre: kind = {{"type", "Pre"}, {"language", e.kind.language}}; break;
+        case T::Blockquote: kind = {{"type", "Blockquote"}, {"collapsed", e.kind.collapsed}}; break;
+        case T::TextUrl: kind = {{"type", "TextUrl"}, {"url", e.kind.url}}; break;
+        case T::MentionName: kind = {{"type", "MentionName"}, {"user_id", e.kind.user_id}}; break;
+    }
+    kind["offset"] = e.offset;
+    kind["length"] = e.length;
+    return kind;
 }
 
 Value config_summary(const koipy::config::KoiConfig& cfg) {
@@ -207,6 +252,21 @@ Value run_case(const Value& c) {
         return {{"api_id", creds.api_id}, {"api_hash", creds.api_hash}, {"bot_token", creds.bot_token},
                 {"redacted", creds.redacted_token()}};
     }
+    if (op == "loc_parse") return loc_meta(localization::parse_loc(input, str_list(c, "args")));
+    if (op == "format_args") return localization::format_args(input, str_list(c, "args"));
+    if (op == "color_parse") return optional_str(localization::color::parse(input));
+    if (op == "markdown") {
+        auto [text, entities] = localization::parse_markdown(input, flag(c, "strict", true));
+        Value list = Value::array();
+        for (const auto& e : entities) list.push_back(entity_json(e));
+        return {{"text", text}, {"entities", list}};
+    }
+    if (op == "pack_load") {
+        auto pack = localization::LanguagePack::from_yaml_str(input);
+        Value entries = Value::array();
+        for (const auto& k : pack.keys()) entries.push_back(Value::array({k, *pack.get(k)}));
+        return {{"entries", entries}, {"yaml", pack.to_yaml()}, {"render", loc_meta(pack.render(str(c, "key"), str_list(c, "args")))}};
+    }
     if (op == "hash_ms") return miaospeed::hash_ms(str(c, "build_token"), str(c, "token"), input);
     throw std::logic_error("unknown op " + op);
 }
@@ -270,6 +330,6 @@ TEST_P(GoldenTest, MatchesRustOracle) {
 INSTANTIATE_TEST_SUITE_P(Upstream, GoldenTest,
                          ::testing::Values("subconvert_parse_line", "subconvert_subscription", "subconvert_convert",
                                            "subconvert_util", "yaml_dump", "parser", "cleaner", "safe", "yaml",
-                                           "config"));
+                                           "config", "localization"));
 
 }  // namespace

@@ -4,6 +4,7 @@
 
 use koipy_core::cleaner::{self, ArgCleaner};
 use koipy_core::config::{KoiConfig, ParsedSlave, SubConverterCfg};
+use koipy_core::localization::{self, EntityKind, LanguagePack};
 use koipy_core::miaospeed::signature::hash_ms;
 use koipy_core::parser::command::{YamlCommandExecutor, detect_type, infer_and_parse_value, parse_command};
 use koipy_core::parser::yaml_path::YamlPathHandler;
@@ -156,8 +157,64 @@ fn run(case: &J) -> Result<J, String> {
             let c = koipy_core::config::BotCredentials::from_config(&cfg.bot).map_err(|e| e.to_string())?;
             json!({"api_id": c.api_id, "api_hash": c.api_hash, "bot_token": c.bot_token, "redacted": c.redacted_token()})
         }
+        "loc_parse" => {
+            let meta = localization::parse_loc(input, &str_list(case, "args"));
+            loc_meta(&meta)
+        }
+        "format_args" => J::String(localization::format_args(input, &str_list(case, "args"))),
+        "color_parse" => opt_str(localization::color::parse(input)),
+        "markdown" => {
+            let (text, entities) = localization::parse_markdown(input, b(case, "strict", true));
+            let entities: Vec<J> = entities
+                .iter()
+                .map(|e| {
+                    let mut kind = match &e.kind {
+                        EntityKind::Bold => json!({"type": "Bold"}),
+                        EntityKind::Italic => json!({"type": "Italic"}),
+                        EntityKind::Underline => json!({"type": "Underline"}),
+                        EntityKind::Strike => json!({"type": "Strike"}),
+                        EntityKind::Spoiler => json!({"type": "Spoiler"}),
+                        EntityKind::Code => json!({"type": "Code"}),
+                        EntityKind::Pre { language } => json!({"type": "Pre", "language": language}),
+                        EntityKind::Blockquote { collapsed } => json!({"type": "Blockquote", "collapsed": collapsed}),
+                        EntityKind::TextUrl { url } => json!({"type": "TextUrl", "url": url}),
+                        EntityKind::MentionName { user_id } => json!({"type": "MentionName", "user_id": user_id}),
+                    };
+                    kind["offset"] = json!(e.offset);
+                    kind["length"] = json!(e.length);
+                    kind
+                })
+                .collect();
+            json!({"text": text, "entities": entities})
+        }
+        "pack_load" => {
+            let pack = LanguagePack::from_yaml_str(input).map_err(|e| e.to_string())?;
+            let entries: Vec<J> = pack.keys().map(|k| json!([k, pack.get(k)])).collect();
+            let key = s(case, "key");
+            json!({"entries": entries, "yaml": pack.to_yaml().map_err(|e| e.to_string())?,
+                   "render": loc_meta(&pack.render(key, &str_list(case, "args")))})
+        }
         other => return Err(format!("unknown op {other}")),
     })
+}
+
+fn str_list(case: &J, key: &str) -> Vec<String> {
+    case.get(key)
+        .and_then(J::as_array)
+        .map(|a| a.iter().filter_map(|v| v.as_str().map(str::to_string)).collect())
+        .unwrap_or_default()
+}
+
+fn loc_meta(meta: &localization::LocMetadata) -> J {
+    let spans: Vec<J> = meta
+        .spans
+        .iter()
+        .map(|sp| {
+            let color = sp.color.as_ref().map(|c| json!({"value": c.value, "rgb": c.is_rgb()}));
+            json!({"text": sp.text, "color": color, "emoji_id": sp.emoji_id})
+        })
+        .collect();
+    json!({"text": meta.text, "spans": spans, "semantic": meta.semantic_color()})
 }
 
 fn config_summary(cfg: &KoiConfig) -> Result<J, String> {

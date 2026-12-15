@@ -3,6 +3,7 @@ include(GoogleTest)
 
 add_executable(koipy_tests
     config_test.cpp
+    localization_test.cpp
     golden_test.cpp
     unit_test.cpp
 )
