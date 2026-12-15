@@ -595,12 +595,16 @@ std::vector<std::string> MihomoDnsInjector::apply(const std::vector<Value>& serv
         if (!t.empty()) normalized.emplace_back(t);
     }
     if (!enabled || !is_non_empty_mapping(dns_config_)) return prepend_once(std::move(normalized), "");
+    // Encode first: in prepend_once(std::move(normalized), encode_token()) the
+    // compiler may move `normalized` away before encode_token() throws.
+    std::string token;
     try {
-        return prepend_once(std::move(normalized), encode_token());
+        token = encode_token();
     } catch (const Error&) {
         // Keep the deduplicated DNS servers when token encoding fails.
         return prepend_once(std::move(normalized), "");
     }
+    return prepend_once(std::move(normalized), token);
 }
 
 std::string MihomoDnsInjector::encode_token() const {
