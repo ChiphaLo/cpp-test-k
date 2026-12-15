@@ -27,6 +27,9 @@ void utf8_append(std::string& out, char32_t cp);
 std::string utf8_lossy(std::string_view bytes);
 bool is_valid_utf8(std::string_view bytes);
 
+// Rust `{:?}` of a str: quoted, with \\ \" \t \r \n \0 and control chars escaped.
+std::string rust_debug_str(std::string_view text);
+
 // First `count` characters (code points) of a UTF-8 string.
 std::string take_chars(std::string_view text, std::size_t count);
 std::size_t char_count(std::string_view text);

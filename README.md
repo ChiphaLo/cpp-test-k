@@ -43,10 +43,10 @@ Telegram 机器人本体、图片导出、miaospeed 后端通信等尚未移植�
 
 ## 构建
 
-依赖：CMake ≥ 3.20、C++20 编译器（GCC 13 / Clang 18 已验证）、yaml-cpp、nlohmann/json、OpenSSL 3、PCRE2、libcurl（可用 `-DKOIPY_WITH_CURL=OFF` 关闭）、GoogleTest（测试用）。
+依赖：CMake ≥ 3.20、C++20 编译器（GCC 13 / Clang 18 已验证）、libyaml、nlohmann/json、OpenSSL 3、PCRE2、libcurl（可用 `-DKOIPY_WITH_CURL=OFF` 关闭）、GoogleTest（测试用）。
 
 ```bash
-sudo apt-get install cmake ninja-build libyaml-cpp-dev nlohmann-json3-dev libssl-dev \
+sudo apt-get install cmake ninja-build libyaml-dev nlohmann-json3-dev libssl-dev \
   libpcre2-dev libcurl4-openssl-dev libgtest-dev libgmock-dev
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build

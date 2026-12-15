@@ -3,6 +3,7 @@
 
 #include <array>
 #include <charconv>
+#include <cstdio>
 
 namespace koipy {
 
@@ -145,6 +146,31 @@ std::string utf8_encode(std::u32string_view text) {
 }
 
 std::string utf8_lossy(std::string_view bytes) { return utf8_encode(utf8_decode(bytes)); }
+
+std::string rust_debug_str(std::string_view text) {
+    std::string out = "\"";
+    for (char32_t cp : utf8_decode(text)) {
+        switch (cp) {
+            case U'"': out += "\\\""; continue;
+            case U'\\': out += "\\\\"; continue;
+            case U'\t': out += "\\t"; continue;
+            case U'\r': out += "\\r"; continue;
+            case U'\n': out += "\\n"; continue;
+            case U'\0': out += "\\0"; continue;
+            default: break;
+        }
+        if (cp < 0x20 || (cp >= 0x7f && cp <= 0x9f) || cp == 0xad || (cp >= 0x200b && cp <= 0x200f) ||
+            (cp >= 0x2028 && cp <= 0x202e) || cp == 0xfeff) {
+            char buf[16];
+            std::snprintf(buf, sizeof buf, "\\u{%x}", static_cast<unsigned>(cp));
+            out += buf;
+        } else {
+            out += utf8_encode(std::u32string(1, cp));
+        }
+    }
+    out += "\"";
+    return out;
+}
 
 bool is_valid_utf8(std::string_view bytes) {
     std::size_t i = 0;

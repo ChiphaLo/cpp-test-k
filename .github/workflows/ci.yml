@@ -38,7 +38,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends cmake ninja-build clang \
-            libyaml-cpp-dev nlohmann-json3-dev libssl-dev libpcre2-dev \
+            libyaml-dev nlohmann-json3-dev libssl-dev libpcre2-dev \
             libcurl4-openssl-dev libgtest-dev libgmock-dev
       - name: Configure
         run: >

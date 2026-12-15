@@ -14,7 +14,8 @@ namespace koipy {
 // Insertion-ordered dynamic value, mirrors serde_yaml::Value / serde_json::Value.
 using Value = nlohmann::ordered_json;
 
-// Error raised when YAML text cannot be parsed.
+// Error raised when YAML text cannot be parsed; what() is serde_yaml's Display text.
+// what() is the full serde_yaml Display text (with " at line L column C" when known).
 class YamlError : public std::runtime_error {
 public:
     YamlError(const std::string& message, std::optional<std::size_t> line, std::optional<std::size_t> column)
@@ -27,8 +28,18 @@ private:
     std::optional<std::size_t> column_;
 };
 
-// Parses YAML with serde_yaml 0.9 scalar resolution rules.
+// Parses YAML like serde_yaml::from_str::<Value> (libyaml parser, serde_yaml
+// 0.9 scalar resolution). Errors carry serde_yaml's message text.
 Value load_yaml(std::string_view text);
+
+// serde_yaml::to_string for a Value (libyaml emitter, serde_yaml scalar styles).
+std::string to_yaml_string(const Value& value);
+
+// Resolves an untagged plain YAML scalar like serde_yaml (null/bool/int/float/string).
+Value yaml_resolve_plain_scalar(const std::string& text);
+
+// Leading zeros followed by digits stay strings (YAML 1.2), e.g. "007".
+bool yaml_digits_but_not_number(std::string_view scalar);
 
 // Parses JSON keeping key order; throws nlohmann::json::exception on failure.
 Value load_json(std::string_view text);
