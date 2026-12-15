@@ -71,7 +71,7 @@ else()
   target_compile_options(koipy_core PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-add_executable(koipy app/main.cpp)
+add_executable(koipy app/main.cpp app/bot_main.cpp)
 target_link_libraries(koipy PRIVATE koipy::core)
 
 if(KOIPY_BUILD_TESTS)

@@ -22,3 +22,11 @@ gtest_discover_tests(koipy_tests)
 
 add_test(NAME koipy_cli_version COMMAND koipy --version)
 add_test(NAME koipy_cli_parse COMMAND koipy parse "trojan://pw@t.example.com:443#t")
+add_test(NAME koipy_cli_run_check_config
+    COMMAND koipy run -c ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/run-config.yaml
+            --data-dir ${CMAKE_CURRENT_BINARY_DIR}/run-data --check-config)
+set_tests_properties(koipy_cli_run_check_config PROPERTIES PASS_REGULAR_EXPRESSION "123456:\\*\\*\\*gghh")
+add_test(NAME koipy_cli_run_missing_tdjson
+    COMMAND koipy run -c ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/run-config.yaml
+            --data-dir ${CMAKE_CURRENT_BINARY_DIR}/run-data --tdjson /nonexistent/libtdjson.so)
+set_tests_properties(koipy_cli_run_missing_tdjson PROPERTIES WILL_FAIL TRUE)

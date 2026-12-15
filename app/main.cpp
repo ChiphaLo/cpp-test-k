@@ -1,5 +1,5 @@
-// koipy command-line tool: exposes the ported core library. The Telegram bot
-// itself is not ported (see README); this CLI covers the offline features.
+// koipy command-line tool: `koipy run` starts the Telegram bot (see
+// bot_main.cpp); the other commands expose the core library offline.
 
 #include <fstream>
 #include <iostream>
@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "bot_main.hpp"
 #include "koipy/cleaner/cleaner.hpp"
 #include "koipy/collector/collector.hpp"
 #include "koipy/json_writer.hpp"
@@ -25,6 +26,11 @@ namespace {
 constexpr const char* kUsage = R"(koipy 3.0.0 (C++ port)
 
 Usage:
+  koipy run [-c CONFIG] [--data-dir DIR] [--resources-dir DIR] [--tdjson LIBTDJSON]
+            [--check-config] [--probe]
+      Start the Telegram bot. Needs TDLib's libtdjson at run time ($KOIPY_TDJSON
+      or the system library path). --check-config validates the configuration
+      and exits; --probe signs in once and exits.
   koipy convert [-t TARGET] [--strict] [--key AGE_SECRET_KEY] [SOURCE]
       Convert a subscription to ClashMeta YAML (default) or JSON.
       SOURCE is a file path, an http(s) URL, or "-"/absent for stdin.
@@ -131,6 +137,7 @@ int main(int argc, char** argv) {
     const std::string command = args[0];
     args.erase(args.begin());
     try {
+        if (command == "run") return cmd_run(args);
         if (command == "convert") return cmd_convert(args);
         if (command == "parse") return cmd_parse(args);
         if (command == "yaml") return cmd_yaml(args);
