@@ -11,5 +11,6 @@ koipy-bot = { git = "https://github.com/koipy-org/koipy", rev = "ff7198eb9476366
 serde_json = { version = "1", features = ["preserve_order"] }
 serde_yaml = "0.9"
 ab_glyph = "0.2"
+image = { version = "0.25", default-features = false }
 
 [workspace]

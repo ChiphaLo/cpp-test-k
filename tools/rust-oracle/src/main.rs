@@ -6,6 +6,7 @@ mod bot_cmd_ops;
 mod bot_ops;
 mod pipeline_ops;
 mod views_ops;
+mod draw_ops;
 mod export_ops;
 mod rest_ops;
 

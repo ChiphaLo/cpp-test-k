@@ -14,6 +14,8 @@ add_executable(koipy_tests
     golden_pipeline_cases.cpp
     golden_view_cases.cpp
     golden_export_cases.cpp
+    golden_draw_cases.cpp
+    draw_test.cpp
     bot_command_test.cpp
     telegram_runner_test.cpp
     tdlib_test.cpp

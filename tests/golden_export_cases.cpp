@@ -19,6 +19,7 @@ namespace ex = koipy::exporter;
 namespace fs = std::filesystem;
 
 std::optional<Value> run_export_case(const std::string& op, const Value& c);
+std::optional<Value> run_draw_case(const std::string& op, const Value& c);
 
 namespace {
 
@@ -155,5 +156,5 @@ std::optional<Value> run_export_case(const std::string& op, const Value& c) {
                      {"width", font.text_width(text)},
                      {"bbox", Value::array({bw, bh})}};
     }
-    return std::nullopt;
+    return run_draw_case(op, c);
 }

@@ -151,7 +151,7 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
                    "width": f.text_width(s(case, "text").unwrap_or("")),
                    "bbox": f.text_bbox_bottom_right(s(case, "text").unwrap_or(""))})
         }
-        other => return Err(format!("unknown op {other}")),
+        other => return crate::draw_ops::run(other, case),
     })
 }
 
