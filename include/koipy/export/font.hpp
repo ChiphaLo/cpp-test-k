@@ -22,7 +22,9 @@ struct GlyphRaster {
     std::int64_t oy = 0;
     std::size_t w = 0;
     std::size_t h = 0;
-    std::vector<float> cov;
+    // Shared because the same coverage is reused whenever a glyph lands on the
+    // same sub-pixel offset (outlined text draws one string thousands of times).
+    std::shared_ptr<const std::vector<float>> cov;
 };
 
 // px_bounds of an outlined glyph.

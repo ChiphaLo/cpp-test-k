@@ -258,13 +258,21 @@ void Canvas::draw_str(std::int64_t x, std::int64_t y, std::string_view text, Rgb
     const auto w = std::int64_t(img_.width), h = std::int64_t(img_.height);
     for (char32_t ch : utf8_decode(text)) {
         if (auto g = font.rasterize(ch, pen_x, baseline)) {
-            for (std::size_t i = 0; i < g->w * g->h; ++i) {
-                float c = g->cov[i];
-                if (c <= 0.0f) continue;
-                std::int64_t px = g->ox + std::int64_t(i % g->w), py = g->oy + std::int64_t(i / g->w);
-                if (px < 0 || py < 0 || px >= w || py >= h) continue;
-                auto* d = img_.at(std::uint32_t(px), std::uint32_t(py));
-                for (int k = 0; k < 3; ++k) d[k] = blend_channel(d[k], fill[k], c);
+            // Same pixels and order as walking cov[] linearly, minus the ones
+            // outside the image; a pixel already equal to fill stays equal.
+            const auto gw = std::int64_t(g->w), gh = std::int64_t(g->h);
+            const std::int64_t r0 = std::max<std::int64_t>(0, -g->oy), r1 = std::min(gh, h - g->oy);
+            const std::int64_t c0 = std::max<std::int64_t>(0, -g->ox), c1 = std::min(gw, w - g->ox);
+            const float* cov = g->cov->data();
+            for (std::int64_t row = r0; c0 < c1 && row < r1; ++row) {
+                const float* crow = cov + row * gw;
+                auto* d = img_.at(std::uint32_t(g->ox + c0), std::uint32_t(g->oy + row));
+                for (std::int64_t col = c0; col < c1; ++col, d += 4) {
+                    const float c = crow[col];
+                    if (c <= 0.0f) continue;
+                    if (d[0] == fill[0] && d[1] == fill[1] && d[2] == fill[2]) continue;
+                    for (int k = 0; k < 3; ++k) d[k] = blend_channel(d[k], fill[k], c);
+                }
             }
         }
         pen_x += font.h_advance(ch);
@@ -279,7 +287,7 @@ void Canvas::draw_str_rgba(std::int64_t x, std::int64_t y, std::string_view text
     for (char32_t ch : utf8_decode(text)) {
         if (auto g = font.rasterize(ch, pen_x, baseline)) {
             for (std::size_t i = 0; i < g->w * g->h; ++i) {
-                float c = g->cov[i];
+                float c = (*g->cov)[i];
                 if (c <= 0.0f) continue;
                 std::int64_t px = g->ox + std::int64_t(i % g->w), py = g->oy + std::int64_t(i / g->w);
                 if (px < 0 || py < 0 || px >= w || py >= h) continue;
@@ -345,6 +353,47 @@ void Canvas::round_corners(std::uint32_t radius) {
             }
         }
     }
+}
+
+}  // namespace koipy::exporter
+
+namespace koipy::exporter {
+
+RgbaImage rotate_bilinear(const RgbaImage& src, float angle_deg, Rgba fill) {
+    const float w = float(src.width), h = float(src.height);
+    const float theta = angle_deg * (3.14159265358979323846f / 180.0f);
+    const float sin_t = std::sin(theta), cos_t = std::cos(theta);
+    auto to_u32 = [](float v) { return v >= 4294967295.0f ? UINT32_MAX : std::uint32_t(v); };
+    const std::uint32_t nw = to_u32(std::max(std::ceil(w * std::fabs(cos_t) + h * std::fabs(sin_t)), 1.0f));
+    const std::uint32_t nh = to_u32(std::max(std::ceil(w * std::fabs(sin_t) + h * std::fabs(cos_t)), 1.0f));
+    const float cx_in = w / 2.0f, cy_in = h / 2.0f;
+    const float cx_out = float(nw) / 2.0f, cy_out = float(nh) / 2.0f;
+    RgbaImage out(nw, nh, fill);
+    auto sample = [&](std::int64_t px, std::int64_t py) -> Rgba {
+        if (px < 0 || py < 0 || px >= std::int64_t(w) || py >= std::int64_t(h)) return fill;
+        return src.get(std::uint32_t(px), std::uint32_t(py));
+    };
+    for (std::uint32_t oy = 0; oy < nh; ++oy) {
+        for (std::uint32_t ox = 0; ox < nw; ++ox) {
+            const float dx = float(ox) - cx_out, dy = float(oy) - cy_out;
+            const float sx = cos_t * dx + sin_t * dy + cx_in;
+            const float sy = -sin_t * dx + cos_t * dy + cy_in;
+            if (sx < -1.0f || sy < -1.0f || sx > w || sy > h) continue;
+            const float x0 = std::floor(sx), y0 = std::floor(sy);
+            const float fx = sx - x0, fy = sy - y0;
+            const auto ix = std::int64_t(x0), iy = std::int64_t(y0);
+            const Rgba p00 = sample(ix, iy), p10 = sample(ix + 1, iy), p01 = sample(ix, iy + 1),
+                       p11 = sample(ix + 1, iy + 1);
+            Rgba mixed{};
+            for (int c = 0; c < 4; ++c) {
+                const float top = float(p00[c]) * (1.0f - fx) + float(p10[c]) * fx;
+                const float bot = float(p01[c]) * (1.0f - fx) + float(p11[c]) * fx;
+                mixed[c] = std::uint8_t(std::clamp(std::round(top * (1.0f - fy) + bot * fy), 0.0f, 255.0f));
+            }
+            out.put(ox, oy, mixed);
+        }
+    }
+    return out;
 }
 
 }  // namespace koipy::exporter

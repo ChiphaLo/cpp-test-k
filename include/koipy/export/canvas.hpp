@@ -80,3 +80,8 @@ private:
 };
 
 }  // namespace koipy::exporter
+
+namespace koipy::exporter {
+// koi_draw::rotate_bilinear: rotates with bilinear sampling and expands bounds.
+RgbaImage rotate_bilinear(const RgbaImage& src, float angle_deg, Rgba fill);
+}  // namespace koipy::exporter

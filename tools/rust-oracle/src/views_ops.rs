@@ -125,7 +125,7 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
                    "slave_options": selection.slave_options, "script_page": selection.script_page})
         }
         "progress" => progress_case(case),
-        other => return Err(format!("unknown op {other}")),
+        other => return crate::export_ops::run(other, case),
     })
 }
 

@@ -10,10 +10,12 @@
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
+#include <cstring>
 #include <fstream>
 #include <limits>
 #include <map>
 #include <mutex>
+#include <tuple>
 #include <unordered_map>
 
 #include "koipy/error.hpp"
@@ -233,6 +235,11 @@ struct FontData {
     float asc = 0.0f, desc = 0.0f;
     std::mutex mu;
     std::unordered_map<char32_t, std::shared_ptr<const GlyphInfo>> glyphs;
+    // Coverage keyed by everything rasterize() feeds the rasterizer, so a hit
+    // is the same computation's result; bounded so it cannot grow forever.
+    std::map<std::tuple<char32_t, std::int64_t, std::uint32_t, std::uint32_t, std::size_t, std::size_t>,
+             std::shared_ptr<const std::vector<float>>>
+        coverage;
 
     ~FontData() {
         if (face) FT_Done_Face(face);
@@ -380,6 +387,20 @@ std::optional<GlyphRaster> KoiFont::rasterize(char32_t ch, float x, float y) con
     out.ox = std::int64_t(bounds->min_x);
     out.oy = std::int64_t(bounds->min_y);
     const Pt off{x - bounds->min_x, y - bounds->min_y};
+    auto bits = [](float f) {
+        std::uint32_t u;
+        std::memcpy(&u, &f, sizeof u);
+        return u;
+    };
+    const auto key = std::make_tuple(ch, size_, bits(off.x), bits(off.y), out.w, out.h);
+    {
+        std::lock_guard<std::mutex> lock(data_->mu);
+        auto it = data_->coverage.find(key);
+        if (it != data_->coverage.end()) {
+            out.cov = it->second;
+            return out;
+        }
+    }
     auto up = [&](Pt p) { return Pt{p.x * s.hs + off.x, p.y * -s.vs + off.y}; };
     Rasterizer r(out.w, out.h);
     for (const auto& c : g->outline->curves) {
@@ -390,12 +411,16 @@ std::optional<GlyphRaster> KoiFont::rasterize(char32_t ch, float x, float y) con
         else
             r.cubic(up(c.p[0]), up(c.p[1]), up(c.p[2]), up(c.p[3]));
     }
-    out.cov.resize(out.w * out.h);
+    auto cov = std::make_shared<std::vector<float>>(out.w * out.h);
     float acc = 0.0f;
     for (std::size_t i = 0; i < out.w * out.h; ++i) {
         acc += r.a[i];
-        out.cov[i] = std::fabs(acc);
+        (*cov)[i] = std::fabs(acc);
     }
+    out.cov = cov;
+    std::lock_guard<std::mutex> lock(data_->mu);
+    if (data_->coverage.size() >= 1024) data_->coverage.clear();
+    data_->coverage.emplace(key, std::move(cov));
     return out;
 }
 
