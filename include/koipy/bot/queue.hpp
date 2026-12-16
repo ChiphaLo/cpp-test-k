@@ -47,6 +47,11 @@ public:
     }
     std::size_t len() const { return entries_.size(); }
     bool is_empty() const { return entries_.empty(); }
+    // Keeps the entries for which keep(key, value) is true.
+    template <class F>
+    void retain(F keep) {
+        std::erase_if(entries_, [&](auto& e) { return !keep(e.first, e.second); });
+    }
 
 private:
     std::size_t capacity_;
