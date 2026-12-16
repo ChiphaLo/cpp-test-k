@@ -1,0 +1,1856 @@
+[
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: a, type: ss}\n  - {name: b, type: foo}\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "a",
+              "type": "ss"
+            },
+            {
+              "name": "b",
+              "type": "foo"
+            }
+          ]
+        },
+        "names": [
+          "a",
+          "b"
+        ],
+        "proxies": [
+          {
+            "name": "a",
+            "type": "ss"
+          },
+          {
+            "name": "b",
+            "type": "foo"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: a, type: ss}\n  - {name: b, type: foo}\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "a",
+              "type": "ss"
+            }
+          ]
+        },
+        "names": [
+          "a"
+        ],
+        "proxies": [
+          {
+            "name": "a",
+            "type": "ss"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: 12345, type: ss}\n  - {name: bad, type: vmess}\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "12345",
+              "type": "ss"
+            },
+            {
+              "name": "bad",
+              "type": "vmess"
+            }
+          ]
+        },
+        "names": [
+          "12345",
+          "bad"
+        ],
+        "proxies": [
+          {
+            "name": "12345",
+            "type": "ss"
+          },
+          {
+            "name": "bad",
+            "type": "vmess"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: 12345, type: ss}\n  - {name: bad, type: vmess}\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "12345",
+              "type": "ss"
+            },
+            {
+              "name": "bad",
+              "type": "vmess"
+            }
+          ]
+        },
+        "names": [
+          "12345",
+          "bad"
+        ],
+        "proxies": [
+          {
+            "name": "12345",
+            "type": "ss"
+          },
+          {
+            "name": "bad",
+            "type": "vmess"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: a, type: ss}\n  - {type: ss}\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "a",
+              "type": "ss"
+            },
+            {
+              "type": "ss"
+            }
+          ]
+        },
+        "names": null,
+        "proxies": [
+          {
+            "name": "a",
+            "type": "ss"
+          },
+          {
+            "type": "ss"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: a, type: ss}\n  - {type: ss}\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "a",
+              "type": "ss"
+            },
+            {
+              "type": "ss"
+            }
+          ]
+        },
+        "names": null,
+        "proxies": [
+          {
+            "name": "a",
+            "type": "ss"
+          },
+          {
+            "type": "ss"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: a}\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "a"
+            }
+          ]
+        },
+        "names": [
+          "a"
+        ],
+        "proxies": [
+          {
+            "name": "a"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: a}\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "a"
+            }
+          ]
+        },
+        "names": [
+          "a"
+        ],
+        "proxies": [
+          {
+            "name": "a"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: '节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节', type: ss}\n  - {name: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', type: ss}\n  - {name: 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', type: SS}\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节...",
+              "type": "ss"
+            },
+            {
+              "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "type": "ss"
+            },
+            {
+              "name": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy...",
+              "type": "SS"
+            }
+          ]
+        },
+        "names": [
+          "节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节...",
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy..."
+        ],
+        "proxies": [
+          {
+            "name": "节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节...",
+            "type": "ss"
+          },
+          {
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "type": "ss"
+          },
+          {
+            "name": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy...",
+            "type": "SS"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: '节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节', type: ss}\n  - {name: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', type: ss}\n  - {name: 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', type: SS}\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节...",
+              "type": "ss"
+            },
+            {
+              "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "type": "ss"
+            },
+            {
+              "name": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy...",
+              "type": "SS"
+            }
+          ]
+        },
+        "names": [
+          "节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节...",
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy..."
+        ],
+        "proxies": [
+          {
+            "name": "节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节...",
+            "type": "ss"
+          },
+          {
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "type": "ss"
+          },
+          {
+            "name": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy...",
+            "type": "SS"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies: abc\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": []
+        },
+        "names": [],
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies: abc\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": []
+        },
+        "names": [],
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies: 5\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": 5
+        },
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies: 5\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": 5
+        },
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  a: 1\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": []
+        },
+        "names": [],
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  a: 1\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": []
+        },
+        "names": [],
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies: []\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": []
+        },
+        "names": [],
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies: []\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": []
+        },
+        "names": [],
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - 1\n  - {name: z, type: trojan}\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "z",
+              "type": "trojan"
+            }
+          ]
+        },
+        "names": [
+          "z"
+        ],
+        "proxies": [
+          {
+            "name": "z",
+            "type": "trojan"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - 1\n  - {name: z, type: trojan}\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "z",
+              "type": "trojan"
+            }
+          ]
+        },
+        "names": [
+          "z"
+        ],
+        "proxies": [
+          {
+            "name": "z",
+            "type": "trojan"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "dns:\n  enable: true\nhosts:\n  a.com: 1.1.1.1\nproxies:\n  - {name: a, type: ss}\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "dns": {
+            "enable": true
+          },
+          "hosts": {
+            "a.com": "1.1.1.1"
+          },
+          "proxies": [
+            {
+              "name": "a",
+              "type": "ss"
+            }
+          ]
+        },
+        "names": [
+          "a"
+        ],
+        "proxies": [
+          {
+            "name": "a",
+            "type": "ss"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {
+          "enable": true
+        },
+        "hosts": {
+          "a.com": "1.1.1.1"
+        }
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "dns:\n  enable: true\nhosts:\n  a.com: 1.1.1.1\nproxies:\n  - {name: a, type: ss}\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "dns": {
+            "enable": true
+          },
+          "hosts": {
+            "a.com": "1.1.1.1"
+          },
+          "proxies": [
+            {
+              "name": "a",
+              "type": "ss"
+            }
+          ]
+        },
+        "names": [
+          "a"
+        ],
+        "proxies": [
+          {
+            "name": "a",
+            "type": "ss"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {
+          "enable": true
+        },
+        "hosts": {
+          "a.com": "1.1.1.1"
+        }
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n\t- {name: a, type: ss}\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "a",
+              "type": "ss"
+            }
+          ]
+        },
+        "names": [
+          "a"
+        ],
+        "proxies": [
+          {
+            "name": "a",
+            "type": "ss"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n\t- {name: a, type: ss}\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "a",
+              "type": "ss"
+            }
+          ]
+        },
+        "names": [
+          "a"
+        ],
+        "proxies": [
+          {
+            "name": "a",
+            "type": "ss"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "just a string",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {},
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "just a string",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {},
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {},
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {},
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "- a\n- b\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {},
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "- a\n- b\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {},
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "a: [\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {},
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "a: [\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {},
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "{}",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {},
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "{}",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {},
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: true, type: ninja}\n  - {name: 1.5, type: x365}\n  - {name: null, type: Hysteria2}\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "True",
+              "type": "ninja"
+            },
+            {
+              "name": "1.5",
+              "type": "x365"
+            },
+            {
+              "name": "None",
+              "type": "Hysteria2"
+            }
+          ]
+        },
+        "names": [
+          "True",
+          "1.5",
+          "None"
+        ],
+        "proxies": [
+          {
+            "name": "True",
+            "type": "ninja"
+          },
+          {
+            "name": "1.5",
+            "type": "x365"
+          },
+          {
+            "name": "None",
+            "type": "Hysteria2"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: true, type: ninja}\n  - {name: 1.5, type: x365}\n  - {name: null, type: Hysteria2}\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "True",
+              "type": "ninja"
+            },
+            {
+              "name": "1.5",
+              "type": "x365"
+            },
+            {
+              "name": "None",
+              "type": "Hysteria2"
+            }
+          ]
+        },
+        "names": [
+          "True",
+          "1.5",
+          "None"
+        ],
+        "proxies": [
+          {
+            "name": "True",
+            "type": "ninja"
+          },
+          {
+            "name": "1.5",
+            "type": "x365"
+          },
+          {
+            "name": "None",
+            "type": "Hysteria2"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "#!PASS-INFO first\n#!PASS-INFO second\nproxies:\n  - {name: a, type: ss}\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "a",
+              "type": "ss"
+            }
+          ]
+        },
+        "names": [
+          "a"
+        ],
+        "proxies": [
+          {
+            "name": "a",
+            "type": "ss"
+          }
+        ],
+        "pass_info": "#!PASS-INFO first",
+        "extras": {
+          "ninja": {
+            "passInfo": "#!PASS-INFO first"
+          }
+        },
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "#!PASS-INFO first\n#!PASS-INFO second\nproxies:\n  - {name: a, type: ss}\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "a",
+              "type": "ss"
+            }
+          ]
+        },
+        "names": [
+          "a"
+        ],
+        "proxies": [
+          {
+            "name": "a",
+            "type": "ss"
+          }
+        ],
+        "pass_info": "#!PASS-INFO first",
+        "extras": {
+          "ninja": {
+            "passInfo": "#!PASS-INFO first"
+          }
+        },
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "  #!PASS-INFO  tok  \nproxies: []\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": []
+        },
+        "names": [],
+        "proxies": [],
+        "pass_info": "#!PASS-INFO  tok",
+        "extras": {
+          "ninja": {
+            "passInfo": "#!PASS-INFO  tok"
+          }
+        },
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "  #!PASS-INFO  tok  \nproxies: []\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": []
+        },
+        "names": [],
+        "proxies": [],
+        "pass_info": "#!PASS-INFO  tok",
+        "extras": {
+          "ninja": {
+            "passInfo": "#!PASS-INFO  tok"
+          }
+        },
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "#!PASS-INFOtok\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {},
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "#!PASS-INFOtok\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {},
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "﻿proxies:\n  - {name: bom, type: ss}\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "bom",
+              "type": "ss"
+            }
+          ]
+        },
+        "names": [
+          "bom"
+        ],
+        "proxies": [
+          {
+            "name": "bom",
+            "type": "ss"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "﻿proxies:\n  - {name: bom, type: ss}\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "bom",
+              "type": "ss"
+            }
+          ]
+        },
+        "names": [
+          "bom"
+        ],
+        "proxies": [
+          {
+            "name": "bom",
+            "type": "ss"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: HK-01, type: ss}\n  - {name: US-01, type: ss}\n  - {name: HK-02 IPLC, type: vmess}\n  - [1]\n  - {type: ss, name: 7}\n",
+    "strict": false,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "HK-01",
+              "type": "ss"
+            },
+            {
+              "name": "US-01",
+              "type": "ss"
+            },
+            {
+              "name": "HK-02 IPLC",
+              "type": "vmess"
+            },
+            {
+              "type": "ss",
+              "name": "7"
+            }
+          ]
+        },
+        "names": [
+          "HK-01",
+          "US-01",
+          "HK-02 IPLC",
+          "7"
+        ],
+        "proxies": [
+          {
+            "name": "HK-01",
+            "type": "ss"
+          },
+          {
+            "name": "US-01",
+            "type": "ss"
+          },
+          {
+            "name": "HK-02 IPLC",
+            "type": "vmess"
+          },
+          {
+            "type": "ss",
+            "name": "7"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "config": "proxies:\n  - {name: HK-01, type: ss}\n  - {name: US-01, type: ss}\n  - {name: HK-02 IPLC, type: vmess}\n  - [1]\n  - {type: ss, name: 7}\n",
+    "strict": true,
+    "expected": {
+      "ok": {
+        "yaml": {
+          "proxies": [
+            {
+              "name": "HK-01",
+              "type": "ss"
+            },
+            {
+              "name": "US-01",
+              "type": "ss"
+            },
+            {
+              "name": "HK-02 IPLC",
+              "type": "vmess"
+            },
+            {
+              "type": "ss",
+              "name": "7"
+            }
+          ]
+        },
+        "names": [
+          "HK-01",
+          "US-01",
+          "HK-02 IPLC",
+          "7"
+        ],
+        "proxies": [
+          {
+            "name": "HK-01",
+            "type": "ss"
+          },
+          {
+            "name": "US-01",
+            "type": "ss"
+          },
+          {
+            "name": "HK-02 IPLC",
+            "type": "vmess"
+          },
+          {
+            "type": "ss",
+            "name": "7"
+          }
+        ],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_new",
+    "expected": {
+      "ok": {
+        "yaml": {},
+        "names": null,
+        "proxies": [],
+        "pass_info": null,
+        "extras": {},
+        "dns": {},
+        "hosts": {}
+      }
+    }
+  },
+  {
+    "op": "clash_filter",
+    "config": "proxies:\n  - {name: HK-01, type: ss}\n  - {name: US-01, type: ss}\n  - {name: HK-02 IPLC, type: vmess}\n  - [1]\n  - {type: ss, name: 7}\n",
+    "include": "",
+    "exclude": "",
+    "expected": {
+      "ok": {
+        "out": null,
+        "state": {
+          "yaml": {
+            "proxies": [
+              {
+                "name": "HK-01",
+                "type": "ss"
+              },
+              {
+                "name": "US-01",
+                "type": "ss"
+              },
+              {
+                "name": "HK-02 IPLC",
+                "type": "vmess"
+              },
+              {
+                "type": "ss",
+                "name": "7"
+              }
+            ]
+          },
+          "names": [
+            "HK-01",
+            "US-01",
+            "HK-02 IPLC",
+            "7"
+          ],
+          "proxies": [
+            {
+              "name": "HK-01",
+              "type": "ss"
+            },
+            {
+              "name": "US-01",
+              "type": "ss"
+            },
+            {
+              "name": "HK-02 IPLC",
+              "type": "vmess"
+            },
+            {
+              "type": "ss",
+              "name": "7"
+            }
+          ],
+          "pass_info": null,
+          "extras": {},
+          "dns": {},
+          "hosts": {}
+        }
+      }
+    }
+  },
+  {
+    "op": "clash_filter",
+    "config": "proxies:\n  - {name: HK-01, type: ss}\n  - {name: US-01, type: ss}\n  - {name: HK-02 IPLC, type: vmess}\n  - [1]\n  - {type: ss, name: 7}\n",
+    "include": "HK",
+    "exclude": "",
+    "expected": {
+      "ok": {
+        "out": null,
+        "state": {
+          "yaml": {
+            "proxies": [
+              {
+                "name": "HK-01",
+                "type": "ss"
+              },
+              {
+                "name": "HK-02 IPLC",
+                "type": "vmess"
+              }
+            ]
+          },
+          "names": [
+            "HK-01",
+            "HK-02 IPLC"
+          ],
+          "proxies": [
+            {
+              "name": "HK-01",
+              "type": "ss"
+            },
+            {
+              "name": "HK-02 IPLC",
+              "type": "vmess"
+            }
+          ],
+          "pass_info": null,
+          "extras": {},
+          "dns": {},
+          "hosts": {}
+        }
+      }
+    }
+  },
+  {
+    "op": "clash_filter",
+    "config": "proxies:\n  - {name: HK-01, type: ss}\n  - {name: US-01, type: ss}\n  - {name: HK-02 IPLC, type: vmess}\n  - [1]\n  - {type: ss, name: 7}\n",
+    "include": "",
+    "exclude": "IPLC",
+    "expected": {
+      "ok": {
+        "out": null,
+        "state": {
+          "yaml": {
+            "proxies": [
+              {
+                "name": "HK-01",
+                "type": "ss"
+              },
+              {
+                "name": "US-01",
+                "type": "ss"
+              },
+              {
+                "type": "ss",
+                "name": "7"
+              }
+            ]
+          },
+          "names": [
+            "HK-01",
+            "US-01",
+            "7"
+          ],
+          "proxies": [
+            {
+              "name": "HK-01",
+              "type": "ss"
+            },
+            {
+              "name": "US-01",
+              "type": "ss"
+            },
+            {
+              "type": "ss",
+              "name": "7"
+            }
+          ],
+          "pass_info": null,
+          "extras": {},
+          "dns": {},
+          "hosts": {}
+        }
+      }
+    }
+  },
+  {
+    "op": "clash_filter",
+    "config": "proxies:\n  - {name: HK-01, type: ss}\n  - {name: US-01, type: ss}\n  - {name: HK-02 IPLC, type: vmess}\n  - [1]\n  - {type: ss, name: 7}\n",
+    "include": "HK",
+    "exclude": "02",
+    "expected": {
+      "ok": {
+        "out": null,
+        "state": {
+          "yaml": {
+            "proxies": [
+              {
+                "name": "HK-01",
+                "type": "ss"
+              }
+            ]
+          },
+          "names": [
+            "HK-01"
+          ],
+          "proxies": [
+            {
+              "name": "HK-01",
+              "type": "ss"
+            }
+          ],
+          "pass_info": null,
+          "extras": {},
+          "dns": {},
+          "hosts": {}
+        }
+      }
+    }
+  },
+  {
+    "op": "clash_filter",
+    "config": "proxies:\n  - {name: HK-01, type: ss}\n  - {name: US-01, type: ss}\n  - {name: HK-02 IPLC, type: vmess}\n  - [1]\n  - {type: ss, name: 7}\n",
+    "include": "(",
+    "exclude": "x",
+    "expected": {
+      "ok": {
+        "out": [
+          "HK-01",
+          "US-01",
+          "HK-02 IPLC",
+          "7"
+        ],
+        "state": {
+          "yaml": {
+            "proxies": [
+              {
+                "name": "HK-01",
+                "type": "ss"
+              },
+              {
+                "name": "US-01",
+                "type": "ss"
+              },
+              {
+                "name": "HK-02 IPLC",
+                "type": "vmess"
+              },
+              {
+                "type": "ss",
+                "name": "7"
+              }
+            ]
+          },
+          "names": [
+            "HK-01",
+            "US-01",
+            "HK-02 IPLC",
+            "7"
+          ],
+          "proxies": [
+            {
+              "name": "HK-01",
+              "type": "ss"
+            },
+            {
+              "name": "US-01",
+              "type": "ss"
+            },
+            {
+              "name": "HK-02 IPLC",
+              "type": "vmess"
+            },
+            {
+              "type": "ss",
+              "name": "7"
+            }
+          ],
+          "pass_info": null,
+          "extras": {},
+          "dns": {},
+          "hosts": {}
+        }
+      }
+    }
+  },
+  {
+    "op": "clash_filter",
+    "config": "proxies:\n  - {name: HK-01, type: ss}\n  - {name: US-01, type: ss}\n  - {name: HK-02 IPLC, type: vmess}\n  - [1]\n  - {type: ss, name: 7}\n",
+    "include": "x",
+    "exclude": "(",
+    "expected": {
+      "ok": {
+        "out": [
+          "HK-01",
+          "US-01",
+          "HK-02 IPLC",
+          "7"
+        ],
+        "state": {
+          "yaml": {
+            "proxies": [
+              {
+                "name": "HK-01",
+                "type": "ss"
+              },
+              {
+                "name": "US-01",
+                "type": "ss"
+              },
+              {
+                "name": "HK-02 IPLC",
+                "type": "vmess"
+              },
+              {
+                "type": "ss",
+                "name": "7"
+              }
+            ]
+          },
+          "names": [
+            "HK-01",
+            "US-01",
+            "HK-02 IPLC",
+            "7"
+          ],
+          "proxies": [
+            {
+              "name": "HK-01",
+              "type": "ss"
+            },
+            {
+              "name": "US-01",
+              "type": "ss"
+            },
+            {
+              "name": "HK-02 IPLC",
+              "type": "vmess"
+            },
+            {
+              "type": "ss",
+              "name": "7"
+            }
+          ],
+          "pass_info": null,
+          "extras": {},
+          "dns": {},
+          "hosts": {}
+        }
+      }
+    }
+  },
+  {
+    "op": "clash_filter",
+    "config": "proxies:\n  - {name: HK-01, type: ss}\n  - {name: US-01, type: ss}\n  - {name: HK-02 IPLC, type: vmess}\n  - [1]\n  - {type: ss, name: 7}\n",
+    "include": "(?i)hk",
+    "exclude": "",
+    "expected": {
+      "ok": {
+        "out": null,
+        "state": {
+          "yaml": {
+            "proxies": [
+              {
+                "name": "HK-01",
+                "type": "ss"
+              },
+              {
+                "name": "HK-02 IPLC",
+                "type": "vmess"
+              }
+            ]
+          },
+          "names": [
+            "HK-01",
+            "HK-02 IPLC"
+          ],
+          "proxies": [
+            {
+              "name": "HK-01",
+              "type": "ss"
+            },
+            {
+              "name": "HK-02 IPLC",
+              "type": "vmess"
+            }
+          ],
+          "pass_info": null,
+          "extras": {},
+          "dns": {},
+          "hosts": {}
+        }
+      }
+    }
+  },
+  {
+    "op": "clash_filter",
+    "config": "proxies:\n  - {name: HK-01, type: ss}\n  - {name: US-01, type: ss}\n  - {name: HK-02 IPLC, type: vmess}\n  - [1]\n  - {type: ss, name: 7}\n",
+    "include": "^US",
+    "exclude": "",
+    "expected": {
+      "ok": {
+        "out": null,
+        "state": {
+          "yaml": {
+            "proxies": [
+              {
+                "name": "US-01",
+                "type": "ss"
+              }
+            ]
+          },
+          "names": [
+            "US-01"
+          ],
+          "proxies": [
+            {
+              "name": "US-01",
+              "type": "ss"
+            }
+          ],
+          "pass_info": null,
+          "extras": {},
+          "dns": {},
+          "hosts": {}
+        }
+      }
+    }
+  },
+  {
+    "op": "clash_filter",
+    "config": "proxies:\n  - {name: HK-01, type: ss}\n  - {name: US-01, type: ss}\n  - {name: HK-02 IPLC, type: vmess}\n  - [1]\n  - {type: ss, name: 7}\n",
+    "include": "\\d+$",
+    "exclude": "",
+    "expected": {
+      "ok": {
+        "out": null,
+        "state": {
+          "yaml": {
+            "proxies": [
+              {
+                "name": "HK-01",
+                "type": "ss"
+              },
+              {
+                "name": "US-01",
+                "type": "ss"
+              },
+              {
+                "type": "ss",
+                "name": "7"
+              }
+            ]
+          },
+          "names": [
+            "HK-01",
+            "US-01",
+            "7"
+          ],
+          "proxies": [
+            {
+              "name": "HK-01",
+              "type": "ss"
+            },
+            {
+              "name": "US-01",
+              "type": "ss"
+            },
+            {
+              "type": "ss",
+              "name": "7"
+            }
+          ],
+          "pass_info": null,
+          "extras": {},
+          "dns": {},
+          "hosts": {}
+        }
+      }
+    }
+  },
+  {
+    "op": "clash_filter",
+    "config": "proxies: 5\n",
+    "include": "a",
+    "exclude": "",
+    "expected": {
+      "ok": {
+        "out": null,
+        "state": {
+          "yaml": {
+            "proxies": []
+          },
+          "names": [],
+          "proxies": [],
+          "pass_info": null,
+          "extras": {},
+          "dns": {},
+          "hosts": {}
+        }
+      }
+    }
+  },
+  {
+    "op": "clash_pass_info",
+    "input": "#!PASS-INFO x",
+    "expected": {
+      "ok": "#!PASS-INFO x"
+    }
+  },
+  {
+    "op": "clash_pass_info",
+    "input": "#!PASS-INFO",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "clash_pass_info",
+    "input": "#!PASS-INFO a b",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "clash_pass_info",
+    "input": "a\n #!PASS-INFO\tq\t\nb",
+    "expected": {
+      "ok": "#!PASS-INFO\tq"
+    }
+  },
+  {
+    "op": "clash_pass_info",
+    "input": "#!PASS-INFO x\r\n",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "clash_pass_info",
+    "input": "x #!PASS-INFO y",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "clash_raw_bytes",
+    "bytes": [
+      239,
+      187,
+      191,
+      97
+    ],
+    "expected": {
+      "ok": "a"
+    }
+  },
+  {
+    "op": "clash_raw_bytes",
+    "bytes": [
+      97,
+      255,
+      98
+    ],
+    "expected": {
+      "ok": "a�b"
+    }
+  },
+  {
+    "op": "clash_raw_bytes",
+    "bytes": [
+      228,
+      184
+    ],
+    "expected": {
+      "ok": "�"
+    }
+  },
+  {
+    "op": "clash_raw_bytes",
+    "bytes": [],
+    "expected": {
+      "ok": ""
+    }
+  }
+]

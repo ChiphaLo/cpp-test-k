@@ -10,6 +10,7 @@ add_executable(koipy_tests
     golden_test.cpp
     golden_bot_cases.cpp
     golden_bot_cmd_cases.cpp
+    golden_rest_cases.cpp
     bot_command_test.cpp
     telegram_runner_test.cpp
     tdlib_test.cpp

@@ -217,6 +217,8 @@ Value config_summary(const koipy::config::KoiConfig& config) {
 
 }  // namespace
 
+std::optional<Value> run_rest_case(const std::string& op, const Value& c);
+
 std::optional<Value> run_bot_cmd_case(const std::string& op, const Value& c) {
     if (op == "bot_decide") {
         auto config = config_from(c);
@@ -259,5 +261,5 @@ std::optional<Value> run_bot_cmd_case(const std::string& op, const Value& c) {
         for (const auto& action : (*handler)(ctx_from(c), state)) actions.push_back(action_json(action));
         return Value{{"actions", normalize(actions)}, {"after", config_summary(*state.config())}};
     }
-    return std::nullopt;
+    return run_rest_case(op, c);
 }

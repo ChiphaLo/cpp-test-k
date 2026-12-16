@@ -461,6 +461,31 @@ std::string hex_encode(std::string_view bytes) {
     return out;
 }
 
+std::string unicode_uppercase(std::string_view text) {
+    bool ascii = true;
+    for (unsigned char c : text) ascii = ascii && c < 0x80;
+    if (ascii) return ascii_upper(text);
+    static locale_t loc = newlocale(LC_CTYPE_MASK, "C.UTF-8", static_cast<locale_t>(nullptr));
+    std::u32string out;
+    for (char32_t cp : utf8_decode(text)) {
+        switch (cp) {
+            case 0xDF: out += U"SS"; continue;
+            case 0x149: out += U"\u02BCN"; continue;
+            case 0xFB00: out += U"FF"; continue;
+            case 0xFB01: out += U"FI"; continue;
+            case 0xFB02: out += U"FL"; continue;
+            case 0xFB03: out += U"FFI"; continue;
+            case 0xFB04: out += U"FFL"; continue;
+            case 0xFB05:
+            case 0xFB06: out += U"ST"; continue;
+            default: break;
+        }
+        if (cp < 0x80) out += (cp >= 'a' && cp <= 'z') ? cp - 32 : cp;
+        else out += loc ? static_cast<char32_t>(towupper_l(static_cast<wint_t>(cp), loc)) : cp;
+    }
+    return utf8_encode(out);
+}
+
 std::string unicode_lowercase(std::string_view text) {
     bool ascii = true;
     for (unsigned char c : text) ascii = ascii && c < 0x80;
