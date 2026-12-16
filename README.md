@@ -5,8 +5,8 @@
 
 已移植上游 `utils`（`koipy-core`）的大部分核心逻辑、Telegram 机器人的命令层，以及测速任务链路：
 `koipy run` 能用 TDLib 登录机器人，接收命令，弹出后端、排序和测试项的选择按钮，
-向 miaospeed 后端提交任务、显示进度，并把结果以 JSON 文档或文字发回。
-结果图片、反向连接池、邀请测试和 Web 配置页等尚未移植，见下文「尚未移植」。
+向 miaospeed 后端提交任务、显示进度（含实时进度图），并把结果以图片、视频或 JSON 文档发回。
+反向连接池（后端主动连入）也已移植。邀请测试、游客内联、`/subinfo` 和 Web 配置页等尚未移植，见下文「尚未移植」。
 
 TDLib 适配器只在单元测试里对着假的传输层验证过，还没有连真实的 Telegram 测试。
 
@@ -35,21 +35,22 @@ TDLib 适配器只在单元测试里对着假的传输层验证过，还没有�
 | `bot/src/cache.rs` | `src/bot/cache.cpp` | 选择缓存、历史任务、订阅缓存 |
 | `utils/src/cleaner/clash.rs`、`result.rs` | `src/cleaner/` | Clash 配置清洗、结果整理 |
 | `utils/src/collector` 的 sub 与 netmetrics | `src/collector/` | 订阅收集、代理与站点探测 |
-| `utils/src/export/mod.rs` 的文件命名 | `src/export/naming.cpp` | 结果文件名与时长格式（绘图本身未移植） |
+| `utils/src/export/`（canvas、font、koi_draw、pro、anime、metrics_draw、emoji、delivery 等） | `src/export/` | 结果图、多后端图、拓扑图、网络指标图、动画结果（FFmpeg 管道）、emoji 本地源、文件命名；用 FreeType 光栅化、libpng 编码 |
+| `utils/src/logo/` | `src/export/logo*.cpp` | 各协议的后端图标与光栅化 |
+| `utils/src/miaospeed/reverse_pool.rs` | `src/miaospeed/reverse_pool.cpp` | 反向连接池：TLS 监听、握手校验、连接池、控制链路扩容、按配置刷新端点 |
+| `bot/src/miaospeed/realtime.rs`、`publishing.rs` 的出图 | `src/bot/realtime.cpp`、`publishing.cpp` | 任务结果发图片或视频、出图失败退回文字、测速中实时编辑进度图 |
 | `app/src/main.rs` | `app/bot_main.cpp` | `koipy run` 启动入口 |
 
 ## 尚未移植
 
 | 上游 | 说明 |
 | --- | --- |
-| `utils/src/export/`、`utils/src/logo/` | 测试结果绘图（需要字体光栅化和 PNG 编码）。图片类输出目前退回为文字并注明「结果图片渲染尚未移植」 |
-| `utils/src/miaospeed/reverse_pool.rs` | 反向连接池（TLS 服务端；握手帧已移植） |
 | `bot/src/background.rs`、`background_tasks.rs` | 后台定时任务 |
 | `bot/src/cache_invite.rs`、`telegram/invite.rs`、`telegram/guest.rs` | 邀请测试和游客内联流程；相关按钮会提示「尚未移植」 |
 | `bot/src/telegram/callback.rs` 的规则、配置编辑、语言、示例图片页面 | 对应按钮会提示「该按钮的功能尚未移植到 C++ 版」 |
 | `bot/src/command/impls/` 的 born、schemes、sub、guest | `/checkslave(s)`、`/subinfo`、`/traffic`、`/流量查询` 等尚未注册；`/invite` 选完后提示尚未移植 |
 | `bot/src/callbacks.rs` | 任务完成后的 HTTP 回调钩子；配置了会记一条警告 |
-| `bot/src/webapi/`、`demo.rs`、`perf.rs` | Web 配置页、示例、性能统计 |
+| `bot/src/webapi/`、`demo.rs`、`perf.rs` | Web 配置页、示例图、出图性能统计（CPU 与内存采样）；出图耗时只记一条调试日志 |
 | `utils/src/collector` 的黑名单与下载部分 | |
 | `xtask/` | 上游构建脚本，这里由 CMake 替代 |
 
@@ -63,6 +64,9 @@ TDLib 适配器只在单元测试里对着假的传输层验证过，还没有�
 - 发送消息的 30 秒超时和错误回调的 5 秒超时没有强制执行（传输层是阻塞调用）。
 - 文件发送不支持 protect_content 和话题（topic）选项。
 - 机器人主循环是单线程的（TDLib 客户端不是线程安全的）；测速作业在独立线程运行，需要调用 Telegram 时把操作交回主循环执行。
+- 反向连接池的「代」编号来自进程级计数器，上游在注销后会从 1 重新计。
+- 实时进度图通过主循环编辑任务消息；还没发出的旧图会被最新一张替换，不会排队。TDLib 把这条消息之后的文字编辑改成编辑图片说明（上游 MTProto 的 editMessage 自动如此）。
+- 结果图与上游逐像素对照的用例都关掉了 emoji（时钟 emoji 随当前时间变化）。
 - YAML 解析错误的具体文案与 serde_yaml 不同（只保证都会报错）；vmess JSON 解析失败时只有错误前缀相同。
 
 ## 构建
