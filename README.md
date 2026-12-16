@@ -3,9 +3,12 @@
 这是 [koipy-org/koipy](https://github.com/koipy-org/koipy) 的 C++20 移植，基准是上游提交
 `ff7198eb9476366313fc01cb491ee922e6b4c13d`（上游当时已是 Rust 重写版 3.0.0）。
 
-已移植上游 `utils`（`koipy-core`）的大部分核心逻辑，以及 Telegram 机器人的命令层：
-`koipy run` 能用 TDLib 登录机器人、接收命令并按上游规则回复。
-测速任务的执行链路、回调页面、结果图片等尚未移植，见下文「尚未移植」。
+已移植上游 `utils`（`koipy-core`）的大部分核心逻辑、Telegram 机器人的命令层，以及测速任务链路：
+`koipy run` 能用 TDLib 登录机器人，接收命令，弹出后端、排序和测试项的选择按钮，
+向 miaospeed 后端提交任务、显示进度，并把结果以 JSON 文档或文字发回。
+结果图片、反向连接池、邀请测试和 Web 配置页等尚未移植，见下文「尚未移植」。
+
+TDLib 适配器只在单元测试里对着假的传输层验证过，还没有连真实的 Telegram 测试。
 
 ## 已移植
 
@@ -23,18 +26,31 @@
 | `bot/src/filters`、`command`、`query/callback_uri`、`keyboard` | `src/bot/` | 过滤器、命令解析与分发、管理员/用户/游客命令、回调 URI、键盘 |
 | `bot/src/state.rs`、`ops.rs`、`queue/` 的删除队列 | `src/bot/` | 机器人状态、构建信息、内置语言包、限速计数、定时删除队列 |
 | `bot/src/telegram`（grammers） | `src/telegram/` | Telegram 传输接口、更新循环、TDLib 适配器 |
+| `bot/src/miaospeed/`（task_types、request builder、task builder、submit、service、client、progress） | `src/bot/` | 任务类型、请求构造、任务拆分、向后端提交、连接与停止、实时进度 |
+| `bot/src/backend/`（executor、health、merge、results、geo） | `src/bot/` | 执行器、健康指标、多后端结果合并、拓扑入口/出口表 |
+| `bot/src/command/impls/task.rs`、`/re` | `src/bot/commands/task.cpp` | 测速类命令的完整流程与重复上次任务 |
+| `bot/src/telegram/callback.rs` 的任务页面 | `src/telegram/callback.cpp` | 后端单选/多选、排序、测试项选择与翻页、预设、实时开关、停止测速、重载配置 |
+| `bot/src/query/`（selector、router、config_selector、guest_view、speed_controls、connections） | `src/bot/` | 回调 URI 路由、选择键盘、实时与停止按钮、连接表 |
+| `bot/src/cron.rs` 的编辑队列和图片队列、`publishing.rs`、任务作业 | `src/bot/cron.cpp`、`publishing.cpp`、`job.cpp` | 进度编辑限速、结果发送、作业在工作线程运行，Telegram 调用回到主循环 |
+| `bot/src/cache.rs` | `src/bot/cache.cpp` | 选择缓存、历史任务、订阅缓存 |
+| `utils/src/cleaner/clash.rs`、`result.rs` | `src/cleaner/` | Clash 配置清洗、结果整理 |
+| `utils/src/collector` 的 sub 与 netmetrics | `src/collector/` | 订阅收集、代理与站点探测 |
+| `utils/src/export/mod.rs` 的文件命名 | `src/export/naming.cpp` | 结果文件名与时长格式（绘图本身未移植） |
 | `app/src/main.rs` | `app/bot_main.cpp` | `koipy run` 启动入口 |
 
 ## 尚未移植
 
 | 上游 | 说明 |
 | --- | --- |
-| `bot/src/query/`（回调页面：配置选择、规则选择、实时页、停止测速等） | 回调目前只应答、不翻页 |
-| `bot/src/miaospeed/`、`backend/`、`background*.rs` | 测速任务的提交、执行、进度与结果发布；任务命令目前回复「任务执行链路尚未接入」 |
-| `utils/src/miaospeed/reverse_pool.rs` | 反向连接池（握手帧已移植） |
-| `utils/src/export/`、`utils/src/logo/` | 测试结果绘图 |
-| `bot/src/cron.rs` 的编辑队列、`cache_invite.rs`、`webapi/`、`demo.rs` | 邀请测试、born、方案消息、Web 配置页等 |
-| `utils/src/cleaner/clash.rs`、`result.rs`，`collector` 其余部分 | 结果整理、Clash 配置清洗、代理与站点探测 |
+| `utils/src/export/`、`utils/src/logo/` | 测试结果绘图（需要字体光栅化和 PNG 编码）。图片类输出目前退回为文字并注明「结果图片渲染尚未移植」 |
+| `utils/src/miaospeed/reverse_pool.rs` | 反向连接池（TLS 服务端；握手帧已移植） |
+| `bot/src/background.rs`、`background_tasks.rs` | 后台定时任务 |
+| `bot/src/cache_invite.rs`、`telegram/invite.rs`、`telegram/guest.rs` | 邀请测试和游客内联流程；相关按钮会提示「尚未移植」 |
+| `bot/src/telegram/callback.rs` 的规则、配置编辑、语言、示例图片页面 | 对应按钮会提示「该按钮的功能尚未移植到 C++ 版」 |
+| `bot/src/command/impls/` 的 born、schemes、sub（checkslaves）、guest | 这几个命令尚未注册 |
+| `bot/src/callbacks.rs` | 任务完成后的 HTTP 回调钩子；配置了会记一条警告 |
+| `bot/src/webapi/`、`demo.rs`、`perf.rs` | Web 配置页、示例、性能统计 |
+| `utils/src/collector` 的黑名单与下载部分 | |
 | `xtask/` | 上游构建脚本，这里由 CMake 替代 |
 
 ## 与上游的已知差异
@@ -43,6 +59,10 @@
 - TDLib 没有上游的富文本消息，原本发富文本的地方改发纯文本备用内容和按钮。
 - `/about` 的文字改写为介绍这个 C++ 移植。
 - 小写转换用 Unicode 简单映射（C.UTF-8 的 `towlower`），少数需要多字符映射的字母与 Rust 不同。
+- YAML 中非字符串的键会被转成字符串。
+- 发送消息的 30 秒超时和错误回调的 5 秒超时没有强制执行（传输层是阻塞调用）。
+- 文件发送不支持 protect_content 和话题（topic）选项。
+- 机器人主循环是单线程的（TDLib 客户端不是线程安全的）；测速作业在独立线程运行，需要调用 Telegram 时把操作交回主循环执行。
 - YAML 解析错误的具体文案与 serde_yaml 不同（只保证都会报错）；vmess JSON 解析失败时只有错误前缀相同。
 
 ## 构建
