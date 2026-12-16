@@ -9,13 +9,17 @@
 #include <iostream>
 #include <optional>
 #include <string>
+#include <thread>
 
+#include "koipy/bot/client.hpp"
 #include "koipy/bot/command.hpp"
 #include "koipy/bot/filters.hpp"
 #include "koipy/bot/queue.hpp"
 #include "koipy/bot/state.hpp"
 #include "koipy/config/loader.hpp"
+#include "koipy/export/emoji.hpp"
 #include "koipy/log.hpp"
+#include "koipy/miaospeed/reverse_pool.hpp"
 #include "koipy/telegram/runner.hpp"
 #include "koipy/telegram/tdlib.hpp"
 #include "koipy/version.hpp"
@@ -145,6 +149,27 @@ int cmd_run(const std::vector<std::string>& args) {
         return 0;
     }
 
+    // Reverse backends dial into listeners that follow the configuration.
+    koipy::miaospeed::install_reverse_pool();
+    koipy::bot::set_reverse_pool_probe(
+        {[](const std::string& id) { return koipy::miaospeed::global_pool()->registered(id); },
+         [](const std::string& id) { return koipy::miaospeed::global_pool()->connected_count(id); }});
+    auto& supervisor = koipy::miaospeed::global_supervisor();
+    for (const auto& error : supervisor.refresh_from_config(*state.config()))
+        koipy::log::warn("反向端点启动失败 error=" + error);
+    state.on_reload(std::make_shared<const std::function<void()>>([&state] {
+        auto config = state.config();
+        // Refresh outside the synchronous reload hook.
+        std::thread([config] {
+            for (const auto& error : koipy::miaospeed::global_supervisor().refresh_from_config(*config))
+                koipy::log::error("反向端点刷新失败 error=" + error);
+        }).detach();
+    }));
+
+    // Download missing assets only for the local Twemoji provider.
+    if (loaded.config.image.emoji.enable && loaded.config.image.emoji.source == "TwemojiLocalSource")
+        koipy::exporter::ensure_twemoji(resources_dir, loaded.config.network.httpProxy);
+
     std::signal(SIGINT, on_signal);
     std::signal(SIGTERM, on_signal);
     koipy::bot::PermissiveGate gate;
@@ -154,6 +179,8 @@ int cmd_run(const std::vector<std::string>& args) {
     const auto outcome = runner.run(g_stop);
     if (outcome.restart) koipy::log::info("收到重启指令，退出后由进程管理器重新拉起");
     client.close();
+    // Stop the reverse listeners last, then close the pooled backend connections.
+    supervisor.shutdown();
     koipy::log::info("已停止");
     return 0;
 }
