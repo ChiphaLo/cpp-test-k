@@ -5,6 +5,7 @@
 #include <string>
 
 #include "koipy/bot/request.hpp"
+#include "koipy/bot/router.hpp"
 #include "koipy/bot/task_builder.hpp"
 #include "koipy/bot/state.hpp"
 #include "koipy/cleaner/clash.hpp"
@@ -151,6 +152,33 @@ Value build_view(const bot::TaskRequestBuildResult& r) {
         {"slave_ids", r.slave_ids}};
 }
 
+Value route_view(const bot::CallbackRoute& r) {
+    using K = bot::RouteKind;
+    Value out{{"kind", std::string(bot::route_kind_name(r.kind))}};
+    switch (r.kind) {
+        case K::ScriptToggle: case K::Sort: case K::SlaveSelect: case K::SlaveMultiToggle: case K::LangSelect:
+        case K::Unknown: out["text"] = r.text; break;
+        case K::ScriptPage: case K::SlavePage: case K::SlaveMultiPage: case K::RuleSettingPage: case K::CfgPage:
+            out["page"] = r.page; break;
+        case K::CfgContent: out["index"] = r.index; break;
+        case K::RuleSetting: out["action"] = opt(r.action); out["name"] = opt(r.name); break;
+        case K::Guest: {
+            using G = bot::GuestRouteKind;
+            Value g{{"kind", std::string(bot::guest_route_kind_name(r.guest.kind))}};
+            switch (r.guest.kind) {
+                case G::SlaveToggle: case G::ScriptToggle: g["index"] = r.guest.index; break;
+                case G::SlavePage: case G::ScriptPage: g["page"] = r.guest.page; break;
+                case G::Sort: case G::Quick: g["text"] = r.guest.text; break;
+                default: break;
+            }
+            out["guest"] = g;
+            break;
+        }
+        default: break;
+    }
+    return out;
+}
+
 std::optional<Value> run_task_case(const std::string& op, const Value& c) {
     if (op == "task_profile") {
         auto p = bot::get_builtin_task_profile(s(c, "command"));
@@ -269,6 +297,14 @@ std::optional<Value> run_request_case(const std::string& op, const Value& c) {
 std::optional<Value> run_rest_case(const std::string& op, const Value& c) {
     if (op.starts_with("request_")) return run_request_case(op, c);
     if (op.starts_with("task_")) return run_task_case(op, c);
+    if (op == "route") {
+        std::string data;
+        if (auto it = c.find("bytes"); it != c.end() && it->is_array())
+            for (const auto& b : *it) data.push_back(static_cast<char>(b.get<int>()));
+        else
+            data = s(c, "data");
+        return route_view(bot::route(data));
+    }
     if (op == "result_start") return cl::ResultCleaner(lang(), s(c, "speed_format")).start(data_of(c), s(c, "sort"));
     if (op == "result_sort") {
         Value d = data_of(c);

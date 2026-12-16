@@ -6,6 +6,7 @@ use koipy_core::cleaner::result::{self, ResultCleaner};
 use koipy_core::subconvet::producers;
 use koipy_bot::miaospeed::request as rq;
 use koipy_bot::miaospeed::task_builder as tb;
+use koipy_bot::query::router::{self, CallbackRoute, GuestRoute};
 use koipy_bot::miaospeed::task_types::{SlaveRuntimeOption, TaskRequest};
 use koipy_core::config::KoiConfig;
 use koipy_core::config::model::{MiaoSpeedSlave, RuntimeCfg, Script};
@@ -80,6 +81,46 @@ fn build_view(r: &tb::TaskRequestBuildResult) -> J {
     })
 }
 
+fn kind_of(dbg: String) -> String {
+    dbg.split(|c: char| c == ' ' || c == '(').next().unwrap_or("").to_string()
+}
+
+fn guest_view(g: &GuestRoute) -> J {
+    let mut out = json!({"kind": kind_of(format!("{g:?}"))});
+    match g {
+        GuestRoute::SlaveToggle { index } | GuestRoute::ScriptToggle { index } => out["index"] = json!(index),
+        GuestRoute::SlavePage { page } | GuestRoute::ScriptPage { page } => out["page"] = json!(page),
+        GuestRoute::Sort { key: t } | GuestRoute::Quick { name: t } => out["text"] = json!(t),
+        _ => {}
+    }
+    out
+}
+
+fn route_view(r: &CallbackRoute) -> J {
+    let mut out = json!({"kind": kind_of(format!("{r:?}"))});
+    match r {
+        CallbackRoute::ScriptToggle { name: t }
+        | CallbackRoute::Sort { key: t }
+        | CallbackRoute::SlaveSelect { slave_id: t }
+        | CallbackRoute::SlaveMultiToggle { slave_id: t }
+        | CallbackRoute::LangSelect { code: t }
+        | CallbackRoute::Unknown { data: t } => out["text"] = json!(t),
+        CallbackRoute::ScriptPage { page }
+        | CallbackRoute::SlavePage { page }
+        | CallbackRoute::SlaveMultiPage { page }
+        | CallbackRoute::RuleSettingPage { page }
+        | CallbackRoute::CfgPage { page } => out["page"] = json!(page),
+        CallbackRoute::CfgContent { index } => out["index"] = json!(index),
+        CallbackRoute::RuleSetting { action, name } => {
+            out["action"] = json!(action);
+            out["name"] = json!(name);
+        }
+        CallbackRoute::Guest(g) => out["guest"] = guest_view(g),
+        _ => {}
+    }
+    out
+}
+
 fn matrix_view(m: &[koipy_core::miaospeed::SlaveRequestMatrixEntry]) -> J {
     J::Array(m.iter().map(|e| e.to_wire_value()).collect())
 }
@@ -124,6 +165,13 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
         "clash_raw_bytes" => {
             let bytes: Vec<u8> = case["bytes"].as_array().map(|a| a.iter().filter_map(J::as_u64).map(|b| b as u8).collect()).unwrap_or_default();
             J::String(ClashCleaner::read_raw_bytes(&bytes))
+        }
+        "route" => {
+            let bytes: Vec<u8> = match case.get("bytes").and_then(J::as_array) {
+                Some(list) => list.iter().map(|b| b.as_u64().unwrap_or(0) as u8).collect(),
+                None => s(case, "data").as_bytes().to_vec(),
+            };
+            route_view(&router::route(&bytes))
         }
         "task_profile" => {
             let p = tb::get_builtin_task_profile(s(case, "command"));
