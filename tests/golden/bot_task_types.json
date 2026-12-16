@@ -1,0 +1,3958 @@
+[
+  {
+    "op": "task_runtime",
+    "runtime": {},
+    "expected": {
+      "ok": {
+        "pingURL": null,
+        "speedFiles": [],
+        "speedThreads": null,
+        "speedNodes": null,
+        "stunURL": null,
+        "ipstack": null,
+        "duration": null,
+        "entrance": null,
+        "includeFilter": "",
+        "excludeFilter": "",
+        "sort": null,
+        "output": null,
+        "realtime": false,
+        "disableSubCvt": false,
+        "protectContent": null,
+        "enableDNSInject": null
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {},
+    "defaults": {},
+    "expected": {
+      "ok": {
+        "pingURL": "https://www.gstatic.com/generate_204",
+        "speedFiles": [
+          "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+        ],
+        "speedThreads": 4,
+        "speedNodes": 300,
+        "stunURL": null,
+        "ipstack": true,
+        "duration": 10,
+        "entrance": true,
+        "includeFilter": "",
+        "excludeFilter": "",
+        "sort": "订阅原序",
+        "output": null,
+        "realtime": false,
+        "disableSubCvt": false,
+        "protectContent": null,
+        "enableDNSInject": false
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {},
+    "defaults": {
+      "pingURL": "",
+      "speedFiles": [],
+      "sort": "",
+      "speedThreads": 0,
+      "speedNodes": 0,
+      "includeFilter": "",
+      "excludeFilter": "",
+      "ipstack": false,
+      "entrance": false,
+      "realtime": false,
+      "duration": 0,
+      "output": "",
+      "disableSubCvt": false,
+      "protectContent": false,
+      "enableDNSInject": null
+    },
+    "expected": {
+      "ok": {
+        "pingURL": null,
+        "speedFiles": [],
+        "speedThreads": null,
+        "speedNodes": null,
+        "stunURL": null,
+        "ipstack": null,
+        "duration": null,
+        "entrance": null,
+        "includeFilter": "",
+        "excludeFilter": "",
+        "sort": null,
+        "output": null,
+        "realtime": false,
+        "disableSubCvt": false,
+        "protectContent": null,
+        "enableDNSInject": null
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {},
+    "defaults": {
+      "pingURL": "http://d",
+      "speedFiles": [
+        "f"
+      ],
+      "sort": "speed",
+      "speedThreads": 2,
+      "speedNodes": 9,
+      "includeFilter": "i",
+      "excludeFilter": "e",
+      "ipstack": true,
+      "entrance": true,
+      "realtime": true,
+      "duration": 7,
+      "output": "text",
+      "disableSubCvt": true,
+      "protectContent": true,
+      "enableDNSInject": false
+    },
+    "expected": {
+      "ok": {
+        "pingURL": "http://d",
+        "speedFiles": [
+          "f"
+        ],
+        "speedThreads": 2,
+        "speedNodes": 9,
+        "stunURL": null,
+        "ipstack": true,
+        "duration": 7,
+        "entrance": true,
+        "includeFilter": "i",
+        "excludeFilter": "e",
+        "sort": "speed",
+        "output": "text",
+        "realtime": true,
+        "disableSubCvt": true,
+        "protectContent": true,
+        "enableDNSInject": false
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {
+      "pingURL": "http://p",
+      "speedFiles": [
+        "a",
+        1,
+        "b"
+      ],
+      "speedThreads": 8,
+      "speedNodes": 5,
+      "stunURL": "s",
+      "ipstack": false,
+      "duration": 3,
+      "entrance": true,
+      "includeFilter": "inc",
+      "excludeFilter": "exc",
+      "sort": "rtt",
+      "output": "json",
+      "realtime": true,
+      "disableSubCvt": true,
+      "protectContent": false,
+      "enableDNSInject": true,
+      "unknown": 1
+    },
+    "expected": {
+      "ok": {
+        "pingURL": "http://p",
+        "speedFiles": [
+          "a",
+          "b"
+        ],
+        "speedThreads": 8,
+        "speedNodes": 5,
+        "stunURL": "s",
+        "ipstack": false,
+        "duration": 3,
+        "entrance": true,
+        "includeFilter": "inc",
+        "excludeFilter": "exc",
+        "sort": "rtt",
+        "output": "json",
+        "realtime": true,
+        "disableSubCvt": true,
+        "protectContent": false,
+        "enableDNSInject": true
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {
+      "pingURL": "http://p",
+      "speedFiles": [
+        "a",
+        1,
+        "b"
+      ],
+      "speedThreads": 8,
+      "speedNodes": 5,
+      "stunURL": "s",
+      "ipstack": false,
+      "duration": 3,
+      "entrance": true,
+      "includeFilter": "inc",
+      "excludeFilter": "exc",
+      "sort": "rtt",
+      "output": "json",
+      "realtime": true,
+      "disableSubCvt": true,
+      "protectContent": false,
+      "enableDNSInject": true,
+      "unknown": 1
+    },
+    "defaults": {},
+    "expected": {
+      "ok": {
+        "pingURL": "https://www.gstatic.com/generate_204",
+        "speedFiles": [
+          "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+        ],
+        "speedThreads": 4,
+        "speedNodes": 300,
+        "stunURL": "s",
+        "ipstack": true,
+        "duration": 10,
+        "entrance": true,
+        "includeFilter": "inc",
+        "excludeFilter": "exc",
+        "sort": "订阅原序",
+        "output": "json",
+        "realtime": true,
+        "disableSubCvt": true,
+        "protectContent": false,
+        "enableDNSInject": false
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {
+      "pingURL": "http://p",
+      "speedFiles": [
+        "a",
+        1,
+        "b"
+      ],
+      "speedThreads": 8,
+      "speedNodes": 5,
+      "stunURL": "s",
+      "ipstack": false,
+      "duration": 3,
+      "entrance": true,
+      "includeFilter": "inc",
+      "excludeFilter": "exc",
+      "sort": "rtt",
+      "output": "json",
+      "realtime": true,
+      "disableSubCvt": true,
+      "protectContent": false,
+      "enableDNSInject": true,
+      "unknown": 1
+    },
+    "defaults": {
+      "pingURL": "",
+      "speedFiles": [],
+      "sort": "",
+      "speedThreads": 0,
+      "speedNodes": 0,
+      "includeFilter": "",
+      "excludeFilter": "",
+      "ipstack": false,
+      "entrance": false,
+      "realtime": false,
+      "duration": 0,
+      "output": "",
+      "disableSubCvt": false,
+      "protectContent": false,
+      "enableDNSInject": null
+    },
+    "expected": {
+      "ok": {
+        "pingURL": "http://p",
+        "speedFiles": [
+          "a",
+          "b"
+        ],
+        "speedThreads": 8,
+        "speedNodes": 5,
+        "stunURL": "s",
+        "ipstack": false,
+        "duration": 3,
+        "entrance": true,
+        "includeFilter": "inc",
+        "excludeFilter": "exc",
+        "sort": "rtt",
+        "output": "json",
+        "realtime": true,
+        "disableSubCvt": true,
+        "protectContent": false,
+        "enableDNSInject": true
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {
+      "pingURL": "http://p",
+      "speedFiles": [
+        "a",
+        1,
+        "b"
+      ],
+      "speedThreads": 8,
+      "speedNodes": 5,
+      "stunURL": "s",
+      "ipstack": false,
+      "duration": 3,
+      "entrance": true,
+      "includeFilter": "inc",
+      "excludeFilter": "exc",
+      "sort": "rtt",
+      "output": "json",
+      "realtime": true,
+      "disableSubCvt": true,
+      "protectContent": false,
+      "enableDNSInject": true,
+      "unknown": 1
+    },
+    "defaults": {
+      "pingURL": "http://d",
+      "speedFiles": [
+        "f"
+      ],
+      "sort": "speed",
+      "speedThreads": 2,
+      "speedNodes": 9,
+      "includeFilter": "i",
+      "excludeFilter": "e",
+      "ipstack": true,
+      "entrance": true,
+      "realtime": true,
+      "duration": 7,
+      "output": "text",
+      "disableSubCvt": true,
+      "protectContent": true,
+      "enableDNSInject": false
+    },
+    "expected": {
+      "ok": {
+        "pingURL": "http://d",
+        "speedFiles": [
+          "f"
+        ],
+        "speedThreads": 2,
+        "speedNodes": 9,
+        "stunURL": "s",
+        "ipstack": true,
+        "duration": 7,
+        "entrance": true,
+        "includeFilter": "i",
+        "excludeFilter": "e",
+        "sort": "speed",
+        "output": "text",
+        "realtime": true,
+        "disableSubCvt": true,
+        "protectContent": true,
+        "enableDNSInject": false
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {
+      "pingURL": 5,
+      "speedThreads": "x",
+      "ipstack": "yes",
+      "includeFilter": null,
+      "realtime": "t",
+      "speedFiles": "nope"
+    },
+    "expected": {
+      "ok": {
+        "pingURL": null,
+        "speedFiles": [],
+        "speedThreads": null,
+        "speedNodes": null,
+        "stunURL": null,
+        "ipstack": null,
+        "duration": null,
+        "entrance": null,
+        "includeFilter": "",
+        "excludeFilter": "",
+        "sort": null,
+        "output": null,
+        "realtime": false,
+        "disableSubCvt": false,
+        "protectContent": null,
+        "enableDNSInject": null
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {
+      "pingURL": 5,
+      "speedThreads": "x",
+      "ipstack": "yes",
+      "includeFilter": null,
+      "realtime": "t",
+      "speedFiles": "nope"
+    },
+    "defaults": {},
+    "expected": {
+      "ok": {
+        "pingURL": "https://www.gstatic.com/generate_204",
+        "speedFiles": [
+          "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+        ],
+        "speedThreads": 4,
+        "speedNodes": 300,
+        "stunURL": null,
+        "ipstack": true,
+        "duration": 10,
+        "entrance": true,
+        "includeFilter": "",
+        "excludeFilter": "",
+        "sort": "订阅原序",
+        "output": null,
+        "realtime": false,
+        "disableSubCvt": false,
+        "protectContent": null,
+        "enableDNSInject": false
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {
+      "pingURL": 5,
+      "speedThreads": "x",
+      "ipstack": "yes",
+      "includeFilter": null,
+      "realtime": "t",
+      "speedFiles": "nope"
+    },
+    "defaults": {
+      "pingURL": "",
+      "speedFiles": [],
+      "sort": "",
+      "speedThreads": 0,
+      "speedNodes": 0,
+      "includeFilter": "",
+      "excludeFilter": "",
+      "ipstack": false,
+      "entrance": false,
+      "realtime": false,
+      "duration": 0,
+      "output": "",
+      "disableSubCvt": false,
+      "protectContent": false,
+      "enableDNSInject": null
+    },
+    "expected": {
+      "ok": {
+        "pingURL": null,
+        "speedFiles": [],
+        "speedThreads": null,
+        "speedNodes": null,
+        "stunURL": null,
+        "ipstack": null,
+        "duration": null,
+        "entrance": null,
+        "includeFilter": "",
+        "excludeFilter": "",
+        "sort": null,
+        "output": null,
+        "realtime": false,
+        "disableSubCvt": false,
+        "protectContent": null,
+        "enableDNSInject": null
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {
+      "pingURL": 5,
+      "speedThreads": "x",
+      "ipstack": "yes",
+      "includeFilter": null,
+      "realtime": "t",
+      "speedFiles": "nope"
+    },
+    "defaults": {
+      "pingURL": "http://d",
+      "speedFiles": [
+        "f"
+      ],
+      "sort": "speed",
+      "speedThreads": 2,
+      "speedNodes": 9,
+      "includeFilter": "i",
+      "excludeFilter": "e",
+      "ipstack": true,
+      "entrance": true,
+      "realtime": true,
+      "duration": 7,
+      "output": "text",
+      "disableSubCvt": true,
+      "protectContent": true,
+      "enableDNSInject": false
+    },
+    "expected": {
+      "ok": {
+        "pingURL": "http://d",
+        "speedFiles": [
+          "f"
+        ],
+        "speedThreads": 2,
+        "speedNodes": 9,
+        "stunURL": null,
+        "ipstack": true,
+        "duration": 7,
+        "entrance": true,
+        "includeFilter": "i",
+        "excludeFilter": "e",
+        "sort": "speed",
+        "output": "text",
+        "realtime": true,
+        "disableSubCvt": true,
+        "protectContent": true,
+        "enableDNSInject": false
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {
+      "speedThreads": 2.5,
+      "duration": -1,
+      "sort": ""
+    },
+    "expected": {
+      "ok": {
+        "pingURL": null,
+        "speedFiles": [],
+        "speedThreads": null,
+        "speedNodes": null,
+        "stunURL": null,
+        "ipstack": null,
+        "duration": -1,
+        "entrance": null,
+        "includeFilter": "",
+        "excludeFilter": "",
+        "sort": "",
+        "output": null,
+        "realtime": false,
+        "disableSubCvt": false,
+        "protectContent": null,
+        "enableDNSInject": null
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {
+      "speedThreads": 2.5,
+      "duration": -1,
+      "sort": ""
+    },
+    "defaults": {},
+    "expected": {
+      "ok": {
+        "pingURL": "https://www.gstatic.com/generate_204",
+        "speedFiles": [
+          "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+        ],
+        "speedThreads": 4,
+        "speedNodes": 300,
+        "stunURL": null,
+        "ipstack": true,
+        "duration": 10,
+        "entrance": true,
+        "includeFilter": "",
+        "excludeFilter": "",
+        "sort": "订阅原序",
+        "output": null,
+        "realtime": false,
+        "disableSubCvt": false,
+        "protectContent": null,
+        "enableDNSInject": false
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {
+      "speedThreads": 2.5,
+      "duration": -1,
+      "sort": ""
+    },
+    "defaults": {
+      "pingURL": "",
+      "speedFiles": [],
+      "sort": "",
+      "speedThreads": 0,
+      "speedNodes": 0,
+      "includeFilter": "",
+      "excludeFilter": "",
+      "ipstack": false,
+      "entrance": false,
+      "realtime": false,
+      "duration": 0,
+      "output": "",
+      "disableSubCvt": false,
+      "protectContent": false,
+      "enableDNSInject": null
+    },
+    "expected": {
+      "ok": {
+        "pingURL": null,
+        "speedFiles": [],
+        "speedThreads": null,
+        "speedNodes": null,
+        "stunURL": null,
+        "ipstack": null,
+        "duration": -1,
+        "entrance": null,
+        "includeFilter": "",
+        "excludeFilter": "",
+        "sort": "",
+        "output": null,
+        "realtime": false,
+        "disableSubCvt": false,
+        "protectContent": null,
+        "enableDNSInject": null
+      }
+    }
+  },
+  {
+    "op": "task_runtime",
+    "runtime": {
+      "speedThreads": 2.5,
+      "duration": -1,
+      "sort": ""
+    },
+    "defaults": {
+      "pingURL": "http://d",
+      "speedFiles": [
+        "f"
+      ],
+      "sort": "speed",
+      "speedThreads": 2,
+      "speedNodes": 9,
+      "includeFilter": "i",
+      "excludeFilter": "e",
+      "ipstack": true,
+      "entrance": true,
+      "realtime": true,
+      "duration": 7,
+      "output": "text",
+      "disableSubCvt": true,
+      "protectContent": true,
+      "enableDNSInject": false
+    },
+    "expected": {
+      "ok": {
+        "pingURL": "http://d",
+        "speedFiles": [
+          "f"
+        ],
+        "speedThreads": 2,
+        "speedNodes": 9,
+        "stunURL": null,
+        "ipstack": true,
+        "duration": 7,
+        "entrance": true,
+        "includeFilter": "i",
+        "excludeFilter": "e",
+        "sort": "speed",
+        "output": "text",
+        "realtime": true,
+        "disableSubCvt": true,
+        "protectContent": true,
+        "enableDNSInject": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "Netflix"
+      },
+      {
+        "name": "BASE"
+      },
+      {
+        "name": "UDP_TYPE",
+        "script": {
+          "type": "gojajs",
+          "name": "Netflix",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [
+      {
+        "id": "b",
+        "comment": "B"
+      }
+    ],
+    "task_id": "t1",
+    "url": "u",
+    "site": "",
+    "creator": 0,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": true,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "TEST_PING_CONN",
+        "script": {
+          "type": "gojajs",
+          "name": "RTT",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "BASE"
+      },
+      {
+        "name": "UDP_TYPE"
+      },
+      {
+        "name": "UDP_TYPE",
+        "script": {
+          "type": "gojajs",
+          "name": "Netflix",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": true,
+        "ready": false,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "SPEED_AVERAGE"
+      },
+      {
+        "name": "HTTP_PING"
+      },
+      {
+        "name": "TEST_SCRIPT"
+      },
+      {
+        "name": "TEST_PING_CONN",
+        "script": {
+          "type": "gojajs",
+          "name": "SPEED_AVERAGE",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": false,
+        "geo": false,
+        "script": true,
+        "ping": true,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "USPEED_MAX"
+      },
+      {
+        "name": "HTTP_PING"
+      },
+      {
+        "name": "Netflix",
+        "script": {
+          "type": "gojajs",
+          "name": "USPEED_MAX",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "UDP_TYPE"
+      }
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": true,
+        "geo": false,
+        "script": false,
+        "ping": true,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "RTT",
+        "script": {
+          "type": "gojajs",
+          "name": "TEST_PING_CONN",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "TEST_SCRIPT"
+      },
+      {
+        "name": "TEST_PING_RTT",
+        "script": {
+          "type": "gojajs",
+          "name": "TEST_PING_RTT",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": true,
+        "ping": true,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [],
+    "slaves": [],
+    "task_id": "t1",
+    "url": "u",
+    "site": "",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "BASE",
+        "script": {
+          "type": "gojajs",
+          "name": "Netflix",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "TEST_SCRIPT"
+      },
+      {
+        "name": "TEST_SCRIPT"
+      }
+    ],
+    "slaves": [],
+    "task_id": "t1",
+    "url": "u",
+    "site": "",
+    "creator": 0,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": true,
+        "ping": false,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "UDP_TYPE",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "TEST_PING_RTT"
+      },
+      {
+        "name": "SPEED_AVERAGE",
+        "script": {
+          "type": "gojajs",
+          "name": "RTT",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": false,
+        "geo": false,
+        "script": true,
+        "ping": true,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "SPEED_AVERAGE"
+      },
+      {
+        "name": "HTTP_PING"
+      }
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      }
+    ],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": true,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "SPEED_AVERAGE"
+      }
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 0,
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": true,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "RTT",
+        "script": {
+          "type": "gojajs",
+          "name": "GEOIP_INBOUND",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [
+      {
+        "id": "b",
+        "comment": "B"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": true,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "GEOIP_INBOUND"
+      }
+    ],
+    "slaves": [
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": true,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "USPEED_MAX"
+      },
+      {
+        "name": "USPEED_MAX",
+        "script": {
+          "type": "gojajs",
+          "name": "Netflix",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "TEST_PING_RTT",
+        "script": {
+          "type": "gojajs",
+          "name": "GEOIP_OUTBOUND",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "RTT",
+        "script": {
+          "type": "gojajs",
+          "name": "UDP_TYPE",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [
+      {
+        "comment": "noid"
+      }
+    ],
+    "task_id": "t1",
+    "url": "u",
+    "site": "",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": true,
+        "geo": true,
+        "script": false,
+        "ping": true,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "Netflix"
+      },
+      {
+        "name": "UDP_TYPE"
+      },
+      {
+        "name": "TEST_PING_RTT",
+        "script": {
+          "type": "gojajs",
+          "name": "TEST_SCRIPT",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 0,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": true,
+        "ready": true,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [],
+    "slaves": [],
+    "task_id": "t1",
+    "url": "u",
+    "site": "",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "BASE"
+      }
+    ],
+    "slaves": [
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      }
+    ],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "TEST_PING_RTT"
+      },
+      {
+        "name": "SPEED_AVERAGE"
+      }
+    ],
+    "slaves": [],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 0,
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": true,
+        "ready": false,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [],
+    "slaves": [],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 0,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "HTTP_PING",
+        "script": {
+          "type": "gojajs",
+          "name": "TEST_PING_CONN",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": true,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "SPEED_AVERAGE"
+      },
+      {
+        "name": "USPEED_MAX",
+        "script": {
+          "type": "gojajs",
+          "name": "USPEED_MAX",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "TEST_PING_RTT"
+      },
+      {
+        "name": "HTTP_PING",
+        "script": {
+          "type": "gojajs",
+          "name": "GEOIP_OUTBOUND",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      }
+    ],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": true,
+        "geo": true,
+        "script": false,
+        "ping": true,
+        "ready": true,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "SPEED_AVERAGE",
+        "script": {
+          "type": "gojajs",
+          "name": "USPEED_MAX",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "BASE",
+        "script": {
+          "type": "gojajs",
+          "name": "GEOIP_OUTBOUND",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "USPEED_MAX"
+      },
+      {
+        "name": "UDP_TYPE"
+      }
+    ],
+    "slaves": [
+      {
+        "comment": "noid"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": true,
+        "geo": true,
+        "script": false,
+        "ping": true,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "TEST_PING_CONN"
+      }
+    ],
+    "slaves": [
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": true,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "HTTP_PING"
+      }
+    ],
+    "slaves": [
+      {
+        "id": "b",
+        "comment": "B"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "UDP_TYPE",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [
+      {
+        "id": "b",
+        "comment": "B"
+      }
+    ],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 0,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": true,
+        "ping": true,
+        "ready": false,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      }
+    ],
+    "site": "",
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "TEST_PING_RTT"
+      },
+      {
+        "name": "RTT",
+        "script": {
+          "type": "gojajs",
+          "name": "Netflix",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "BASE"
+      }
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      }
+    ],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": true,
+        "ready": true,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "SPEED_AVERAGE"
+      },
+      {
+        "name": "TEST_PING_RTT"
+      },
+      {
+        "name": "TEST_PING_RTT"
+      },
+      {
+        "name": "UDP_TYPE",
+        "script": {
+          "type": "gojajs",
+          "name": "GEOIP_INBOUND",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 0,
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": false,
+        "geo": true,
+        "script": false,
+        "ping": true,
+        "ready": true,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "SPEED_AVERAGE"
+      }
+    ],
+    "slaves": [],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 0,
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "TEST_SCRIPT"
+      }
+    ],
+    "slaves": [
+      {
+        "id": "b",
+        "comment": "B"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": true,
+        "ping": false,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "SPEED_AVERAGE",
+        "script": {
+          "type": "gojajs",
+          "name": "TEST_PING_RTT",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "HTTP_PING"
+      },
+      {
+        "name": "Netflix"
+      },
+      {
+        "name": "GEOIP_INBOUND",
+        "script": {
+          "type": "gojajs",
+          "name": "GEOIP_OUTBOUND",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [],
+    "task_id": "t1",
+    "url": "u",
+    "site": "",
+    "creator": 0,
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": false,
+        "geo": true,
+        "script": false,
+        "ping": true,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "TEST_SCRIPT"
+      },
+      {
+        "name": "SPEED_AVERAGE",
+        "script": {
+          "type": "gojajs",
+          "name": "UDP_TYPE",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "TEST_PING_CONN"
+      }
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "task_id": "t1",
+    "url": "u",
+    "site": "",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": false,
+        "geo": false,
+        "script": true,
+        "ping": true,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [],
+    "slaves": [],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 0,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "Netflix"
+      },
+      {
+        "name": "HTTP_PING",
+        "script": {
+          "type": "gojajs",
+          "name": "GEOIP_OUTBOUND",
+          "rank": 0,
+          "content": "x"
+        }
+      }
+    ],
+    "slaves": [],
+    "task_id": "t1",
+    "url": "u",
+    "site": "",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": true,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "Netflix"
+      },
+      {
+        "name": "TEST_PING_RTT"
+      }
+    ],
+    "slaves": [],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": true,
+        "ready": false,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [],
+    "slaves": [],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "Netflix"
+      },
+      {
+        "name": "BASE"
+      },
+      {
+        "name": "BASE"
+      },
+      {
+        "name": "USPEED_MAX"
+      }
+    ],
+    "slaves": [
+      {
+        "comment": "noid"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": true,
+        "uspeed": true,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "Netflix"
+      }
+    ],
+    "slaves": [
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": false,
+        "script": false,
+        "ping": false,
+        "ready": false,
+        "task_ready": false
+      }
+    }
+  },
+  {
+    "op": "task_flags",
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "GEOIP_INBOUND",
+          "rank": 0,
+          "content": "x"
+        }
+      },
+      {
+        "name": "Netflix"
+      },
+      {
+        "name": "UDP_TYPE"
+      },
+      {
+        "name": "RTT"
+      }
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "comment": "noid"
+      }
+    ],
+    "task_id": "t1",
+    "url": "u",
+    "site": "s",
+    "creator": 1,
+    "expected": {
+      "ok": {
+        "speed": false,
+        "uspeed": false,
+        "geo": true,
+        "script": true,
+        "ping": true,
+        "ready": true,
+        "task_ready": true
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "A",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "A2",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "B",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "a",
+            "A"
+          ]
+        ],
+        "slave": [
+          "a",
+          "A"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "A",
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "a",
+            "A"
+          ]
+        ],
+        "slave": [
+          "a",
+          "A"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "A2",
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "a",
+            "A2"
+          ]
+        ],
+        "slave": [
+          "a",
+          "A2"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "B",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "b",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "b",
+            "B"
+          ],
+          [
+            "a",
+            "A"
+          ]
+        ],
+        "slave": [
+          "b",
+          "B"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "b",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "A",
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "a",
+            "A"
+          ]
+        ],
+        "slave": [
+          "a",
+          "A"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "b",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "A2",
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "a",
+            "A2"
+          ]
+        ],
+        "slave": [
+          "a",
+          "A2"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "b",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "B",
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "b",
+            "B"
+          ]
+        ],
+        "slave": [
+          "b",
+          "B"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "b",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "x"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "x"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "A",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "x"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "A2",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "x"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "B",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "x"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "a",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "a",
+            "A"
+          ],
+          [
+            "a",
+            "A"
+          ]
+        ],
+        "slave": [
+          "a",
+          "A"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "a",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "A",
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "a",
+            "A"
+          ],
+          [
+            "a",
+            "A"
+          ]
+        ],
+        "slave": [
+          "a",
+          "A"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "a",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "A2",
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "a",
+            "A2"
+          ],
+          [
+            "a",
+            "A2"
+          ]
+        ],
+        "slave": [
+          "a",
+          "A2"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "a",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "B",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "a",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "b",
+      "x",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "b",
+            "B"
+          ],
+          [
+            "a",
+            "A"
+          ]
+        ],
+        "slave": [
+          "b",
+          "B"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "b",
+      "x",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "A",
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "a",
+            "A"
+          ]
+        ],
+        "slave": [
+          "a",
+          "A"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "b",
+      "x",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "A2",
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "a",
+            "A2"
+          ]
+        ],
+        "slave": [
+          "a",
+          "A2"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "b",
+      "x",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "B",
+    "expected": {
+      "ok": {
+        "slaves": [
+          [
+            "b",
+            "B"
+          ]
+        ],
+        "slave": [
+          "b",
+          "B"
+        ]
+      }
+    }
+  },
+  {
+    "op": "task_set_slave",
+    "ids": [
+      "b",
+      "x",
+      "a"
+    ],
+    "slaves": [
+      {
+        "id": "a",
+        "comment": "A",
+        "address": "1.1.1.1:1",
+        "token": "t"
+      },
+      {
+        "id": "b",
+        "comment": "B"
+      },
+      {
+        "comment": "noid"
+      },
+      {
+        "id": "a",
+        "comment": "A2",
+        "address": "2.2.2.2:2",
+        "token": "t2"
+      }
+    ],
+    "comment": "",
+    "expected": {
+      "ok": {
+        "slaves": [],
+        "slave": null
+      }
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "{}",
+    "list": [],
+    "items": [],
+    "expected": {
+      "ok": []
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "{}",
+    "list": [],
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "Pre",
+          "rank": 3,
+          "content": "p"
+        }
+      }
+    ],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Pre",
+            3,
+            "p"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "{}",
+    "list": [
+      "Netflix"
+    ],
+    "items": [],
+    "expected": {
+      "ok": []
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "{}",
+    "list": [
+      "Netflix"
+    ],
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "Pre",
+          "rank": 3,
+          "content": "p"
+        }
+      }
+    ],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Pre",
+            3,
+            "p"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "{}",
+    "list": [
+      "Disney",
+      "Netflix",
+      "TEST_PING_RTT"
+    ],
+    "items": [],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_PING_RTT",
+          "script": [
+            "TEST_PING_RTT",
+            -100,
+            ""
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "{}",
+    "list": [
+      "Disney",
+      "Netflix",
+      "TEST_PING_RTT"
+    ],
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "Pre",
+          "rank": 3,
+          "content": "p"
+        }
+      }
+    ],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_PING_RTT",
+          "script": [
+            "TEST_PING_RTT",
+            -100,
+            ""
+          ]
+        },
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Pre",
+            3,
+            "p"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "{}",
+    "list": [
+      "SPEED_AVERAGE",
+      "UNKNOWN",
+      "HTTP_PING"
+    ],
+    "items": [],
+    "expected": {
+      "ok": [
+        {
+          "name": "SPEED_AVERAGE",
+          "script": [
+            "SPEED_AVERAGE",
+            -97,
+            ""
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "{}",
+    "list": [
+      "SPEED_AVERAGE",
+      "UNKNOWN",
+      "HTTP_PING"
+    ],
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "Pre",
+          "rank": 3,
+          "content": "p"
+        }
+      }
+    ],
+    "expected": {
+      "ok": [
+        {
+          "name": "SPEED_AVERAGE",
+          "script": [
+            "SPEED_AVERAGE",
+            -97,
+            ""
+          ]
+        },
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Pre",
+            3,
+            "p"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "{}",
+    "list": [
+      "RTT",
+      "TEST_HTTP_CODE",
+      "UDP_TYPE"
+    ],
+    "items": [],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_HTTP_CODE",
+          "script": [
+            "TEST_HTTP_CODE",
+            -100,
+            ""
+          ]
+        },
+        {
+          "name": "UDP_TYPE",
+          "script": [
+            "UDP_TYPE",
+            100,
+            ""
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "{}",
+    "list": [
+      "RTT",
+      "TEST_HTTP_CODE",
+      "UDP_TYPE"
+    ],
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "Pre",
+          "rank": 3,
+          "content": "p"
+        }
+      }
+    ],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_HTTP_CODE",
+          "script": [
+            "TEST_HTTP_CODE",
+            -100,
+            ""
+          ]
+        },
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Pre",
+            3,
+            "p"
+          ]
+        },
+        {
+          "name": "UDP_TYPE",
+          "script": [
+            "UDP_TYPE",
+            100,
+            ""
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "{}",
+    "list": [
+      "netflix",
+      "Netflix"
+    ],
+    "items": [],
+    "expected": {
+      "ok": []
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "{}",
+    "list": [
+      "netflix",
+      "Netflix"
+    ],
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "Pre",
+          "rank": 3,
+          "content": "p"
+        }
+      }
+    ],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Pre",
+            3,
+            "p"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "scriptConfig:\n  scripts:\n    - {type: gojajs, name: Netflix, rank: 5, content: 'n'}\n    - {type: gojajs, name: Disney, rank: 1, content: 'd'}\n    - {type: gojajs, name: SPEED_AVERAGE, rank: 0, content: 's'}\n",
+    "list": [],
+    "items": [],
+    "expected": {
+      "ok": []
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "scriptConfig:\n  scripts:\n    - {type: gojajs, name: Netflix, rank: 5, content: 'n'}\n    - {type: gojajs, name: Disney, rank: 1, content: 'd'}\n    - {type: gojajs, name: SPEED_AVERAGE, rank: 0, content: 's'}\n",
+    "list": [],
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "Pre",
+          "rank": 3,
+          "content": "p"
+        }
+      }
+    ],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Pre",
+            3,
+            "p"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "scriptConfig:\n  scripts:\n    - {type: gojajs, name: Netflix, rank: 5, content: 'n'}\n    - {type: gojajs, name: Disney, rank: 1, content: 'd'}\n    - {type: gojajs, name: SPEED_AVERAGE, rank: 0, content: 's'}\n",
+    "list": [
+      "Netflix"
+    ],
+    "items": [],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Netflix",
+            5,
+            "n"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "scriptConfig:\n  scripts:\n    - {type: gojajs, name: Netflix, rank: 5, content: 'n'}\n    - {type: gojajs, name: Disney, rank: 1, content: 'd'}\n    - {type: gojajs, name: SPEED_AVERAGE, rank: 0, content: 's'}\n",
+    "list": [
+      "Netflix"
+    ],
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "Pre",
+          "rank": 3,
+          "content": "p"
+        }
+      }
+    ],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Pre",
+            3,
+            "p"
+          ]
+        },
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Netflix",
+            5,
+            "n"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "scriptConfig:\n  scripts:\n    - {type: gojajs, name: Netflix, rank: 5, content: 'n'}\n    - {type: gojajs, name: Disney, rank: 1, content: 'd'}\n    - {type: gojajs, name: SPEED_AVERAGE, rank: 0, content: 's'}\n",
+    "list": [
+      "Disney",
+      "Netflix",
+      "TEST_PING_RTT"
+    ],
+    "items": [],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_PING_RTT",
+          "script": [
+            "TEST_PING_RTT",
+            -100,
+            ""
+          ]
+        },
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Disney",
+            1,
+            "d"
+          ]
+        },
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Netflix",
+            5,
+            "n"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "scriptConfig:\n  scripts:\n    - {type: gojajs, name: Netflix, rank: 5, content: 'n'}\n    - {type: gojajs, name: Disney, rank: 1, content: 'd'}\n    - {type: gojajs, name: SPEED_AVERAGE, rank: 0, content: 's'}\n",
+    "list": [
+      "Disney",
+      "Netflix",
+      "TEST_PING_RTT"
+    ],
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "Pre",
+          "rank": 3,
+          "content": "p"
+        }
+      }
+    ],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_PING_RTT",
+          "script": [
+            "TEST_PING_RTT",
+            -100,
+            ""
+          ]
+        },
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Disney",
+            1,
+            "d"
+          ]
+        },
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Pre",
+            3,
+            "p"
+          ]
+        },
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Netflix",
+            5,
+            "n"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "scriptConfig:\n  scripts:\n    - {type: gojajs, name: Netflix, rank: 5, content: 'n'}\n    - {type: gojajs, name: Disney, rank: 1, content: 'd'}\n    - {type: gojajs, name: SPEED_AVERAGE, rank: 0, content: 's'}\n",
+    "list": [
+      "SPEED_AVERAGE",
+      "UNKNOWN",
+      "HTTP_PING"
+    ],
+    "items": [],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "SPEED_AVERAGE",
+            0,
+            "s"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "scriptConfig:\n  scripts:\n    - {type: gojajs, name: Netflix, rank: 5, content: 'n'}\n    - {type: gojajs, name: Disney, rank: 1, content: 'd'}\n    - {type: gojajs, name: SPEED_AVERAGE, rank: 0, content: 's'}\n",
+    "list": [
+      "SPEED_AVERAGE",
+      "UNKNOWN",
+      "HTTP_PING"
+    ],
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "Pre",
+          "rank": 3,
+          "content": "p"
+        }
+      }
+    ],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "SPEED_AVERAGE",
+            0,
+            "s"
+          ]
+        },
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Pre",
+            3,
+            "p"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "scriptConfig:\n  scripts:\n    - {type: gojajs, name: Netflix, rank: 5, content: 'n'}\n    - {type: gojajs, name: Disney, rank: 1, content: 'd'}\n    - {type: gojajs, name: SPEED_AVERAGE, rank: 0, content: 's'}\n",
+    "list": [
+      "RTT",
+      "TEST_HTTP_CODE",
+      "UDP_TYPE"
+    ],
+    "items": [],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_HTTP_CODE",
+          "script": [
+            "TEST_HTTP_CODE",
+            -100,
+            ""
+          ]
+        },
+        {
+          "name": "UDP_TYPE",
+          "script": [
+            "UDP_TYPE",
+            100,
+            ""
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "scriptConfig:\n  scripts:\n    - {type: gojajs, name: Netflix, rank: 5, content: 'n'}\n    - {type: gojajs, name: Disney, rank: 1, content: 'd'}\n    - {type: gojajs, name: SPEED_AVERAGE, rank: 0, content: 's'}\n",
+    "list": [
+      "RTT",
+      "TEST_HTTP_CODE",
+      "UDP_TYPE"
+    ],
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "Pre",
+          "rank": 3,
+          "content": "p"
+        }
+      }
+    ],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_HTTP_CODE",
+          "script": [
+            "TEST_HTTP_CODE",
+            -100,
+            ""
+          ]
+        },
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Pre",
+            3,
+            "p"
+          ]
+        },
+        {
+          "name": "UDP_TYPE",
+          "script": [
+            "UDP_TYPE",
+            100,
+            ""
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "scriptConfig:\n  scripts:\n    - {type: gojajs, name: Netflix, rank: 5, content: 'n'}\n    - {type: gojajs, name: Disney, rank: 1, content: 'd'}\n    - {type: gojajs, name: SPEED_AVERAGE, rank: 0, content: 's'}\n",
+    "list": [
+      "netflix",
+      "Netflix"
+    ],
+    "items": [],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Netflix",
+            5,
+            "n"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "op": "task_merge_items",
+    "config": "scriptConfig:\n  scripts:\n    - {type: gojajs, name: Netflix, rank: 5, content: 'n'}\n    - {type: gojajs, name: Disney, rank: 1, content: 'd'}\n    - {type: gojajs, name: SPEED_AVERAGE, rank: 0, content: 's'}\n",
+    "list": [
+      "netflix",
+      "Netflix"
+    ],
+    "items": [
+      {
+        "name": "TEST_SCRIPT",
+        "script": {
+          "type": "gojajs",
+          "name": "Pre",
+          "rank": 3,
+          "content": "p"
+        }
+      }
+    ],
+    "expected": {
+      "ok": [
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Pre",
+            3,
+            "p"
+          ]
+        },
+        {
+          "name": "TEST_SCRIPT",
+          "script": [
+            "Netflix",
+            5,
+            "n"
+          ]
+        }
+      ]
+    }
+  }
+]
