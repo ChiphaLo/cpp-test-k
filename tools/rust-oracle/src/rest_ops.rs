@@ -5,6 +5,7 @@ use koipy_core::cleaner::clash::ClashCleaner;
 use koipy_core::cleaner::result::{self, ResultCleaner};
 use koipy_core::subconvet::producers;
 use koipy_bot::miaospeed::request as rq;
+use koipy_bot::miaospeed::task_builder as tb;
 use koipy_bot::miaospeed::task_types::{SlaveRuntimeOption, TaskRequest};
 use koipy_core::config::KoiConfig;
 use koipy_core::config::model::{MiaoSpeedSlave, RuntimeCfg, Script};
@@ -61,6 +62,24 @@ fn slaves_of(case: &J) -> Result<Vec<MiaoSpeedSlave>, String> {
     serde_json::from_value(case.get("slaves").cloned().unwrap_or(json!([]))).map_err(|e| e.to_string())
 }
 
+fn build_view(r: &tb::TaskRequestBuildResult) -> J {
+    let t = &r.request.task;
+    json!({
+        "command": r.request.command,
+        "task": {"taskID": t.taskID, "url": t.url, "site": t.site, "name": t.name, "creator": t.creator,
+                 "addons": t.addons},
+        "runtime": full_runtime_view(&r.request.runtime),
+        "items": r.request.items.iter().map(|i| json!([i.name, i.script.as_ref().map(|x| x.name.clone())])).collect::<Vec<_>>(),
+        "slaves": r.request.slaves.iter().map(|x| json!([x.id, x.comment])).collect::<Vec<_>>(),
+        "slave": r.request.slave.as_ref().map(|x| x.id.clone()),
+        "command_cfg": r.resolution.command_cfg.as_ref().map(|c| c.name.clone()),
+        "command_rule": r.resolution.command_rule.as_ref().map(|c| c.name.clone()),
+        "positional_rule": r.resolution.positional_rule.as_ref().map(|c| c.name.clone()),
+        "selected_items": r.selected_items,
+        "slave_ids": r.slave_ids,
+    })
+}
+
 fn matrix_view(m: &[koipy_core::miaospeed::SlaveRequestMatrixEntry]) -> J {
     J::Array(m.iter().map(|e| e.to_wire_value()).collect())
 }
@@ -105,6 +124,36 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
         "clash_raw_bytes" => {
             let bytes: Vec<u8> = case["bytes"].as_array().map(|a| a.iter().filter_map(J::as_u64).map(|b| b as u8).collect()).unwrap_or_default();
             J::String(ClashCleaner::read_raw_bytes(&bytes))
+        }
+        "task_profile" => {
+            let p = tb::get_builtin_task_profile(s(case, "command"));
+            json!({"items": p.items, "sort": p.sort})
+        }
+        "task_build" => {
+            let config = KoiConfig::from_yaml_str(case.get("config").and_then(J::as_str).unwrap_or("{}"))
+                .map_err(|e| e.to_string())?;
+            let lang = koipy_bot::builtin_language();
+            let document = case.get("document").filter(|d| !d.is_null()).map(|d| tb::TaskDocument {
+                file_id: d.get("file_id").and_then(J::as_str).map(str::to_string),
+                file_unique_id: d.get("file_unique_id").and_then(J::as_str).map(str::to_string),
+            });
+            let inv = tb::TaskInvocation {
+                actor_id: case.get("actor").and_then(J::as_i64),
+                command: s(case, "command").to_string(),
+                arguments: case.get("arguments").and_then(J::as_array).cloned().unwrap_or_default()
+                    .iter().filter_map(|v| v.as_str().map(str::to_string)).collect(),
+                options: case.get("options").cloned().unwrap_or(J::Null),
+                text: String::new(),
+                reply_text: case.get("reply_text").and_then(J::as_str).map(str::to_string),
+                document,
+            };
+            let enforce = case.get("enforce").and_then(J::as_bool).unwrap_or(true);
+            let materialize = case.get("materialize").and_then(J::as_bool).unwrap_or(true);
+            match tb::TaskRequestBuilder::new(&config, &lang).build_with(&inv, None, enforce, materialize) {
+                Ok(r) => build_view(&r),
+                Err(tb::TaskBuildError::Invalid(m)) => json!({"invalid": m}),
+                Err(tb::TaskBuildError::Forbidden(m)) => json!({"forbidden": m}),
+            }
         }
         "task_runtime" => {
             let mut r = runtime_of(case);

@@ -5,6 +5,7 @@
 #include <string>
 
 #include "koipy/bot/request.hpp"
+#include "koipy/bot/task_builder.hpp"
 #include "koipy/bot/state.hpp"
 #include "koipy/cleaner/clash.hpp"
 #include "koipy/cleaner/result.hpp"
@@ -125,7 +126,54 @@ std::vector<std::string> strings_of(const Value& c, const char* key) {
 
 Value slave_pair(const koipy::config::MiaoSpeedSlave& x) { return Value::array({opt(x.id), x.comment}); }
 
+Value name_or_null(const std::optional<std::string>& v) { return opt(v); }
+
+Value build_view(const bot::TaskRequestBuildResult& r) {
+    const auto& t = r.request.task;
+    Value items = Value::array();
+    for (const auto& i : r.request.items)
+        items.push_back(Value::array({i.name, i.script ? Value(i.script->name) : Value(nullptr)}));
+    Value slaves = Value::array();
+    for (const auto& x : r.request.slaves) slaves.push_back(slave_pair(x));
+    const auto& res = r.resolution;
+    return Value{
+        {"command", opt(r.request.command)},
+        {"task", Value{{"taskID", t.taskID}, {"url", t.url}, {"site", t.site}, {"name", t.name},
+                       {"creator", opt(t.creator)}, {"addons", t.addons}}},
+        {"runtime", full_runtime_view(r.request.runtime)},
+        {"items", items},
+        {"slaves", slaves},
+        {"slave", r.request.slave ? opt(r.request.slave->id) : Value(nullptr)},
+        {"command_cfg", res.command_cfg ? Value(res.command_cfg->name) : Value(nullptr)},
+        {"command_rule", res.command_rule ? name_or_null(res.command_rule->name) : Value(nullptr)},
+        {"positional_rule", res.positional_rule ? name_or_null(res.positional_rule->name) : Value(nullptr)},
+        {"selected_items", r.selected_items},
+        {"slave_ids", r.slave_ids}};
+}
+
 std::optional<Value> run_task_case(const std::string& op, const Value& c) {
+    if (op == "task_profile") {
+        auto p = bot::get_builtin_task_profile(s(c, "command"));
+        return Value{{"items", p.items}, {"sort", opt(p.sort)}};
+    }
+    if (op == "task_build") {
+        auto config = koipy::config::KoiConfig::from_yaml_str(opt_s(c, "config").value_or("{}"));
+        bot::TaskInvocation inv;
+        if (auto it = c.find("actor"); it != c.end() && it->is_number_integer()) inv.actor_id = it->get<std::int64_t>();
+        inv.command = s(c, "command");
+        inv.arguments = strings_of(c, "arguments");
+        inv.options = c.value("options", Value());
+        inv.reply_text = opt_s(c, "reply_text");
+        if (auto it = c.find("document"); it != c.end() && !it->is_null())
+            inv.document = bot::TaskDocument{opt_s(*it, "file_id"), opt_s(*it, "file_unique_id")};
+        const bool enforce = c.value("enforce", true);
+        const bool materialize = c.value("materialize", true);
+        try {
+            return build_view(bot::TaskRequestBuilder(config, *lang()).build_with(inv, std::nullopt, enforce, materialize));
+        } catch (const bot::TaskBuildError& e) {
+            return Value{{e.kind == bot::TaskBuildError::Kind::Invalid ? "invalid" : "forbidden", e.what()}};
+        }
+    }
     if (op == "task_runtime") {
         auto r = runtime_of(c);
         if (auto it = c.find("defaults"); it != c.end()) {
