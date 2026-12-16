@@ -6,6 +6,7 @@
 
 #include "koipy/bot/request.hpp"
 #include "koipy/bot/router.hpp"
+#include "koipy/bot/selector.hpp"
 #include "koipy/bot/task_builder.hpp"
 #include "koipy/bot/state.hpp"
 #include "koipy/cleaner/clash.hpp"
@@ -179,6 +180,174 @@ Value route_view(const bot::CallbackRoute& r) {
     return out;
 }
 
+Value kb(const koipy::bot::Keyboard& rows) {
+    Value out = Value::array();
+    for (const auto& row : rows) {
+        Value r = Value::array();
+        for (const auto& b : row) r.push_back(Value::array({b.text, b.callback_data, opt(b.url)}));
+        out.push_back(r);
+    }
+    return out;
+}
+
+bool flag(const Value& c, const char* key) { return c.value(key, Value(false)).is_boolean() && c.value(key, false); }
+
+const koipy::localization::LanguagePack& pack_of(const Value& c, std::optional<koipy::localization::LanguagePack>& holder) {
+    if (auto t = opt_s(c, "pack")) {
+        holder = koipy::localization::LanguagePack::from_yaml_str(*t);
+        return *holder;
+    }
+    return *lang();
+}
+
+Value invite_view(const std::vector<bot::InviteOption>& o) {
+    Value out = Value::array();
+    for (const auto& x : o) out.push_back(Value::array({x.name, x.text, opt(x.rule)}));
+    return out;
+}
+
+Value set_view(const std::set<std::string>& s) { return Value(std::vector<std::string>(s.begin(), s.end())); }
+
+std::string_view flow_name(bot::TaskFlowStage st) {
+    switch (st) {
+        case bot::TaskFlowStage::Slave: return "Slave";
+        case bot::TaskFlowStage::Sort: return "Sort";
+        case bot::TaskFlowStage::Script: return "Script";
+        case bot::TaskFlowStage::Submit: return "Submit";
+    }
+    return "";
+}
+
+std::optional<Value> run_selector_case(const std::string& op, const Value& c) {
+    std::optional<koipy::localization::LanguagePack> holder;
+    if (op == "sel_invite") {
+        auto config = koipy::config::KoiConfig::from_yaml_str(opt_s(c, "config").value_or("{}"));
+        const auto& pack = pack_of(c, holder);
+        auto texts = bot::invite_builtin_texts(pack);
+        auto options = bot::build_invite_options(config.bot.commands, texts);
+        auto names = strings_of(c, "names");
+        Value find = Value::array(), normalized = Value::array(), items = Value::array();
+        auto scripts = bot::script_names(config);
+        for (const auto& n : names) {
+            const auto* cmd = bot::find_invite_command(config.bot.commands, n);
+            find.push_back(cmd ? Value::array({cmd->name, cmd->title}) : Value(nullptr));
+            normalized.push_back(bot::normalize_invite_task_name(n));
+            items.push_back(set_view(bot::invite_item_selection(n, scripts, config.rules)));
+        }
+        Value tv = Value::array();
+        for (const auto& [n, t] : texts) tv.push_back(Value::array({n, t}));
+        auto extra = strings_of(c, "additional");
+        Value keyboard;
+        try {
+            keyboard = kb(bot::invite_keyboard(s(c, "username"), s(c, "key"), options, c.contains("additional") ? &extra : nullptr));
+        } catch (const std::runtime_error& e) {
+            keyboard = Value{{"error", e.what()}};
+        }
+        return Value{{"texts", tv},          {"options", invite_view(options)},
+                     {"types", bot::get_invite_task_types(config.bot.commands, texts)},
+                     {"find", find},         {"normalized", normalized},
+                     {"scripts", scripts},   {"items", items},
+                     {"keyboard", keyboard}};
+    }
+    if (op == "sel_sort") {
+        const auto key = s(c, "key");
+        Value guest(nullptr);
+        for (const auto& o : bot::SORT_OPTIONS)
+            if (o.guest_key == key) guest = std::string(bot::sort_option_from_guest_key(key));
+        auto normal = bot::sort_option_value(key);
+        return Value{{"guest", guest},
+                     {"normal", normal ? Value(std::string(*normal)) : Value(nullptr)},
+                     {"keyboard", kb(bot::sort_selector_buttons(pack_of(c, holder)))},
+                     {"stage", std::string(bot::guest_stage_str(bot::guest_stage_next(flag(c, "a"), flag(c, "b"), flag(c, "c"))))}};
+    }
+    if (op == "sel_cache") {
+        bot::SelectionCache cache;
+        cache.slave_options = strings_of(c, "slave_options");
+        const auto options = strings_of(c, "options");
+        std::map<std::string, std::vector<std::string>> rule_item;
+        if (auto it = c.find("rule_item"); it != c.end() && it->is_object())
+            for (auto kv = it->begin(); kv != it->end(); ++kv) {
+                std::vector<std::string> v;
+                if (kv.value().is_array())
+                    for (const auto& x : kv.value())
+                        if (x.is_string()) v.push_back(x.get<std::string>());
+                rule_item[kv.key()] = v;
+            }
+        Value log = Value::array();
+        if (auto it = c.find("steps"); it != c.end())
+            for (const auto& step : *it) {
+                const std::string sop = step[0].get<std::string>();
+                const Value& arg = step[1];
+                Value r(nullptr);
+                const std::string sarg = arg.is_string() ? arg.get<std::string>() : std::string();
+                if (sop == "script") cache.toggle_script(sarg);
+                else if (sop == "slave") cache.toggle_slave(sarg);
+                else if (sop == "lock") cache.lock_page(arg.is_number_integer() ? arg.get<std::int64_t>() : 0);
+                else if (sop == "at") r = cache.guest_toggle_slave_at(arg.is_number_unsigned() ? arg.get<std::size_t>() : 0);
+                else if (sop == "quick") r = cache.guest_quick_action(sarg, options, rule_item);
+                else if (sop == "set_slave") cache.slave = arg.is_string() ? std::optional<std::string>(sarg) : std::nullopt;
+                else if (sop == "set_sort") cache.sort = arg.is_string() ? std::optional<std::string>(sarg) : std::nullopt;
+                log.push_back(Value::array({r, std::string(flow_name(cache.flow_stage()))}));
+            }
+        return Value{{"log", log},
+                     {"selected", set_view(cache.selected)},
+                     {"locked", std::vector<std::int64_t>(cache.locked.begin(), cache.locked.end())},
+                     {"slaves", cache.slaves}};
+    }
+    if (op == "sel_validate") {
+        try {
+            auto v = bot::slave_selection_validate(strings_of(c, "selected"), flag(c, "standard"), s(c, "alert"));
+            return Value{{"ok", v.selected}, {"warning", opt(v.license_warning)}};
+        } catch (const std::runtime_error& e) {
+            return Value{{"error", e.what()}};
+        }
+    }
+    if (op == "sel_guest_script") {
+        auto sel = strings_of(c, "selected");
+        std::set<std::string> selected(sel.begin(), sel.end());
+        auto v = bot::guest_script_view(strings_of(c, "options"), selected, c.value("page", std::int64_t{1}));
+        return Value{{"page", v.page}, {"max", v.max_page}, {"visible", v.visible}, {"checked", v.checked},
+                     {"buttons", kb(bot::guest_script_buttons(v))}};
+    }
+    if (op == "sel_slaves") {
+        auto config = koipy::config::KoiConfig::from_yaml_str(opt_s(c, "config").value_or("{}"));
+        std::optional<koipy::types::NetworkMetricResult> metric;
+        if (auto it = c.find("metric"); it != c.end()) {
+            metric.emplace();
+            koipy::serde::de(*it, *metric);
+        }
+        const auto& pack = pack_of(c, holder);
+        auto visible = bot::visible_slaves_with(config, metric ? &*metric : nullptr);
+        auto sel = strings_of(c, "selected");
+        std::set<std::string> selected(sel.begin(), sel.end());
+        const auto page = c.value("page", std::int64_t{1});
+        Value vis = Value::array();
+        for (const auto& v : visible) vis.push_back(Value::array({v.id, v.comment}));
+        return Value{{"visible", vis},
+                     {"single", kb(bot::slave_selector_buttons(pack, visible, page))},
+                     {"multi", kb(bot::slave_multi_selector_buttons(pack, visible, selected, page))}};
+    }
+    if (op == "sel_scripts") {
+        const auto& pack = pack_of(c, holder);
+        auto sel = strings_of(c, "selected");
+        std::set<std::string> selected(sel.begin(), sel.end());
+        std::set<std::int64_t> locked;
+        if (auto it = c.find("locked"); it != c.end())
+            for (const auto& x : *it)
+                if (x.is_number_integer()) locked.insert(x.get<std::int64_t>());
+        auto raw = strings_of(c, "raw");
+        const auto page = c.value("page", std::int64_t{1});
+        bot::TaskRequest tr;
+        tr.task.site = s(c, "site");
+        tr.items = items_of(c);
+        return Value{{"initial", kb(bot::script_selector_buttons_initial(pack, raw, selected, page))},
+                     {"callback", kb(bot::script_selector_buttons_callback(pack, raw, selected, page, locked))},
+                     {"submit_text", bot::submission_text(pack, tr)},
+                     {"submit_kb", kb(bot::submission_keyboard(pack, tr))}};
+    }
+    return std::nullopt;
+}
+
 std::optional<Value> run_task_case(const std::string& op, const Value& c) {
     if (op == "task_profile") {
         auto p = bot::get_builtin_task_profile(s(c, "command"));
@@ -297,6 +466,7 @@ std::optional<Value> run_request_case(const std::string& op, const Value& c) {
 std::optional<Value> run_rest_case(const std::string& op, const Value& c) {
     if (op.starts_with("request_")) return run_request_case(op, c);
     if (op.starts_with("task_")) return run_task_case(op, c);
+    if (op.starts_with("sel_")) return run_selector_case(op, c);
     if (op == "route") {
         std::string data;
         if (auto it = c.find("bytes"); it != c.end() && it->is_array())

@@ -6,12 +6,21 @@ use koipy_core::cleaner::result::{self, ResultCleaner};
 use koipy_core::subconvet::producers;
 use koipy_bot::miaospeed::request as rq;
 use koipy_bot::miaospeed::task_builder as tb;
+use koipy_bot::query::keyboard::InlineButton;
 use koipy_bot::query::router::{self, CallbackRoute, GuestRoute};
+use koipy_bot::query::selector as sel;
+use koipy_core::localization::LanguagePack;
+use koipy_core::types::ipcheck::NetworkMetricResult;
+use std::collections::{BTreeMap, BTreeSet};
 use koipy_bot::miaospeed::task_types::{SlaveRuntimeOption, TaskRequest};
 use koipy_core::config::KoiConfig;
 use koipy_core::config::model::{MiaoSpeedSlave, RuntimeCfg, Script};
 use koipy_core::types::items::ItemType;
 use serde_json::{Value as J, json};
+
+fn b(case: &J, key: &str) -> bool {
+    case.get(key).and_then(J::as_bool).unwrap_or(false)
+}
 
 fn s<'a>(case: &'a J, key: &str) -> &'a str {
     case.get(key).and_then(J::as_str).unwrap_or("")
@@ -121,6 +130,26 @@ fn route_view(r: &CallbackRoute) -> J {
     out
 }
 
+fn kb(rows: &[Vec<InlineButton>]) -> J {
+    J::Array(rows.iter().map(|row| J::Array(row.iter().map(|b| json!([b.text, b.callback_data, b.url])).collect())).collect())
+}
+
+fn strs(case: &J, key: &str) -> Vec<String> {
+    case.get(key).and_then(J::as_array).cloned().unwrap_or_default()
+        .iter().filter_map(|v| v.as_str().map(str::to_string)).collect()
+}
+
+fn pack_of(case: &J) -> Result<LanguagePack, String> {
+    match case.get("pack").and_then(J::as_str) {
+        Some(text) => LanguagePack::from_yaml_str(text).map_err(|e| e.to_string()),
+        None => Ok(koipy_bot::builtin_language()),
+    }
+}
+
+fn invite_view(o: &[sel::InviteOption]) -> J {
+    J::Array(o.iter().map(|x| json!([x.name, x.text, x.rule])).collect())
+}
+
 fn matrix_view(m: &[koipy_core::miaospeed::SlaveRequestMatrixEntry]) -> J {
     J::Array(m.iter().map(|e| e.to_wire_value()).collect())
 }
@@ -165,6 +194,109 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
         "clash_raw_bytes" => {
             let bytes: Vec<u8> = case["bytes"].as_array().map(|a| a.iter().filter_map(J::as_u64).map(|b| b as u8).collect()).unwrap_or_default();
             J::String(ClashCleaner::read_raw_bytes(&bytes))
+        }
+        "sel_invite" => {
+            let config = KoiConfig::from_yaml_str(case.get("config").and_then(J::as_str).unwrap_or("{}"))
+                .map_err(|e| e.to_string())?;
+            let pack = pack_of(case)?;
+            let texts = sel::invite_builtin_texts(&pack);
+            let options = sel::build_invite_options(&config.bot.commands, &texts);
+            let names = strs(case, "names");
+            let find: Vec<J> = names.iter().map(|n| json!(sel::find_invite_command(&config.bot.commands, n)
+                .map(|c| (c.name.clone(), c.title.clone())))).collect();
+            let normalized: Vec<J> = names.iter().map(|n| json!(sel::normalize_invite_task_name(Some(n)))).collect();
+            let scripts = sel::script_names(&config);
+            let items: Vec<J> = names.iter().map(|n| json!(sel::invite_item_selection(n, &scripts, &config.rules))).collect();
+            let extra = strs(case, "additional");
+            let keyboard = match sel::invite_keyboard(s(case, "username"), s(case, "key"), &options,
+                    if case.get("additional").is_some() { Some(&extra) } else { None }) {
+                Ok(k) => kb(&k),
+                Err(e) => json!({"error": e}),
+            };
+            json!({"texts": texts, "options": invite_view(&options),
+                   "types": sel::get_invite_task_types(&config.bot.commands, &texts),
+                   "find": find, "normalized": normalized, "scripts": scripts, "items": items, "keyboard": keyboard})
+        }
+        "sel_sort" => {
+            let key = s(case, "key");
+            let guest = if sel::SORT_OPTIONS.iter().any(|o| o.guest_key == key) {
+                json!(sel::sort_option_from_guest_key(key))
+            } else {
+                J::Null
+            };
+            let pack = pack_of(case)?;
+            json!({"guest": guest, "normal": sel::sort_option_value(key), "keyboard": kb(&sel::sort_selector_buttons(&pack)),
+                   "stage": sel::GuestStage::next(b(case, "a"), b(case, "b"), b(case, "c")).as_str()})
+        }
+        "sel_cache" => {
+            let mut c = sel::SelectionCache::default();
+            c.slave_options = strs(case, "slave_options");
+            let options = strs(case, "options");
+            let mut rule_item: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+            let ri = case.get("rule_item").and_then(J::as_object).cloned().unwrap_or_default();
+            let ri_vals: Vec<(String, Vec<String>)> = ri.iter().map(|(k, v)| (k.clone(),
+                v.as_array().cloned().unwrap_or_default().iter().filter_map(|x| x.as_str().map(str::to_string)).collect())).collect();
+            for (k, v) in &ri_vals { rule_item.insert(k.as_str(), v.clone()); }
+            let mut log = Vec::new();
+            for step in case.get("steps").and_then(J::as_array).cloned().unwrap_or_default() {
+                let op = step[0].as_str().unwrap_or("");
+                let arg = &step[1];
+                let r = match op {
+                    "script" => { c.toggle_script(arg.as_str().unwrap_or("")); J::Null }
+                    "slave" => { c.toggle_slave(arg.as_str().unwrap_or("")); J::Null }
+                    "lock" => { c.lock_page(arg.as_i64().unwrap_or(0)); J::Null }
+                    "at" => json!(c.guest_toggle_slave_at(arg.as_u64().unwrap_or(0) as usize).is_some()),
+                    "quick" => json!(c.guest_quick_action(arg.as_str().unwrap_or(""), &options, &rule_item)),
+                    "set_slave" => { c.slave = arg.as_str().map(str::to_string); J::Null }
+                    "set_sort" => { c.sort = arg.as_str().map(str::to_string); J::Null }
+                    _ => J::Null,
+                };
+                log.push(json!([r, format!("{:?}", c.flow_stage())]));
+            }
+            json!({"log": log, "selected": c.selected, "locked": c.locked, "slaves": c.slaves})
+        }
+        "sel_validate" => {
+            let mut warning = None;
+            match sel::slave_selection_validate(&strs(case, "selected"), b(case, "standard"), s(case, "alert"), &mut warning) {
+                Ok(v) => json!({"ok": v, "warning": warning}),
+                Err(e) => json!({"error": e}),
+            }
+        }
+        "sel_guest_script" => {
+            let selected: BTreeSet<String> = strs(case, "selected").into_iter().collect();
+            let v = sel::guest_script_view(&strs(case, "options"), &selected, case.get("page").and_then(J::as_i64).unwrap_or(1));
+            json!({"page": v.page, "max": v.max_page, "visible": v.visible, "checked": v.checked,
+                   "buttons": kb(&sel::guest_script_buttons(&v))})
+        }
+        "sel_slaves" => {
+            let config = KoiConfig::from_yaml_str(case.get("config").and_then(J::as_str).unwrap_or("{}"))
+                .map_err(|e| e.to_string())?;
+            let metric: Option<NetworkMetricResult> = match case.get("metric") {
+                Some(m) => Some(serde_json::from_value(m.clone()).map_err(|e| e.to_string())?),
+                None => None,
+            };
+            let pack = pack_of(case)?;
+            let visible = sel::visible_slaves_with(&config, metric.as_ref());
+            let selected: BTreeSet<String> = strs(case, "selected").into_iter().collect();
+            let page = case.get("page").and_then(J::as_i64).unwrap_or(1);
+            json!({"visible": visible.iter().map(|v| json!([v.id, v.comment])).collect::<Vec<_>>(),
+                   "single": kb(&sel::slave_selector_buttons(&pack, &visible, page)),
+                   "multi": kb(&sel::slave_multi_selector_buttons(&pack, &visible, &selected, page))})
+        }
+        "sel_scripts" => {
+            let pack = pack_of(case)?;
+            let selected: BTreeSet<String> = strs(case, "selected").into_iter().collect();
+            let locked: BTreeSet<i64> = case.get("locked").and_then(J::as_array).cloned().unwrap_or_default()
+                .iter().filter_map(J::as_i64).collect();
+            let raw = strs(case, "raw");
+            let page = case.get("page").and_then(J::as_i64).unwrap_or(1);
+            let mut tr = TaskRequest::default();
+            tr.task.site = s(case, "site").to_string();
+            tr.items = items_of(case)?;
+            json!({"initial": kb(&sel::script_selector_buttons_initial(&pack, &raw, &selected, page)),
+                   "callback": kb(&sel::script_selector_buttons_callback(&pack, &raw, &selected, page, &locked)),
+                   "submit_text": sel::submission_text(&pack, &tr),
+                   "submit_kb": kb(&sel::submission_keyboard(&pack, &tr))})
         }
         "route" => {
             let bytes: Vec<u8> = match case.get("bytes").and_then(J::as_array) {
