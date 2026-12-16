@@ -10,11 +10,15 @@
 #include <map>
 #include <thread>
 
+#include "koipy/bot/cache.hpp"
 #include "koipy/bot/command.hpp"
+#include "koipy/bot/selector.hpp"
+#include "koipy/bot/speed_controls.hpp"
 #include "koipy/bot/executor.hpp"
 #include "koipy/bot/queue.hpp"
 #include "koipy/bot/state.hpp"
 #include "koipy/error.hpp"
+#include "koipy/telegram/callback.hpp"
 #include "koipy/telegram/runner.hpp"
 #include "koipy/telegram/transport.hpp"
 #include "koipy/value.hpp"
@@ -67,6 +71,9 @@ public:
                    const bot::Keyboard* buttons) override {
         calls.push_back({"edit", chat_id, msg_id, std::nullopt, text.text, !text.entities.empty(),
                          buttons ? *buttons : bot::Keyboard{}});
+    }
+    void edit_reply_markup(std::int64_t chat_id, std::int32_t msg_id, const bot::Keyboard* buttons) override {
+        calls.push_back({"markup", chat_id, msg_id, std::nullopt, "", false, buttons ? *buttons : bot::Keyboard{}});
     }
     tg::SentMessage send_file(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
                               const std::optional<std::string>& path, const std::string& data,
@@ -493,4 +500,213 @@ TEST(TelegramRunner, RepeatWithoutHistoryRepliesError7) {
     auto sends = f.transport.of("send");
     ASSERT_EQ(sends.size(), 1u);
     EXPECT_NE(sends[0].text.find("无法找到您的测试数据"), std::string::npos) << sends[0].text;
+}
+
+// ---- Button presses (telegram/callback.rs) ----
+
+namespace {
+
+tg::CallbackQuery press(std::string data, std::int32_t message_id, std::int64_t sender = 42) {
+    tg::CallbackQuery q;
+    q.query_id = "q";
+    q.chat_id = 42;
+    q.message_id = message_id;
+    q.sender_id = sender;
+    q.data = std::move(data);
+    return q;
+}
+
+std::string lang_of(const bot::AppState& st, std::string_view key) {
+    const std::string* s = st.language()->get(key);
+    return s ? *s : std::string();
+}
+
+koipy::config::KoiConfig config_with_slave() {
+    auto config = admin_config();
+    config.slaveConfig.slaves = std::vector<koipy::Value>{
+        koipy::load_yaml("type: miaospeed\nid: local\naddress: 127.0.0.1:8765\ntoken: t\ncomment: 本地\n")};
+    return config;
+}
+
+}  // namespace
+
+TEST(TelegramCallback, SelectorPagesLeadToASubmittedTask) {
+    const auto dir = std::filesystem::temp_directory_path() / "koipy-callback-job";
+    std::filesystem::create_directories(dir);
+    const auto sub = dir / "sub.yaml";
+    std::ofstream(sub) << "proxies:\n  - name: HK-01\n    type: ss\n    server: 1.2.3.4\n    port: 8388\n"
+                          "    cipher: aes-256-gcm\n    password: pw\n";
+
+    Fixture f(config_with_slave());
+    f.runner.set_task_executor(std::make_shared<PlanningExecutor>());
+
+    // /test without options opens the backend selector, replying to the command.
+    f.runner.handle_update(msg("/test https://a.b/sub", 42, 5));
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 1u);
+    const std::int32_t selector = sends[0].message_id;
+    EXPECT_EQ(sends[0].reply_to, 5);
+    f.transport.replies[{42, selector}] = tg::ReplyInfo{42, "/test https://a.b/sub", 5};
+    // Read the nodes from a local file instead of the network.
+    auto cached = bot::selection_cache("42:5");
+    ASSERT_TRUE(cached && cached->request);
+    cached->request->task.url = sub.string();
+    bot::set_selection_cache("42:5", *cached);
+
+    f.runner.handle_update(press("/api/gsid?c=local", selector));
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    // The text goes through the Markdown parser, so check the keyboard that came with it.
+    EXPECT_EQ(edits[0].buttons, bot::sort_selector_buttons(*f.state.language()));
+    EXPECT_EQ(bot::selection_cache("42:5")->slave, std::optional<std::string>("local"));
+
+    f.runner.handle_update(press("/api/sort/origin", selector));
+    edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 2u);
+    ASSERT_FALSE(edits[1].buttons.empty());
+    EXPECT_EQ(edits[1].buttons[0][0].callback_data.rfind("/api/script", 0), 0u) << edits[1].buttons[0][0].callback_data;
+    EXPECT_TRUE(bot::selection_cache("42:5")->sort.has_value());
+
+    // "Ping only" applies a preset and submits: the selector goes, a receipt replies to the command.
+    f.runner.handle_update(press("/api/alive", selector));
+    auto deletes = f.transport.of("delete");
+    ASSERT_EQ(deletes.size(), 1u);
+    EXPECT_EQ(deletes[0].message_id, selector);
+    sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 2u);
+    EXPECT_EQ(sends[1].reply_to, 5);
+    const std::int32_t receipt = sends[1].message_id;
+    EXPECT_FALSE(bot::selection_cache("42:5").has_value());
+
+    for (int i = 0; i < 500 && f.runner.active_jobs() > 0; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    ASSERT_EQ(f.runner.active_jobs(), 0u);
+    f.runner.drain_job_calls();
+    edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 3u);
+    EXPECT_EQ(edits[2].message_id, receipt);
+    EXPECT_NE(edits[2].text.find("结果图片渲染尚未移植到 C++ 版"), std::string::npos) << edits[2].text;
+    EXPECT_EQ(f.transport.of("answer").size(), 3u);
+    std::filesystem::remove_all(dir);
+}
+
+TEST(TelegramCallback, ScriptToggleOnlyChangesTheKeyboard) {
+    Fixture f(config_with_slave());
+    f.runner.set_task_executor(std::make_shared<PlanningExecutor>());
+    f.runner.handle_update(msg("/test?slave=local&sort=origin https://a.b/sub", 42, 6));
+    const std::int32_t selector = f.transport.of("send").at(0).message_id;
+    f.transport.replies[{42, selector}] = tg::ReplyInfo{42, "", 6};
+
+    f.runner.handle_update(press("/api/script?show=TEST_PING_RTT", selector));
+    EXPECT_TRUE(f.transport.of("edit").empty());
+    ASSERT_EQ(f.transport.of("markup").size(), 1u);
+    EXPECT_EQ(bot::selection_cache("42:6")->selected, (std::set<std::string>{"TEST_PING_RTT"}));
+
+    f.runner.handle_update(press("/api/script?action=okpage", selector));
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    EXPECT_NE(edits[0].text.find("{'TEST_PING_RTT'}"), std::string::npos) << edits[0].text;
+}
+
+TEST(TelegramCallback, CancelClearsTheSelection) {
+    Fixture f(config_with_slave());
+    f.runner.set_task_executor(std::make_shared<PlanningExecutor>());
+    f.runner.handle_update(msg("/test https://a.b/sub", 42, 7));
+    const std::int32_t selector = f.transport.of("send").at(0).message_id;
+    f.transport.replies[{42, selector}] = tg::ReplyInfo{42, "", 7};
+    ASSERT_TRUE(bot::selection_cache("42:7").has_value());
+
+    f.runner.handle_update(press("/api/cancel", selector));
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    EXPECT_NE(edits[0].text.find("已取消"), std::string::npos) << edits[0].text;
+    EXPECT_FALSE(bot::selection_cache("42:7").has_value());
+}
+
+TEST(TelegramCallback, EmptyMultiSelectionIsAnAlert) {
+    Fixture f;
+    f.runner.handle_update(press("/api/sm/ok", 300));
+    auto answers = f.transport.of("answer");
+    ASSERT_EQ(answers.size(), 1u);
+    EXPECT_EQ(answers[0].text, "q|" + lang_of(f.state, "error_4"));
+}
+
+TEST(TelegramCallback, UnknownAndUnportedButtonsAlert) {
+    Fixture f;
+    f.runner.handle_update(press("/api/nothing-here", 300));
+    f.runner.handle_update(press("/api/lang?code=en", 300));
+    auto answers = f.transport.of("answer");
+    ASSERT_EQ(answers.size(), 2u);
+    EXPECT_NE(answers[0].text.find("未知的回调类型"), std::string::npos) << answers[0].text;
+    EXPECT_NE(answers[1].text.find("尚未移植"), std::string::npos) << answers[1].text;
+    EXPECT_TRUE(f.transport.of("edit").empty());
+}
+
+TEST(TelegramCallback, RealtimeToggleNeedsAUser) {
+    Fixture f;
+    f.runner.handle_update(press("/api/speed?action=realtime", 300, 9));
+    auto answers = f.transport.of("answer");
+    ASSERT_EQ(answers.size(), 1u);
+    EXPECT_EQ(answers[0].text, "q|" + lang_of(f.state, "realtime3"));
+
+    auto config = admin_config();
+    config.user = {koipy::Value(9)};
+    Fixture g(std::move(config));
+    g.runner.handle_update(press("/api/speed?action=realtime", 301, 9));
+    ASSERT_EQ(g.transport.of("markup").size(), 1u);
+    EXPECT_TRUE(bot::realtime_enabled(42, 301));
+    bot::clear_realtime_state(42, 301);
+}
+
+TEST(TelegramCallback, StopWithoutConnectionRepliesCancelled) {
+    Fixture f;
+    f.runner.handle_update(press("/api/speed?action=stop", 302));
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 1u);
+    EXPECT_EQ(sends[0].reply_to, 302);
+    ASSERT_EQ(f.transport.of("markup").size(), 1u);
+    EXPECT_TRUE(f.transport.of("markup")[0].buttons.empty());
+}
+
+TEST(TelegramCallback, ReloadPageOffersBothChoicesAndReloadNeedsAFile) {
+    Fixture f;
+    f.runner.handle_update(press("/api/config/reloadPage", 303));
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    ASSERT_EQ(edits[0].buttons.size(), 1u);
+    ASSERT_EQ(edits[0].buttons[0].size(), 2u);
+    EXPECT_EQ(edits[0].buttons[0][0].callback_data, bot::api::CFG_SAVE_AND_RELOAD);
+    EXPECT_EQ(edits[0].buttons[0][1].callback_data, bot::api::CFG_RELOAD);
+
+    f.runner.handle_update(press("/api/config/reload", 303));  // no config path in tests
+    edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 2u);
+    EXPECT_NE(edits[1].text.find("失败"), std::string::npos) << edits[1].text;
+}
+
+TEST(TelegramCallback, Helpers) {
+    EXPECT_EQ(tg::python_set_repr({}), "set()");
+    EXPECT_EQ(tg::python_set_repr({"b", "a"}), "{'a', 'b'}");
+    std::vector<std::string> raw;
+    for (int i = 0; i < 12; ++i) raw.push_back("s" + std::to_string(i));
+    EXPECT_EQ(tg::script_page_slice(raw, 1).size(), 10u);
+    EXPECT_EQ(tg::script_page_slice(raw, 2), (std::vector<std::string>{"s10", "s11"}));
+    EXPECT_TRUE(tg::script_page_slice(raw, 3).empty());
+    EXPECT_EQ(tg::script_page_slice(raw, 0).front(), "s0");
+
+    bot::SelectionCache cache;
+    EXPECT_EQ(tg::invite_owner_id(cache, 42), 42);
+    cache.request = bot::TaskRequest{};
+    cache.request->task.creator = 7;
+    EXPECT_EQ(tg::invite_owner_id(cache, -100123), 7);
+
+    auto config = config_with_slave();
+    cache.slave = "local";
+    cache.selected = {"TEST_PING_RTT"};
+    bot::TaskRequest request;
+    tg::apply_selection_cache(cache, request, config);
+    EXPECT_EQ(request.runtime.sort, std::optional<std::string>("订阅原序"));
+    ASSERT_TRUE(request.slave.has_value());
+    EXPECT_EQ(request.slave->id, std::optional<std::string>("local"));
+    EXPECT_EQ(request.items.size(), 1u);
 }

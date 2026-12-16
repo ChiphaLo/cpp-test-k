@@ -1,7 +1,7 @@
 // Port of bot/src/telegram/mod.rs: run, handle_update and send_action.
 //
 // Not ported yet (see README): invite input, born (first admin), pending
-// input channels, scheme messages and callbacks other than acknowledging them.
+// input channels and scheme messages. Button presses are in callback.cpp.
 // SubmitTask runs the task on a worker thread; its Telegram calls come back to
 // this thread through drain_job_calls, because the TDLib client is not shared.
 
@@ -294,12 +294,6 @@ void BotRunner::handle_config_update(const IncomingMessage& message) {
     } catch (const std::exception& e) {
         log::warn(std::string("编辑配置校验结果失败: ") + e.what());
     }
-}
-
-void BotRunner::handle_callback(const CallbackQuery& query) {
-    // The callback pages are not ported yet: acknowledge so the client stops spinning.
-    log::debug("回调尚未移植 data=" + query.data);
-    transport_.answer_callback(query.query_id, "", false);
 }
 
 void BotRunner::submit_task(const IncomingMessage& message, const bot::action::SubmitTask& task) {

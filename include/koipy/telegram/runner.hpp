@@ -18,6 +18,7 @@
 #include "koipy/bot/filters.hpp"
 #include "koipy/bot/job.hpp"
 #include "koipy/bot/queue.hpp"
+#include "koipy/bot/selector.hpp"
 #include "koipy/bot/state.hpp"
 #include "koipy/telegram/ops.hpp"
 #include "koipy/telegram/transport.hpp"
@@ -68,6 +69,19 @@ public:
 private:
     bool handle_message(const IncomingMessage& message);
     void handle_callback(const CallbackQuery& query);
+    // Button pages (src/telegram/callback.cpp).
+    std::string selection_key(const CallbackQuery& query, std::int32_t& target_id);
+    void edit_callback_message(const CallbackQuery& query, const std::string& text, const bot::Keyboard* buttons);
+    void edit_script_selector(const CallbackQuery& query, const bot::SelectionCache& cache);
+    void show_script_selector(const CallbackQuery& query, const bot::SelectionCache& cache);
+    void edit_slave_multi_selector(const CallbackQuery& query, const bot::SelectionCache& cache);
+    void invite_after_selector(const CallbackQuery& query, const std::string& key);
+    void advance_after_slave(const CallbackQuery& query, const std::string& key, std::int32_t target_id,
+                             const bot::SelectionCache& cache);
+    void apply_preset_and_submit(const CallbackQuery& query, const std::string& key, std::int32_t target_id,
+                                 std::optional<std::string_view> preset, const std::vector<std::string>& items,
+                                 bool include_configured);
+    void submit_from_cache(const CallbackQuery& query, const std::string& key, std::int32_t target_id);
     void handle_config_update(const IncomingMessage& message);
     bool run_actions(const IncomingMessage& message, std::vector<bot::Action> actions);
     void send_action(const IncomingMessage& message, bot::Action action);

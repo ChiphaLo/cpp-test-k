@@ -582,6 +582,13 @@ void TdClient::delete_message(std::int64_t chat_id, std::int32_t msg_id, bool re
              {"revoke", revoke}});
 }
 
+void TdClient::edit_reply_markup(std::int64_t chat_id, std::int32_t msg_id, const bot::Keyboard* buttons) {
+    request({{"@type", "editMessageReplyMarkup"},
+             {"chat_id", chat_id},
+             {"message_id", td_message_id(msg_id)},
+             {"reply_markup", buttons && !buttons->empty() ? to_td_inline_keyboard(*buttons) : Value(nullptr)}});
+}
+
 std::optional<std::int64_t> TdClient::message_date(std::int64_t chat_id, std::int32_t msg_id) {
     if (auto it = dates_.find({chat_id, msg_id}); it != dates_.end()) return it->second;
     try {
@@ -616,7 +623,7 @@ std::optional<ReplyInfo> TdClient::get_reply(std::int64_t chat_id, std::int32_t 
     const Value m =
         request({{"@type", "getRepliedMessage"}, {"chat_id", chat_id}, {"message_id", td_message_id(msg_id)}});
     const IncomingMessage parsed = parse_td_message(m, users_);
-    return ReplyInfo{parsed.ctx.sender_id, parsed.ctx.text};
+    return ReplyInfo{parsed.ctx.sender_id, parsed.ctx.text, parsed.ctx.message_id};
 }
 
 std::string TdClient::download(const IncomingDocument& document) {
