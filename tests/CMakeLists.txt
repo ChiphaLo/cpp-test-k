@@ -24,6 +24,7 @@ add_executable(koipy_tests
     cron_test.cpp
     service_test.cpp
     submit_test.cpp
+    netmetrics_test.cpp
 )
 target_link_libraries(koipy_tests PRIVATE koipy::core GTest::gtest GTest::gtest_main)
 target_compile_definitions(koipy_tests PRIVATE KOIPY_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"
