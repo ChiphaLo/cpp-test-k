@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use koipy_core::config::model::{ImageCfg, MiaoSpeedSlave};
+use koipy_core::export::metrics_draw::{NetworkMetricsDraw, failure_label, metric_columns, metric_table};
 use koipy_core::export::{
     CellValue, DrawConfig, ExportLang, InfoTable, KoiDraw, KoiVariant, ProDraw, ProVariant, TopoDraw, TopoDrawPro,
 };
@@ -15,13 +16,14 @@ use serde_json::{Value as J, json};
 use crate::export_ops::{font, summary};
 
 /// Emoji the fake Twemoji set provides, each backed by a bundled PNG.
-pub const FAKE_EMOJI: [(&str, &str); 6] = [
+pub const FAKE_EMOJI: [(&str, &str); 7] = [
     ("1f9ec", "v2ray.png"),
     ("1f55b", "6.png"),
     ("2705", "4.png"),
     ("274c", "no.png"),
     ("1f1fa-1f1f8", "Wireguard.png"),
     ("1f916", "4.png"),
+    ("26a0", "6.png"),
 ];
 
 pub fn report_resources(emoji: bool) -> Result<PathBuf, String> {
@@ -286,6 +288,63 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
                 Err(e) => json!({"error": e}),
             })
         }
+        "metrics_report" => {
+            // SAFETY: as above.
+            unsafe { std::env::set_var("TZ", "UTC") };
+            Ok(match metrics(case) {
+                Ok(v) => v,
+                Err(e) => json!({"error": e}),
+            })
+        }
+        "f64_display" => {
+            let values = case.get("values").and_then(J::as_array).cloned().unwrap_or_default();
+            Ok(J::Array(values.iter().map(|v| J::String(format!("{}", f64_arg(v)))).collect()))
+        }
         other => Err(format!("unknown op {other}")),
     }
+}
+
+/// A number, or a string such as "NaN", "-inf" or "-0" that JSON cannot hold.
+pub fn f64_arg(v: &J) -> f64 {
+    match v {
+        J::String(s) => s.parse().unwrap_or(f64::NAN),
+        other => other.as_f64().unwrap_or(f64::NAN),
+    }
+}
+
+fn pack_file(case: &J) -> Result<koipy_core::localization::LanguagePack, String> {
+    let name = case.get("pack_file").and_then(J::as_str).unwrap_or("zh-CN.yml");
+    let text = std::fs::read_to_string(Path::new("resources/localization").join(name)).map_err(|e| e.to_string())?;
+    koipy_core::localization::LanguagePack::from_yaml_str(&text).map_err(|e| e.to_string())
+}
+
+/// Backend health report (metrics_draw.rs): the column labels, the table
+/// and, when "render" is set, the PNG that draw_with_size produces.
+fn metrics(case: &J) -> Result<J, String> {
+    let pack = pack_file(case)?;
+    let result: koipy_core::types::ipcheck::NetworkMetricResult =
+        serde_json::from_value(case.get("result").cloned().unwrap_or(J::Null)).map_err(|e| e.to_string())?;
+    let columns: Vec<J> = metric_columns(&pack).into_iter().map(|(f, l)| json!([f, l])).collect();
+    let (primary, table) = metric_table(&result, &pack);
+    let rows: Vec<J> = table
+        .iter()
+        .map(|(k, col)| json!([k, col.iter().map(CellValue::display).collect::<Vec<_>>()]))
+        .collect();
+    let mut out = json!({"primary_key": primary, "columns": columns, "table": rows});
+    if let Some(reasons) = case.get("reasons").and_then(J::as_array) {
+        out["labels"] = J::Array(
+            reasons.iter().map(|r| J::String(failure_label(&pack, r.as_str().unwrap_or("")))).collect(),
+        );
+    }
+    if case.get("render").and_then(J::as_bool).unwrap_or(false) {
+        let res = report_resources(case.get("emoji").and_then(J::as_bool).unwrap_or(false))?;
+        let cfg = draw_config(case, &res)?;
+        let f = font(cfg.frontsize)?;
+        let drawn = NetworkMetricsDraw::new(&result, cfg, &pack, f).and_then(|mut d| d.draw_with_size());
+        let _ = std::fs::remove_dir_all(&res);
+        let (png, size) = drawn.map_err(|e| e.to_string())?;
+        out["png"] = png_summary(&png)?;
+        out["size"] = json!([size.0, size.1]);
+    }
+    Ok(out)
 }

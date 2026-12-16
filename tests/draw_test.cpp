@@ -2,6 +2,8 @@
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <filesystem>
+#include <unistd.h>
 #include <cstdlib>
 #include <ctime>
 #include <limits>
@@ -9,6 +11,9 @@
 
 #include "koipy/error.hpp"
 #include "koipy/export/draw.hpp"
+#include "koipy/export/metrics_draw.hpp"
+#include "koipy/localization/pack.hpp"
+#include "koipy/types/ipcheck.hpp"
 
 namespace ex = koipy::exporter;
 
@@ -124,6 +129,110 @@ TEST(KoiDraw, MissingPrimaryKeyIsAnError) {
     } catch (const koipy::Error& e) {
         EXPECT_NE(std::string(e.what()).find("Missing"), std::string::npos);
     }
+}
+
+}  // namespace
+
+namespace {
+
+koipy::localization::LanguagePack zh_pack() {
+    return koipy::localization::LanguagePack::from_yaml_file(std::string(KOIPY_RESOURCES_DIR) +
+                                                             "/localization/zh-CN.yml");
+}
+
+koipy::types::NetworkMetricResult metrics_sample() {
+    koipy::types::NetworkMetrics ok;
+    ok.id = "s1";
+    ok.name = "本地后端";
+    ok.status = std::string(koipy::types::NetworkStatus::ALIVE);
+    ok.version = "1.19";
+    ok.min_rtt = 10.4;
+    ok.avg_rtt = 12.6;
+    ok.max_rtt = 15.1;
+    ok.url_test = 33.7;
+    ok.packet_loss = 0.0;
+    koipy::types::NetworkMetrics unprobed;
+    unprobed.id = "s2";
+    unprobed.name = "反向端";
+    unprobed.url_test = 88.0;
+    unprobed.mark_unsupported("不支持");
+    koipy::types::NetworkMetricResult r;
+    r.metrics = {ok, unprobed};
+    r.slaves = {koipy::Value{{"id", "s1"}}, koipy::Value{{"id", "s2"}}};
+    return r;
+}
+
+// Upstream metrics_draw.rs tests.
+TEST(MetricsDraw, ColumnsDropIdAndPercentile) {
+    auto columns = ex::metric_columns(zh_pack());
+    ASSERT_FALSE(columns.empty());
+    EXPECT_EQ(columns[0].first, "name");
+    for (const auto& [f, l] : columns) {
+        EXPECT_NE(f, "id");
+        EXPECT_NE(f, "percentile_95_rtt");
+        if (f == "avg_rtt") EXPECT_EQ(l, "平均延迟");
+        if (f == "timestamp") EXPECT_EQ(l, "timestamp");
+    }
+}
+
+TEST(MetricsDraw, UnsupportedMarkReplacesNumericColumnsOnly) {
+    auto [primary, table] = ex::metric_table(metrics_sample(), zh_pack());
+    EXPECT_EQ(primary, "后端名称");
+    EXPECT_EQ(table.get("平均延迟")->at(0).display(), "12.6ms");
+    EXPECT_EQ(table.get("平均延迟")->at(1).display(), "不支持");
+    EXPECT_EQ(table.get("真延迟")->at(1).display(), "88ms");
+    EXPECT_EQ(table.get("丢包率")->at(0).display(), "0");
+}
+
+TEST(MetricsDraw, RetryOutcomesShowTheResult) {
+    auto r = metrics_sample();
+    r.metrics[0].retries = 1;
+    r.metrics[1].retries = 2;
+    r.metrics[1].error = "response_timeout";
+    auto [primary, table] = ex::metric_table(r, zh_pack());
+    EXPECT_EQ(table.get("复测结果")->at(0).display(), "1 ✅");
+    EXPECT_EQ(table.get("复测结果")->at(1).display(), "2 ❌");
+}
+
+TEST(MetricsDraw, WarningIconIsCenteredAsOneBitmap) {
+    // Upstream runs this with Twemoji installed; here a stand-in bitmap named
+    // after U+26A0 plays that part.
+    namespace fs = std::filesystem;
+    const fs::path res = fs::temp_directory_path() / ("koipy-metrics-warn-" + std::to_string(::getpid()));
+    fs::remove_all(res);
+    fs::create_directories(res / "emoji/twemoji/assets/72x72");
+    fs::copy_file(fs::path(KOIPY_RESOURCES_DIR) / "alibaba-Regular.otf", res / "alibaba-Regular.otf");
+    fs::copy_file(fs::path(KOIPY_RESOURCES_DIR) / "image/6.png", res / "emoji/twemoji/assets/72x72/26a0.png");
+
+    auto r = metrics_sample();
+    r.metrics[1].status = "⚠️";
+    ex::DrawConfig cfg;
+    cfg.resources_dir = res;
+    auto font = ex::KoiFont::load(res / "alibaba-Regular.otf", cfg.frontsize);
+    ex::NetworkMetricsDraw draw(r, cfg, zh_pack(), font);
+    EXPECT_FALSE(draw.draw().empty());
+    const auto& k = draw.koidraw();
+    EXPECT_EQ(k.get_mid(0, 140, "⚠️"), (140 - k.font.size()) / 2);
+    fs::remove_all(res);
+
+    // Without the bitmap the text's own width decides.
+    cfg.resources_dir = KOIPY_RESOURCES_DIR;
+    ex::NetworkMetricsDraw plain(r, cfg, zh_pack(), font);
+    EXPECT_EQ(plain.koidraw().get_mid(0, 140, "⚠️"), (140 - plain.koidraw().text_width("⚠️")) / 2);
+}
+
+TEST(MetricsDraw, EmptyResultIsRejected) {
+    koipy::types::NetworkMetricResult empty;
+    ex::DrawConfig cfg;
+    auto font = ex::KoiFont::load(std::string(KOIPY_RESOURCES_DIR) + "/alibaba-Regular.otf", 16);
+    EXPECT_THROW(ex::NetworkMetricsDraw(empty, cfg, zh_pack(), font), koipy::Error);
+}
+
+TEST(MetricsDraw, RustDisplayNeverUsesExponents) {
+    EXPECT_EQ(ex::rust_f64_display(1e21), "1000000000000000000000");
+    EXPECT_EQ(ex::rust_f64_display(1e-7), "0.0000001");
+    EXPECT_EQ(ex::rust_f64_display(-0.0), "-0");
+    EXPECT_EQ(ex::rust_f64_display(0.1 + 0.2), "0.30000000000000004");
 }
 
 }  // namespace

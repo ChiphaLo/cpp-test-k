@@ -612,6 +612,6 @@ INSTANTIATE_TEST_SUITE_P(Upstream, GoldenTest,
                          ::testing::Values("subconvert_parse_line", "subconvert_subscription", "subconvert_convert",
                                            "subconvert_util", "yaml_dump", "parser", "cleaner", "safe", "yaml",
                                            "config", "localization", "types", "miaospeed", "transport", "reverse", "bot_base", "bot_cmd",
-                                           "cleaner_result", "cleaner_clash", "bot_request", "bot_task_types", "bot_task_builder", "bot_router", "bot_selector", "bot_pipeline", "bot_views", "bot_progress", "export_logo", "export_draw"));
+                                           "cleaner_result", "cleaner_clash", "bot_request", "bot_task_types", "bot_task_builder", "bot_router", "bot_selector", "bot_pipeline", "bot_views", "bot_progress", "export_logo", "export_draw", "export_metrics"));
 
 }  // namespace

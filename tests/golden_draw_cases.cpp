@@ -11,6 +11,9 @@
 #include <unistd.h>
 
 #include "koipy/export/draw.hpp"
+#include "koipy/export/metrics_draw.hpp"
+#include "koipy/localization/pack.hpp"
+#include "koipy/types/ipcheck.hpp"
 #include "koipy/serde.hpp"
 #include "koipy/value.hpp"
 
@@ -40,6 +43,7 @@ Value summary(const ex::RgbaImage& img) { return Value{{"w", img.width}, {"h", i
 constexpr std::pair<const char*, const char*> kFakeEmoji[] = {
     {"1f9ec", "v2ray.png"}, {"1f55b", "6.png"},         {"2705", "4.png"},
     {"274c", "no.png"},     {"1f1fa-1f1f8", "Wireguard.png"}, {"1f916", "4.png"},
+    {"26a0", "6.png"},
 };
 
 fs::path report_resources(bool emoji) {
@@ -237,9 +241,68 @@ Value report(const Value& c, const fs::path& res) {
     throw std::runtime_error("unknown variant " + variant);
 }
 
+double f64_arg(const Value& v) {
+    if (v.is_string()) return std::strtod(v.get<std::string>().c_str(), nullptr);
+    if (v.is_number()) return v.get<double>();
+    return std::nan("");
+}
+
+Value metrics(const Value& c) {
+    auto pack = koipy::localization::LanguagePack::from_yaml_file(
+        (kResources / "localization" / c.value("pack_file", "zh-CN.yml")).string());
+    koipy::types::NetworkMetricResult result;
+    koipy::serde::de(c.contains("result") ? c.at("result") : Value(), result);
+    Value columns = Value::array();
+    for (const auto& [f, l] : ex::metric_columns(pack)) columns.push_back(Value::array({f, l}));
+    auto [primary, table] = ex::metric_table(result, pack);
+    Value rows = Value::array();
+    for (const auto& [k, col] : table.entries()) {
+        Value cells = Value::array();
+        for (const auto& cell : col) cells.push_back(cell.display());
+        rows.push_back(Value::array({k, cells}));
+    }
+    Value out{{"primary_key", primary}, {"columns", columns}, {"table", rows}};
+    if (auto it = c.find("reasons"); it != c.end() && it->is_array()) {
+        Value labels = Value::array();
+        for (const auto& r : *it) labels.push_back(ex::failure_label(pack, r.is_string() ? r.get<std::string>() : ""));
+        out["labels"] = labels;
+    }
+    if (c.value("render", false)) {
+        fs::path res = report_resources(c.value("emoji", false));
+        try {
+            ex::DrawConfig cfg = draw_config(c, res);
+            auto font = ex::KoiFont::load(kResources / "alibaba-Regular.otf", cfg.frontsize);
+            ex::NetworkMetricsDraw d(result, cfg, pack, font);
+            auto [png, size] = d.draw_with_size();
+            fs::remove_all(res);
+            out["png"] = png_summary(png);
+            out["size"] = Value::array({size.first, size.second});
+        } catch (...) {
+            fs::remove_all(res);
+            throw;
+        }
+    }
+    return out;
+}
+
 }  // namespace
 
 std::optional<Value> run_draw_case(const std::string& op, const Value& c) {
+    if (op == "f64_display") {
+        Value out = Value::array();
+        if (auto it = c.find("values"); it != c.end())
+            for (const auto& v : *it) out.push_back(ex::rust_f64_display(f64_arg(v)));
+        return out;
+    }
+    if (op == "metrics_report") {
+        ::setenv("TZ", "UTC", 1);
+        ::tzset();
+        try {
+            return metrics(c);
+        } catch (const std::exception& e) {
+            return Value{{"error", e.what()}};
+        }
+    }
     if (op != "report") return std::nullopt;
     // Matches the oracle, which renders every case in UTC.
     ::setenv("TZ", "UTC", 1);
