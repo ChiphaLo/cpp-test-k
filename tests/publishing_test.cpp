@@ -1,11 +1,16 @@
-// Ports of bot/src/miaospeed/publishing.rs tests (text and caption parts) and
-// utils/src/export/mod.rs sanitize tests. Image rendering is not ported.
+// Ports of bot/src/miaospeed/publishing.rs tests (drawing, text and caption
+// parts) and utils/src/export/mod.rs sanitize tests.
 #include <gtest/gtest.h>
 
+#include <cstdlib>
+#include <filesystem>
+#include <sstream>
 #include <string>
 #include <vector>
 
+#include "koipy/bot/client.hpp"
 #include "koipy/bot/publishing.hpp"
+#include "koipy/bot/realtime.hpp"
 #include "koipy/bot/results.hpp"
 #include "koipy/bot/service.hpp"
 #include "koipy/export/naming.hpp"
@@ -256,4 +261,294 @@ TEST(ExportNaming, SanitizeHandlesReservedNamesAndLongUnicode) {
     for (int i = 0; i < 100; ++i) hundred += "节";
     for (int i = 0; i < 37; ++i) thirty_seven += "节";
     EXPECT_EQ(exporter::sanitize_file_stem(hundred), thirty_seven);
+}
+
+// ---------------------------------------------------------------------------
+// Drawing the result
+// ---------------------------------------------------------------------------
+
+namespace {
+
+std::filesystem::path resources() { return KOIPY_RESOURCES_DIR; }
+
+bool ffmpeg_on_path() {
+    const char* path = std::getenv("PATH");
+    if (!path) return false;
+    std::stringstream dirs(path);
+    std::string dir;
+    while (std::getline(dirs, dir, ':'))
+        if (!dir.empty() && std::filesystem::exists(std::filesystem::path(dir) / "ffmpeg")) return true;
+    return false;
+}
+
+TaskResult koi_result() {
+    TaskResult result;
+    result.data = data_koi();
+    result.timeUsed = 3.5;
+    result.endTime = 3.5;
+    return result;
+}
+
+}  // namespace
+
+TEST(PublishingDraw, TableSkipsUnderscoreKeysAndNestsLists) {
+    auto data = data_koi();
+    data["_slave_names"] = Value::array({"A", "B"});
+    data["非列表"] = "x";
+    const auto table = info_table_from_data(data);
+    EXPECT_EQ(table.get("_slave_names"), nullptr) << "keys starting with '_' stay out";
+    EXPECT_EQ(table.get("非列表"), nullptr);
+    ASSERT_NE(table.get("节点名称"), nullptr);
+    EXPECT_EQ((*table.get("节点名称"))[0], exporter::CellValue::make_scalar("香港01"));
+    EXPECT_EQ((*table.get("地区解锁"))[0], exporter::CellValue::make_nested({"解锁", "N/A"}));
+    EXPECT_EQ(table.keys(), (std::vector<std::string>{"节点名称", "类型", "HTTP(S)延迟", "地区解锁"}));
+}
+
+TEST(PublishingDraw, CellTextMatchesPythonStr) {
+    EXPECT_EQ(result_cell_text(Value()), "None");
+    EXPECT_EQ(result_cell_text(Value(true)), "True");
+    EXPECT_EQ(result_cell_text(Value(false)), "False");
+    EXPECT_EQ(result_cell_text(Value(3.0)), "3.0");
+    EXPECT_EQ(result_cell_text(Value(7)), "7");
+    EXPECT_EQ(result_cell_text(Value("x")), "x");
+    EXPECT_EQ(result_cell_text(Value::array({"a", 1})), "['a', '1']");
+    EXPECT_EQ(result_cell_text(Value::parse(R"({"k":1})")), R"({"k":1})");
+}
+
+TEST(PublishingDraw, RendersPngFromResultData) {
+    TaskRequest request;
+    request.task.name = "连通性测试";
+    request.task.site = "example.com";
+    const auto image = render_result_image(request, koi_result(), config::KoiConfig{}, zh(), resources(), "2.0.2-test");
+    ASSERT_GT(image.bytes.size(), 8u);
+    EXPECT_EQ(std::string(image.bytes.begin(), image.bytes.begin() + 4), "\x89PNG");
+    EXPECT_GT(image.size.first, 100u);
+    EXPECT_GT(image.size.second, 100u);
+    EXPECT_FALSE(image.force_document);
+}
+
+TEST(PublishingDraw, RendersMultiBackendAndTopologyReports) {
+    TaskRequest request;
+    request.task.site = "example.com";
+    auto result = koi_result();
+    result.data["_slave_names"] = Value::array({"A", "B"});
+    const auto pro = render_result_image(request, result, config::KoiConfig{}, zh(), resources(), "x");
+    EXPECT_EQ(std::string(pro.bytes.begin(), pro.bytes.begin() + 4), "\x89PNG");
+
+    types::ItemType geo;
+    geo.name = std::string(types::GEO_ITEMS[0]);
+    request.items = {geo};
+    TaskResult topo;
+    topo.data = Value::object();
+    topo.data["inbound"] = Value::parse(R"({"地区":["HK"],"入口":["1.1.1.1"],"数量":[1]})");
+    topo.data["outbound"] = Value::parse(R"({"入口":["1.1.1.1"],"节点名称":["香港01"],"出口":["2.2.2.2"]})");
+    const auto image = render_result_image(request, topo, config::KoiConfig{}, zh(), resources(), "x");
+    EXPECT_EQ(std::string(image.bytes.begin(), image.bytes.begin() + 4), "\x89PNG");
+    EXPECT_GT(image.size.second, 100u);
+}
+
+TEST(PublishingDraw, EmptyResultIsRejected) {
+    try {
+        (void)render_result_image(TaskRequest{}, TaskResult{}, config::KoiConfig{}, zh(), resources(), "x");
+        FAIL() << "an empty result cannot be drawn";
+    } catch (const RenderError& e) {
+        EXPECT_NE(std::string(e.what()).find("无效的测试结果数据"), std::string::npos) << e.what();
+    }
+}
+
+TEST(PublishingDraw, MissingFontIsReported) {
+    try {
+        (void)render_result_image(TaskRequest{}, koi_result(), config::KoiConfig{}, zh(), "/nonexistent-koipy", "x");
+        FAIL() << "no font, no image";
+    } catch (const RenderError& e) {
+        EXPECT_TRUE(std::string(e.what()).starts_with("字体加载失败: ")) << e.what();
+    }
+}
+
+TEST(PublishingDraw, LargeReportsGoOutAsDocuments) {
+    config::KoiConfig config;
+    config.image.pixelThreshold = "100x100";
+    const auto image = render_result_image(TaskRequest{}, koi_result(), config, zh(), resources(), "x");
+    EXPECT_TRUE(image.force_document);
+}
+
+TEST(PublishingDraw, VideoReportIsAnMp4Document) {
+    if (!ffmpeg_on_path()) GTEST_SKIP() << "ffmpeg is not installed";
+    const auto video = render_result_video(TaskRequest{}, koi_result(), config::KoiConfig{}, zh(), resources(), "x");
+    ASSERT_GT(video.bytes.size(), 12u);
+    EXPECT_EQ(std::string(video.bytes.begin() + 4, video.bytes.begin() + 8), "ftyp");
+    EXPECT_TRUE(video.force_document);
+}
+
+TEST(PublishingDraw, SortDefaultsToOriginLabel) {
+    const auto cfg = build_draw_config(TaskRequest{}, TaskResult{}, config::KoiConfig{}, zh(), "resources", "2.0.2");
+    EXPECT_EQ(cfg.sort, "订阅原序");
+}
+
+TEST(PublishingDraw, SortAliasIsMapped) {
+    TaskRequest request;
+    request.runtime.sort = "AS";
+    const auto cfg = build_draw_config(request, TaskResult{}, config::KoiConfig{}, zh(), "resources", "2.0.2");
+    EXPECT_EQ(cfg.sort, "平均速度升序");
+}
+
+TEST(PublishingDraw, FilterAndSlaveVersionAreWired) {
+    TaskRequest request;
+    request.runtime.includeFilter = "HK";
+    request.runtime.excludeFilter = "JP";
+    TaskResult result;
+    result.data["version"] = "4.7.4";
+    result.data["消耗流量"] = 12.5;
+    result.timeUsed = 75.9;
+    const auto cfg = build_draw_config(request, result, config::KoiConfig{}, zh(), "resources", "2.0.2");
+    EXPECT_EQ(cfg.filter.include, "HK");
+    EXPECT_EQ(cfg.filter.exclude, "JP");
+    EXPECT_EQ(cfg.slave_version, "4.7.4");
+    EXPECT_EQ(cfg.trafficused, 12.5);
+    EXPECT_EQ(cfg.timeused, exporter::format_duration_bare(75));
+    EXPECT_EQ(cfg.app_version, "2.0.2");
+}
+
+TEST(PublishingDraw, ThreadNumFollowsRequestConfigs) {
+    TaskRequest request;
+    request.configs = miaospeed::SlaveRequestConfigs{};
+    request.configs->DownloadThreading = 8;
+    request.configs->UploadThreading = 3;
+    auto cfg = build_draw_config(request, TaskResult{}, config::KoiConfig{}, zh(), "resources", "2.0.2");
+    EXPECT_EQ(cfg.thread_num, "↓8");
+    EXPECT_EQ(build_draw_config(TaskRequest{}, TaskResult{}, config::KoiConfig{}, zh(), "resources", "x").thread_num,
+              "↓4");
+}
+
+TEST(PublishingDraw, ReverseBackendsAreNotMarkedReady) {
+    TaskRequest request;
+    config::MiaoSpeedSlave slave;
+    slave.id = "r";
+    slave.reverse = true;
+    request.slave = slave;
+    request.runtime.pingURL = "https://example.com";
+    auto cfg = build_draw_config(request, TaskResult{}, config::KoiConfig{}, zh(), "resources", "x");
+    EXPECT_FALSE(cfg.slavereq.slave_ready);
+    EXPECT_EQ(cfg.slavereq.ping_url, "https://example.com");
+    request.slave->reverse = false;
+    cfg = build_draw_config(request, TaskResult{}, config::KoiConfig{}, zh(), "resources", "x");
+    EXPECT_TRUE(cfg.slavereq.slave_ready);
+}
+
+// ---------------------------------------------------------------------------
+// Live result images (realtime.rs)
+// ---------------------------------------------------------------------------
+
+namespace {
+
+struct PhotoEdit {
+    std::int64_t chat;
+    std::int32_t msg;
+    std::vector<std::uint8_t> data;
+    std::string name;
+    std::string caption;
+};
+
+class PhotoOps final : public TaskJobOps {
+public:
+    std::vector<PhotoEdit> photos;
+    bool fail = false;
+    std::optional<std::int64_t> message_date(std::int64_t, std::int32_t) override { return 0; }
+    void edit_message_text(std::int64_t, std::int32_t, const std::string&, const Keyboard*) override {}
+    void delete_message(std::int64_t, std::int32_t, bool) override {}
+    void send_plain_text(std::int64_t, const std::string&) override {}
+    void edit_photo(std::int64_t chat, std::int32_t msg, const std::vector<std::uint8_t>& data,
+                    const std::string& name, const std::string& caption) override {
+        if (fail) throw std::runtime_error("MESSAGE_NOT_MODIFIED");
+        photos.push_back({chat, msg, data, name, caption});
+    }
+};
+
+struct Realtime {
+    std::vector<OpsTask> posted;
+    std::shared_ptr<ImageRealtimeFactory> factory;
+    config::MiaoSpeedSlave slave;
+    miaospeed::SlaveRequest slave_request;
+    TaskRequest request;
+
+    Realtime() {
+        factory = std::make_shared<ImageRealtimeFactory>(
+            std::make_shared<config::KoiConfig>(),
+            std::make_shared<localization::LanguagePack>(zh()), resources(), std::make_shared<IdentityCleaner>(),
+            "3.0.0", [this](OpsTask call) { posted.push_back(std::move(call)); });
+        slave.id = "s1";
+        slave.address = "127.0.0.1:1";
+        slave_request.Options.Matrices = {miaospeed::SlaveRequestMatrixEntry::ping()};
+        request.task.site = "example.com";
+    }
+    void drain(PhotoOps& ops) {
+        auto calls = std::move(posted);
+        posted.clear();
+        for (auto& call : calls) call(ops);
+    }
+};
+
+}  // namespace
+
+TEST(RealtimeImage, EmptySnapshotDrawsNothing) {
+    Realtime rt;
+    MiaoSpeedClient client(rt.slave, rt.slave_request, {});
+    rt.factory->create(rt.request, 42, 7)->render(client, rt.request, "1/3");
+    EXPECT_TRUE(rt.posted.empty());
+}
+
+TEST(RealtimeImage, SnapshotBecomesAPhotoEditOfTheTaskMessage) {
+    Realtime rt;
+    MiaoSpeedClient client(rt.slave, rt.slave_request, {});
+    client.accumulator.progress_data = data_koi();
+    rt.factory->create(rt.request, 42, 7)->render(client, rt.request, "⏳2/3");
+    ASSERT_EQ(rt.posted.size(), 1u);
+    PhotoOps ops;
+    rt.drain(ops);
+    ASSERT_EQ(ops.photos.size(), 1u);
+    EXPECT_EQ(ops.photos[0].chat, 42);
+    EXPECT_EQ(ops.photos[0].msg, 7);
+    EXPECT_EQ(ops.photos[0].name, "koipy-realtime.png");
+    EXPECT_EQ(ops.photos[0].caption, "⏳2/3");
+    ASSERT_GT(ops.photos[0].data.size(), 8u);
+    EXPECT_EQ(std::string(ops.photos[0].data.begin(), ops.photos[0].data.begin() + 4), "\x89PNG");
+}
+
+TEST(RealtimeImage, ImagesWaitingToBeSentAreReplacedByTheNewest) {
+    Realtime rt;
+    MiaoSpeedClient client(rt.slave, rt.slave_request, {});
+    client.accumulator.progress_data = data_koi();
+    auto hook = rt.factory->create(rt.request, 42, 7);
+    hook->render(client, rt.request, "1/3");
+    hook->render(client, rt.request, "2/3");
+    ASSERT_EQ(rt.posted.size(), 1u);
+    PhotoOps ops;
+    rt.drain(ops);
+    ASSERT_EQ(ops.photos.size(), 1u);
+    EXPECT_EQ(ops.photos[0].caption, "2/3");
+    // Once sent, the next render queues a new edit.
+    hook->render(client, rt.request, "3/3");
+    ASSERT_EQ(rt.posted.size(), 1u);
+    rt.drain(ops);
+    EXPECT_EQ(ops.photos.size(), 2u);
+}
+
+TEST(RealtimeImage, EditFailuresAreReportedAndDrawFailuresThrow) {
+    Realtime rt;
+    MiaoSpeedClient client(rt.slave, rt.slave_request, {});
+    client.accumulator.progress_data = data_koi();
+    rt.factory->create(rt.request, 42, 7)->render(client, rt.request, "1/3");
+    PhotoOps ops;
+    ops.fail = true;
+    try {
+        rt.drain(ops);
+        FAIL() << "expected an error";
+    } catch (const std::runtime_error& e) {
+        EXPECT_EQ(std::string(e.what()), "实时图编辑失败: MESSAGE_NOT_MODIFIED");
+    }
+
+    ImageRealtimeFactory broken(std::make_shared<config::KoiConfig>(),
+                                std::make_shared<localization::LanguagePack>(zh()), "/nonexistent-koipy-resources",
+                                nullptr, "3.0.0", [](OpsTask) {});
+    EXPECT_THROW(broken.create(rt.request, 1, 1)->render(client, rt.request, "x"), RenderError);
 }

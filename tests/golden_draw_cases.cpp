@@ -10,6 +10,8 @@
 #include <string>
 #include <unistd.h>
 
+#include "koipy/bot/publishing.hpp"
+#include "koipy/config/model.hpp"
 #include "koipy/export/anime.hpp"
 #include "koipy/export/draw.hpp"
 #include "koipy/export/metrics_draw.hpp"
@@ -307,6 +309,69 @@ Value anime_frames(const Value& c) {
     }
 }
 
+// Golden op "result_image" (tests/golden/export_result.json): the bot's own
+// drawing entry, render_result_image, from a task request and result.
+Value result_image_case(const Value& c) {
+    namespace bot = koipy::bot;
+    const auto config = koipy::config::KoiConfig::from_yaml_str(c.value("config", "{}"));
+    const auto lang = koipy::localization::LanguagePack::from_yaml_file(
+        (kResources / "localization" / c.value("pack_file", "zh-CN.yml")).string());
+    const Value r = c.contains("request") ? c.at("request") : Value::object();
+    bot::TaskRequest request;
+    if (r.contains("items"))
+        for (const auto& name : r.at("items")) {
+            koipy::types::ItemType item;
+            item.name = name.get<std::string>();
+            request.items.push_back(item);
+        }
+    if (r.contains("sort")) request.runtime.sort = r.at("sort").get<std::string>();
+    request.runtime.includeFilter = r.value("include", "");
+    request.runtime.excludeFilter = r.value("exclude", "");
+    if (r.contains("pingURL")) request.runtime.pingURL = r.at("pingURL").get<std::string>();
+    if (r.contains("task")) {
+        const auto& t = r.at("task");
+        request.task.name = t.value("name", "");
+        request.task.site = t.value("site", "");
+        if (t.contains("creator")) request.task.creator = t.at("creator").get<std::int64_t>();
+        request.task.createTime = t.value("createTime", 0.0);
+    }
+    if (r.contains("configs")) {
+        koipy::miaospeed::SlaveRequestConfigs configs;
+        const auto& cf = r.at("configs");
+        if (cf.contains("DownloadThreading")) configs.DownloadThreading = cf.at("DownloadThreading").get<std::int64_t>();
+        if (cf.contains("UploadThreading")) configs.UploadThreading = cf.at("UploadThreading").get<std::int64_t>();
+        request.configs = configs;
+    }
+    if (r.contains("slave")) {
+        koipy::config::MiaoSpeedSlave s;
+        koipy::serde::de(r.at("slave"), s);
+        request.slave = s;
+    }
+    if (r.contains("slaves"))
+        for (const auto& sv : r.at("slaves")) {
+            koipy::config::MiaoSpeedSlave s;
+            koipy::serde::de(sv, s);
+            request.slaves.push_back(s);
+        }
+    bot::TaskResult result;
+    if (c.contains("data")) result.data = c.at("data");
+    result.timeUsed = c.value("timeUsed", 0.0);
+
+    const fs::path res = report_resources(false);
+    const fs::path dir = c.value("missing_resources", false) ? fs::path("/nonexistent-koipy-resources") : res;
+    Value out;
+    try {
+        const auto image = bot::render_result_image(request, result, config, lang, dir, "3.0.0");
+        out = Value{{"png", png_summary(image.bytes)},
+                    {"size", Value::array({image.size.first, image.size.second})},
+                    {"force_document", image.force_document}};
+    } catch (const std::exception& e) {
+        out = Value{{"error", e.what()}};
+    }
+    fs::remove_all(res);
+    return out;
+}
+
 }  // namespace
 
 std::optional<Value> run_draw_case(const std::string& op, const Value& c) {
@@ -337,6 +402,12 @@ std::optional<Value> run_draw_case(const std::string& op, const Value& c) {
         } catch (const std::exception& e) {
             return Value{{"error", e.what()}};
         }
+    }
+    if (op == "result_image") {
+        // Matches the oracle, which renders every case in UTC.
+        ::setenv("TZ", "UTC", 1);
+        ::tzset();
+        return result_image_case(c);
     }
     if (op != "report") return std::nullopt;
     // Matches the oracle, which renders every case in UTC.

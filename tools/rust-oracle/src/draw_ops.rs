@@ -310,6 +310,14 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
             let path = case.get("path").and_then(J::as_str).unwrap_or("");
             Ok(json!(build_ffmpeg_args(n("width"), n("height"), n("fps"), Path::new(path))))
         }
+        "result_image" => {
+            // SAFETY: as above.
+            unsafe { std::env::set_var("TZ", "UTC") };
+            Ok(match result_image(case) {
+                Ok(v) => v,
+                Err(e) => json!({"error": e}),
+            })
+        }
         "f64_display" => {
             let values = case.get("values").and_then(J::as_array).cloned().unwrap_or_default();
             Ok(J::Array(values.iter().map(|v| J::String(format!("{}", f64_arg(v)))).collect()))
@@ -384,4 +392,71 @@ fn metrics(case: &J) -> Result<J, String> {
         out["size"] = json!([size.0, size.1]);
     }
     Ok(out)
+}
+
+/// The bot's own drawing entry (bot/src/miaospeed/publishing.rs
+/// render_result_image): a task request and result in, the delivered PNG out.
+/// Cases turn Twemoji off, so the hour's clock emoji in the footer draws as
+/// the same missing glyph at any time of day.
+fn result_image(case: &J) -> Result<J, String> {
+    use koipy_bot::miaospeed::publishing::render_result_image;
+    use koipy_bot::miaospeed::task_types::{TaskRequest, TaskResult};
+    use koipy_core::types::items::ItemType;
+
+    let config = koipy_core::config::KoiConfig::from_yaml_str(case.get("config").and_then(J::as_str).unwrap_or("{}"))
+        .map_err(|e| e.to_string())?;
+    let lang = pack_file(case)?;
+    let r = case.get("request").cloned().unwrap_or(json!({}));
+    let st = |v: &J, k: &str| v.get(k).and_then(J::as_str).map(str::to_string);
+    let mut request = TaskRequest::default();
+    for name in r.get("items").and_then(J::as_array).cloned().unwrap_or_default() {
+        request.items.push(ItemType {
+            name: name.as_str().unwrap_or("").to_string(),
+            ..Default::default()
+        });
+    }
+    request.runtime.sort = st(&r, "sort");
+    request.runtime.includeFilter = st(&r, "include").unwrap_or_default();
+    request.runtime.excludeFilter = st(&r, "exclude").unwrap_or_default();
+    request.runtime.pingURL = st(&r, "pingURL");
+    if let Some(t) = r.get("task") {
+        request.task.name = st(t, "name").unwrap_or_default();
+        request.task.site = st(t, "site").unwrap_or_default();
+        request.task.creator = t.get("creator").and_then(J::as_i64);
+        request.task.createTime = t.get("createTime").and_then(J::as_f64).unwrap_or(0.0);
+    }
+    if let Some(c) = r.get("configs") {
+        let mut configs = koipy_core::miaospeed::SlaveRequestConfigs::default();
+        if let Some(v) = c.get("DownloadThreading").and_then(J::as_i64) {
+            configs.DownloadThreading = v as _;
+        }
+        if let Some(v) = c.get("UploadThreading").and_then(J::as_i64) {
+            configs.UploadThreading = v as _;
+        }
+        request.configs = Some(configs);
+    }
+    if let Some(s) = r.get("slave") {
+        request.slave = Some(serde_json::from_value::<MiaoSpeedSlave>(s.clone()).map_err(|e| e.to_string())?);
+    }
+    for s in r.get("slaves").and_then(J::as_array).cloned().unwrap_or_default() {
+        request.slaves.push(serde_json::from_value::<MiaoSpeedSlave>(s).map_err(|e| e.to_string())?);
+    }
+    let mut result = TaskResult::default();
+    if let Some(data) = case.get("data").and_then(J::as_object) {
+        result.data = data.clone();
+    }
+    result.timeUsed = case.get("timeUsed").and_then(J::as_f64).unwrap_or(0.0);
+
+    let missing = case.get("missing_resources").and_then(J::as_bool).unwrap_or(false);
+    let res = report_resources(false)?;
+    let dir = if missing { PathBuf::from("/nonexistent-koipy-resources") } else { res.clone() };
+    let out = render_result_image(&request, &result, &config, &lang, &dir, "3.0.0").and_then(|image| {
+        Ok(json!({
+            "png": png_summary(&image.bytes)?,
+            "size": [image.size.0, image.size.1],
+            "force_document": image.force_document,
+        }))
+    });
+    let _ = std::fs::remove_dir_all(&res);
+    out
 }

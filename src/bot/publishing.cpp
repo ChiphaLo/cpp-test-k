@@ -2,11 +2,14 @@
 
 #include <cmath>
 #include <cstdio>
+#include <fstream>
+#include <iterator>
 #include <limits>
 #include <vector>
 
 #include "koipy/bot/results.hpp"
 #include "koipy/bot/state.hpp"
+#include "koipy/export/anime.hpp"
 #include "koipy/export/naming.hpp"
 #include "koipy/json_writer.hpp"
 #include "koipy/strutil.hpp"
@@ -220,6 +223,234 @@ std::optional<std::string> result_trace_caption(const config::KoiConfig& config,
     if (!config.image.watermark.trace) return std::nullopt;
     const std::string creator = request.task.creator ? std::to_string(*request.task.creator) : "None";
     return "#uid_" + creator + " #timestamp_" + std::to_string(as_i64(request.task.createTime));
+}
+
+// ---------------------------------------------------------------------------
+// Drawing the result (render_result_image / render_result_video)
+// ---------------------------------------------------------------------------
+
+std::string result_cell_text(const Value& value) {
+    if (value.is_null()) return "None";
+    if (value.is_boolean()) return value.get<bool>() ? "True" : "False";
+    if (value.is_string()) return value.get<std::string>();
+    if (value.is_array()) {
+        std::vector<std::string> items;
+        for (const auto& item : value) items.push_back("'" + result_cell_text(item) + "'");
+        return "[" + join(items, ", ") + "]";
+    }
+    return to_json_string(value, false);
+}
+
+exporter::InfoTable info_table_from_data(const Value& data) {
+    exporter::InfoTable table;
+    if (!data.is_object()) return table;
+    for (auto it = data.begin(); it != data.end(); ++it) {
+        if (it.key().starts_with('_') || !it->is_array()) continue;
+        std::vector<exporter::CellValue> cells;
+        for (const auto& item : *it) {
+            if (item.is_array()) {
+                std::vector<std::string> nested;
+                for (const auto& inner : item) nested.push_back(result_cell_text(inner));
+                cells.push_back(exporter::CellValue::make_nested(std::move(nested)));
+            } else {
+                cells.push_back(exporter::CellValue::make_scalar(result_cell_text(item)));
+            }
+        }
+        table.insert(it.key(), std::move(cells));
+    }
+    return table;
+}
+
+namespace {
+
+std::vector<std::string> slave_names_of(const Value& data) {
+    std::vector<std::string> names;
+    if (!data.is_object()) return names;
+    if (auto it = data.find("_slave_names"); it != data.end() && it->is_array())
+        for (const auto& v : *it) names.push_back(result_cell_text(v));
+    return names;
+}
+
+exporter::InfoTable table_of(const Value& data, const char* key) {
+    if (data.is_object())
+        if (auto it = data.find(key); it != data.end() && it->is_object()) return info_table_from_data(*it);
+    return {};
+}
+
+std::string lowercase(std::string s) {
+    for (auto& c : s)
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    return s;
+}
+
+// Encodes the PNG and asks for document delivery when either side reaches the pixel threshold.
+RenderedImage finish(exporter::Canvas canvas, std::pair<std::uint32_t, std::uint32_t> size,
+                     const config::ImageCfg& image) {
+    RenderedImage out;
+    try {
+        out.bytes = canvas.report_png(image.cornerRadius);
+    } catch (const std::exception& e) {
+        throw RenderError(std::string("PNG 编码失败: ") + e.what());
+    }
+    out.size = size;
+    out.force_document = exporter::requires_document(size, false, image.pixelThreshold);
+    return out;
+}
+
+void require_data(const localization::LanguagePack& lang, const TaskResult& result) {
+    if (!result.has_data()) throw RenderError(lang.get_or("ws_info13", "❌无效的测试结果数据，任务已被丢弃"));
+}
+
+}  // namespace
+
+exporter::DrawConfig build_draw_config(const TaskRequest& request, const TaskResult& result,
+                                       const config::KoiConfig& config, const localization::LanguagePack& lang,
+                                       const std::filesystem::path& resources_dir, std::string_view app_version) {
+    exporter::DrawConfig cfg;
+    cfg.image = config.image;
+    cfg.resources_dir = resources_dir;
+    cfg.app_version = std::string(app_version);
+    cfg.no_unlocked_stats = !request.contain_geo() || !request.contain_speed();
+    std::optional<std::string_view> sort;
+    if (request.runtime.sort) sort = config::sort_alias(lowercase(*request.runtime.sort));
+    cfg.sort = std::string(sort.value_or("订阅原序"));
+    cfg.timeused = exporter::format_duration_bare(as_i64(result.timeUsed));
+    const auto traffic_key = lang.get_or("Export_TrafficUsed", "消耗流量");
+    cfg.trafficused = 0.0;
+    if (result.data.is_object())
+        if (auto it = result.data.find(traffic_key); it != result.data.end() && it->is_number())
+            cfg.trafficused = it->get<double>();
+    // Show the active node filters in the report.
+    cfg.filter.include = request.runtime.includeFilter;
+    cfg.filter.exclude = request.runtime.excludeFilter;
+    // Backend version suffix.
+    cfg.slave_version.clear();
+    if (result.data.is_object())
+        if (auto it = result.data.find("version"); it != result.data.end() && it->is_string())
+            cfg.slave_version = it->get<std::string>();
+    const std::int64_t download_threads = request.configs ? request.configs->DownloadThreading : 4;
+    const std::int64_t upload_threads = request.configs ? request.configs->UploadThreading : 4;
+    cfg.thread_num = request.contain_uspeed()
+                         ? "↓" + std::to_string(download_threads) + "↑" + std::to_string(upload_threads)
+                         : "↓" + std::to_string(download_threads);
+    cfg.slavereq.slave = request.slave;
+    cfg.slavereq.slaves = request.slaves;
+    cfg.slavereq.task_name = request.task.name;
+    cfg.slavereq.task_site = request.task.site;
+    cfg.slavereq.task_creator = request.task.creator;
+    cfg.slavereq.task_create_time = request.task.createTime;
+    cfg.slavereq.contain_geo = request.contain_geo();
+    cfg.slavereq.contain_ping = request.contain_ping();
+    cfg.slavereq.slave_ready = request.slave && !request.slave->is_reverse();
+    cfg.slavereq.ping_url = request.runtime.pingURL.value_or("");
+    return cfg;
+}
+
+exporter::KoiFont load_font(const std::filesystem::path& resources_dir, const config::KoiConfig& config,
+                            std::int64_t size) {
+    std::string_view raw = config.image.font;
+    while (raw.starts_with("./")) raw.remove_prefix(2);
+    std::filesystem::path path = resources_dir / std::filesystem::path(std::string(raw));
+    if (!std::filesystem::is_regular_file(path)) {
+        std::string_view stripped = raw;
+        if (stripped.starts_with("resources/")) stripped.remove_prefix(std::string_view("resources/").size());
+        path = resources_dir / std::filesystem::path(std::string(stripped));
+    }
+    try {
+        return exporter::KoiFont::load(path, size);
+    } catch (const std::exception& e) {
+        throw RenderError(std::string("字体加载失败: ") + e.what());
+    }
+}
+
+RenderedImage render_result_image(const TaskRequest& request, const TaskResult& result,
+                                  const config::KoiConfig& config, const localization::LanguagePack& lang,
+                                  const std::filesystem::path& resources_dir, std::string_view app_version) {
+    require_data(lang, result);
+    auto cfg = build_draw_config(request, result, config, lang, resources_dir, app_version);
+    auto export_lang = exporter::ExportLang::from_pack(lang);
+    const auto keys = ResultKeys::from_pack(lang);
+    const auto kind = select_render_kind(request, result.data);
+
+    switch (kind) {
+        case RenderKind::Topo:
+        case RenderKind::TopoPro: {
+            const auto inbound = table_of(result.data, "inbound");
+            const auto outbound = table_of(result.data, "outbound");
+            const auto font = load_font(resources_dir, config, cfg.frontsize);
+            std::optional<exporter::Composed> composed;
+            try {
+                composed = kind == RenderKind::TopoPro
+                               ? exporter::TopoDrawPro::render(cfg, export_lang, font, inbound, outbound,
+                                                               slave_names_of(result.data))
+                               : exporter::TopoDraw::render(cfg, export_lang, font, inbound, outbound);
+            } catch (const std::exception& e) {
+                throw RenderError(std::string("拓扑图渲染失败: ") + e.what());
+            }
+            return finish(std::move(composed->canvas), composed->size, config.image);
+        }
+        case RenderKind::KoiPro: {
+            auto font = load_font(resources_dir, config, cfg.frontsize);
+            try {
+                exporter::ProDraw draw(exporter::ProVariant::KoiPro, keys.node_name, info_table_from_data(result.data),
+                                       std::move(cfg), std::move(export_lang), std::move(font),
+                                       slave_names_of(result.data));
+                auto canvas = draw.render();
+                const std::pair<std::uint32_t, std::uint32_t> size{canvas.width(), canvas.height()};
+                return finish(std::move(canvas), size, config.image);
+            } catch (const RenderError&) {
+                throw;
+            } catch (const std::exception& e) {
+                throw RenderError(std::string("多后端渲染失败: ") + e.what());
+            }
+        }
+        case RenderKind::Koi:
+            break;
+    }
+    auto font = load_font(resources_dir, config, cfg.frontsize);
+    try {
+        exporter::KoiDraw draw(exporter::KoiVariant::Koi, keys.node_name, info_table_from_data(result.data),
+                               std::move(cfg), std::move(export_lang), std::move(font));
+        auto canvas = draw.render();
+        const std::pair<std::uint32_t, std::uint32_t> size{canvas.width(), canvas.height()};
+        return finish(std::move(canvas), size, config.image);
+    } catch (const RenderError&) {
+        throw;
+    } catch (const std::exception& e) {
+        throw RenderError(std::string("渲染失败: ") + e.what());
+    }
+}
+
+RenderedImage render_result_video(const TaskRequest& request, const TaskResult& result,
+                                  const config::KoiConfig& config, const localization::LanguagePack& lang,
+                                  const std::filesystem::path& resources_dir, std::string_view app_version) {
+    require_data(lang, result);
+    auto cfg = build_draw_config(request, result, config, lang, resources_dir, app_version);
+    auto export_lang = exporter::ExportLang::from_pack(lang);
+    const auto keys = ResultKeys::from_pack(lang);
+    auto font = load_font(resources_dir, config, cfg.frontsize);
+    std::optional<exporter::KoiAnimeDraw> anime;
+    try {
+        anime.emplace(exporter::KoiDraw(exporter::KoiVariant::Koi, keys.node_name, info_table_from_data(result.data),
+                                        std::move(cfg), std::move(export_lang), std::move(font)));
+    } catch (const std::exception& e) {
+        throw RenderError(std::string("渲染失败: ") + e.what());
+    }
+    std::filesystem::path path;
+    RenderedImage out;
+    try {
+        std::tie(path, out.size) = anime->draw_video_blocking(std::filesystem::temp_directory_path(), 60, 30);
+    } catch (const std::exception& e) {
+        throw RenderError(e.what());
+    }
+    std::ifstream in(path, std::ios::binary);
+    if (!in) throw RenderError("读取视频失败: " + path.string());
+    out.bytes.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    in.close();
+    std::error_code ec;
+    std::filesystem::remove(path, ec);
+    out.force_document = true;
+    return out;
 }
 
 }  // namespace koipy::bot

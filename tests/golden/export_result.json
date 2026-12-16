@@ -1,0 +1,451 @@
+[
+  {
+    "op": "result_image",
+    "config": "image:\n  emoji:\n    enable: false\n",
+    "request": {
+      "items": [
+        "TEST_PING_RTT",
+        "SPEED_AVERAGE",
+        "SPEED_MAX",
+        "SPEED_PER_SECOND"
+      ],
+      "task": {
+        "name": "连通性测试",
+        "site": "订阅-A",
+        "creator": 42,
+        "createTime": 1765000000.0
+      },
+      "slave": {
+        "type": "miaospeed",
+        "id": "s1",
+        "token": "t",
+        "address": "127.0.0.1:8765",
+        "comment": "本地后端"
+      },
+      "configs": {
+        "DownloadThreading": 8,
+        "UploadThreading": 2
+      },
+      "sort": "AS",
+      "include": "HK",
+      "exclude": "JP",
+      "pingURL": "https://www.gstatic.com/generate_204"
+    },
+    "data": {
+      "节点名称": [
+        "🇭🇰 香港 01",
+        "日本 02",
+        "US-03"
+      ],
+      "类型": [
+        "Shadowsocks",
+        "Vmess",
+        "Trojan"
+      ],
+      "HTTP(S)延迟": [
+        "123ms",
+        "0ms",
+        "456ms"
+      ],
+      "平均速度": [
+        "12.3MB",
+        "0.0B",
+        "456.7KB"
+      ],
+      "最大速度": [
+        "20.1MB",
+        "0.0B",
+        "900.2KB"
+      ],
+      "每秒速度": [
+        [
+          "1.0MB",
+          "2.0MB",
+          "3.0MB"
+        ],
+        [
+          "0.0B"
+        ],
+        [
+          "100.0KB",
+          "200.0KB"
+        ]
+      ],
+      "消耗流量": 1.5,
+      "version": "4.7.4",
+      "_internal": [
+        1,
+        2,
+        3
+      ]
+    },
+    "timeUsed": 75.9,
+    "expected": {
+      "ok": {
+        "png": {
+          "w": 2104,
+          "h": 520,
+          "fnv": "4ff005019a8b8f90"
+        },
+        "size": [
+          2104,
+          520
+        ],
+        "force_document": false
+      }
+    }
+  },
+  {
+    "op": "result_image",
+    "config": "image:\n  emoji:\n    enable: false\n",
+    "request": {
+      "items": [
+        "TEST_PING_RTT",
+        "SPEED_AVERAGE",
+        "UDP_TYPE"
+      ],
+      "task": {
+        "name": "连通性测试",
+        "site": "订阅-A",
+        "creator": 42,
+        "createTime": 1765000000.0
+      },
+      "slave": {
+        "type": "miaospeed",
+        "id": "s1",
+        "token": "t",
+        "address": "127.0.0.1:8765",
+        "comment": "本地后端",
+        "reverse": true
+      },
+      "sort": "unknown"
+    },
+    "data": {
+      "节点名称": [
+        "a",
+        "b"
+      ],
+      "类型": [
+        "ss",
+        "vless"
+      ],
+      "延迟RTT": [
+        12.5,
+        null
+      ],
+      "UDP类型": [
+        true,
+        false
+      ],
+      "地区解锁": [
+        [
+          "解锁",
+          "N/A"
+        ],
+        [
+          "失败",
+          "失败"
+        ]
+      ]
+    },
+    "timeUsed": 3.2,
+    "expected": {
+      "ok": {
+        "png": {
+          "w": 1650,
+          "h": 455,
+          "fnv": "f7946ea21ed14a3e"
+        },
+        "size": [
+          1650,
+          455
+        ],
+        "force_document": false
+      }
+    }
+  },
+  {
+    "op": "result_image",
+    "config": "image:\n  emoji:\n    enable: false\n  pixelThreshold: 100x100\n  cornerRadius: 0\n",
+    "request": {
+      "items": [
+        "TEST_PING_RTT"
+      ],
+      "task": {
+        "name": "连通性测试",
+        "site": "订阅-A",
+        "creator": 42,
+        "createTime": 1765000000.0
+      }
+    },
+    "data": {
+      "节点名称": [
+        "n1"
+      ],
+      "类型": [
+        "ss"
+      ],
+      "HTTP(S)延迟": [
+        "10ms"
+      ]
+    },
+    "timeUsed": 1.0,
+    "expected": {
+      "ok": {
+        "png": {
+          "w": 1471,
+          "h": 390,
+          "fnv": "be66e4504fbe7ce6"
+        },
+        "size": [
+          1471,
+          390
+        ],
+        "force_document": true
+      }
+    }
+  },
+  {
+    "op": "result_image",
+    "config": "image:\n  emoji:\n    enable: false\n",
+    "pack_file": "en-us.yml",
+    "request": {
+      "items": [
+        "TEST_PING_RTT"
+      ],
+      "task": {
+        "name": "连通性测试",
+        "site": "订阅-A",
+        "creator": 42,
+        "createTime": 1765000000.0
+      }
+    },
+    "data": {
+      "Node Name": [
+        "n1",
+        "n2"
+      ],
+      "Type": [
+        "ss",
+        "trojan"
+      ],
+      "HTTP(S) Delay": [
+        "10ms",
+        "20ms"
+      ]
+    },
+    "timeUsed": 2.0,
+    "expected": {
+      "ok": {
+        "png": {
+          "w": 1471,
+          "h": 455,
+          "fnv": "14c8aae0cfc74471"
+        },
+        "size": [
+          1471,
+          455
+        ],
+        "force_document": false
+      }
+    }
+  },
+  {
+    "op": "result_image",
+    "config": "image:\n  emoji:\n    enable: false\n",
+    "request": {
+      "items": [
+        "TEST_PING_RTT"
+      ],
+      "task": {
+        "name": "连通性测试",
+        "site": "订阅-A",
+        "creator": 42,
+        "createTime": 1765000000.0
+      },
+      "slaves": [
+        {
+          "type": "miaospeed",
+          "id": "s1",
+          "token": "t",
+          "address": "127.0.0.1:8765",
+          "comment": "本地后端"
+        },
+        {
+          "type": "miaospeed",
+          "id": "s2",
+          "token": "t",
+          "address": "127.0.0.1:8765",
+          "comment": "第二后端"
+        }
+      ]
+    },
+    "data": {
+      "节点名称": [
+        "a",
+        "b"
+      ],
+      "类型": [
+        "ss",
+        "vmess"
+      ],
+      "HTTP(S)延迟": [
+        [
+          "10ms",
+          "11ms"
+        ],
+        [
+          "20ms",
+          "N/A"
+        ]
+      ],
+      "_slave_names": [
+        "本地后端",
+        "第二后端"
+      ]
+    },
+    "timeUsed": 4.0,
+    "expected": {
+      "ok": {
+        "png": {
+          "w": 1471,
+          "h": 585,
+          "fnv": "7b3894884376d0e7"
+        },
+        "size": [
+          1471,
+          585
+        ],
+        "force_document": false
+      }
+    }
+  },
+  {
+    "op": "result_image",
+    "config": "image:\n  emoji:\n    enable: false\n",
+    "request": {
+      "items": [
+        "GEOIP_INBOUND",
+        "GEOIP_OUTBOUND"
+      ],
+      "task": {
+        "name": "连通性测试",
+        "site": "订阅-A",
+        "creator": 42,
+        "createTime": 1765000000.0
+      },
+      "slave": {
+        "type": "miaospeed",
+        "id": "s1",
+        "token": "t",
+        "address": "127.0.0.1:8765",
+        "comment": "本地后端"
+      }
+    },
+    "data": {
+      "inbound": {
+        "地区": [
+          "🇭🇰 HK",
+          "🇯🇵 JP"
+        ],
+        "入口": [
+          "1.1.1.1",
+          "2.2.2.2"
+        ],
+        "数量": [
+          2,
+          1
+        ]
+      },
+      "outbound": {
+        "入口": [
+          "1.1.1.1",
+          "1.1.1.1",
+          "2.2.2.2"
+        ],
+        "节点名称": [
+          "a",
+          "b",
+          "c"
+        ],
+        "出口": [
+          "3.3.3.3",
+          "4.4.4.4",
+          "5.5.5.5"
+        ],
+        "地区": [
+          "US",
+          "SG",
+          "DE"
+        ]
+      }
+    },
+    "timeUsed": 6.0,
+    "expected": {
+      "ok": {
+        "png": {
+          "w": 1471,
+          "h": 715,
+          "fnv": "ecea8b46f8fe2443"
+        },
+        "size": [
+          1471,
+          715
+        ],
+        "force_document": false
+      }
+    }
+  },
+  {
+    "op": "result_image",
+    "config": "image:\n  emoji:\n    enable: false\n",
+    "request": {
+      "items": [
+        "TEST_PING_RTT"
+      ],
+      "task": {
+        "name": "连通性测试",
+        "site": "订阅-A",
+        "creator": 42,
+        "createTime": 1765000000.0
+      }
+    },
+    "data": {},
+    "timeUsed": 0.0,
+    "expected": {
+      "ok": {
+        "error": "❌无效的测试结果数据，任务已被丢弃"
+      }
+    }
+  },
+  {
+    "op": "result_image",
+    "config": "image:\n  emoji:\n    enable: false\n",
+    "missing_resources": true,
+    "request": {
+      "items": [
+        "TEST_PING_RTT"
+      ],
+      "task": {
+        "name": "连通性测试",
+        "site": "订阅-A",
+        "creator": 42,
+        "createTime": 1765000000.0
+      }
+    },
+    "data": {
+      "节点名称": [
+        "n1"
+      ],
+      "类型": [
+        "ss"
+      ]
+    },
+    "timeUsed": 1.0,
+    "expected": {
+      "ok": {
+        "error": "字体加载失败: 文件读写失败 /nonexistent-koipy-resources/alibaba-Regular.otf: No such file or directory (os error 2)"
+      }
+    }
+  }
+]

@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "koipy/bot/context.hpp"
 #include "koipy/bot/cron.hpp"
@@ -49,6 +50,9 @@ class TaskJobOps : public MessageOps {
 public:
     // Throws on failure.
     virtual void send_plain_text(std::int64_t chat_id, const std::string& text) = 0;
+    // Replaces the message with a photo captioned in the configured parse mode. Throws on failure.
+    virtual void edit_photo(std::int64_t chat_id, std::int32_t msg_id, const std::vector<std::uint8_t>& data,
+                            const std::string& name, const std::string& caption) = 0;
 };
 using OpsTask = std::function<void(TaskJobOps&)>;
 using OpsPoster = std::function<void(OpsTask)>;
@@ -60,6 +64,7 @@ struct TaskJobEnv {
     std::shared_ptr<CronHub> hub;
     std::string invoker;
     std::optional<std::string> data_dir;
+    std::optional<std::string> resources_dir;  // drawing assets; "resources" when unset
     OpsPoster post;
 };
 

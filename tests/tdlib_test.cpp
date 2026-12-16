@@ -397,6 +397,35 @@ TEST(TdLib, SendFileFromMemoryUsesATemporaryFile) {
     EXPECT_FALSE(fs::exists(path));  // removed once Telegram has it
 }
 
+TEST(TdLib, EditPhotoTurnsLaterTextEditsIntoCaptionEdits) {
+    FakeTd td;
+    tg::TdClient client(td.api(), options());
+    client.authorize();
+    client.edit_text(42, 9, tg::FormattedText{"before", {}}, nullptr);
+    client.edit_photo(42, 9, std::string("\x89PNG", 4), "koipy-realtime.png", tg::FormattedText{"50%", {}});
+    const Value q = td.of("editMessageMedia")[0];
+    EXPECT_EQ(q["message_id"], 9LL << 20);
+    EXPECT_TRUE(q["reply_markup"].is_null());
+    EXPECT_EQ(q["input_message_content"]["@type"], "inputMessagePhoto");
+    EXPECT_EQ(q["input_message_content"]["caption"]["text"], "50%");
+    const std::string path = q["input_message_content"]["photo"]["path"];
+    EXPECT_NE(path.find("koipy-realtime.png"), std::string::npos);
+    EXPECT_FALSE(fs::exists(path));
+
+    bot::Keyboard kb{{bot::InlineButton{"stop", "/api/stop", std::nullopt}}};
+    client.edit_text(42, 9, tg::FormattedText{"60%", {}}, &kb);
+    client.edit_text(42, 10, tg::FormattedText{"other", {}}, nullptr);
+    ASSERT_EQ(td.of("editMessageCaption").size(), 1u);
+    EXPECT_EQ(td.of("editMessageCaption")[0]["caption"]["text"], "60%");
+    EXPECT_EQ(td.of("editMessageCaption")[0]["reply_markup"]["@type"], "replyMarkupInlineKeyboard");
+    EXPECT_EQ(td.of("editMessageText").size(), 2u);
+
+    // A deleted message forgets that it held a photo.
+    client.delete_message(42, 9, true);
+    client.edit_text(42, 9, tg::FormattedText{"again", {}}, nullptr);
+    EXPECT_EQ(td.of("editMessageText").size(), 3u);
+}
+
 TEST(TdLib, DownloadReadsTheLocalFile) {
     FakeTd td;
     auto o = options();
