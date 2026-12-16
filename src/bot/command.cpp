@@ -81,7 +81,7 @@ Registry Registry::with_all() {
     r.register_command("demo", demo, Access::user());
     // Tourist
     r.register_command("about", about, Access::tourist());
-    // Not ported yet (see README): /re, /checkslave(s), /subinfo, /traffic, /流量查询.
+    // Not ported yet (see README): /checkslave(s), /subinfo, /traffic, /流量查询.
     return r;
 }
 

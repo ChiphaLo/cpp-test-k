@@ -47,7 +47,7 @@ TDLib 适配器只在单元测试里对着假的传输层验证过，还没有�
 | `bot/src/background.rs`、`background_tasks.rs` | 后台定时任务 |
 | `bot/src/cache_invite.rs`、`telegram/invite.rs`、`telegram/guest.rs` | 邀请测试和游客内联流程；相关按钮会提示「尚未移植」 |
 | `bot/src/telegram/callback.rs` 的规则、配置编辑、语言、示例图片页面 | 对应按钮会提示「该按钮的功能尚未移植到 C++ 版」 |
-| `bot/src/command/impls/` 的 born、schemes、sub（checkslaves）、guest | 这几个命令尚未注册 |
+| `bot/src/command/impls/` 的 born、schemes、sub、guest | `/checkslave(s)`、`/subinfo`、`/traffic`、`/流量查询` 等尚未注册；`/invite` 选完后提示尚未移植 |
 | `bot/src/callbacks.rs` | 任务完成后的 HTTP 回调钩子；配置了会记一条警告 |
 | `bot/src/webapi/`、`demo.rs`、`perf.rs` | Web 配置页、示例、性能统计 |
 | `utils/src/collector` 的黑名单与下载部分 | |
