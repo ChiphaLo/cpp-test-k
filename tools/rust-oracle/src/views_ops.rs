@@ -3,6 +3,9 @@
 use std::collections::BTreeSet;
 
 use koipy_bot::miaospeed::task_types::TaskRequest;
+use koipy_bot::miaospeed::{
+    MultiBackendProgressObserver, ProgressLang, format_single_progress, progress_bar, realtime_limit,
+};
 use koipy_bot::query::config_selector as cfgsel;
 use koipy_bot::query::guest_view;
 use koipy_bot::query::selector::{GuestStage, SelectionCache};
@@ -121,6 +124,67 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
             json!({"stage": stage_name(stage), "text": view.text, "buttons": view.buttons.as_deref().map(kb),
                    "slave_options": selection.slave_options, "script_page": selection.script_page})
         }
+        "progress" => progress_case(case),
         other => return Err(format!("unknown op {other}")),
     })
+}
+
+struct MapLang(std::collections::HashMap<String, String>);
+
+impl ProgressLang for MapLang {
+    fn get(&self, key: &str) -> String {
+        self.0.get(key).cloned().unwrap_or_default()
+    }
+}
+
+/// Progress text: bars, single-backend text, the combined text and realtime limits.
+fn progress_case(case: &J) -> J {
+    let lang: std::sync::Arc<dyn ProgressLang> = match case.get("lang").and_then(J::as_object) {
+        Some(map) => std::sync::Arc::new(MapLang(
+            map.iter().map(|(k, v)| (k.clone(), v.as_str().unwrap_or_default().to_string())).collect(),
+        )),
+        None => std::sync::Arc::new(koipy_bot::builtin_language()),
+    };
+    let u = |v: &J| v.as_u64().unwrap_or(0) as usize;
+    let arr = |key: &str| case.get(key).and_then(J::as_array).cloned().unwrap_or_default();
+    let bars: Vec<J> = arr("bars")
+        .iter()
+        .map(|b| {
+            let (bar, pct) = progress_bar(u(&b[0]), u(&b[1]), lang.as_ref());
+            json!([bar, pct])
+        })
+        .collect();
+    let singles: Vec<J> = arr("single")
+        .iter()
+        .map(|s| {
+            json!(format_single_progress(
+                s[0].as_i64().unwrap_or(0) as i32,
+                u(&s[1]),
+                u(&s[2]),
+                s[3].as_i64().unwrap_or(0),
+                s[4].as_str().unwrap_or(""),
+                lang.as_ref()
+            ))
+        })
+        .collect();
+    let multis: Vec<J> = arr("multi")
+        .iter()
+        .map(|m| {
+            let states = m.as_array().cloned().unwrap_or_default();
+            let comments: Vec<(String, String)> = states
+                .iter()
+                .map(|s| (s["id"].as_str().unwrap_or("").to_string(), s["comment"].as_str().unwrap_or("").to_string()))
+                .collect();
+            let mut obs = MultiBackendProgressObserver::new(0, 0, 0, &comments, None, lang.clone(), None);
+            for (state, s) in obs.states.iter_mut().zip(states.iter()) {
+                state.total = u(&s["total"]);
+                state.current = u(&s["current"]);
+                state.queuing = s["queuing"].as_i64().unwrap_or(0);
+                state.error = s["error"].as_str().unwrap_or("").to_string();
+            }
+            json!(obs.build_text())
+        })
+        .collect();
+    let limits: Vec<J> = arr("rl").iter().map(|r| json!(realtime_limit(u(&r[0]), u(&r[1])))).collect();
+    json!({"bars": bars, "single": singles, "multi": multis, "rl": limits})
 }

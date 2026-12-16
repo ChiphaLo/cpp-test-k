@@ -1,10 +1,14 @@
 // Golden-case runner for the configuration pages and the guest selection screens.
+#include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "koipy/bot/config_selector.hpp"
 #include "koipy/bot/guest_view.hpp"
+#include "koipy/bot/progress.hpp"
+#include "koipy/bot/speed_controls.hpp"
 #include "koipy/bot/state.hpp"
 #include "koipy/value.hpp"
 
@@ -13,6 +17,55 @@ namespace bot = koipy::bot;
 namespace cs = koipy::bot::config_selector;
 
 namespace {
+
+class MapLang final : public bot::ProgressLang {
+public:
+    explicit MapLang(std::map<std::string, std::string, std::less<>> m) : m_(std::move(m)) {}
+    std::string get(std::string_view key) const override {
+        const auto it = m_.find(key);
+        return it == m_.end() ? std::string() : it->second;
+    }
+
+private:
+    std::map<std::string, std::string, std::less<>> m_;
+};
+
+std::size_t uz(const Value& v) { return v.is_number_unsigned() ? v.get<std::size_t>() : 0; }
+
+Value progress_case(const Value& c) {
+    std::shared_ptr<const bot::ProgressLang> lang;
+    static const auto builtin = bot::builtin_language();
+    if (auto it = c.find("lang"); it != c.end() && it->is_object()) {
+        std::map<std::string, std::string, std::less<>> m;
+        for (const auto& [k, v] : it->items()) m[k] = v.is_string() ? v.get<std::string>() : "";
+        lang = std::make_shared<MapLang>(std::move(m));
+    } else {
+        lang = std::make_shared<bot::PackProgressLang>(builtin);
+    }
+    const auto arr = [&](const char* key) { return c.value(key, Value::array()); };
+    Value bars = Value::array(), singles = Value::array(), multis = Value::array(), limits = Value::array();
+    for (const auto& b : arr("bars")) {
+        const auto [bar, pct] = bot::progress_bar(uz(b[0]), uz(b[1]), *lang);
+        bars.push_back(Value::array({bar, pct}));
+    }
+    for (const auto& s : arr("single"))
+        singles.push_back(bot::format_single_progress(s[0].get<int>(), uz(s[1]), uz(s[2]), s[3].get<std::int64_t>(),
+                                                      s[4].get<std::string>(), *lang));
+    for (const auto& m : arr("multi")) {
+        std::vector<std::pair<std::string, std::string>> comments;
+        for (const auto& s : m) comments.emplace_back(s["id"].get<std::string>(), s["comment"].get<std::string>());
+        bot::MultiBackendProgressObserver obs(0, 0, 0, comments, std::nullopt, lang, nullptr);
+        for (std::size_t i = 0; i < obs.states.size(); ++i) {
+            obs.states[i].total = uz(m[i]["total"]);
+            obs.states[i].current = uz(m[i]["current"]);
+            obs.states[i].queuing = m[i]["queuing"].get<std::int64_t>();
+            obs.states[i].error = m[i]["error"].get<std::string>();
+        }
+        multis.push_back(obs.build_text());
+    }
+    for (const auto& r : arr("rl")) limits.push_back(bot::realtime_limit(uz(r[0]), uz(r[1])));
+    return Value{{"bars", bars}, {"single", singles}, {"multi", multis}, {"rl", limits}};
+}
 
 Value opt_str(const std::optional<std::string>& v) { return v ? Value(*v) : Value(nullptr); }
 
@@ -138,5 +191,6 @@ std::optional<Value> run_view_case(const std::string& op, const Value& c) {
                      {"slave_options", selection.slave_options},
                      {"script_page", selection.script_page}};
     }
+    if (op == "progress") return progress_case(c);
     return std::nullopt;
 }
