@@ -14,6 +14,8 @@ using koipy::Value;
 namespace bot = koipy::bot;
 namespace ms = koipy::miaospeed;
 
+std::optional<Value> run_view_case(const std::string& op, const Value& c);
+
 namespace {
 
 koipy::localization::LanguagePack pack_of(const Value& c) {
@@ -201,5 +203,5 @@ std::optional<Value> run_pipeline_case(const std::string& op, const Value& c) {
         auto merged = bot::merge_geo_results(results, strs(c, "names"), c.value("threads", std::int64_t{0}), keys_of(c));
         return task_result_view(merged, timed(results));
     }
-    return std::nullopt;
+    return run_view_case(op, c);
 }

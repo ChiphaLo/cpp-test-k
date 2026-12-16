@@ -171,6 +171,6 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
             );
             task_result_view(&merged, timed(&results))
         }
-        other => return Err(format!("unknown op {other}")),
+        other => return crate::views_ops::run(other, case),
     })
 }
