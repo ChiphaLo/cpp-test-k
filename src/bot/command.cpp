@@ -73,6 +73,7 @@ Registry Registry::with_all() {
     r.register_command("del", del_cfg, Access::admin());
     r.register_command("lang", lang, Access::admin());
     // User
+    r.register_command("re", repeat_task, Access::user());
     r.register_command("license", license, Access::user());
     r.register_command("rule", rule_new, Access::user());
     r.register_command("new", rule_new, Access::user());

@@ -99,6 +99,25 @@ void store_sub_raw(const std::string& url, const std::string& raw, double now) {
     cache.value.insert(url, {raw, now});
 }
 
+std::optional<SelectionCache> selection_cache(const std::string& key) {
+    auto& cache = process_caches().accept;
+    std::lock_guard lock(cache.mu);
+    if (const auto* entry = cache.value.get(key)) return *entry;
+    return std::nullopt;
+}
+
+void set_selection_cache(const std::string& key, SelectionCache entry) {
+    auto& cache = process_caches().accept;
+    std::lock_guard lock(cache.mu);
+    cache.value.insert(key, std::move(entry));
+}
+
+void remove_selection_cache(const std::string& key) {
+    auto& cache = process_caches().accept;
+    std::lock_guard lock(cache.mu);
+    cache.value.remove(key);
+}
+
 std::optional<std::string> cached_document_subscription(const std::string& url) {
     if (!document_subscription(url)) return std::nullopt;
     return lookup_fresh(process_caches().document_sub, url, static_cast<std::int64_t>(TASK_CACHE_TTL_SECONDS),

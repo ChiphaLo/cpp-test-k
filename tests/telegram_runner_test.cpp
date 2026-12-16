@@ -3,11 +3,15 @@
 #include <gtest/gtest.h>
 
 #include <atomic>
+#include <chrono>
 #include <deque>
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <thread>
 
 #include "koipy/bot/command.hpp"
+#include "koipy/bot/executor.hpp"
 #include "koipy/bot/queue.hpp"
 #include "koipy/bot/state.hpp"
 #include "koipy/error.hpp"
@@ -411,4 +415,82 @@ TEST(BotQueue, CronDropsRequestsForUnknownMessages) {
     bot::cron_delete_message(queue, ops, clock);
     EXPECT_TRUE(queue.is_empty());
     EXPECT_TRUE(t.of("delete").empty());
+}
+
+// ---- Speed-test jobs: worker thread, hand-off and drain ----
+
+namespace {
+
+class PlanningExecutor final : public bot::TaskExecutor {
+public:
+    std::string url;
+    bot::TaskPlan plan(const bot::MessageContext& ctx, const bot::AppState&, std::string_view,
+                       const std::vector<std::string>&, const koipy::Value&) const override {
+        bot::TaskPlan p;
+        auto& r = p.request;
+        koipy::config::MiaoSpeedSlave slave;
+        slave.id = "local";
+        slave.address = "127.0.0.1:8765";
+        slave.token = "t";
+        r.slave = slave;
+        r.merge_items({"TEST_PING_RTT"}, koipy::config::KoiConfig{});
+        r.task.taskID = bot::new_task_id();
+        r.task.url = url;
+        r.task.site = "local";
+        r.task.creator = ctx.sender_id;
+        r.task.messageID = ctx.message_id;
+        r.task.chatID = ctx.chat_id;
+        r.runtime.output = "image";
+        return p;
+    }
+    bot::TaskResult execute(bot::TaskRequest&, std::string_view, std::string_view) const override {
+        bot::TaskResult result;
+        result.data["节点名称"] = koipy::Value::array({"HK-01"});
+        return result;
+    }
+};
+
+}  // namespace
+
+TEST(TelegramRunner, SubmittedTaskRunsOnWorkerAndEditsReceipt) {
+    const auto dir = std::filesystem::temp_directory_path() / "koipy-runner-job";
+    std::filesystem::create_directories(dir);
+    const auto sub = dir / "sub.yaml";
+    std::ofstream(sub) << "proxies:\n  - name: HK-01\n    type: ss\n    server: 1.2.3.4\n    port: 8388\n"
+                          "    cipher: aes-256-gcm\n    password: pw\n";
+
+    auto config = admin_config();
+    config.slaveConfig.slaves = std::vector<koipy::Value>{
+        koipy::load_yaml("type: miaospeed\nid: local\naddress: 127.0.0.1:8765\ntoken: t\ncomment: 本地\n")};
+    Fixture f(std::move(config));
+    auto executor = std::make_shared<PlanningExecutor>();
+    executor->url = sub.string();
+    f.runner.set_task_executor(executor);
+
+    f.runner.handle_update(msg("/analyze?slave=local https://a.b/sub"));
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 1u);  // the receipt
+    const std::int32_t receipt = sends[0].message_id;
+
+    for (int i = 0; i < 500 && f.runner.active_jobs() > 0; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    ASSERT_EQ(f.runner.active_jobs(), 0u);
+    EXPECT_TRUE(f.transport.of("edit").empty());  // nothing touches Telegram until the drain
+
+    f.runner.drain_job_calls();
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    EXPECT_EQ(edits[0].message_id, receipt);
+    EXPECT_NE(edits[0].text.find("结果图片渲染尚未移植到 C++ 版"), std::string::npos) << edits[0].text;
+    std::filesystem::remove_all(dir);
+}
+
+TEST(TelegramRunner, RepeatWithoutHistoryRepliesError7) {
+    auto config = admin_config();
+    config.user = {koipy::Value(4242)};
+    Fixture f(std::move(config));
+    f.runner.handle_update(msg("/re", 4242));
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 1u);
+    EXPECT_NE(sends[0].text.find("无法找到您的测试数据"), std::string::npos) << sends[0].text;
 }

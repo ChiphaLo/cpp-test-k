@@ -108,6 +108,12 @@ void store_sub_raw(const std::string& url, const std::string& raw, double now);
 // tg:// and invite:// bodies live as long as a task session.
 std::optional<std::string> cached_document_subscription(const std::string& url);
 
+// AppState::selection_cache and friends upstream: keyboard selections by
+// "{chat_id}:{message_id}" of the command message.
+std::optional<SelectionCache> selection_cache(const std::string& key);
+void set_selection_cache(const std::string& key, SelectionCache entry);
+void remove_selection_cache(const std::string& key);
+
 void store_reply_document(std::int64_t chat_id, std::int32_t message_id, std::int64_t document_id);
 std::optional<std::int64_t> reply_document_id(std::int64_t chat_id, std::int32_t message_id);
 
