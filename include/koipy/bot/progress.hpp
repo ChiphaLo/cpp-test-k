@@ -17,6 +17,7 @@
 #include <utility>
 #include <vector>
 
+#include "koipy/bot/cron.hpp"
 #include "koipy/bot/keyboard.hpp"
 #include "koipy/bot/results.hpp"
 #include "koipy/bot/speed_controls.hpp"
@@ -56,6 +57,22 @@ public:
     virtual ~ProgressSink() = default;
     virtual void publish(const std::string& text, std::optional<Keyboard> reply_markup) = 0;
     virtual void publish_error(const std::string& text) { publish(text, std::nullopt); }
+};
+
+// Sends progress through the cron edit queue, five seconds after the message was posted.
+class EditQueueProgressSink : public ProgressSink {
+public:
+    EditQueueProgressSink(std::shared_ptr<CronHub> hub, std::int64_t chat_id, std::int64_t message_id)
+        : hub_(std::move(hub)), chat_id_(chat_id), message_id_(message_id) {}
+    void publish(const std::string& text, std::optional<Keyboard> reply_markup) override;
+    // The job publishes the final error directly after draining progress.
+    void publish_error(const std::string&) override {}
+
+private:
+    std::shared_ptr<CronHub> hub_;
+    std::int64_t chat_id_;
+    std::int64_t message_id_;
+    std::uint64_t delay_secs_ = 5;
 };
 
 // Live rendering of partial results; the default does nothing.

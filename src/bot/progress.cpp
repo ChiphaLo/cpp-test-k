@@ -8,6 +8,10 @@
 
 namespace koipy::bot {
 
+void EditQueueProgressSink::publish(const std::string& text, std::optional<Keyboard> reply_markup) {
+    hub_->edit_queue.put(chat_id_, static_cast<std::int32_t>(message_id_), text, delay_secs_, std::move(reply_markup));
+}
+
 namespace {
 
 std::string repeat(const std::string& s, std::size_t n) {
