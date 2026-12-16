@@ -49,11 +49,13 @@ public:
     std::int64_t now = 1000;
     std::int32_t next_id = 100;
     bool fail_sends = false;
+    std::atomic<std::size_t> handed_out{0};  // read by other threads in tests
 
     std::optional<tg::Update> poll(std::chrono::milliseconds) override {
         if (updates.empty()) return std::nullopt;
         tg::Update u = updates.front();
         updates.pop_front();
+        ++handed_out;
         return u;
     }
     tg::BotIdentity me() override { return identity; }
@@ -247,7 +249,7 @@ TEST(TelegramRunner, StopFlagEndsTheLoopAndSendErrorsAreSurvived) {
     f.transport.updates.push_back(msg("/version"));
     std::atomic<bool> stop{false};
     std::thread stopper([&] {
-        while (!f.transport.updates.empty()) std::this_thread::yield();
+        while (f.transport.handed_out.load() == 0) std::this_thread::yield();
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
         stop = true;
     });
