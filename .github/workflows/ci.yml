@@ -36,7 +36,9 @@ jobs:
           git log --oneline -1
       - name: Install dependencies
         run: |
-          sudo apt-get update
+          # A third-party apt source sometimes answers 403; the Ubuntu lists still update, so go on.
+          sudo apt-get update || (sleep 15 && sudo apt-get update) \
+            || echo "::warning::apt-get update reported an error; continuing with the lists it fetched"
           sudo apt-get install -y --no-install-recommends cmake ninja-build clang \
             libyaml-dev nlohmann-json3-dev libssl-dev libpcre2-dev \
             libcurl4-openssl-dev libgtest-dev libgmock-dev libboost-dev
