@@ -10,6 +10,7 @@
 #include <string>
 
 #include "koipy/error.hpp"
+#include "koipy/export/anime.hpp"
 #include "koipy/export/draw.hpp"
 #include "koipy/export/metrics_draw.hpp"
 #include "koipy/localization/pack.hpp"
@@ -233,6 +234,96 @@ TEST(MetricsDraw, RustDisplayNeverUsesExponents) {
     EXPECT_EQ(ex::rust_f64_display(1e-7), "0.0000001");
     EXPECT_EQ(ex::rust_f64_display(-0.0), "-0");
     EXPECT_EQ(ex::rust_f64_display(0.1 + 0.2), "0.30000000000000004");
+}
+
+}  // namespace
+
+namespace {
+
+ex::KoiDraw anime_sample(const std::filesystem::path& res) {
+    ex::DrawConfig cfg;
+    cfg.resources_dir = res;
+    cfg.slavereq.task_site = "**订阅/A";
+    ex::InfoTable t;
+    t.insert("节点名称", {ex::CellValue::make_scalar("a"), ex::CellValue::make_scalar("b")});
+    t.insert("平均速度", {ex::CellValue::make_scalar("1MB"), ex::CellValue::make_scalar("2MB")});
+    t.insert("每秒速度", {ex::CellValue::make_nested({"1MB", "2MB"}), ex::CellValue::make_nested({"3MB"})});
+    auto font = ex::KoiFont::load(res / "alibaba-Regular.otf", cfg.frontsize);
+    return ex::KoiDraw(ex::KoiVariant::Koi, "节点名称", t, cfg, ex::ExportLang{}, font);
+}
+
+bool on_path(const char* program) {
+    const char* path = std::getenv("PATH");
+    if (!path) return false;
+    std::string p(path);
+    std::size_t start = 0;
+    while (start <= p.size()) {
+        std::size_t end = p.find(':', start);
+        if (end == std::string::npos) end = p.size();
+        if (::access((p.substr(start, end - start) + "/" + program).c_str(), X_OK) == 0) return true;
+        start = end + 1;
+    }
+    return false;
+}
+
+// Upstream anime.rs test.
+TEST(Anime, FfmpegArgsMatchPythonPipeline) {
+    std::vector<std::string> want{"-f",      "rawvideo", "-pix_fmt", "rgb24",  "-s",      "1920x1080",
+                                  "-r",      "30",       "-i",       "pipe:",  "-c:v",    "libx264",
+                                  "-preset", "veryfast", "-crf",     "23",     "-pix_fmt", "yuv420p",
+                                  "-y",      "-y",       "-vf",      "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+                                  "out.mp4"};
+    EXPECT_EQ(ex::build_ffmpeg_args(1920, 1080, 30, "out.mp4"), want);
+}
+
+TEST(Anime, FramesAreRgb24) {
+    ex::KoiAnimeDraw anime(anime_sample(KOIPY_RESOURCES_DIR));
+    auto [w, h, rgb] = anime.render_frame_bytes(0);
+    EXPECT_EQ(rgb.size(), std::size_t(w) * h * 3);
+    auto first = ex::first_frame_rgba(anime.inner());
+    EXPECT_EQ(first.width, w);
+    EXPECT_EQ(first.height, h);
+}
+
+TEST(Anime, MissingFfmpegIsReported) {
+    ex::KoiAnimeDraw anime(anime_sample(KOIPY_RESOURCES_DIR));
+    try {
+        anime.draw_video_blocking(std::filesystem::temp_directory_path(), 2, 30, "/nonexistent/koipy-ffmpeg");
+        FAIL() << "expected an error";
+    } catch (const koipy::Error& e) {
+        EXPECT_NE(std::string(e.what()).find("系统找不到 FFmpeg 程序"), std::string::npos) << e.what();
+    }
+}
+
+TEST(Anime, EncoderThatStopsReadingIsAnErrorNotACrash) {
+    if (!on_path("true")) GTEST_SKIP() << "no true on PATH";
+    ex::KoiAnimeDraw anime(anime_sample(KOIPY_RESOURCES_DIR));
+    try {
+        anime.draw_video_blocking(std::filesystem::temp_directory_path(), 3, 30, "true");
+        FAIL() << "expected an error";
+    } catch (const koipy::Error& e) {
+        EXPECT_NE(std::string(e.what()).find("写入 ffmpeg 帧数据失败: Broken pipe (os error 32)"), std::string::npos)
+            << e.what();
+    }
+}
+
+TEST(Anime, EncodesAnMp4WithFfmpeg) {
+    if (!on_path("ffmpeg")) GTEST_SKIP() << "ffmpeg is not installed";
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / ("koipy-anime-" + std::to_string(::getpid()));
+    fs::remove_all(dir);
+    fs::create_directories(dir);
+    ex::KoiAnimeDraw anime(anime_sample(KOIPY_RESOURCES_DIR));
+    auto [path, size] = anime.draw_video_blocking(dir, 6, 30);
+    EXPECT_EQ(path.parent_path(), dir);
+    const std::string name = path.filename().string();
+    EXPECT_EQ(name.substr(name.size() - 4), ".mp4");
+    EXPECT_NE(name.find("-订阅-A.mp4"), std::string::npos) << name;
+    auto [w, h, rgb] = anime.render_frame_bytes(0);
+    EXPECT_EQ(size, std::make_pair(w, h));
+    ASSERT_TRUE(fs::exists(path));
+    EXPECT_GT(fs::file_size(path), 0u);
+    fs::remove_all(dir);
 }
 
 }  // namespace

@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use koipy_core::config::model::{ImageCfg, MiaoSpeedSlave};
 use koipy_core::export::metrics_draw::{NetworkMetricsDraw, failure_label, metric_columns, metric_table};
 use koipy_core::export::{
+    KoiAnimeDraw, build_ffmpeg_args,
     CellValue, DrawConfig, ExportLang, InfoTable, KoiDraw, KoiVariant, ProDraw, ProVariant, TopoDraw, TopoDrawPro,
 };
 use serde_json::{Value as J, json};
@@ -296,12 +297,48 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
                 Err(e) => json!({"error": e}),
             })
         }
+        "anime_frames" => {
+            // SAFETY: as above.
+            unsafe { std::env::set_var("TZ", "UTC") };
+            Ok(match anime_frames(case) {
+                Ok(v) => v,
+                Err(e) => json!({"error": e}),
+            })
+        }
+        "ffmpeg_args" => {
+            let n = |k: &str| case.get(k).and_then(J::as_u64).unwrap_or(0) as u32;
+            let path = case.get("path").and_then(J::as_str).unwrap_or("");
+            Ok(json!(build_ffmpeg_args(n("width"), n("height"), n("fps"), Path::new(path))))
+        }
         "f64_display" => {
             let values = case.get("values").and_then(J::as_array).cloned().unwrap_or_default();
             Ok(J::Array(values.iter().map(|v| J::String(format!("{}", f64_arg(v)))).collect()))
         }
         other => Err(format!("unknown op {other}")),
     }
+}
+
+/// Frames of the animated report (anime.rs render_frame_bytes): size and a
+/// hash of the RGB24 bytes that are piped into FFmpeg.
+fn anime_frames(case: &J) -> Result<J, String> {
+    let res = report_resources(case.get("emoji").and_then(J::as_bool).unwrap_or(false))?;
+    let out = (|| -> Result<J, String> {
+        let cfg = draw_config(case, &res)?;
+        let f = font(cfg.frontsize)?;
+        let primary = case.get("primarykey").and_then(J::as_str).unwrap_or("节点名称");
+        let d = KoiDraw::new(KoiVariant::Koi, primary, table(case.get("allinfo")), cfg, lang(case), f)
+            .map_err(|e| e.to_string())?;
+        let anime = KoiAnimeDraw::new(d);
+        let frames = case.get("frames").and_then(J::as_array).cloned().unwrap_or_default();
+        let mut list = Vec::new();
+        for fr in frames {
+            let (w, h, rgb) = anime.render_frame_bytes(fr.as_i64().unwrap_or(0)).map_err(|e| e.to_string())?;
+            list.push(json!([w, h, crate::export_ops::fnv1a(&rgb)]));
+        }
+        Ok(json!({"frames": list, "is_anime": anime.is_anime()}))
+    })();
+    let _ = std::fs::remove_dir_all(&res);
+    out
 }
 
 /// A number, or a string such as "NaN", "-inf" or "-0" that JSON cannot hold.

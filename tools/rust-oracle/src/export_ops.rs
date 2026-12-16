@@ -9,7 +9,7 @@ use koipy_core::export::{Canvas, KoiFont, TextMeter, TextOpts};
 use koipy_core::logo;
 use serde_json::{Value as J, json};
 
-fn fnv1a(bytes: &[u8]) -> String {
+pub fn fnv1a(bytes: &[u8]) -> String {
     let mut h: u64 = 0xcbf29ce484222325;
     for b in bytes {
         h ^= *b as u64;

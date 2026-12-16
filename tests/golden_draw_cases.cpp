@@ -10,6 +10,7 @@
 #include <string>
 #include <unistd.h>
 
+#include "koipy/export/anime.hpp"
 #include "koipy/export/draw.hpp"
 #include "koipy/export/metrics_draw.hpp"
 #include "koipy/localization/pack.hpp"
@@ -285,9 +286,43 @@ Value metrics(const Value& c) {
     return out;
 }
 
+Value anime_frames(const Value& c) {
+    fs::path res = report_resources(c.value("emoji", false));
+    try {
+        ex::DrawConfig cfg = draw_config(c, res);
+        auto font = ex::KoiFont::load(kResources / "alibaba-Regular.otf", cfg.frontsize);
+        ex::KoiAnimeDraw anime(
+            ex::KoiDraw(ex::KoiVariant::Koi, c.value("primarykey", "节点名称"), table(c, "allinfo"), cfg, lang_of(c), font));
+        Value list = Value::array();
+        if (auto it = c.find("frames"); it != c.end())
+            for (const auto& fr : *it) {
+                auto [w, h, rgb] = anime.render_frame_bytes(fr.is_number_integer() ? fr.get<std::int64_t>() : 0);
+                list.push_back(Value::array({w, h, fnv1a(rgb)}));
+            }
+        fs::remove_all(res);
+        return Value{{"frames", list}, {"is_anime", anime.is_anime()}};
+    } catch (...) {
+        fs::remove_all(res);
+        throw;
+    }
+}
+
 }  // namespace
 
 std::optional<Value> run_draw_case(const std::string& op, const Value& c) {
+    if (op == "ffmpeg_args") {
+        auto n = [&](const char* k) { return static_cast<std::uint32_t>(c.value(k, std::uint64_t(0))); };
+        return Value(ex::build_ffmpeg_args(n("width"), n("height"), n("fps"), c.value("path", "")));
+    }
+    if (op == "anime_frames") {
+        ::setenv("TZ", "UTC", 1);
+        ::tzset();
+        try {
+            return anime_frames(c);
+        } catch (const std::exception& e) {
+            return Value{{"error", e.what()}};
+        }
+    }
     if (op == "f64_display") {
         Value out = Value::array();
         if (auto it = c.find("values"); it != c.end())
