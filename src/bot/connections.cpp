@@ -8,6 +8,7 @@ bool CancelToken::send() {
     std::lock_guard lock(mu_);
     if (!receiver_alive_) return false;
     ++pending_;
+    raised_.store(true);
     cv_.notify_all();
     return true;
 }

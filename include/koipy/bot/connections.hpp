@@ -3,6 +3,7 @@
 // A tokio unbounded channel becomes a shared CancelToken.
 #pragma once
 
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
@@ -25,8 +26,13 @@ public:
     // Waits up to `timeout` for a cancel.
     bool wait_for(std::chrono::milliseconds timeout);
     void close_receiver();
+    // Set by the first successful send() and never cleared; blocking calls
+    // such as TaskSocket::recv poll it.
+    const std::atomic<bool>* flag() const { return &raised_; }
+    bool raised() const { return raised_.load(); }
 
 private:
+    std::atomic<bool> raised_{false};
     std::mutex mu_;
     std::condition_variable cv_;
     std::size_t pending_ = 0;
