@@ -82,7 +82,10 @@ Response http_get(const std::string& url, const std::vector<std::pair<std::strin
     for (const auto& [name, value] : headers) list = curl_slist_append(list, (name + ": " + value).c_str());
     std::unique_ptr<curl_slist, decltype(&curl_slist_free_all)> header_list(list, &curl_slist_free_all);
 
-    std::unique_ptr<std::FILE, decltype(&std::fclose)> file(nullptr, &std::fclose);
+    struct FileCloser {
+        void operator()(std::FILE* f) const { std::fclose(f); }
+    };
+    std::unique_ptr<std::FILE, FileCloser> file;
     if (save_path != nullptr) {
         file.reset(std::fopen(save_path, "wb"));
         if (!file) {
