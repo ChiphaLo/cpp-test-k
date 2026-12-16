@@ -41,5 +41,7 @@ private:
 
 // Rust char::is_alphanumeric (Unicode Alphabetic or Numeric), via PCRE2.
 bool unicode_is_alphanumeric(char32_t cp);
+// Rust char::is_alphabetic (Unicode Alphabetic), via PCRE2.
+bool unicode_is_alphabetic(char32_t cp);
 
 }  // namespace koipy

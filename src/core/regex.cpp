@@ -122,4 +122,12 @@ bool unicode_is_alphanumeric(char32_t cp) {
     return kAlnum.is_match(text);
 }
 
+bool unicode_is_alphabetic(char32_t cp) {
+    if (cp < 0x80) return (cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z');
+    static const Regex kAlpha(R"(^\p{Alphabetic}$)");
+    std::string text;
+    utf8_append(text, cp);
+    return kAlpha.is_match(text);
+}
+
 }  // namespace koipy

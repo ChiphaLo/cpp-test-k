@@ -72,7 +72,8 @@ Boost（头文件，Beast/Asio）、libcurl（可用 `-DKOIPY_WITH_CURL=OFF` 关
 
 ```bash
 sudo apt-get install cmake ninja-build libyaml-dev nlohmann-json3-dev libssl-dev \
-  libpcre2-dev libcurl4-openssl-dev libboost-dev libgtest-dev libgmock-dev
+  libpcre2-dev libcurl4-openssl-dev libboost-dev libgtest-dev libgmock-dev \
+  libfreetype-dev libpng-dev zlib1g-dev
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build --output-on-failure

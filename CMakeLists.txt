@@ -16,6 +16,9 @@ find_package(Boost 1.74 REQUIRED)
 find_package(Threads REQUIRED)
 pkg_check_modules(PCRE2 REQUIRED IMPORTED_TARGET libpcre2-8)
 pkg_check_modules(LIBYAML REQUIRED IMPORTED_TARGET yaml-0.1)
+find_package(Freetype REQUIRED)
+find_package(PNG REQUIRED)
+find_package(ZLIB REQUIRED)
 if(KOIPY_WITH_CURL)
   find_package(CURL REQUIRED)
 endif()
@@ -34,6 +37,16 @@ add_custom_command(
   DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/resources/localization/zh-CN.yml ${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed.cmake
   VERBATIM)
 list(APPEND KOIPY_SOURCES ${KOIPY_EMBED_ZH})
+
+# utils/src/export_emoji_list.txt, embedded like upstream's include_str!.
+set(KOIPY_EMBED_EMOJI ${CMAKE_CURRENT_BINARY_DIR}/embedded_emoji_list.cpp)
+add_custom_command(
+  OUTPUT ${KOIPY_EMBED_EMOJI}
+  COMMAND ${CMAKE_COMMAND} -DIN=${CMAKE_CURRENT_SOURCE_DIR}/data/export_emoji_list.txt
+          -DOUT=${KOIPY_EMBED_EMOJI} -DNAME=export_emoji_list -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed.cmake
+  DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/data/export_emoji_list.txt ${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed.cmake
+  VERBATIM)
+list(APPEND KOIPY_SOURCES ${KOIPY_EMBED_EMOJI})
 
 # bot/build.rs: an injected value wins unless it is empty or "unknown".
 set(KOIPY_COMMIT_VALUE "$ENV{KOIPY_COMMIT}")
@@ -60,7 +73,8 @@ add_library(koipy::core ALIAS koipy_core)
 target_include_directories(koipy_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(koipy_core
   PUBLIC nlohmann_json::nlohmann_json
-  PRIVATE PkgConfig::LIBYAML OpenSSL::SSL OpenSSL::Crypto PkgConfig::PCRE2 Boost::headers Threads::Threads ${CMAKE_DL_LIBS})
+  PRIVATE PkgConfig::LIBYAML OpenSSL::SSL OpenSSL::Crypto PkgConfig::PCRE2 Boost::headers Threads::Threads
+          Freetype::Freetype PNG::PNG ZLIB::ZLIB ${CMAKE_DL_LIBS})
 if(KOIPY_WITH_CURL)
   target_link_libraries(koipy_core PRIVATE CURL::libcurl)
   target_compile_definitions(koipy_core PUBLIC KOIPY_WITH_CURL=1)
