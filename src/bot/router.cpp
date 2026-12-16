@@ -39,7 +39,11 @@ bool strip(std::string_view data, std::string_view prefix, std::string_view& res
     return true;
 }
 
-CallbackRoute simple(RouteKind k) { return CallbackRoute{k}; }
+CallbackRoute simple(RouteKind k) {
+    CallbackRoute r;
+    r.kind = k;
+    return r;
+}
 
 GuestRoute parse_guest_action(std::string_view action) {
     GuestRoute g;
