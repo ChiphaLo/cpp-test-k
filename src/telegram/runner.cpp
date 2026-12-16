@@ -1,15 +1,19 @@
 // Port of bot/src/telegram/mod.rs: run, handle_update and send_action.
 //
 // Not ported yet (see README): invite input, born (first admin), pending
-// input channels, scheme messages, callbacks other than acknowledging them,
-// and the task pipeline behind SubmitTask.
+// input channels, scheme messages and callbacks other than acknowledging them.
+// SubmitTask runs the task on a worker thread; its Telegram calls come back to
+// this thread through drain_job_calls, because the TDLib client is not shared.
 
 #include "koipy/telegram/runner.hpp"
 
+#include <thread>
 #include <type_traits>
 #include <utility>
 #include <variant>
 
+#include "koipy/bot/connections.hpp"
+#include "koipy/bot/selector.hpp"
 #include "koipy/error.hpp"
 #include "koipy/log.hpp"
 #include "koipy/strutil.hpp"
@@ -32,6 +36,53 @@ bool eq_ignore_ascii_case(std::string_view a, std::string_view b) {
     return true;
 }
 
+// TaskJobOps over the runner's TelegramOps.
+class JobOps final : public bot::TaskJobOps {
+public:
+    explicit JobOps(TelegramOps& ops) : ops_(ops) {}
+    std::optional<std::int64_t> message_date(std::int64_t chat_id, std::int32_t msg_id) override {
+        return ops_.message_date(chat_id, msg_id);
+    }
+    void edit_message_text(std::int64_t chat_id, std::int32_t msg_id, const std::string& text,
+                           const bot::Keyboard* reply_markup) override {
+        ops_.edit_message_text(chat_id, msg_id, text, reply_markup);
+    }
+    void delete_message(std::int64_t chat_id, std::int32_t msg_id, bool revoke) override {
+        ops_.delete_message(chat_id, msg_id, revoke);
+    }
+    void send_plain_text(std::int64_t chat_id, const std::string& text) override {
+        ops_.send_text(chat_id, std::nullopt, text, bot::Format::Plain, nullptr);
+    }
+
+private:
+    TelegramOps& ops_;
+};
+
+// Queued result files. Transport has no protect-content or topic option, so
+// those two fields are not passed on.
+class TransportImageSender final : public bot::ImageSender {
+public:
+    explicit TransportImageSender(TelegramOps& ops) : ops_(ops) {}
+    void send(const bot::ImageSendItem& item) override {
+        std::optional<FormattedText> caption;
+        if (!item.caption.empty()) caption = ops_.parse_plain(item.caption);
+        const std::string name = item.image_name.value_or(item.force_document ? "result.json" : "result.png");
+        std::optional<std::int32_t> reply_to;
+        if (item.reply_to_msg_id != 0) reply_to = item.reply_to_msg_id;
+        if (const auto* path = std::get_if<std::string>(&item.image_data)) {
+            ops_.transport().send_file(item.chat_id, reply_to, *path, std::string(), name, caption,
+                                       item.force_document);
+        } else {
+            const auto& bytes = std::get<std::vector<std::uint8_t>>(item.image_data);
+            ops_.transport().send_file(item.chat_id, reply_to, std::nullopt, std::string(bytes.begin(), bytes.end()),
+                                       name, caption, item.force_document);
+        }
+    }
+
+private:
+    TelegramOps& ops_;
+};
+
 }  // namespace
 
 bool is_task_command(const std::string& name, const config::KoiConfig& config) {
@@ -49,7 +100,10 @@ BotRunner::BotRunner(Transport& transport, bot::AppState& state, bot::Registry r
       registry_(std::move(registry)),
       gate_(gate),
       clock_(clock),
-      ops_(transport, resolve_parse_mode(*state.config())) {}
+      ops_(transport, resolve_parse_mode(*state.config())),
+      executor_(bot::make_task_executor(state, std::make_shared<bot::ConnectionRegistry>(), hub_)) {
+    state_.set_task_executor(executor_);
+}
 
 void BotRunner::start() {
     const BotIdentity me = transport_.me();
@@ -171,9 +225,11 @@ void BotRunner::send_action(const IncomingMessage& message, bot::Action action) 
                 ops_.send_text(chat_id, reply_to, a.text, a.format, &a.buttons);
             } else if constexpr (std::is_same_v<T, bot::action::ReplyEphemeral>) {
                 const SentMessage sent = ops_.send_text(chat_id, reply_to, a.text, a.format, nullptr);
-                delete_queue_.put(sent.chat_id, sent.message_id, a.delete_after_secs, false);
+                hub_->delete_queue.put(sent.chat_id, sent.message_id, a.delete_after_secs, false);
             } else if constexpr (std::is_same_v<T, bot::action::SubmitTask>) {
-                ops_.send_text(chat_id, reply_to, "❌任务执行链路尚未接入", bot::Format::Plain, nullptr);
+                submit_task(message, a);
+            } else if constexpr (std::is_same_v<T, bot::action::SubmitPreparedTask>) {
+                submit_prepared_task(message, *a.request);
             } else if constexpr (std::is_same_v<T, bot::action::InvitePass> ||
                                  std::is_same_v<T, bot::action::InviteStart>) {
                 log::warn("邀请测试尚未移植，已忽略该动作");
@@ -183,14 +239,14 @@ void BotRunner::send_action(const IncomingMessage& message, bot::Action action) 
                 if (a.caption) caption = ops_.parse_plain(*a.caption);
                 const SentMessage sent =
                     transport_.send_file(chat_id, std::nullopt, std::nullopt, a.data, a.name, caption, a.force_document);
-                if (a.delete_after_secs) delete_queue_.put(chat_id, sent.message_id, *a.delete_after_secs, false);
+                if (a.delete_after_secs) hub_->delete_queue.put(chat_id, sent.message_id, *a.delete_after_secs, false);
             } else if constexpr (std::is_same_v<T, bot::action::SendDocument>) {
                 transport_.send_chat_action(chat_id, true);
                 std::optional<FormattedText> caption;
                 if (a.caption) caption = ops_.parse_plain(*a.caption);
                 const SentMessage sent = transport_.send_file(chat_id, std::nullopt, a.source.path, a.source.data,
                                                               a.source.name, caption, true);
-                if (a.delete_after_secs) delete_queue_.put(chat_id, sent.message_id, *a.delete_after_secs, false);
+                if (a.delete_after_secs) hub_->delete_queue.put(chat_id, sent.message_id, *a.delete_after_secs, false);
             }
         },
         action);
@@ -246,7 +302,87 @@ void BotRunner::handle_callback(const CallbackQuery& query) {
     transport_.answer_callback(query.query_id, "", false);
 }
 
-void BotRunner::cron_tick() { bot::cron_delete_message(delete_queue_, ops_, clock_); }
+void BotRunner::submit_task(const IncomingMessage& message, const bot::action::SubmitTask& task) {
+    const std::int64_t chat_id = message.ctx.chat_id;
+    const std::int32_t reply_to = message.ctx.message_id;
+    if (!executor_) {
+        ops_.send_text(chat_id, reply_to, "❌任务执行链路尚未接入", bot::Format::Plain, nullptr);
+        return;
+    }
+    // Build the task first so the receipt carries the right progress controls.
+    bot::TaskPlan plan;
+    try {
+        plan = executor_->plan(message.ctx, state_, task.command, task.args, task.options);
+    } catch (const std::exception& e) {
+        ops_.send_text(chat_id, reply_to, e.what(), bot::Format::Plain, nullptr);
+        return;
+    }
+    const auto lang = state_.language();
+    const std::string text = bot::submission_text(*lang, plan.request);
+    const bot::Keyboard buttons = bot::submission_keyboard(*lang, plan.request);
+    const SentMessage sent = ops_.send_text(chat_id, reply_to, text, bot::Format::Plain, &buttons);
+
+    spawn_job([ctx = message.ctx, sent, plan = std::move(plan)](const bot::TaskJobEnv& env) mutable {
+        bot::run_task_job(env, ctx, sent.chat_id, sent.message_id, std::move(plan));
+    });
+}
+
+void BotRunner::submit_prepared_task(const IncomingMessage& message, const bot::TaskRequest& request) {
+    const auto lang = state_.language();
+    const std::string text = bot::submission_text(*lang, request);
+    const bot::Keyboard buttons = bot::submission_keyboard(*lang, request);
+    const SentMessage sent = ops_.send_text(message.ctx.chat_id, message.ctx.message_id, text, bot::Format::Plain,
+                                            &buttons);
+    spawn_job([sent, request](const bot::TaskJobEnv& env) mutable {
+        bot::run_selected_task_job(env, sent.chat_id, sent.message_id, std::move(request));
+    });
+}
+
+void BotRunner::spawn_job(std::function<void(const bot::TaskJobEnv&)> job) {
+    bot::TaskJobEnv env;
+    env.config = state_.config();
+    env.lang = state_.language();
+    env.executor = executor_;
+    env.hub = hub_;
+    env.invoker = state_.default_invoker();
+    env.data_dir = state_.data_dir();
+    env.post = [jobs = jobs_](bot::OpsTask call) {
+        std::lock_guard lock(jobs->mu);
+        jobs->calls.push_back(std::move(call));
+    };
+    jobs_->active.fetch_add(1);
+    std::thread([env = std::move(env), jobs = jobs_, job = std::move(job)]() {
+        try {
+            job(env);
+        } catch (const std::exception& e) {
+            log::error(std::string("任务线程异常退出: ") + e.what());
+        }
+        jobs->active.fetch_sub(1);
+    }).detach();
+}
+
+void BotRunner::drain_job_calls() {
+    std::deque<bot::OpsTask> calls;
+    {
+        std::lock_guard lock(jobs_->mu);
+        calls.swap(jobs_->calls);
+    }
+    JobOps ops(ops_);
+    for (auto& call : calls) {
+        try {
+            call(ops);
+        } catch (const std::exception& e) {
+            log::warn(std::string("任务消息操作失败: ") + e.what());
+        }
+    }
+}
+
+void BotRunner::cron_tick() {
+    bot::tick(*hub_, ops_, clock_);
+    TransportImageSender sender(ops_);
+    bot::cron_image_send(sender, *hub_->image_queue, clock_);
+    drain_job_calls();
+}
 
 RunOutcome BotRunner::run(const std::atomic<bool>& stop) {
     using namespace std::chrono;
@@ -269,6 +405,7 @@ RunOutcome BotRunner::run(const std::atomic<bool>& stop) {
             log::warn(std::string("更新流读取失败，继续等待下一条: ") + e.what());
             continue;
         }
+        drain_job_calls();
         if (!update) continue;
         try {
             if (handle_update(*update)) {

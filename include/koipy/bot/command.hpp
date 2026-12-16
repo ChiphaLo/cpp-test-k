@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <chrono>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -17,6 +18,9 @@
 #include "koipy/value.hpp"
 
 namespace koipy::bot {
+
+struct TaskRequest;
+class TaskExecutor;
 
 class AppState;
 
@@ -64,6 +68,11 @@ struct SubmitTask {
     Value options;
     bool operator==(const SubmitTask&) const = default;
 };
+// A request already built (/re, the selector pages): sent as is.
+struct SubmitPreparedTask {
+    std::shared_ptr<const TaskRequest> request;
+    bool operator==(const SubmitPreparedTask&) const = default;
+};
 struct InvitePass {
     std::string params;
     bool operator==(const InvitePass&) const = default;
@@ -95,7 +104,7 @@ struct LeaveChat {
 }  // namespace action
 
 using Action = std::variant<action::Reply, action::ReplyRich, action::ReplyKeyboard, action::ReplyEphemeral,
-                            action::SendDocument, action::SubmitTask, action::InvitePass, action::InviteStart,
+                            action::SendDocument, action::SubmitTask, action::SubmitPreparedTask, action::InvitePass, action::InviteStart,
                             action::SendImage, action::Shutdown, action::LeaveChat>;
 
 inline Action plain(std::string text) { return action::Reply{std::move(text), Format::Plain}; }
@@ -203,6 +212,7 @@ std::vector<Action> help(const MessageContext&, AppState&);
 std::vector<Action> id(const MessageContext&, AppState&);
 std::vector<Action> version(const MessageContext&, AppState&);
 std::vector<Action> task_stub(const MessageContext&, AppState&);
+std::vector<Action> repeat_task(const MessageContext&, AppState&);
 std::vector<Action> killme(const MessageContext&, AppState&);
 std::vector<Action> restart(const MessageContext&, AppState&);
 std::vector<Action> nightshift(const MessageContext&, AppState&);

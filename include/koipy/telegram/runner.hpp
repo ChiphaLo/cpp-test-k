@@ -4,13 +4,19 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <deque>
+#include <functional>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "koipy/bot/command.hpp"
+#include "koipy/bot/cron.hpp"
+#include "koipy/bot/executor.hpp"
 #include "koipy/bot/filters.hpp"
+#include "koipy/bot/job.hpp"
 #include "koipy/bot/queue.hpp"
 #include "koipy/bot/state.hpp"
 #include "koipy/telegram/ops.hpp"
@@ -40,10 +46,22 @@ public:
     // or a command asks to stop.
     RunOutcome run(const std::atomic<bool>& stop);
 
-    // One cron pass (upstream cron::tick, delete queue only for now).
+    // One cron pass: edits, deletes, WebSocket edits, queued files, then the
+    // Telegram calls that task jobs handed over.
     void cron_tick();
+    // Runs the Telegram calls that task jobs handed over.
+    void drain_job_calls();
 
-    bot::MessageDeleteQueue& delete_queue() { return delete_queue_; }
+    // Replaces the executor made from the state (tests); null disables tasks.
+    void set_task_executor(std::shared_ptr<const bot::TaskExecutor> executor) {
+        executor_ = executor;
+        state_.set_task_executor(std::move(executor));
+    }
+    // Task jobs still running on worker threads.
+    std::size_t active_jobs() const { return jobs_->active.load(); }
+
+    bot::MessageDeleteQueue& delete_queue() { return hub_->delete_queue; }
+    bot::CronHub& cron_hub() { return *hub_; }
     const std::vector<std::string>& bot_usernames() const { return bot_usernames_; }
     std::optional<bot::action::Shutdown> last_shutdown() const { return last_shutdown_; }
 
@@ -53,6 +71,17 @@ private:
     void handle_config_update(const IncomingMessage& message);
     bool run_actions(const IncomingMessage& message, std::vector<bot::Action> actions);
     void send_action(const IncomingMessage& message, bot::Action action);
+    void submit_task(const IncomingMessage& message, const bot::action::SubmitTask& task);
+    void submit_prepared_task(const IncomingMessage& message, const bot::TaskRequest& request);
+    // Runs `job` on a detached worker thread with a snapshot of the state.
+    void spawn_job(std::function<void(const bot::TaskJobEnv&)> job);
+
+    // Calls handed over by task jobs; shared so a job may outlive the runner.
+    struct JobCalls {
+        std::mutex mu;
+        std::deque<bot::OpsTask> calls;
+        std::atomic<std::size_t> active{0};
+    };
 
     Transport& transport_;
     bot::AppState& state_;
@@ -61,8 +90,9 @@ private:
     const bot::Clock& clock_;
     TelegramOps ops_;
     bot::FloodLimiter flood_;
-    bot::MessageDeleteQueue delete_queue_;
-    bot::CronCounters counters_;
+    std::shared_ptr<bot::CronHub> hub_ = std::make_shared<bot::CronHub>();
+    std::shared_ptr<const bot::TaskExecutor> executor_;
+    std::shared_ptr<JobCalls> jobs_ = std::make_shared<JobCalls>();
     std::vector<std::string> bot_usernames_;
     std::optional<bot::action::Shutdown> last_shutdown_;
 };

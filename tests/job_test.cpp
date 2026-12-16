@@ -114,3 +114,182 @@ TEST(Job, CleanerFromRawConvertsShareLinks) {
     ASSERT_EQ(proxies.size(), 1u) << proxies.dump();
     EXPECT_EQ(proxies[0]["name"], "HK-01");
 }
+
+// ---- The task pipeline (run_task_job / run_selected_task_job) ----
+
+namespace {
+
+struct OpsCall {
+    std::string kind;
+    std::int64_t chat_id = 0;
+    std::int32_t msg_id = 0;
+    std::string text;
+};
+
+class RecordingOps final : public TaskJobOps {
+public:
+    std::vector<OpsCall> calls;
+    bool fail_edits = false;
+    std::optional<std::int64_t> message_date(std::int64_t, std::int32_t) override { return 0; }
+    void edit_message_text(std::int64_t chat, std::int32_t msg, const std::string& text, const Keyboard*) override {
+        if (fail_edits) throw std::runtime_error("message to edit not found");
+        calls.push_back({"edit", chat, msg, text});
+    }
+    void delete_message(std::int64_t chat, std::int32_t msg, bool) override { calls.push_back({"delete", chat, msg, ""}); }
+    void send_plain_text(std::int64_t chat, const std::string& text) override { calls.push_back({"send", chat, 0, text}); }
+};
+
+class FixedExecutor final : public TaskExecutor {
+public:
+    TaskResult result;
+    bool fail = false;
+    mutable int runs = 0;
+    mutable std::size_t proxies_seen = 0;
+    TaskPlan plan(const MessageContext&, const AppState&, std::string_view, const std::vector<std::string>&,
+                  const Value&) const override {
+        throw std::runtime_error("unused");
+    }
+    TaskResult execute(TaskRequest& request, std::string_view, std::string_view) const override {
+        ++runs;
+        proxies_seen = request.proxies.size();
+        if (fail) throw std::runtime_error("backend refused");
+        return result;
+    }
+};
+
+struct Pipeline {
+    std::filesystem::path sub;
+    std::shared_ptr<config::KoiConfig> config = std::make_shared<config::KoiConfig>();
+    std::shared_ptr<FixedExecutor> executor = std::make_shared<FixedExecutor>();
+    RecordingOps ops;
+    TaskJobEnv env;
+
+    explicit Pipeline(const std::string& tag) {
+        const auto dir = std::filesystem::temp_directory_path() / ("koipy-job-pipeline-" + tag);
+        std::filesystem::create_directories(dir);
+        sub = dir / "sub.yaml";
+        std::ofstream(sub) << kClashSub;
+        executor->result.data["节点名称"] = Value::array({"HK-01"});
+        env.config = config;
+        env.lang = std::make_shared<localization::LanguagePack>(builtin_language());
+        env.executor = executor;
+        env.hub = std::make_shared<CronHub>();
+        env.invoker = "test";
+        // Run each hand-off at once, as the runner's drain would.
+        env.post = [this](OpsTask task) { task(ops); };
+    }
+    ~Pipeline() {
+        std::error_code ec;
+        std::filesystem::remove_all(sub.parent_path(), ec);
+    }
+
+    TaskRequest request(std::string output) const {
+        TaskRequest r;
+        config::MiaoSpeedSlave slave;
+        slave.id = "local";
+        slave.address = "127.0.0.1:8765";
+        slave.token = "t";
+        slave.comment = "本地";
+        r.slave = slave;
+        r.merge_items({"TEST_PING_RTT"}, *config);
+        r.task.taskID = new_task_id();
+        r.task.url = sub.string();
+        r.task.site = "local";
+        r.task.creator = 2;
+        r.task.messageID = 7;
+        r.runtime.output = std::move(output);
+        return r;
+    }
+};
+
+}  // namespace
+
+TEST(JobPipeline, ImageOutputFallsBackToTextAndKeepsMessages) {
+    Pipeline p("image");
+    run_task_job(p.env, MessageContext{}, -100, 50, TaskPlan{p.request("image"), ""});
+    EXPECT_EQ(p.executor->runs, 1);
+    EXPECT_EQ(p.executor->proxies_seen, 1u);
+    ASSERT_EQ(p.ops.calls.size(), 1u);
+    EXPECT_EQ(p.ops.calls[0].kind, "edit");
+    EXPECT_EQ(p.ops.calls[0].msg_id, 50);
+    EXPECT_NE(p.ops.calls[0].text.find("结果图片渲染尚未移植到 C++ 版"), std::string::npos) << p.ops.calls[0].text;
+    EXPECT_TRUE(p.env.hub->image_queue->is_empty());
+    // The request is kept for /re.
+    auto cached = load_slave_request(2);
+    ASSERT_TRUE(cached);
+    EXPECT_EQ(cached->task.botMsgID, std::optional<std::int64_t>(50));
+}
+
+TEST(JobPipeline, JsonOutputQueuesDocumentAndDeletesMessages) {
+    Pipeline p("json");
+    auto req = p.request("json");
+    req.task.addons["topic_id"] = 9;
+    run_task_job(p.env, MessageContext{}, -100, 51, TaskPlan{req, ""});
+    auto item = p.env.hub->image_queue->pop();
+    ASSERT_TRUE(item);
+    EXPECT_TRUE(item->force_document);
+    EXPECT_EQ(item->chat_id, -100);
+    EXPECT_EQ(item->reply_to_msg_id, 7);
+    EXPECT_EQ(item->message_thread_id, std::optional<std::int32_t>(9));
+    EXPECT_EQ(item->priority, ImageSendPriority::High);
+    ASSERT_TRUE(item->image_name);
+    EXPECT_NE(item->image_name->find(".json"), std::string::npos) << *item->image_name;
+    // Receipt and, in a group, the command message.
+    ASSERT_EQ(p.ops.calls.size(), 2u);
+    EXPECT_EQ(p.ops.calls[0].kind, "delete");
+    EXPECT_EQ(p.ops.calls[0].msg_id, 51);
+    EXPECT_EQ(p.ops.calls[1].msg_id, 7);
+}
+
+TEST(JobPipeline, PrivateChatKeepsTheCommandMessage) {
+    RecordingOps ops;
+    delete_task_messages(ops, 42, 51, 7);
+    ASSERT_EQ(ops.calls.size(), 1u);
+    EXPECT_EQ(ops.calls[0].msg_id, 51);
+}
+
+TEST(JobPipeline, ExecutorFailureIsReported) {
+    Pipeline p("fail");
+    p.executor->fail = true;
+    run_task_job(p.env, MessageContext{}, 42, 52, TaskPlan{p.request("image"), ""});
+    ASSERT_EQ(p.ops.calls.size(), 1u);
+    EXPECT_EQ(p.ops.calls[0].text, "❌任务执行失败：backend refused");
+}
+
+TEST(JobPipeline, SubscriptionFailureStopsBeforeExecuting) {
+    Pipeline p("nosub");
+    auto req = p.request("image");
+    req.task.url = (p.sub.parent_path() / "missing.yaml").string();
+    run_task_job(p.env, MessageContext{}, 42, 53, TaskPlan{req, ""});
+    EXPECT_EQ(p.executor->runs, 0);
+    ASSERT_EQ(p.ops.calls.size(), 1u);
+    EXPECT_EQ(p.ops.calls[0].text.rfind("❌订阅获取失败：", 0), 0u) << p.ops.calls[0].text;
+}
+
+TEST(JobPipeline, EmptyFilterResultStopsBeforeExecuting) {
+    Pipeline p("filter");
+    auto req = p.request("image");
+    req.runtime.includeFilter = "JP";
+    run_selected_task_job(p.env, 42, 54, req);
+    EXPECT_EQ(p.executor->runs, 0);
+    ASSERT_EQ(p.ops.calls.size(), 1u);
+    EXPECT_NE(p.ops.calls[0].text.find("节点数量为空"), std::string::npos) << p.ops.calls[0].text;
+}
+
+TEST(JobPipeline, MissingExecutorIsReported) {
+    Pipeline p("noexec");
+    p.env.executor = nullptr;
+    run_selected_task_job(p.env, 42, 55, p.request("image"));
+    ASSERT_EQ(p.ops.calls.size(), 1u);
+    EXPECT_EQ(p.ops.calls[0].text, "❌任务执行链路尚未接入");
+}
+
+TEST(JobPipeline, FailedEditIsSentAsNewMessage) {
+    CronHub hub;
+    RecordingOps ops;
+    ops.fail_edits = true;
+    submit_fallback(hub, ops, 42, 56, "结果");
+    ASSERT_EQ(ops.calls.size(), 1u);
+    EXPECT_EQ(ops.calls[0].kind, "send");
+    EXPECT_EQ(ops.calls[0].text, "结果");
+}

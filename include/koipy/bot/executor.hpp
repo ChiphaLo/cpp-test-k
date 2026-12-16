@@ -8,6 +8,7 @@
 #include <string_view>
 #include <vector>
 
+#include "koipy/bot/command.hpp"
 #include "koipy/bot/context.hpp"
 #include "koipy/bot/cron.hpp"
 #include "koipy/bot/service.hpp"
@@ -17,7 +18,6 @@
 namespace koipy::bot {
 
 // Reply used when no task executor is registered.
-inline constexpr std::string_view TASK_NOT_INTEGRATED = "❌任务执行链路尚未接入，请稍后再试";
 
 // Upstream returns Result<_, String>; the C++ side throws this with that text.
 struct TaskExecutorError : std::runtime_error {
