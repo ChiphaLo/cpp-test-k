@@ -463,6 +463,8 @@ std::optional<Value> run_request_case(const std::string& op, const Value& c) {
 
 }  // namespace
 
+std::optional<Value> run_pipeline_case(const std::string& op, const Value& c);
+
 std::optional<Value> run_rest_case(const std::string& op, const Value& c) {
     if (op.starts_with("request_")) return run_request_case(op, c);
     if (op.starts_with("task_")) return run_task_case(op, c);
@@ -510,5 +512,5 @@ std::optional<Value> run_rest_case(const std::string& op, const Value& c) {
         for (const auto& b : c.at("bytes")) bytes.push_back(static_cast<char>(b.get<int>()));
         return cl::ClashCleaner::read_raw_bytes(bytes);
     }
-    return std::nullopt;
+    return run_pipeline_case(op, c);
 }

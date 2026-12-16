@@ -4,6 +4,7 @@
 
 mod bot_cmd_ops;
 mod bot_ops;
+mod pipeline_ops;
 mod rest_ops;
 
 use koipy_core::cleaner::{self, ArgCleaner};

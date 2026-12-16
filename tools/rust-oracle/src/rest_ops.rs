@@ -420,6 +420,6 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
                 Err(e) => json!({"error": e.to_string()}),
             }
         }
-        other => return Err(format!("unknown op {other}")),
+        other => return crate::pipeline_ops::run(other, case),
     })
 }
