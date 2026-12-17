@@ -1,6 +1,7 @@
 // Port of bot/src/miaospeed/job.rs: loading a task's nodes, running it and
-// publishing the result. Image and video rendering are not ported, so those
-// outputs fall back to text. The HTTP callback hooks are in callbacks.hpp.
+// publishing the result. Images and videos are drawn by publishing.hpp and
+// realtime.hpp, and a failed render falls back to text. The HTTP callback
+// hooks are in callbacks.hpp.
 #pragma once
 
 #include <functional>
