@@ -72,8 +72,6 @@ bool reload_config(bot::AppState& state, bool save) {
 
 namespace {
 
-constexpr std::string_view NOT_PORTED_ALERT = "❌该按钮的功能尚未移植到 C++ 版";
-
 std::string lang_or(const bot::AppState& state, std::string_view key, std::string_view fallback) {
     return bot::lang_text_or(state, key, fallback);
 }
@@ -223,9 +221,13 @@ void BotRunner::handle_callback(const CallbackQuery& query) {
             }
             return;
         case RouteKind::Guest:
-        case RouteKind::SelectOk:
-            log::debug("回调尚未移植 data=" + query.data);
-            return alert(std::string(NOT_PORTED_ALERT));
+            try {
+                handle_guest_button(query, route.guest);
+            } catch (const std::exception& e) {
+                log::warn(std::string("访客按钮处理失败: ") + e.what());
+            }
+            return;
+        case RouteKind::SelectOk:  // upstream has no page for it either
         case RouteKind::Unknown:
             return alert(lang_or(state_, "unknown_callback", "❌ 未知的回调类型"));
         default:

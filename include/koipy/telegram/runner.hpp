@@ -18,6 +18,7 @@
 #include "koipy/bot/cron.hpp"
 #include "koipy/bot/executor.hpp"
 #include "koipy/bot/filters.hpp"
+#include "koipy/bot/guest.hpp"
 #include "koipy/bot/invite.hpp"
 #include "koipy/bot/router.hpp"
 #include "koipy/bot/job.hpp"
@@ -54,6 +55,18 @@ struct PendingInput {
     std::int64_t deadline = 0;
 };
 inline constexpr std::int64_t PENDING_INPUT_SECS = 60;
+
+// One guest's inline message and its selections (telegram/guest.rs GuestTask).
+struct GuestTask {
+    std::string inline_message_id;
+    std::string task_id;
+    bot::GuestSession session;
+    bot::TaskRequest request;
+    bool started = false;                         // guards against running twice
+    std::optional<IncomingMessage> reply_message;  // what the guest's query replied to
+};
+// The session table is cleared when it reaches this size (GUEST_SESSION_LIMIT).
+inline constexpr std::size_t GUEST_SESSION_LIMIT = 256;
 
 // Why run() returned.
 struct RunOutcome {
@@ -96,6 +109,8 @@ public:
     // Task jobs still running on worker threads.
     std::size_t active_jobs() const { return jobs_->active.load(); }
 
+    // Guest sessions waiting for a button or still running.
+    std::size_t guest_session_count() const { return guest_sessions_.size(); }
     bot::MessageDeleteQueue& delete_queue() { return hub_->delete_queue; }
     bot::CronHub& cron_hub() { return *hub_; }
     const std::vector<std::string>& bot_usernames() const { return bot_usernames_; }
@@ -147,6 +162,13 @@ private:
     bool deliver_pending_input(const IncomingMessage& message);
     void answer_rule_input(const PendingInput& input, const std::string& text);
     void expire_pending_inputs();
+    // Guest queries (src/telegram/guest.cpp).
+    void handle_guest_query(const GuestQuery& query);
+    void handle_guest_button(const CallbackQuery& query, const bot::GuestRoute& route);
+    // Fetches a replied document if the task needs one, then runs the task on a worker.
+    void start_guest_execution(const std::string& inline_message_id);
+    void edit_inline(const std::string& inline_message_id, const std::string& text, const bot::Keyboard* buttons);
+    void store_guest_session(GuestTask task);
     std::string sender_display(std::int64_t user_id);
     // Runs `job` on a detached worker thread with a snapshot of the state.
     void spawn_job(std::function<void(const bot::TaskJobEnv&)> job);
@@ -172,6 +194,8 @@ private:
     std::optional<bot::action::Shutdown> last_shutdown_;
     // Keyed by the chat the answer comes from; only the TDLib thread touches it.
     std::map<std::int64_t, PendingInput> pending_inputs_;
+    // Keyed by inline message id; only the TDLib thread touches it.
+    std::map<std::string, GuestTask> guest_sessions_;
     // Last, so its threads stop before the rest of the runner goes away.
     std::unique_ptr<bot::BackgroundTaskManager> background_ = std::make_unique<bot::BackgroundTaskManager>();
 };

@@ -142,6 +142,28 @@ public:
         calls.push_back({"ping", 0, 0, std::nullopt, "", false, {}});
         return 0.042;
     }
+    // Guest queries: "guest_answer" records the article, "inline_edit" and
+    // "inline_media" the edits; the inline message id goes in text before '|'.
+    bool fail_guest_answer = false;
+    std::string answer_guest_query(std::int64_t query_id, const std::string& title, const tg::FormattedText& text,
+                                   const bot::Keyboard* buttons) override {
+        if (fail_guest_answer) throw koipy::Error::transport("answer refused");
+        calls.push_back({"guest_answer", 0, 0, std::nullopt, std::to_string(query_id) + "|" + title + "|" + text.text,
+                         !text.entities.empty(), buttons ? *buttons : bot::Keyboard{}});
+        return "inline-" + std::to_string(query_id);
+    }
+    void edit_inline_text(const std::string& inline_message_id, const tg::FormattedText& text,
+                          const bot::Keyboard* buttons) override {
+        calls.push_back({"inline_edit", 0, 0, std::nullopt, inline_message_id + "|" + text.text,
+                         !text.entities.empty(), buttons ? *buttons : bot::Keyboard{}});
+    }
+    void edit_inline_media(const std::string& inline_message_id, const std::string& data, const std::string& name,
+                           const tg::FormattedText& caption, bool as_document) override {
+        calls.push_back({"inline_media", 0, 0, std::nullopt,
+                         inline_message_id + "|" + name + ":" + std::to_string(data.size()) + "|" + caption.text +
+                             (as_document ? "|document" : "|photo"),
+                         false, {}});
+    }
     std::map<std::int64_t, std::string> usernames, display_names;
     std::map<std::pair<std::int64_t, std::int32_t>, std::string> message_texts;
     std::optional<std::string> message_text(std::int64_t chat_id, std::int32_t msg_id) override {
@@ -683,14 +705,15 @@ TEST(TelegramCallback, EmptyMultiSelectionIsAnAlert) {
     EXPECT_EQ(answers[0].text, "q|" + lang_of(f.state, "error_4"));
 }
 
-TEST(TelegramCallback, UnknownAndUnportedButtonsAlert) {
+TEST(TelegramCallback, UnknownButtonsAlert) {
     Fixture f;
     f.runner.handle_update(press("/api/nothing-here", 300));
-    f.runner.handle_update(press("/api/g/x", 300));
+    f.runner.handle_update(press("/api/ok", 300));         // upstream's `_ =>` arm
+    f.runner.handle_update(press("/api/g/x", 300));        // a guest button off an inline message: ignored
     auto answers = f.transport.of("answer");
     ASSERT_EQ(answers.size(), 2u);
     EXPECT_NE(answers[0].text.find("未知的回调类型"), std::string::npos) << answers[0].text;
-    EXPECT_NE(answers[1].text.find("尚未移植"), std::string::npos) << answers[1].text;
+    EXPECT_NE(answers[1].text.find("未知的回调类型"), std::string::npos) << answers[1].text;
     EXPECT_TRUE(f.transport.of("edit").empty());
 }
 
@@ -1378,4 +1401,215 @@ TEST(TelegramPages, DemoButtonSendsTheSampleImage) {
     EXPECT_EQ(photos[0].reply_to, kMenu);
     EXPECT_NE(photos[0].text.find("demo.png"), std::string::npos) << photos[0].text.substr(0, 80);
     EXPECT_NE(photos[0].text.find(lang_of(f.state, "demo5")), std::string::npos);
+}
+
+// ---- Guest queries (telegram/guest.rs) ----
+
+namespace {
+
+constexpr std::int64_t kGuestChat = -1'009'999;
+constexpr std::int64_t kGuest = 555;
+constexpr const char* kGuestUrl = "https://guest-sub.invalid/sub";
+
+tg::GuestQuery guest_query(std::string text, std::int64_t query_id = 1) {
+    tg::GuestQuery q;
+    q.query_id = query_id;
+    q.message = msg(std::move(text), kGuest, 30);
+    q.message.ctx.chat_id = kGuestChat;
+    q.message.ctx.chat_kind = bot::ChatKind::Channel;
+    return q;
+}
+
+tg::CallbackQuery guest_press(std::string action, std::string inline_id = "inline-1") {
+    tg::CallbackQuery q;
+    q.query_id = "gq";
+    q.sender_id = kGuest;
+    q.data = std::string(bot::api::GUEST) + action;
+    q.inline_message_id = std::move(inline_id);
+    return q;
+}
+
+struct GuestFixture : Fixture {
+    std::shared_ptr<CapturingExecutor> executor = std::make_shared<CapturingExecutor>();
+
+    GuestFixture() : Fixture(invite_config()) {
+        runner.set_task_executor(executor);
+        bot::store_sub_raw(kGuestUrl, kInviteSub, bot::now_secs());
+    }
+
+    void wait_jobs() {
+        for (int i = 0; i < 500 && runner.active_jobs() > 0; ++i)
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        runner.cron_tick();
+    }
+
+    std::vector<std::string> inline_texts() const {
+        std::vector<std::string> out;
+        for (const auto& c : transport.of("inline_edit")) out.push_back(c.text);
+        return out;
+    }
+};
+
+}  // namespace
+
+TEST(TelegramGuest, QueryAnswersWithTheSlavePage) {
+    GuestFixture f;
+    EXPECT_FALSE(f.runner.handle_update(guest_query(std::string("@KoiBot /test ") + kGuestUrl)));
+    const auto answers = f.transport.of("guest_answer");
+    ASSERT_EQ(answers.size(), 1u);
+    EXPECT_TRUE(answers[0].text.starts_with("1|" + lang_or(f.state, "test", "测试") + "|")) << answers[0].text;
+    EXPECT_FALSE(answers[0].buttons.empty());
+    EXPECT_EQ(f.runner.guest_session_count(), 1u);
+    EXPECT_TRUE(f.transport.of("send").empty());
+}
+
+TEST(TelegramGuest, QueriesWithoutTheBotOrACommandAreIgnored) {
+    GuestFixture f;
+    f.runner.handle_update(guest_query(std::string("/test ") + kGuestUrl));
+    f.runner.handle_update(guest_query("@KoiBot hello"));
+    f.runner.handle_update(guest_query("@KoiBot /invite"));
+    EXPECT_TRUE(f.transport.calls.empty());
+    EXPECT_EQ(f.runner.guest_session_count(), 0u);
+}
+
+TEST(TelegramGuest, RealtimeIsRefused) {
+    GuestFixture f;
+    f.runner.handle_update(guest_query(std::string("@KoiBot /test?realtime=true ") + kGuestUrl));
+    const auto answers = f.transport.of("guest_answer");
+    ASSERT_EQ(answers.size(), 1u);
+    EXPECT_NE(answers[0].text.find(lang_or(f.state, "realtime_guest", "❌内联模式不支持实时渲染")), std::string::npos)
+        << answers[0].text;
+    EXPECT_EQ(f.runner.guest_session_count(), 0u);
+}
+
+TEST(TelegramGuest, ButtonsWalkToTheResult) {
+    GuestFixture f;
+    f.runner.handle_update(guest_query(std::string("@KoiBot /test?output=text ") + kGuestUrl));
+    ASSERT_EQ(f.runner.guest_session_count(), 1u);
+
+    f.runner.handle_update(guest_press("s:0"));
+    f.runner.handle_update(guest_press("ok"));
+    f.runner.handle_update(guest_press("o:rtt"));
+    f.runner.handle_update(guest_press("q:all"));
+    const auto answers = f.transport.of("answer");
+    ASSERT_EQ(answers.size(), 4u);
+    for (const auto& a : answers) EXPECT_EQ(a.text, "gq|") << a.text;
+
+    f.wait_jobs();
+    {
+        std::lock_guard lock(f.executor->mu);
+        ASSERT_EQ(f.executor->seen.size(), 1u) << f.inline_texts().back();
+        const auto& request = f.executor->seen[0];
+        EXPECT_EQ(request.task.url, kGuestUrl);
+        EXPECT_EQ(request.task.taskID, "guest-1");
+        ASSERT_EQ(request.slaves.size(), 1u);
+        EXPECT_EQ(request.slaves[0].id, "local");
+        EXPECT_EQ(request.runtime.sort, "RTT升序");
+        EXPECT_FALSE(request.items.empty());
+    }
+    const auto texts = f.inline_texts();
+    ASSERT_FALSE(texts.empty());
+    for (const auto& t : texts) EXPECT_TRUE(t.starts_with("inline-1|")) << t;
+    EXPECT_NE(texts.back().find(lang_or(f.state, "success", "成功")), std::string::npos) << texts.back();
+    EXPECT_NE(texts.back().find("1" + lang_or(f.state, "ws_info16", "个节点")), std::string::npos) << texts.back();
+    EXPECT_EQ(f.runner.guest_session_count(), 0u);
+}
+
+TEST(TelegramGuest, BackendAndSortOptionsSkipToTheScriptPage) {
+    GuestFixture f;
+    f.runner.handle_update(
+        guest_query(std::string("@KoiBot /test?output=text&slave=local&sort=订阅原序 ") + kGuestUrl));
+    const auto answers = f.transport.of("guest_answer");
+    ASSERT_EQ(answers.size(), 1u);
+    EXPECT_NE(answers[0].text.find("请选择要测试的脚本名称"), std::string::npos) << answers[0].text;
+    f.runner.handle_update(guest_press("q:all"));
+    f.wait_jobs();
+    std::lock_guard lock(f.executor->mu);
+    ASSERT_EQ(f.executor->seen.size(), 1u);
+    EXPECT_EQ(f.executor->seen[0].task.taskID, "guest-1");
+    EXPECT_EQ(f.executor->seen[0].runtime.sort, "订阅原序");
+}
+
+TEST(TelegramGuest, CancelEndsTheSession) {
+    GuestFixture f;
+    f.runner.handle_update(guest_query(std::string("@KoiBot /test ") + kGuestUrl));
+    f.runner.handle_update(guest_press("x"));
+    const auto texts = f.inline_texts();
+    ASSERT_EQ(texts.size(), 1u);
+    EXPECT_EQ(texts[0], "inline-1|" + lang_or(f.state, "b_cancel2", "已取消"));
+    EXPECT_EQ(f.runner.guest_session_count(), 0u);
+    f.runner.handle_update(guest_press("ok"));
+    const auto answers = f.transport.of("answer");
+    ASSERT_EQ(answers.size(), 2u);
+    EXPECT_EQ(answers[1].text, "gq|" + lang_or(f.state, "query_not_found", "❌按钮资源已回收~"));
+}
+
+TEST(TelegramGuest, EmptyPicksAlertAndStay) {
+    GuestFixture f;
+    f.runner.handle_update(guest_query(std::string("@KoiBot /test ") + kGuestUrl));
+    f.runner.handle_update(guest_press("ok"));
+    const auto answers = f.transport.of("answer");
+    ASSERT_EQ(answers.size(), 1u);
+    EXPECT_NE(answers[0].text.find("节点数量为空"), std::string::npos) << answers[0].text;
+    EXPECT_TRUE(f.transport.of("inline_edit").empty());
+    EXPECT_EQ(f.runner.guest_session_count(), 1u);
+}
+
+TEST(TelegramGuest, RepliedFileIsTheSubscription) {
+    GuestFixture f;
+    auto query = guest_query("@KoiBot /test?output=text");
+    query.message.ctx.reply_to_message_id = 29;
+    auto replied = msg("", 600, 29);
+    replied.ctx.chat_id = kGuestChat;
+    replied.document = tg::IncomingDocument{"F9", "mine.yaml", 100};
+    query.references.push_back(replied);
+    f.transport.document_bytes = kInviteSub;
+    f.runner.handle_update(query);
+    ASSERT_EQ(f.transport.of("guest_answer").size(), 1u) << f.transport.calls.size();
+    f.runner.handle_update(guest_press("s:0"));
+    f.runner.handle_update(guest_press("ok"));
+    f.runner.handle_update(guest_press("o:rtt"));
+    f.runner.handle_update(guest_press("q:all"));
+    f.wait_jobs();
+    std::lock_guard lock(f.executor->mu);
+    ASSERT_EQ(f.executor->seen.size(), 1u) << f.inline_texts().back();
+    EXPECT_TRUE(f.executor->seen[0].task.url.starts_with("tg://")) << f.executor->seen[0].task.url;
+}
+
+TEST(TelegramGuest, FailedAnswerKeepsNoSession) {
+    GuestFixture f;
+    f.transport.fail_guest_answer = true;
+    f.runner.handle_update(guest_query(std::string("@KoiBot /test ") + kGuestUrl));
+    EXPECT_EQ(f.runner.guest_session_count(), 0u);
+}
+
+TEST(TelegramGuest, ImageResultReplacesTheInlineMessage) {
+    GuestFixture f;
+    f.state.set_resources_dir(KOIPY_RESOURCES_DIR);
+    f.runner.handle_update(
+        guest_query(std::string("@KoiBot /test?output=image&slave=local&sort=订阅原序 ") + kGuestUrl));
+    f.runner.handle_update(guest_press("q:all"));
+    // Rendering takes several seconds in a Debug build.
+    for (int i = 0; i < 6000 && f.runner.active_jobs() > 0; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    f.runner.cron_tick();
+    const auto media = f.transport.of("inline_media");
+    ASSERT_EQ(media.size(), 1u) << (f.inline_texts().empty() ? "" : f.inline_texts().back());
+    EXPECT_TRUE(media[0].text.starts_with("inline-1|koipy-result.png:")) << media[0].text;
+    EXPECT_NE(media[0].text.find(lang_or(f.state, "time_used", "⏱️测试耗时=")), std::string::npos) << media[0].text;
+    EXPECT_EQ(f.runner.guest_session_count(), 0u);
+}
+
+TEST(TelegramGuest, ImageFailureFallsBackToText) {
+    GuestFixture f;
+    f.state.set_resources_dir((std::filesystem::temp_directory_path() / "koipy-no-resources").string());
+    f.runner.handle_update(
+        guest_query(std::string("@KoiBot /test?output=image&slave=local&sort=订阅原序 ") + kGuestUrl));
+    f.runner.handle_update(guest_press("q:all"));
+    f.wait_jobs();
+    EXPECT_TRUE(f.transport.of("inline_media").empty());
+    const auto texts = f.inline_texts();
+    ASSERT_FALSE(texts.empty());
+    EXPECT_NE(texts.back().find("1. HK-01"), std::string::npos) << texts.back();
+    EXPECT_EQ(f.runner.guest_session_count(), 0u);
 }

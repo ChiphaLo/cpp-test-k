@@ -67,6 +67,9 @@ std::optional<std::string> td_primary_username(const Value& user);
 // updateNewMessage's message / updateNewCallbackQuery to koipy updates.
 IncomingMessage parse_td_message(const Value& message, const TdUserCache& users);
 std::optional<CallbackQuery> parse_td_callback(const Value& update, const TdUserCache& users);
+// updateNewInlineCallbackQuery: chat_id and message_id stay 0.
+std::optional<CallbackQuery> parse_td_inline_callback(const Value& update, const TdUserCache& users);
+GuestQuery parse_td_guest_query(const Value& update, const TdUserCache& users);
 
 class TdClient : public Transport {
 public:
@@ -108,6 +111,12 @@ public:
     double ping() override;
     std::optional<std::string> chat_username(std::int64_t chat_id) override;
     std::optional<std::string> message_text(std::int64_t chat_id, std::int32_t msg_id) override;
+    std::string answer_guest_query(std::int64_t query_id, const std::string& title, const FormattedText& text,
+                                   const bot::Keyboard* buttons) override;
+    void edit_inline_text(const std::string& inline_message_id, const FormattedText& text,
+                          const bot::Keyboard* buttons) override;
+    void edit_inline_media(const std::string& inline_message_id, const std::string& data, const std::string& name,
+                           const FormattedText& caption, bool as_document) override;
     std::optional<std::string> user_display_name(std::int64_t user_id) override;
 
     const std::string& authorization_state() const { return auth_state_; }

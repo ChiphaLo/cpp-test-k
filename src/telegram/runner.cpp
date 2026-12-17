@@ -152,6 +152,10 @@ void BotRunner::start() {
 
 bool BotRunner::handle_update(const Update& update) {
     if (const auto* message = std::get_if<IncomingMessage>(&update)) return handle_message(*message);
+    if (const auto* guest = std::get_if<GuestQuery>(&update)) {
+        handle_guest_query(*guest);
+        return false;
+    }
     handle_callback(std::get<CallbackQuery>(update));
     return false;
 }
