@@ -6,7 +6,7 @@
 已移植上游 `utils`（`koipy-core`）的大部分核心逻辑、Telegram 机器人的命令层，以及测速任务链路：
 `koipy run` 能用 TDLib 登录机器人，接收命令，弹出后端、排序和测试项的选择按钮，
 向 miaospeed 后端提交任务、显示进度（含实时进度图），并把结果以图片、视频或 JSON 文档发回。
-反向连接池（后端主动连入）也已移植。邀请测试、游客内联、`/subinfo` 和 Web 配置页等尚未移植，见下文「尚未移植」。
+反向连接池、邀请测试、访客内联、`/subinfo`、Web 配置页、出图性能统计和下载模块也已移植。上游除了构建脚本 `xtask/`（这里由 CMake 替代）之外，都已移植。
 
 TDLib 适配器只在单元测试里对着假的传输层验证过，还没有连真实的 Telegram 测试。
 
@@ -48,14 +48,14 @@ TDLib 适配器只在单元测试里对着假的传输层验证过，还没有�
 | `bot/src/cache_invite.rs`、`telegram/invite.rs` | `src/bot/invite.cpp`、`src/telegram/invite.cpp` | 邀请测试：邀请链接、受邀人提交订阅或文件、超时取消 |
 | `bot/src/telegram/callback.rs` 的规则、配置编辑、语言、示例图片页面，`demo.rs` | `src/telegram/pages.cpp`、`src/bot/demo.cpp` | 规则菜单、配置编辑器（下一条消息作为新值）、语言切换、示例结果图 |
 | `bot/src/command/impls/guest.rs`、`telegram/guest.rs` | `src/bot/guest.cpp`、`src/telegram/guest.cpp` | 访客内联流程：在机器人不在的群里 @ 机器人发起测试，在一条内联消息上选后端、排序、测试项，再显示进度和结果 |
+| `bot/src/webapi/`（mod、auth、envelope） | `src/bot/webapi/` | Web 配置页：HTTP/HTTPS 服务（Boost.Beast、OpenSSL）、口令鉴权与失败锁定、CORS 与安全响应头、配置读取、校验、按路径修改与保存 |
+| `bot/src/perf.rs` | `src/bot/perf.cpp` | 出图性能统计：耗时、线程 CPU 时间、内存峰值采样，在每个出图位置记一条 INFO 日志 |
+| `utils/src/collector/download.rs` | `src/collector/download.cpp` | 通用文件下载（libcurl，跟随重定向，低速超时） |
 
 ## 尚未移植
 
 | 上游 | 说明 |
 | --- | --- |
-| `bot/src/webapi/` | Web 配置页（HTTP 接口与鉴权） |
-| `bot/src/perf.rs` | 出图性能统计（CPU 与内存采样）；出图耗时只记一条调试日志 |
-| `utils/src/collector/download.rs` | 通用文件下载；上游只在自己的测试里用到 |
 | `xtask/` | 上游构建脚本，这里由 CMake 替代 |
 
 ## 与上游的已知差异
@@ -79,6 +79,11 @@ TDLib 适配器只在单元测试里对着假的传输层验证过，还没有�
 - 从选择页发起的邀请不带话题（topic）。
 - 访客流程用的 TDLib 接口（`updateNewGuestQuery`、`answerGuestQuery`、`editInlineMessage*`）取自 TDLib master，还没有在真实 TDLib 上跑过。访客回复的消息不在查询附带的引用里时，只能取回文字，取不到文件。
 - 「选择完成」按钮（`/api/ok`）和上游一样走未知回调提示。
+- Web 配置页用 Boost.Beast 和 OpenSSL 代替 hyper 和 rustls；每个连接有 30 秒读写超时，请求体上限 16 MiB。
+- Web 配置页修改配置时等待编辑锁，上游用 `try_lock`，锁被占用时不等待，直接继续处理。
+- 口令失败锁定按连接的「IP:端口」计数，和上游一样。
+- 出图内存采样读 `/proc/self/statm`，只在 Linux 上有数据。
+- 下载超时用 libcurl 的低速限制（20 秒内少于 1 字节即超时）实现。
 
 ## 构建
 
