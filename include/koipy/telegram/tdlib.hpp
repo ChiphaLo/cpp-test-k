@@ -103,6 +103,9 @@ public:
     std::string download(const IncomingDocument& document) override;
     FormattedText parse_html(std::string_view text) override;
     FormattedText parse_markdown(std::string_view text) override;
+    std::vector<bot::TgBotCommand> get_commands() override;
+    void set_commands(const std::vector<bot::TgBotCommand>& commands) override;
+    double ping() override;
 
     const std::string& authorization_state() const { return auth_state_; }
 

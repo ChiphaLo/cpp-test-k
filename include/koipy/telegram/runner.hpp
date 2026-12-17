@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "koipy/bot/background.hpp"
 #include "koipy/bot/command.hpp"
 #include "koipy/bot/cron.hpp"
 #include "koipy/bot/executor.hpp"
@@ -38,6 +39,11 @@ public:
 
     // Reads the bot's own identity and stores its id and usernames in the state.
     void start();
+    // Startup jobs from telegram/mod.rs: publishes the command list and logs
+    // the latency on this thread (the Telegram client is single-threaded),
+    // then starts the blocklist download and the maintenance loop.
+    void start_background();
+    bot::BackgroundTaskManager& background() { return *background_; }
 
     // Handles one update. Returns true when a command asked the process to stop.
     // Throws when Telegram rejects a call; run() logs that and goes on.
@@ -114,7 +120,15 @@ private:
     std::shared_ptr<JobCalls> jobs_ = std::make_shared<JobCalls>();
     std::vector<std::string> bot_usernames_;
     std::optional<bot::action::Shutdown> last_shutdown_;
+    // Last, so its threads stop before the rest of the runner goes away.
+    std::unique_ptr<bot::BackgroundTaskManager> background_ = std::make_unique<bot::BackgroundTaskManager>();
 };
+
+// background_tasks.rs on the Transport.
+void sync_bot_commands(Transport& transport, const config::KoiConfig& config, const localization::LanguagePack& lang);
+void log_latency(Transport& transport);
+// One pass of the runtime-maintenance loop: the debug usage line.
+std::string runtime_usage_report(const bot::CronHub& hub);
 
 // Whether the command launches a speed-test task.
 bool is_task_command(const std::string& name, const config::KoiConfig& config);

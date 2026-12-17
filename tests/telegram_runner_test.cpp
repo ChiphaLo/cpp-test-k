@@ -123,6 +123,21 @@ public:
     }
     tg::FormattedText parse_html(std::string_view text) override { return {"<html>" + std::string(text), {}}; }
     tg::FormattedText parse_markdown(std::string_view text) override { return {"<md>" + std::string(text), {}}; }
+    std::vector<bot::TgBotCommand> commands;
+    bool fail_commands = false;
+    std::vector<bot::TgBotCommand> get_commands() override {
+        calls.push_back({"get_commands", 0, 0, std::nullopt, "", false, {}});
+        if (fail_commands) throw koipy::Error::transport("no commands");
+        return commands;
+    }
+    void set_commands(const std::vector<bot::TgBotCommand>& list) override {
+        calls.push_back({"set_commands", 0, 0, std::nullopt, "", false, {}});
+        commands = list;
+    }
+    double ping() override {
+        calls.push_back({"ping", 0, 0, std::nullopt, "", false, {}});
+        return 0.042;
+    }
 
     std::vector<Call> of(const std::string& kind) const {
         std::vector<Call> out;
@@ -843,4 +858,37 @@ TEST(TelegramRunner, SchemeLinkFromOthersIsIgnored) {
     f.runner.handle_update(msg("miaospeed://eyJUb2tlbiI6ICJ0In0=", 99));
     EXPECT_TRUE(f.transport.of("send").empty());
     EXPECT_FALSE(f.state.config()->slaveConfig.slaves && !f.state.config()->slaveConfig.slaves->empty());
+}
+
+TEST(TelegramRunner, StartupSyncsPinnedCommandsAndPings) {
+    auto config = admin_config();
+    koipy::config::Command test;
+    test.name = "test";
+    test.pin = true;
+    test.text = "测速";
+    config.bot.commands = {test};
+    config.bot.inviteBlacklistURL = std::vector<koipy::Value>{koipy::Value("http://127.0.0.1:1/u")};
+    config.bot.inviteBlacklistDomain = std::vector<koipy::Value>{koipy::Value("http://127.0.0.1:1/d")};
+    Fixture f(std::move(config));
+    f.transport.commands = {{"old", "o"}};
+    f.runner.start_background();
+    EXPECT_EQ(f.transport.of("get_commands").size(), 1u);
+    EXPECT_EQ(f.transport.of("set_commands").size(), 1u);
+    EXPECT_EQ(f.transport.commands, (std::vector<bot::TgBotCommand>{{"old", "o"}, {"test", "测速"}}));
+    EXPECT_EQ(f.transport.of("ping").size(), 1u);
+    EXPECT_EQ(f.runner.background().size(), 2u);
+    f.runner.background().cancel_all();
+    EXPECT_TRUE(f.runner.background().empty());
+}
+
+TEST(TelegramRunner, StartupSurvivesACommandReadFailure) {
+    auto config = admin_config();
+    config.bot.commands.clear();
+    config.bot.inviteBlacklistURL = std::vector<koipy::Value>{};
+    config.bot.inviteBlacklistDomain = std::vector<koipy::Value>{};
+    Fixture f(std::move(config));
+    f.transport.fail_commands = true;
+    f.runner.start_background();
+    EXPECT_TRUE(f.transport.of("set_commands").empty());
+    f.runner.background().cancel_all();
 }

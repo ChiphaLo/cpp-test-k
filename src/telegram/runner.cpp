@@ -8,12 +8,17 @@
 
 #include "koipy/telegram/runner.hpp"
 
+#include <cmath>
 #include <thread>
 #include <type_traits>
 #include <utility>
 #include <variant>
 
+#include "koipy/bot/cache.hpp"
 #include "koipy/bot/connections.hpp"
+#include "koipy/bot/ops.hpp"
+#include "koipy/bot/task_types.hpp"
+#include "koipy/miaospeed/reverse_pool.hpp"
 #include "koipy/bot/schemes.hpp"
 #include "koipy/bot/selector.hpp"
 #include "koipy/bot/sub.hpp"
@@ -466,6 +471,80 @@ void BotRunner::cron_tick() {
     TransportImageSender sender(ops_);
     bot::cron_image_send(sender, *hub_->image_queue, clock_);
     drain_job_calls();
+}
+
+void sync_bot_commands(Transport& transport, const config::KoiConfig& config, const localization::LanguagePack& lang) {
+    if (config.bot.bypassMode) log::debug(lang.get_or("bypass", ""));
+    std::vector<bot::TgBotCommand> existing;
+    if (!config.bot.autoResetCommands) {
+        try {
+            existing = transport.get_commands();
+        } catch (const std::exception& e) {
+            log::warn(std::string("读取 TG 已有 bot 命令失败，按空列表处理 error=") + e.what());
+        }
+    }
+    auto planned = bot::plan_bot_commands(config, std::move(existing));
+    if (!planned) return;
+    log::info(lang.get_or("setcmd", ""));
+    try {
+        transport.set_commands(*planned);
+    } catch (const std::exception& e) {
+        log::warn(std::string("设置 bot 命令失败 error=") + e.what());
+        return;
+    }
+    std::string listed;
+    for (const auto& c : *planned) listed += (listed.empty() ? "" : ", ") + ("/" + c.command + " " + c.description);
+    log::debug(lang.get_or("setcmd2", "") + "[" + listed + "]");
+}
+
+void log_latency(Transport& transport) {
+    try {
+        const double seconds = transport.ping();
+        log::info("Ping Pong time used: " + std::to_string(static_cast<long long>(std::llround(seconds * 1000.0))) + "ms");
+    } catch (const std::exception& e) {
+        log::warn(std::string("Ping 失败 error=") + e.what());
+    }
+}
+
+std::string runtime_usage_report(const bot::CronHub& hub) {
+    const auto usage = bot::ProcessUsage::sample();
+    const auto [edit_pending, edit_dropped] = hub.edit_queue.stats();
+    const auto [delete_pending, delete_dropped] = hub.delete_queue.stats();
+    auto opt = [](const auto& v) { return v ? std::to_string(*v) : std::string("None"); };
+    return "Bot runtime usage edit_in_flight=" + std::to_string(hub.edit_queue.in_flight_count()) +
+           " active_tests=" + std::to_string(usage.chat + usage.guest) + " chat=" + std::to_string(usage.chat) +
+           " guest=" + std::to_string(usage.guest) + " backend_runs=" + std::to_string(usage.backend) +
+           " rss_bytes=" + opt(usage.rss) + " peak_rss_bytes=" + opt(usage.peak_rss) + " cpu_time_seconds=" +
+           (usage.cpu_time ? std::to_string(usage.cpu_time->count()) : std::string("None")) +
+           " edit_pending=" + std::to_string(edit_pending) + " edit_dropped=" + std::to_string(edit_dropped) +
+           " delete_pending=" + std::to_string(delete_pending) + " delete_dropped=" + std::to_string(delete_dropped) +
+           " reverse_buffered_bytes=" + std::to_string(miaospeed::reverse_buffered_bytes());
+}
+
+void BotRunner::start_background() {
+    const auto config = state_.config();
+    const auto lang = state_.language();
+    sync_bot_commands(transport_, *config, *lang);
+    log_latency(transport_);
+    background_->create("init-sub-blacklist", [config, lang](std::stop_token) { bot::init_sub_blacklist(*config, *lang); });
+    background_->create("runtime-maintenance", [this, hub = hub_](std::stop_token stop) {
+        using namespace std::chrono;
+        auto next_cleanup = steady_clock::now();
+        auto next_report = next_cleanup;
+        while (!stop.stop_requested()) {
+            const auto now = steady_clock::now();
+            if (now >= next_cleanup) {
+                bot::cleanup_subscription_cache(state_.config()->bot.cacheTime, bot::now_secs());
+                next_cleanup = now + seconds(30);
+            }
+            if (now >= next_report) {
+                if (log::level() <= log::Level::Debug) log::debug(runtime_usage_report(*hub));
+                next_report = now + seconds(60);
+            }
+            const auto wait = duration<double>(std::min(next_cleanup, next_report) - steady_clock::now()).count();
+            if (bot::sleep_or_stop(stop, std::max(wait, 0.001))) return;
+        }
+    });
 }
 
 RunOutcome BotRunner::run(const std::atomic<bool>& stop) {

@@ -12,6 +12,7 @@
 #include <variant>
 #include <vector>
 
+#include "koipy/bot/background.hpp"
 #include "koipy/bot/context.hpp"
 #include "koipy/bot/keyboard.hpp"
 #include "koipy/localization/markdown.hpp"
@@ -111,6 +112,12 @@ public:
     // Telegram's own HTML and Markdown parsers (Format::Html / Format::Markdown).
     virtual FormattedText parse_html(std::string_view text) = 0;
     virtual FormattedText parse_markdown(std::string_view text) = 0;
+
+    // The default-scope bot command list (getCommands / setCommands).
+    virtual std::vector<bot::TgBotCommand> get_commands() = 0;
+    virtual void set_commands(const std::vector<bot::TgBotCommand>& commands) = 0;
+    // Round trip to a Telegram server, in seconds.
+    virtual double ping() = 0;
 
 };
 

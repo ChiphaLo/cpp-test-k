@@ -652,6 +652,30 @@ void TdClient::answer_callback(const std::string& query_id, const std::string& t
              {"cache_time", 0}});
 }
 
+std::vector<bot::TgBotCommand> TdClient::get_commands() {
+    const Value answer = request({{"@type", "getCommands"},
+                                  {"scope", {{"@type", "botCommandScopeDefault"}}},
+                                  {"language_code", ""}});
+    std::vector<bot::TgBotCommand> out;
+    if (const auto it = answer.find("commands"); it != answer.end() && it->is_array())
+        for (const auto& item : *it)
+            out.push_back({item.value("command", std::string()), item.value("description", std::string())});
+    return out;
+}
+
+void TdClient::set_commands(const std::vector<bot::TgBotCommand>& commands) {
+    Value list = Value::array();
+    for (const auto& c : commands)
+        list.push_back({{"@type", "botCommand"}, {"command", c.command}, {"description", c.description}});
+    request({{"@type", "setCommands"},
+             {"scope", {{"@type", "botCommandScopeDefault"}}},
+             {"language_code", ""},
+             {"commands", std::move(list)}});
+}
+
+// pingProxy with proxy_id 0 measures the direct connection (TDLib's stand-in for MTProto Ping).
+double TdClient::ping() { return request({{"@type", "pingProxy"}, {"proxy_id", 0}}).value("seconds", 0.0); }
+
 void TdClient::leave_chat(std::int64_t chat_id) { request({{"@type", "leaveChat"}, {"chat_id", chat_id}}); }
 
 std::optional<ReplyInfo> TdClient::get_reply(std::int64_t chat_id, std::int32_t msg_id) {
