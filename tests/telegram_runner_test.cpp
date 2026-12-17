@@ -790,3 +790,57 @@ TEST(TelegramRunner, SubinfoFetchRunsOffTheUpdateThread) {
     EXPECT_EQ(sends[1].text, "❌此订阅无法获取流量信息~");
     EXPECT_EQ(sends[1].reply_to, 5);
 }
+
+TEST(TelegramRunner, BornPromotesTheFirstPrivateSenderAndRestarts) {
+    Fixture f(koipy::config::KoiConfig{});
+    auto m = msg("hello", 77);
+    m.ctx.sender_username = "carol";
+    f.transport.updates.push_back(m);
+    std::atomic<bool> stop{false};
+    tg::RunOutcome out = f.runner.run(stop);
+    EXPECT_TRUE(out.by_command);
+    EXPECT_TRUE(out.restart);
+    auto sends = f.transport.of("send");
+    ASSERT_GE(sends.size(), 1u);
+    EXPECT_NE(sends[0].text.find("UID: 77"), std::string::npos) << sends[0].text;
+    ASSERT_EQ(f.state.config()->admin.size(), 1u);
+    EXPECT_EQ(f.state.config()->admin[0], koipy::Value(77));
+}
+
+TEST(TelegramRunner, BornIgnoresGroupsAndConfiguredBots) {
+    {
+        Fixture f(koipy::config::KoiConfig{});
+        auto m = msg("hello", 77);
+        m.ctx.chat_kind = bot::ChatKind::Group;
+        m.ctx.chat_id = -100;
+        f.runner.handle_update(m);
+        EXPECT_TRUE(f.state.config()->admin.empty());
+    }
+    {
+        Fixture f;  // admin 42 already set
+        f.runner.handle_update(msg("hello", 77));
+        EXPECT_EQ(f.state.config()->admin.size(), 1u);
+        EXPECT_TRUE(f.transport.of("send").empty());
+    }
+}
+
+TEST(TelegramRunner, SchemeLinkFromAdminAddsABackend) {
+    Fixture f;
+    f.runner.handle_update(msg(
+        "miaospeed://eyJUb2tlbiI6ICJ0b2sxMjMiLCAiQmluZGVyIjogImV4YW1wbGUuY29tOjQ0MyIsICJNaWFvS29TaWduZWRUTFMiOiB0cnVl"
+        "LCAiUGF0aCI6ICIvbXMifQ=="));
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 2u);
+    EXPECT_EQ(sends[0].text.rfind("Received data:", 0), 0u) << sends[0].text;
+    ASSERT_EQ(sends[1].buttons.size(), 1u);
+    EXPECT_EQ(sends[1].buttons[0][0].callback_data, "/api/config/reloadPage");
+    ASSERT_TRUE(f.state.config()->slaveConfig.slaves);
+    EXPECT_EQ(f.state.config()->slaveConfig.slaves->size(), 1u);
+}
+
+TEST(TelegramRunner, SchemeLinkFromOthersIsIgnored) {
+    Fixture f;
+    f.runner.handle_update(msg("miaospeed://eyJUb2tlbiI6ICJ0In0=", 99));
+    EXPECT_TRUE(f.transport.of("send").empty());
+    EXPECT_FALSE(f.state.config()->slaveConfig.slaves && !f.state.config()->slaveConfig.slaves->empty());
+}

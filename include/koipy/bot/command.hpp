@@ -263,7 +263,13 @@ std::vector<Action> rule_remove(const MessageContext&, AppState&);
 std::vector<Action> demo(const MessageContext&, AppState&);
 std::vector<Action> subinfo(const MessageContext&, AppState&);
 std::vector<Action> checkslaves(const MessageContext&, AppState&);
+// Not a registered command: the first private message while no admin is set.
+std::vector<Action> born(const MessageContext&, AppState&);
 }  // namespace handlers
+
+// impls/born.rs
+std::optional<std::int64_t> promotion_target(const std::vector<Value>& admin, std::optional<std::int64_t> sender_id);
+bool born_armed(const config::KoiConfig& config);
 
 // impls/crud.rs: runs one /get /set /del command on the raw config.
 std::string execute_cmd(AppState& state, const std::string& cmd, bool is_reload);

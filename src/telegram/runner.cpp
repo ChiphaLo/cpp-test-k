@@ -1,7 +1,7 @@
 // Port of bot/src/telegram/mod.rs: run, handle_update and send_action.
 //
-// Not ported yet (see README): invite input, born (first admin), pending
-// input channels and scheme messages. Button presses are in callback.cpp.
+// Not ported yet (see README): invite input and pending input channels.
+// Button presses are in callback.cpp.
 // SubmitTask, CheckSlaves and DeferredReplies run on a worker thread; their
 // Telegram calls come back to this thread through drain_job_calls, because the
 // TDLib client is not shared.
@@ -14,6 +14,7 @@
 #include <variant>
 
 #include "koipy/bot/connections.hpp"
+#include "koipy/bot/schemes.hpp"
 #include "koipy/bot/selector.hpp"
 #include "koipy/bot/sub.hpp"
 #include "koipy/error.hpp"
@@ -168,6 +169,12 @@ bool BotRunner::handle_message(const IncomingMessage& message) {
         return false;
     }
 
+    // No admin yet: the first private sender becomes the admin and the bot restarts.
+    if (context.chat_kind == bot::ChatKind::Private && bot::born_armed(*config)) {
+        auto actions = bot::handlers::born(context, state_);
+        if (!actions.empty()) return run_actions(msg, std::move(actions));
+    }
+
     const auto language = state_.language();
     const bot::DispatchEnv env{bot_usernames_, *config, *language, gate_};
     bot::Decision decision = bot::decide(context, env, registry_, flood_);
@@ -193,6 +200,12 @@ bool BotRunner::handle_message(const IncomingMessage& message) {
             send_action(msg, bot::ephemeral(decision.reply, 10));
             return false;
         case bot::Decision::Kind::Ignore:
+            if (decision.ignore == bot::IgnoreKind::NotACommand && bot::is_scheme_message(context.text) &&
+                bot::is_admin_actor(config->admin, context.sender_id.value_or(-1),
+                                    context.sender_username ? std::optional<std::string_view>(*context.sender_username)
+                                                            : std::nullopt)) {
+                run_actions(msg, bot::parse_scheme(context, state_));
+            }
             return false;
     }
     return false;
