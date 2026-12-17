@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -187,8 +188,11 @@ public:
     // Metrics recorded less than ttl seconds ago (ttl clamped to 0..=86400).
     NetworkMetricResult snapshot(std::int64_t ttl) const;
 
-    std::size_t size() const { return inner_.size(); }
-    bool empty() const { return inner_.empty(); }
+    std::size_t size() const {
+        std::lock_guard lock(mu_);
+        return inner_.size();
+    }
+    bool empty() const { return size() == 0; }
 
     // Test hook: the recorded-at time of one backend.
     double* recorded_at(const std::string& id);
@@ -196,6 +200,8 @@ public:
 private:
     void record_at(NetworkMetrics& metric, double now);
 
+    // /checkslave records from a worker thread while the selector pages read.
+    mutable std::mutex mu_;
     Clock clock_;
     LastUpdatedOrderedMap<std::string, std::pair<double, NetworkMetrics>> inner_;
 };

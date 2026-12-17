@@ -38,6 +38,7 @@ add_executable(koipy_tests
     export_test.cpp
     logo_test.cpp
     reverse_pool_test.cpp
+    sub_command_test.cpp
 )
 target_link_libraries(koipy_tests PRIVATE koipy::core GTest::gtest GTest::gtest_main ZLIB::ZLIB)
 target_compile_definitions(koipy_tests PRIVATE KOIPY_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"

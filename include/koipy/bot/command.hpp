@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <chrono>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -15,6 +16,7 @@
 #include "koipy/bot/context.hpp"
 #include "koipy/bot/filters.hpp"
 #include "koipy/bot/keyboard.hpp"
+#include "koipy/config/model.hpp"
 #include "koipy/value.hpp"
 
 namespace koipy::bot {
@@ -101,11 +103,39 @@ struct LeaveChat {
     std::int64_t chat_id = 0;
     bool operator==(const LeaveChat&) const = default;
 };
+// The one /checkslave(s) run allowed at a time; released when the last copy
+// of the action holding it is gone.
+class CheckSlot {
+public:
+    // nullptr while another check holds the slot.
+    static std::shared_ptr<CheckSlot> try_acquire();
+    CheckSlot(const CheckSlot&) = delete;
+    CheckSlot& operator=(const CheckSlot&) = delete;
+    ~CheckSlot();
+
+private:
+    CheckSlot() = default;
+};
+// Runs a backend health check off the update thread (upstream Action::CheckSlaves).
+struct CheckSlaves {
+    std::string output;  // text / image / json
+    std::string include, exclude;
+    std::vector<config::ParsedSlave> slaves;
+    std::shared_ptr<CheckSlot> slot;
+    bool operator==(const CheckSlaves& other) const;
+};
+// Blocking work (a subscription fetch) run on a worker thread; each returned
+// string is sent as a plain reply. Upstream ran it inside the handler.
+struct DeferredReplies {
+    std::function<std::vector<std::string>()> work;
+    bool operator==(const DeferredReplies& other) const { return !work == !other.work; }
+};
 }  // namespace action
 
 using Action = std::variant<action::Reply, action::ReplyRich, action::ReplyKeyboard, action::ReplyEphemeral,
                             action::SendDocument, action::SubmitTask, action::SubmitPreparedTask, action::InvitePass, action::InviteStart,
-                            action::SendImage, action::Shutdown, action::LeaveChat>;
+                            action::SendImage, action::Shutdown, action::LeaveChat, action::CheckSlaves,
+                            action::DeferredReplies>;
 
 inline Action plain(std::string text) { return action::Reply{std::move(text), Format::Plain}; }
 inline Action html(std::string text) { return action::Reply{std::move(text), Format::Html}; }
@@ -231,6 +261,8 @@ std::vector<Action> log(const MessageContext&, AppState&);
 std::vector<Action> rule_new(const MessageContext&, AppState&);
 std::vector<Action> rule_remove(const MessageContext&, AppState&);
 std::vector<Action> demo(const MessageContext&, AppState&);
+std::vector<Action> subinfo(const MessageContext&, AppState&);
+std::vector<Action> checkslaves(const MessageContext&, AppState&);
 }  // namespace handlers
 
 // impls/crud.rs: runs one /get /set /del command on the raw config.

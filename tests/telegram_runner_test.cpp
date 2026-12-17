@@ -722,3 +722,71 @@ TEST(TelegramCallback, Helpers) {
     EXPECT_EQ(request.slave->id, std::optional<std::string>("local"));
     EXPECT_EQ(request.items.size(), 1u);
 }
+
+namespace {
+void wait_for_jobs(tg::BotRunner& runner) {
+    for (int i = 0; i < 1000 && runner.active_jobs() > 0; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+}
+}  // namespace
+
+TEST(TelegramRunner, CheckSlavesRunsOnWorkerAndEditsTheNotice) {
+    auto config = admin_config();
+    config.slaveConfig.slaves = std::vector<koipy::Value>{
+        koipy::load_yaml("{id: s1, type: miaospeed, comment: US-01, address: '127.0.0.1:1'}")};
+    Fixture f(std::move(config));
+    std::vector<koipy::types::NetworkMetrics> none;
+    bot::health_cache().record(none, 0);
+
+    f.runner.handle_update(msg("/checkslaves?output=text"));
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 1u);
+    EXPECT_EQ(sends[0].text, "🔍正在检查后端情况...");
+    EXPECT_EQ(sends[0].reply_to, 5);
+    const std::int32_t notice = sends[0].message_id;
+
+    wait_for_jobs(f.runner);
+    ASSERT_EQ(f.runner.active_jobs(), 0u);
+    // A second check may start once the probes are done.
+    const auto again = bot::handlers::checkslaves(msg("/checkslaves").ctx, f.state);
+    EXPECT_TRUE(std::holds_alternative<bot::action::CheckSlaves>(again[0]));
+
+    f.runner.drain_job_calls();
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    EXPECT_EQ(edits[0].message_id, notice);
+    EXPECT_NE(edits[0].text.find("✅存活后端 0个"), std::string::npos) << edits[0].text;
+}
+
+TEST(TelegramRunner, CheckSlavesJsonReplacesTheNoticeWithADocument) {
+    auto config = admin_config();
+    config.slaveConfig.slaves = std::vector<koipy::Value>{
+        koipy::load_yaml("{id: s1, type: miaospeed, comment: US-01, address: '127.0.0.1:1'}")};
+    Fixture f(std::move(config));
+    f.runner.handle_update(msg("/checkslave?output=json"));
+    const std::int32_t notice = f.transport.of("send").at(0).message_id;
+    wait_for_jobs(f.runner);
+    f.runner.drain_job_calls();
+    auto docs = f.transport.of("document");
+    ASSERT_EQ(docs.size(), 1u);
+    EXPECT_EQ(docs[0].text.rfind("checkslaves_results.json:", 0), 0u) << docs[0].text;
+    auto deletes = f.transport.of("delete");
+    ASSERT_EQ(deletes.size(), 1u);
+    EXPECT_EQ(deletes[0].message_id, notice);
+}
+
+TEST(TelegramRunner, SubinfoFetchRunsOffTheUpdateThread) {
+    auto config = admin_config();
+    config.user = {koipy::Value(42)};
+    Fixture f(std::move(config));
+    f.runner.handle_update(msg("/subinfo http://127.0.0.1:1/sub"));
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 1u);
+    EXPECT_EQ(sends[0].text, "正在查询流量信息...");
+    wait_for_jobs(f.runner);
+    f.runner.drain_job_calls();
+    sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 2u);
+    EXPECT_EQ(sends[1].text, "❌此订阅无法获取流量信息~");
+    EXPECT_EQ(sends[1].reply_to, 5);
+}

@@ -87,6 +87,11 @@ private:
     void send_action(const IncomingMessage& message, bot::Action action);
     void submit_task(const IncomingMessage& message, const bot::action::SubmitTask& task);
     void submit_prepared_task(const IncomingMessage& message, const bot::TaskRequest& request);
+    // /checkslave(s): a notice, then the probes on a worker thread.
+    void start_check(const IncomingMessage& message, bot::action::CheckSlaves job);
+    void deliver_check_result(std::int64_t chat_id, std::int32_t bot_msg_id, std::int32_t reply_to,
+                              std::vector<bot::Action> actions);
+    void run_deferred(const IncomingMessage& message, bot::action::DeferredReplies deferred);
     // Runs `job` on a detached worker thread with a snapshot of the state.
     void spawn_job(std::function<void(const bot::TaskJobEnv&)> job);
 

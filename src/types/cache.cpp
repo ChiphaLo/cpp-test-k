@@ -12,6 +12,7 @@ Clock system_clock() {
 }
 
 void CheckSlaveCache::record(NetworkMetrics& metric, std::int64_t ttl) {
+    std::lock_guard lock(mu_);
     if (ttl <= 0) {
         inner_.clear();
         return;
@@ -32,6 +33,7 @@ void CheckSlaveCache::record_at(NetworkMetrics& metric, double now) {
 }
 
 void CheckSlaveCache::record(std::vector<NetworkMetrics>& metrics, std::int64_t ttl) {
+    std::lock_guard lock(mu_);
     if (ttl <= 0) {
         inner_.clear();
         return;
@@ -41,6 +43,7 @@ void CheckSlaveCache::record(std::vector<NetworkMetrics>& metrics, std::int64_t 
 }
 
 NetworkMetricResult CheckSlaveCache::snapshot(std::int64_t ttl) const {
+    std::lock_guard lock(mu_);
     const double limit = static_cast<double>(std::clamp<std::int64_t>(ttl, 0, 86400));
     const double now = clock_();
     NetworkMetricResult result;
@@ -51,6 +54,7 @@ NetworkMetricResult CheckSlaveCache::snapshot(std::int64_t ttl) const {
 }
 
 double* CheckSlaveCache::recorded_at(const std::string& id) {
+    std::lock_guard lock(mu_);
     auto* entry = inner_.get_mut(id);
     return entry ? &entry->first : nullptr;
 }
