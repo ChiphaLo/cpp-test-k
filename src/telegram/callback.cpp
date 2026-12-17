@@ -2,9 +2,9 @@
 //
 // Ported: closing and cancelling keyboards, the task selector pages (backend,
 // sort, test items, presets) and submitting from them, the config reload page,
-// and the speed-test controls (stop, realtime toggle). Not ported yet: the rule
-// editor, the config editor pages, the language page, the demo image, guest
-// (inline) sessions and the invite deep link; those answer with an alert.
+// the speed-test controls (stop, realtime toggle) and invitations from the
+// selector. The config editor, rule menu, language page and demo image are in
+// pages.cpp. Not ported yet: guest (inline) sessions, which answer with an alert.
 #include "koipy/telegram/callback.hpp"
 
 #include <algorithm>
@@ -215,13 +215,13 @@ void BotRunner::handle_callback(const CallbackQuery& query) {
         case RouteKind::RuleSetting:
         case RouteKind::RuleNew:
         case RouteKind::RuleClose:
-        case RouteKind::CfgPage:
-        case RouteKind::CfgContent:
-        case RouteKind::CfgComeback:
-        case RouteKind::CfgDel:
-        case RouteKind::CfgEdit:
-        case RouteKind::LangSelect:
-        case RouteKind::DemoImage:
+            // Answers the press itself: an alert when the presser may not use the menu.
+            try {
+                handle_rule_page(query, route);
+            } catch (const std::exception& e) {
+                log::warn(std::string("规则按钮处理失败: ") + e.what());
+            }
+            return;
         case RouteKind::Guest:
         case RouteKind::SelectOk:
             log::debug("回调尚未移植 data=" + query.data);
@@ -266,6 +266,19 @@ void BotRunner::handle_callback(const CallbackQuery& query) {
                                       nullptr);
                 break;
             }
+            case RouteKind::CfgPage:
+            case RouteKind::CfgContent:
+            case RouteKind::CfgComeback:
+            case RouteKind::CfgDel:
+            case RouteKind::CfgEdit:
+                handle_cfg_page(query, route);
+                break;
+            case RouteKind::LangSelect:
+                handle_lang_select(query, route.text);
+                break;
+            case RouteKind::DemoImage:
+                send_demo_image(query);
+                break;
             case RouteKind::ScriptPage: {
                 auto cache = bot::selection_cache(key).value_or(bot::SelectionCache{});
                 cache.page = route.page;

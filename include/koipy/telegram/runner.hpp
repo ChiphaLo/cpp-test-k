@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -18,6 +19,7 @@
 #include "koipy/bot/executor.hpp"
 #include "koipy/bot/filters.hpp"
 #include "koipy/bot/invite.hpp"
+#include "koipy/bot/router.hpp"
 #include "koipy/bot/job.hpp"
 #include "koipy/bot/queue.hpp"
 #include "koipy/bot/selector.hpp"
@@ -37,6 +39,21 @@ struct InviteTarget {
     std::string owner_name;
     std::optional<std::int32_t> topic_id;
 };
+
+// A question the bot asked and the answer it waits for (state.rs pending_input,
+// held by the config editor and the rule dialogs in telegram/callback.rs).
+struct PendingInput {
+    enum class Kind { CfgEdit, RuleEdit, RuleNewName, RuleNewUrl };
+    Kind kind = Kind::CfgEdit;
+    std::int64_t actor_id = 0;
+    std::optional<std::string> actor_username;
+    std::string target;                     // config path, or rule name
+    std::optional<std::int64_t> rule_owner;  // RuleEdit: the rule's owner when asked
+    bot::MessageHandle menu;                // the message whose button asked
+    bot::MessageHandle prompt;              // the question
+    std::int64_t deadline = 0;
+};
+inline constexpr std::int64_t PENDING_INPUT_SECS = 60;
 
 // Why run() returned.
 struct RunOutcome {
@@ -118,6 +135,18 @@ private:
     void finish_invite(const IncomingMessage& message, const bot::InviteSessionPtr& session, bot::InviteInput input);
     // Cancels invitations whose invitee sent nothing in time.
     void expire_invites();
+
+    // Config editor and rule pages (src/telegram/pages.cpp).
+    void handle_cfg_page(const CallbackQuery& query, const bot::CallbackRoute& route);
+    void handle_rule_page(const CallbackQuery& query, const bot::CallbackRoute& route);
+    void handle_lang_select(const CallbackQuery& query, const std::string& code);
+    void send_demo_image(const CallbackQuery& query);
+    // Asks the rule dialog's question in the actor's private chat; false when it could not.
+    bool ask_rule_input(PendingInput input, const std::string& prompt, bool first);
+    // True when the message answered a question the bot asked in that chat.
+    bool deliver_pending_input(const IncomingMessage& message);
+    void answer_rule_input(const PendingInput& input, const std::string& text);
+    void expire_pending_inputs();
     std::string sender_display(std::int64_t user_id);
     // Runs `job` on a detached worker thread with a snapshot of the state.
     void spawn_job(std::function<void(const bot::TaskJobEnv&)> job);
@@ -141,6 +170,8 @@ private:
     std::shared_ptr<JobCalls> jobs_ = std::make_shared<JobCalls>();
     std::vector<std::string> bot_usernames_;
     std::optional<bot::action::Shutdown> last_shutdown_;
+    // Keyed by the chat the answer comes from; only the TDLib thread touches it.
+    std::map<std::int64_t, PendingInput> pending_inputs_;
     // Last, so its threads stop before the rest of the runner goes away.
     std::unique_ptr<bot::BackgroundTaskManager> background_ = std::make_unique<bot::BackgroundTaskManager>();
 };

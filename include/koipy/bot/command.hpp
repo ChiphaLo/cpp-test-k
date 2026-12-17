@@ -278,5 +278,7 @@ std::string botinfo(const AppState& state);
 bool is_license_code(std::string_view text);
 // impls/rule.rs: the rule details for /rule <name>, or rule3 when not the owner.
 std::string print_rule(const AppState& state, const std::string& rulename, std::int64_t owner, ChatKind chat_kind);
+// The rule menu's heading (no rules yet, or the list).
+std::string rule_menu_text(const AppState& state, bool empty);
 
 }  // namespace koipy::bot

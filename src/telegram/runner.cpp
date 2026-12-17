@@ -193,6 +193,9 @@ bool BotRunner::handle_message(const IncomingMessage& message) {
         if (!actions.empty()) return run_actions(msg, std::move(actions));
     }
 
+    // An answer to a question the config editor or a rule dialog asked.
+    if (deliver_pending_input(msg)) return false;
+
     const auto language = state_.language();
     const bot::DispatchEnv env{bot_usernames_, *config, *language, gate_};
     bot::Decision decision = bot::decide(context, env, registry_, flood_);
@@ -487,6 +490,7 @@ void BotRunner::cron_tick() {
     TransportImageSender sender(ops_);
     bot::cron_image_send(sender, *hub_->image_queue, clock_);
     expire_invites();
+    expire_pending_inputs();
     drain_job_calls();
 }
 

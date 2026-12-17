@@ -15,6 +15,10 @@
 #include "koipy/bot/selector.hpp"
 #include "koipy/bot/speed_controls.hpp"
 #include "koipy/bot/executor.hpp"
+#include "koipy/bot/keyboard.hpp"
+#include "koipy/bot/languages.hpp"
+#include "koipy/bot/rule_selector.hpp"
+#include "koipy/strutil.hpp"
 #include "koipy/bot/queue.hpp"
 #include "koipy/bot/state.hpp"
 #include "koipy/error.hpp"
@@ -139,6 +143,12 @@ public:
         return 0.042;
     }
     std::map<std::int64_t, std::string> usernames, display_names;
+    std::map<std::pair<std::int64_t, std::int32_t>, std::string> message_texts;
+    std::optional<std::string> message_text(std::int64_t chat_id, std::int32_t msg_id) override {
+        auto it = message_texts.find({chat_id, msg_id});
+        if (it == message_texts.end()) return std::nullopt;
+        return it->second;
+    }
     std::optional<std::string> chat_username(std::int64_t chat_id) override {
         auto it = usernames.find(chat_id);
         if (it == usernames.end()) return std::nullopt;
@@ -553,6 +563,10 @@ tg::CallbackQuery press(std::string data, std::int32_t message_id, std::int64_t 
     return q;
 }
 
+std::string lang_or(const bot::AppState& st, std::string_view key, std::string_view fallback) {
+    return bot::lang_text_or(st, key, fallback);
+}
+
 std::string lang_of(const bot::AppState& st, std::string_view key) {
     const std::string* s = st.language()->get(key);
     return s ? *s : std::string();
@@ -672,7 +686,7 @@ TEST(TelegramCallback, EmptyMultiSelectionIsAnAlert) {
 TEST(TelegramCallback, UnknownAndUnportedButtonsAlert) {
     Fixture f;
     f.runner.handle_update(press("/api/nothing-here", 300));
-    f.runner.handle_update(press("/api/lang?code=en", 300));
+    f.runner.handle_update(press("/api/g/x", 300));
     auto answers = f.transport.of("answer");
     ASSERT_EQ(answers.size(), 2u);
     EXPECT_NE(answers[0].text.find("未知的回调类型"), std::string::npos) << answers[0].text;
@@ -1114,4 +1128,254 @@ TEST(TelegramInvite, UploadedFileIsTheSubscription) {
     ASSERT_EQ(f.executor->seen.size(), 1u) << f.transport.of("edit").back().text;
     EXPECT_EQ(f.executor->seen[0].task.url, "invite://" + f.key + "/mine.yaml");
     EXPECT_EQ(f.executor->seen[0].task.site, "mine.yaml");
+}
+
+// ---- Config editor, rule menu, language page and demo image (callback.rs) ----
+
+namespace {
+
+constexpr std::int32_t kMenu = 300;
+
+koipy::config::KoiConfig config_with_raw() {
+    auto config = admin_config();
+    config.raw_config = koipy::load_yaml("network:\n  httpProxy: http://old:1\n");
+    return config;
+}
+
+koipy::config::KoiConfig config_with_rule(std::int64_t owner = 42) {
+    auto config = admin_config();
+    config.user = {koipy::Value(43)};
+    koipy::config::Rule rule;
+    rule.name = "r1";
+    rule.url = "https://rules.invalid/r1.list";
+    rule.owner = owner;
+    config.rules.push_back(rule);
+    return config;
+}
+
+const koipy::config::Rule* find_rule(const bot::AppState& state, const std::string& name) {
+    static thread_local std::shared_ptr<const koipy::config::KoiConfig> keep;
+    keep = state.config();
+    for (const auto& r : keep->rules)
+        if (r.name == name) return &r;
+    return nullptr;
+}
+
+// The menu at kMenu in chat 42 replies to a message by `initiator`.
+struct RuleFixture : Fixture {
+    explicit RuleFixture(koipy::config::KoiConfig config = config_with_rule(), std::int64_t initiator = 42)
+        : Fixture(std::move(config)) {
+        transport.replies[{42, kMenu}] = {initiator, "/rule", 41};
+    }
+};
+
+}  // namespace
+
+TEST(TelegramPages, LanguageButtonSwitchesTheLanguage) {
+    Fixture f(config_with_raw());
+    f.runner.handle_update(press(std::string(bot::api::LANG_SELECT) + bot::BUILTIN_ZH_CN, kMenu));
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    EXPECT_EQ(edits[0].message_id, kMenu);
+    EXPECT_NE(edits[0].text.find("/set translation.lang zh_CN"), std::string::npos) << edits[0].text;
+    EXPECT_NE(edits[0].text.find("zh_CN"), std::string::npos);
+    ASSERT_EQ(edits[0].buttons.size(), 1u);
+    EXPECT_EQ(edits[0].buttons[0][0].callback_data, bot::api::CFG_RELOAD_PAGE);
+}
+
+TEST(TelegramPages, UnknownLanguageSaysItWasNotFound) {
+    Fixture f(config_with_raw());
+    f.runner.handle_update(press(std::string(bot::api::LANG_SELECT) + "xx_YY", kMenu));
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    // Markdown: the code span around the language code becomes an entity.
+    std::string failed = koipy::replace_all(
+        lang_or(f.state, "refresh_lang_failed", "语言切换失败，未找到 `%1` 对应的语言包文件"), "%1", "xx_YY");
+    failed = koipy::replace_all(failed, "`", "");
+    EXPECT_NE(edits[0].text.find(failed), std::string::npos) << edits[0].text;
+    EXPECT_TRUE(edits[0].buttons.empty());
+}
+
+TEST(TelegramPages, ConfigPageListsTheRoot) {
+    Fixture f(config_with_raw());
+    f.transport.message_texts[{42, kMenu}] = "$.";
+    f.runner.handle_update(press(std::string(bot::api::CFG_PAGE) + "1", kMenu));
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    EXPECT_NE(edits[0].text.find("/get $."), std::string::npos) << edits[0].text;
+    EXPECT_FALSE(edits[0].buttons.empty());
+}
+
+TEST(TelegramPages, ConfigDeleteRunsTheCommand) {
+    Fixture f(config_with_raw());
+    f.transport.message_texts[{42, kMenu}] = "$.network.httpProxy";
+    f.runner.handle_update(press(std::string(bot::api::CFG_DEL), kMenu));
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    EXPECT_NE(edits[0].text.find("/del $.network.httpProxy"), std::string::npos) << edits[0].text;
+    EXPECT_NE(edits[0].text.find(lang_of(f.state, "success")), std::string::npos) << edits[0].text;
+    EXPECT_FALSE(edits[0].buttons.empty());
+}
+
+TEST(TelegramPages, ConfigEditTakesTheNextMessageAsTheValue) {
+    Fixture f(config_with_raw());
+    f.transport.message_texts[{42, kMenu}] = "$.network.httpProxy";
+    f.runner.handle_update(press(std::string(bot::api::CFG_EDIT), kMenu));
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 1u);
+    const std::int32_t prompt = sends[0].message_id;
+    EXPECT_EQ(sends[0].text, lang_of(f.state, "set_value2"));
+
+    f.runner.handle_update(msg("http://new:2", 42, 6));
+    auto deletes = f.transport.of("delete");
+    ASSERT_EQ(deletes.size(), 2u);
+    EXPECT_EQ(deletes[0].message_id, prompt);
+    EXPECT_EQ(deletes[1].message_id, kMenu);
+    sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 2u);
+    EXPECT_NE(sends[1].text.find("/set $.network.httpProxy http://new:2"), std::string::npos) << sends[1].text;
+    EXPECT_FALSE(sends[1].buttons.empty());
+
+    // The question is answered, so the next message is an ordinary one.
+    f.runner.handle_update(msg("http://again:3", 42, 7));
+    EXPECT_EQ(f.transport.of("send").size(), 2u);
+}
+
+TEST(TelegramPages, ConfigEditCancelAndTimeout) {
+    Fixture f(config_with_raw());
+    f.transport.message_texts[{42, kMenu}] = "$.network.httpProxy";
+    f.runner.handle_update(press(std::string(bot::api::CFG_EDIT), kMenu));
+    const std::int32_t prompt = f.transport.of("send").at(0).message_id;
+    f.runner.handle_update(msg("/cancel", 42, 6));
+    auto deletes = f.transport.of("delete");
+    ASSERT_EQ(deletes.size(), 1u);
+    EXPECT_EQ(deletes[0].message_id, prompt);
+
+    f.runner.handle_update(press(std::string(bot::api::CFG_EDIT), kMenu));
+    f.clock.now += tg::PENDING_INPUT_SECS - 1;
+    f.runner.cron_tick();
+    EXPECT_TRUE(f.transport.of("edit").empty());
+    f.clock.now += 1;
+    f.runner.cron_tick();
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    EXPECT_EQ(edits[0].message_id, kMenu);
+    EXPECT_EQ(edits[0].text, lang_of(f.state, "timeout1"));
+}
+
+TEST(TelegramPages, RuleMenuIsOnlyForTheMemberWhoOpenedIt) {
+    RuleFixture f;
+    f.runner.handle_update(press("/api/rule/close", kMenu, 43));
+    auto answers = f.transport.of("answer");
+    ASSERT_EQ(answers.size(), 1u);
+    EXPECT_EQ(answers[0].text, "q|" + lang_of(f.state, "rule3"));
+    EXPECT_TRUE(f.transport.of("delete").empty());
+
+    f.runner.handle_update(press("/api/rule/close", kMenu));
+    auto deletes = f.transport.of("delete");
+    ASSERT_EQ(deletes.size(), 1u);
+    EXPECT_EQ(deletes[0].message_id, kMenu);
+}
+
+TEST(TelegramPages, NewRuleAsksForANameThenAUrl) {
+    RuleFixture f;
+    f.runner.handle_update(press("/api/rule/new", kMenu));
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 1u);
+    EXPECT_EQ(sends[0].chat_id, 42);
+
+    f.runner.handle_update(msg("r1", 42, 6));  // taken
+    sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 2u);
+    EXPECT_EQ(sends[1].reply_to, kMenu);
+    EXPECT_EQ(sends[1].text, lang_or(f.state, "rule_name_exists", "❌规则名称已存在"));
+
+    f.runner.handle_update(press("/api/rule/new", kMenu));
+    f.runner.handle_update(msg("myrule", 42, 7));
+    f.runner.handle_update(msg("not a url", 42, 8));
+    sends = f.transport.of("send");
+    EXPECT_EQ(sends.back().text, lang_or(f.state, "rule_invalid_url", "❌无效的 URL"));
+    EXPECT_EQ(find_rule(f.state, "myrule"), nullptr);
+
+    f.runner.handle_update(press("/api/rule/new", kMenu));
+    f.runner.handle_update(msg("myrule", 42, 9));
+    f.runner.handle_update(msg("https://rules.invalid/my.list", 42, 10));
+    sends = f.transport.of("send");
+    EXPECT_EQ(sends.back().text, lang_of(f.state, "rule4") + "myrule");
+    EXPECT_EQ(sends.back().reply_to, kMenu);
+    const auto* rule = find_rule(f.state, "myrule");
+    ASSERT_NE(rule, nullptr);
+    EXPECT_EQ(rule->url, "https://rules.invalid/my.list");
+    EXPECT_EQ(rule->owner, 42);
+}
+
+TEST(TelegramPages, BuiltinRuleNamesAreRefused) {
+    RuleFixture f;
+    f.runner.handle_update(press("/api/rule/new", kMenu));
+    f.runner.handle_update(msg(bot::BUILDIN_RULES[0], 42, 6));
+    EXPECT_EQ(f.transport.of("send").back().text, lang_of(f.state, "rule15"));
+}
+
+TEST(TelegramPages, EditingARuleChangesItsUrl) {
+    RuleFixture f;
+    f.runner.handle_update(press("/api/rule?name=r1&action=edit", kMenu));
+    ASSERT_EQ(f.transport.of("send").size(), 1u);
+    f.runner.handle_update(msg("https://rules.invalid/new.list", 42, 6));
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    EXPECT_EQ(edits[0].message_id, kMenu);
+    EXPECT_NE(edits[0].text.find("r1"), std::string::npos) << edits[0].text;
+    EXPECT_EQ(find_rule(f.state, "r1")->url, "https://rules.invalid/new.list");
+}
+
+TEST(TelegramPages, DeletingARuleRemovesIt) {
+    RuleFixture f;
+    f.runner.handle_update(press("/api/rule?name=r1&action=del", kMenu));
+    auto edits = f.transport.of("edit");
+    ASSERT_EQ(edits.size(), 1u);
+    EXPECT_EQ(edits[0].text, lang_of(f.state, "rule10") + "r1");  // `r1` is a code entity
+    EXPECT_TRUE(edits[0].has_entities);
+    EXPECT_EQ(find_rule(f.state, "r1"), nullptr);
+}
+
+TEST(TelegramPages, MembersCannotTouchSomeoneElsesRule) {
+    auto config = config_with_rule(42);
+    RuleFixture f(std::move(config), 43);
+    f.runner.handle_update(press("/api/rule?name=r1&action=del", kMenu, 43));
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 1u);
+    EXPECT_EQ(sends[0].text, lang_of(f.state, "rule3"));
+    EXPECT_NE(find_rule(f.state, "r1"), nullptr);
+}
+
+TEST(TelegramPages, RuleQuestionTimesOut) {
+    RuleFixture f;
+    f.runner.handle_update(press("/api/rule/new", kMenu));
+    const std::int32_t prompt = f.transport.of("send").at(0).message_id;
+    f.clock.now += tg::PENDING_INPUT_SECS;
+    f.runner.cron_tick();
+    auto sends = f.transport.of("send");
+    ASSERT_EQ(sends.size(), 2u);
+    EXPECT_EQ(sends[1].reply_to, prompt);
+    EXPECT_EQ(sends[1].text, lang_of(f.state, "timeout1"));
+    f.runner.handle_update(msg("late", 42, 6));
+    EXPECT_EQ(f.transport.of("send").size(), 2u);
+}
+
+TEST(TelegramPages, DemoButtonSendsTheSampleImage) {
+    Fixture f;
+    f.state.set_resources_dir(KOIPY_RESOURCES_DIR);
+    f.runner.handle_update(press(std::string(bot::api::DEMO_IMAGE), kMenu));
+    // A full-size render: slow in Debug and under the sanitizers.
+    for (int i = 0; i < 6000 && f.runner.active_jobs() > 0; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    f.runner.cron_tick();
+    auto photos = f.transport.of("photo");
+    auto documents = f.transport.of("document");
+    photos.insert(photos.end(), documents.begin(), documents.end());
+    ASSERT_EQ(photos.size(), 1u);
+    EXPECT_EQ(photos[0].chat_id, 42);
+    EXPECT_EQ(photos[0].reply_to, kMenu);
+    EXPECT_NE(photos[0].text.find("demo.png"), std::string::npos) << photos[0].text.substr(0, 80);
+    EXPECT_NE(photos[0].text.find(lang_of(f.state, "demo5")), std::string::npos);
 }

@@ -129,7 +129,12 @@ public:
         (void)user_id;
         return std::nullopt;
     }
-
+    // The plain text of one of the chat's messages (the config editor reads its path from it).
+    virtual std::optional<std::string> message_text(std::int64_t chat_id, std::int32_t msg_id) {
+        (void)chat_id;
+        (void)msg_id;
+        return std::nullopt;
+    }
 };
 
 }  // namespace koipy::telegram

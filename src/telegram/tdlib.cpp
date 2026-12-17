@@ -707,6 +707,11 @@ std::optional<ReplyInfo> TdClient::get_reply(std::int64_t chat_id, std::int32_t 
     return ReplyInfo{parsed.ctx.sender_id, parsed.ctx.text, parsed.ctx.message_id};
 }
 
+std::optional<std::string> TdClient::message_text(std::int64_t chat_id, std::int32_t msg_id) {
+    const Value m = request({{"@type", "getMessage"}, {"chat_id", chat_id}, {"message_id", td_message_id(msg_id)}});
+    return parse_td_message(m, users_).ctx.text;
+}
+
 std::string TdClient::download(const IncomingDocument& document) {
     const Value file = request({{"@type", "downloadFile"},
                                 {"file_id", std::stoll(document.file_id)},

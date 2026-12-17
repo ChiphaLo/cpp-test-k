@@ -11,12 +11,12 @@
 
 namespace koipy::bot {
 
-namespace {
-
-std::string menu_text(const AppState& state, bool empty) {
+std::string rule_menu_text(const AppState& state, bool empty) {
     if (empty) return lang_text(state, "rule8") + "\n" + lang_text(state, "help_rule");
     return lang_text(state, "rule7");
 }
+
+namespace {
 
 std::int64_t owner_of(const MessageContext& ctx, const config::KoiConfig& config) {
     std::int64_t sender_id = ctx.sender_id.value_or(-1);
@@ -56,7 +56,7 @@ std::vector<Action> rule_new(const MessageContext& ctx, AppState& state) {
 
     if (args.size() < 2) {
         std::vector<std::string> names = visible_rule_names(state.config()->rules, owner);
-        std::string text = menu_text(state, names.empty());
+        std::string text = rule_menu_text(state, names.empty());
         return {keyboard(std::move(text), rule_command_board(*state.language(), names))};
     }
 
