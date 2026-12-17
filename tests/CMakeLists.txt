@@ -41,6 +41,7 @@ add_executable(koipy_tests
     sub_command_test.cpp
     background_test.cpp
     callbacks_test.cpp
+    invite_test.cpp
     born_scheme_test.cpp
 )
 target_link_libraries(koipy_tests PRIVATE koipy::core GTest::gtest GTest::gtest_main ZLIB::ZLIB)

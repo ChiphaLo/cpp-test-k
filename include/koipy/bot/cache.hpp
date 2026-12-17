@@ -52,7 +52,7 @@ using SubCache = BoundedOrderedMap<std::string, std::pair<std::string, double>>;
 using InviteMsgCache = types::TimedBoundedCache<std::string, MessageHandle>;
 
 // Every cache sits behind its own mutex, as upstream's ProcessCaches does.
-// The invite session cache comes with the invite flow, which is not ported.
+// The invitation sessions are kept in invite.cpp.
 struct ProcessCaches {
     template <class T>
     struct Locked {

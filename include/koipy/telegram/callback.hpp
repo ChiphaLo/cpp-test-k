@@ -16,8 +16,7 @@
 namespace koipy::telegram {
 
 // Copies the cached sort, test items and backends into the request.
-void apply_selection_cache(const bot::SelectionCache& cache, bot::TaskRequest& request,
-                           const config::KoiConfig& config);
+using bot::apply_selection_cache;
 // The invite session is keyed by the task creator, never by a group chat id.
 std::int64_t invite_owner_id(const bot::SelectionCache& cache, std::int64_t fallback);
 // The script names on one selector page (10 a page).

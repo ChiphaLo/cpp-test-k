@@ -119,6 +119,17 @@ public:
     // Round trip to a Telegram server, in seconds.
     virtual double ping() = 0;
 
+    // The public username of a group, channel or user (invitation links).
+    virtual std::optional<std::string> chat_username(std::int64_t chat_id) {
+        (void)chat_id;
+        return std::nullopt;
+    }
+    // A user's full name, else @username (upstream format_sender_display).
+    virtual std::optional<std::string> user_display_name(std::int64_t user_id) {
+        (void)user_id;
+        return std::nullopt;
+    }
+
 };
 
 }  // namespace koipy::telegram

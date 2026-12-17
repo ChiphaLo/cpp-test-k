@@ -106,6 +106,8 @@ public:
     std::vector<bot::TgBotCommand> get_commands() override;
     void set_commands(const std::vector<bot::TgBotCommand>& commands) override;
     double ping() override;
+    std::optional<std::string> chat_username(std::int64_t chat_id) override;
+    std::optional<std::string> user_display_name(std::int64_t user_id) override;
 
     const std::string& authorization_state() const { return auth_state_; }
 

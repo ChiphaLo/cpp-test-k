@@ -32,6 +32,7 @@ class SharedBlackList {
 public:
     void update(const std::vector<std::string>& texts);
     bool contains(std::string_view value) const;
+    std::vector<std::string> entries() const;
     std::size_t size() const;
     void clear();
 

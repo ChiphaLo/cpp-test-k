@@ -1,6 +1,7 @@
 // Port of bot/src/telegram/mod.rs: run, handle_update and send_action.
 //
-// Not ported yet (see README): invite input and pending input channels.
+// Not ported yet (see README): the pending input channel of the button pages.
+// Invitations are in invite.cpp.
 // Button presses are in callback.cpp.
 // SubmitTask, CheckSlaves and DeferredReplies run on a worker thread; their
 // Telegram calls come back to this thread through drain_job_calls, because the
@@ -183,6 +184,9 @@ bool BotRunner::handle_message(const IncomingMessage& message) {
         return false;
     }
 
+    // A waiting invitee's message is their subscription.
+    if (handle_invite_input(msg)) return false;
+
     // No admin yet: the first private sender becomes the admin and the bot restarts.
     if (context.chat_kind == bot::ChatKind::Private && bot::born_armed(*config)) {
         auto actions = bot::handlers::born(context, state_);
@@ -269,9 +273,12 @@ void BotRunner::send_action(const IncomingMessage& message, bot::Action action) 
                 submit_task(message, a);
             } else if constexpr (std::is_same_v<T, bot::action::SubmitPreparedTask>) {
                 submit_prepared_task(message, *a.request);
-            } else if constexpr (std::is_same_v<T, bot::action::InvitePass> ||
-                                 std::is_same_v<T, bot::action::InviteStart>) {
-                log::warn("邀请测试尚未移植，已忽略该动作");
+            } else if constexpr (std::is_same_v<T, bot::action::InvitePass>) {
+                run_invite_pass(message, a.params);
+            } else if constexpr (std::is_same_v<T, bot::action::InviteStart>) {
+                std::string owner = sender_display(a.owner_id);
+                start_invite(InviteTarget{a.target_chat_id, a.target_message_id, message.ctx.message_id,
+                                          a.target_user_id, a.owner_id, std::move(owner), message.topic_id});
             } else if constexpr (std::is_same_v<T, bot::action::SendImage>) {
                 transport_.send_chat_action(chat_id, a.force_document);
                 std::optional<FormattedText> caption;
@@ -479,6 +486,7 @@ void BotRunner::cron_tick() {
     bot::tick(*hub_, ops_, clock_);
     TransportImageSender sender(ops_);
     bot::cron_image_send(sender, *hub_->image_queue, clock_);
+    expire_invites();
     drain_job_calls();
 }
 

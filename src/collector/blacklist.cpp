@@ -87,6 +87,11 @@ bool SharedBlackList::contains(std::string_view value) const {
     return list_.contains(value);
 }
 
+std::vector<std::string> SharedBlackList::entries() const {
+    std::shared_lock lock(mu_);
+    return list_.entries();
+}
+
 std::size_t SharedBlackList::size() const {
     std::shared_lock lock(mu_);
     return list_.size();

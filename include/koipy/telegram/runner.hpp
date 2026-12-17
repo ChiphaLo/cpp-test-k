@@ -17,6 +17,7 @@
 #include "koipy/bot/cron.hpp"
 #include "koipy/bot/executor.hpp"
 #include "koipy/bot/filters.hpp"
+#include "koipy/bot/invite.hpp"
 #include "koipy/bot/job.hpp"
 #include "koipy/bot/queue.hpp"
 #include "koipy/bot/selector.hpp"
@@ -25,6 +26,17 @@
 #include "koipy/telegram/transport.hpp"
 
 namespace koipy::telegram {
+
+// Where an invitation goes (telegram/invite.rs InviteTarget).
+struct InviteTarget {
+    std::int64_t target_chat_id = 0;
+    std::int32_t target_message_id = 0;
+    std::int32_t command_message_id = 0;  // selector cache key
+    std::int64_t target_user_id = 0;      // the invitee, session key
+    std::int64_t owner_id = 0;
+    std::string owner_name;
+    std::optional<std::int32_t> topic_id;
+};
 
 // Why run() returned.
 struct RunOutcome {
@@ -81,7 +93,7 @@ private:
     void edit_script_selector(const CallbackQuery& query, const bot::SelectionCache& cache);
     void show_script_selector(const CallbackQuery& query, const bot::SelectionCache& cache);
     void edit_slave_multi_selector(const CallbackQuery& query, const bot::SelectionCache& cache);
-    void invite_after_selector(const CallbackQuery& query, const std::string& key);
+    void invite_after_selector(const CallbackQuery& query, std::int32_t command_id, const bot::SelectionCache& cache);
     void advance_after_slave(const CallbackQuery& query, const std::string& key, std::int32_t target_id,
                              const bot::SelectionCache& cache);
     void apply_preset_and_submit(const CallbackQuery& query, const std::string& key, std::int32_t target_id,
@@ -98,6 +110,15 @@ private:
     void deliver_check_result(std::int64_t chat_id, std::int32_t bot_msg_id, std::int32_t reply_to,
                               std::vector<bot::Action> actions);
     void run_deferred(const IncomingMessage& message, bot::action::DeferredReplies deferred);
+    // Invitations (src/telegram/invite.cpp).
+    void start_invite(const InviteTarget& target);
+    void run_invite_pass(const IncomingMessage& message, const std::string& params);
+    // True when the message was the invitee's subscription (or a reply about it).
+    bool handle_invite_input(const IncomingMessage& message);
+    void finish_invite(const IncomingMessage& message, const bot::InviteSessionPtr& session, bot::InviteInput input);
+    // Cancels invitations whose invitee sent nothing in time.
+    void expire_invites();
+    std::string sender_display(std::int64_t user_id);
     // Runs `job` on a detached worker thread with a snapshot of the state.
     void spawn_job(std::function<void(const bot::TaskJobEnv&)> job);
 

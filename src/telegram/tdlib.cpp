@@ -676,6 +676,28 @@ void TdClient::set_commands(const std::vector<bot::TgBotCommand>& commands) {
 // pingProxy with proxy_id 0 measures the direct connection (TDLib's stand-in for MTProto Ping).
 double TdClient::ping() { return request({{"@type", "pingProxy"}, {"proxy_id", 0}}).value("seconds", 0.0); }
 
+std::optional<std::string> TdClient::chat_username(std::int64_t chat_id) {
+    const Value chat = request({{"@type", "getChat"}, {"chat_id", chat_id}});
+    const Value& type = child(chat, "type");
+    const std::string kind = type_of(type);
+    if (kind == "chatTypeSupergroup") {
+        return td_primary_username(
+            request({{"@type", "getSupergroup"}, {"supergroup_id", get_i64(type, "supergroup_id")}}));
+    }
+    if (kind == "chatTypePrivate") {
+        return td_primary_username(request({{"@type", "getUser"}, {"user_id", get_i64(type, "user_id")}}));
+    }
+    return std::nullopt;  // basic groups have no username
+}
+
+std::optional<std::string> TdClient::user_display_name(std::int64_t user_id) {
+    const Value user = request({{"@type", "getUser"}, {"user_id", user_id}});
+    const std::string full = get_str(user, "first_name") + " " + get_str(user, "last_name");
+    if (const std::string name(trim(full)); !name.empty()) return name;
+    if (auto username = td_primary_username(user)) return "@" + *username;
+    return std::nullopt;
+}
+
 void TdClient::leave_chat(std::int64_t chat_id) { request({{"@type", "leaveChat"}, {"chat_id", chat_id}}); }
 
 std::optional<ReplyInfo> TdClient::get_reply(std::int64_t chat_id, std::int32_t msg_id) {

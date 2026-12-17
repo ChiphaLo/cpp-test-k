@@ -138,6 +138,17 @@ public:
         calls.push_back({"ping", 0, 0, std::nullopt, "", false, {}});
         return 0.042;
     }
+    std::map<std::int64_t, std::string> usernames, display_names;
+    std::optional<std::string> chat_username(std::int64_t chat_id) override {
+        auto it = usernames.find(chat_id);
+        if (it == usernames.end()) return std::nullopt;
+        return it->second;
+    }
+    std::optional<std::string> user_display_name(std::int64_t user_id) override {
+        auto it = display_names.find(user_id);
+        if (it == display_names.end()) return std::nullopt;
+        return it->second;
+    }
 
     std::vector<Call> of(const std::string& kind) const {
         std::vector<Call> out;
@@ -891,4 +902,216 @@ TEST(TelegramRunner, StartupSurvivesACommandReadFailure) {
     f.runner.start_background();
     EXPECT_TRUE(f.transport.of("set_commands").empty());
     f.runner.background().cancel_all();
+}
+
+// --- Invitations (telegram/invite.rs) ---
+
+namespace {
+
+constexpr std::int64_t kGroup = -1'001'234'567'890;
+constexpr std::int64_t kInvitee = 900;
+constexpr const char* kInviteSub =
+    "proxies:\n  - name: 香港-01\n    type: ss\n    server: 1.2.3.4\n    port: 8388\n"
+    "    cipher: aes-256-gcm\n    password: pw\n";
+
+// Records the request each invitation task runs with.
+class CapturingExecutor final : public bot::TaskExecutor {
+public:
+    mutable std::mutex mu;
+    mutable std::vector<bot::TaskRequest> seen;
+    bot::TaskPlan plan(const bot::MessageContext&, const bot::AppState&, std::string_view,
+                       const std::vector<std::string>&, const koipy::Value&) const override {
+        throw std::runtime_error("not used");
+    }
+    bot::TaskResult execute(bot::TaskRequest& request, std::string_view, std::string_view) const override {
+        std::lock_guard lock(mu);
+        seen.push_back(request);
+        bot::TaskResult result;
+        result.data["节点名称"] = koipy::Value::array({"HK-01"});
+        return result;
+    }
+};
+
+koipy::config::KoiConfig invite_config() {
+    auto config = admin_config();
+    config.slaveConfig.slaves = std::vector<koipy::Value>{
+        koipy::load_yaml("type: miaospeed\nid: local\naddress: 127.0.0.1:8765\ntoken: t\ncomment: 本地\n")};
+    return config;
+}
+
+// The admin replies to the invitee's message 41 in the group with /invite.
+struct InviteFixture : Fixture {
+    std::shared_ptr<CapturingExecutor> executor = std::make_shared<CapturingExecutor>();
+    std::string key;
+    std::string task_type;
+    std::int32_t invite_msg = 0;
+
+    explicit InviteFixture(std::optional<std::string> group_username = std::nullopt) : Fixture(invite_config()) {
+        if (group_username) transport.usernames[kGroup] = *group_username;
+        runner.set_task_executor(executor);
+        transport.display_names[42] = "Chief";
+        transport.replies[{kGroup, 41}] = tg::ReplyInfo{kInvitee, "hi", 41};
+        auto m = msg("/invite@KoiBot?slave=local&sort=订阅原序", 42, 7);
+        m.ctx.chat_id = kGroup;
+        m.ctx.chat_kind = bot::ChatKind::Channel;
+        m.ctx.reply_to_message_id = 41;
+        runner.handle_update(m);
+    }
+
+    // The caches are process-wide, and every test uses the same command message.
+    ~InviteFixture() {
+        bot::remove_selection_cache(std::to_string(kGroup) + ":7");
+        bot::pop_invite_session(std::to_string(kInvitee));
+    }
+
+    // Reads the invitation keyboard's first deep link.
+    void read_invitation() {
+        const auto sends = transport.of("send");
+        ASSERT_FALSE(sends.empty());
+        const auto& invitation = sends.back();
+        invite_msg = invitation.message_id;
+        ASSERT_FALSE(invitation.buttons.empty()) << invitation.text;
+        const std::string url = *invitation.buttons.at(0).at(0).url;
+        const std::string marker = "?start=";
+        const auto payload = url.substr(url.find(marker) + marker.size());
+        key = payload.substr(0, payload.find('_'));
+        const auto rest = payload.substr(key.size() + 1);
+        task_type = rest.substr(0, rest.find('_'));
+    }
+
+    tg::IncomingMessage from_invitee(std::string text, std::int32_t id) {
+        auto m = msg(std::move(text), kInvitee, id);
+        m.ctx.chat_kind = bot::ChatKind::Private;
+        return m;
+    }
+
+    // Waits for the task's job, then runs what it queued for this thread.
+    void wait_jobs() {
+        for (int i = 0; i < 500 && runner.active_jobs() > 0; ++i)
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        runner.cron_tick();
+    }
+};
+
+}  // namespace
+
+TEST(TelegramInvite, InviteSendsDeepLinksToTheInvitee) {
+    InviteFixture f;
+    f.read_invitation();
+    const auto invitation = f.transport.of("send").back();
+    EXPECT_EQ(invitation.chat_id, kGroup);
+    EXPECT_NE(invitation.text.find("Chief"), std::string::npos) << invitation.text;
+    EXPECT_EQ(f.key.size(), 8u);
+    EXPECT_NE(invitation.buttons[0][0].url->find("https://t.me/KoiBot?start=" + f.key + "_"), std::string::npos);
+    auto session = bot::get_invite_session(std::to_string(kInvitee));
+    ASSERT_NE(session, nullptr);
+    EXPECT_EQ(session->state, "pending");
+    ASSERT_TRUE(session->origin);
+    EXPECT_EQ(session->origin->command_message_id, 7);
+    bot::pop_invite_session(std::to_string(kInvitee));
+}
+
+TEST(TelegramInvite, WrongKeyIsRefused) {
+    InviteFixture f;
+    f.read_invitation();
+    f.runner.handle_update(f.from_invitee("/start WRONGKEY_" + f.task_type + "_default", 3));
+    const auto reply = f.transport.of("send").back();
+    EXPECT_EQ(reply.chat_id, kInvitee);
+    EXPECT_EQ(reply.text, lang_of(f.state, "invite_5"));
+    EXPECT_FALSE(bot::invite_waiting_for(kInvitee));
+    bot::pop_invite_session(std::to_string(kInvitee));
+}
+
+TEST(TelegramInvite, SubscriptionFromTheInviteeRunsTheTaskInTheGroup) {
+    InviteFixture f("demo");
+    f.read_invitation();
+    f.runner.handle_update(f.from_invitee("/start " + f.key + "_" + f.task_type + "_default", 3));
+    ASSERT_TRUE(bot::invite_waiting_for(kInvitee));
+    const auto prompt = f.transport.of("send").back();
+    EXPECT_EQ(prompt.chat_id, kInvitee);
+    EXPECT_EQ(prompt.reply_to, 3);
+    EXPECT_NE(prompt.text.find(lang_of(f.state, "invite_6")), std::string::npos) << prompt.text;
+    const auto waiting = f.transport.of("edit").back();
+    EXPECT_EQ(waiting.message_id, f.invite_msg);
+    EXPECT_NE(waiting.text.find(lang_of(f.state, "invite_10")), std::string::npos) << waiting.text;
+
+    // Not a subscription: the invitee is told and the invitation keeps waiting.
+    f.runner.handle_update(f.from_invitee("hello", 4));
+    EXPECT_EQ(f.transport.of("send").back().text, lang_of(f.state, "invite_12"));
+    ASSERT_TRUE(bot::invite_waiting_for(kInvitee));
+
+    // A cached subscription keeps the task off the network.
+    const std::string url = "https://invite-sub.invalid/sub";
+    bot::store_sub_raw(url, kInviteSub, bot::now_secs());
+    f.runner.handle_update(f.from_invitee(url + " 香港", 5));
+    EXPECT_FALSE(bot::invite_waiting_for(kInvitee));
+    const auto sends = f.transport.of("send");
+    ASSERT_GE(sends.size(), 2u);
+    const auto& confirm = sends[sends.size() - 2];
+    EXPECT_EQ(confirm.chat_id, kInvitee);
+    EXPECT_EQ(confirm.text, lang_of(f.state, "invite_14"));
+    ASSERT_EQ(confirm.buttons.size(), 1u);
+    EXPECT_EQ(confirm.buttons[0][0].url, "https://t.me/demo");
+    const auto& receipt = sends.back();
+    EXPECT_EQ(receipt.chat_id, kGroup);
+    EXPECT_EQ(receipt.reply_to, 41);
+    const auto deletes = f.transport.of("delete");
+    ASSERT_FALSE(deletes.empty());
+    EXPECT_EQ(deletes[0].message_id, f.invite_msg);
+
+    f.wait_jobs();
+    ASSERT_EQ(f.runner.active_jobs(), 0u);
+    std::lock_guard lock(f.executor->mu);
+    ASSERT_EQ(f.executor->seen.size(), 1u);
+    const auto& request = f.executor->seen[0];
+    EXPECT_EQ(request.task.url, url);
+    EXPECT_EQ(request.runtime.includeFilter, "香港");
+    EXPECT_EQ(request.task.creator, 42);
+    EXPECT_EQ(request.task.chatID, kGroup);
+    EXPECT_EQ(request.task.addons["is_invite"], true);
+    ASSERT_TRUE(request.slave);
+    EXPECT_EQ(request.slave->id, "local");
+    EXPECT_FALSE(request.items.empty());
+}
+
+TEST(TelegramInvite, InvitationIsCancelledWhenTheInviteeSendsNothing) {
+    InviteFixture f;
+    f.read_invitation();
+    f.runner.handle_update(f.from_invitee("/start " + f.key + "_" + f.task_type + "_default", 3));
+    ASSERT_TRUE(bot::invite_waiting_for(kInvitee));
+
+    f.clock.now += bot::INVITE_WAITING_SECS - 1;
+    f.runner.cron_tick();
+    EXPECT_TRUE(bot::invite_waiting_for(kInvitee));
+
+    f.clock.now += 1;
+    f.runner.cron_tick();
+    EXPECT_FALSE(bot::invite_waiting_for(kInvitee));
+    const auto edit = f.transport.of("edit").back();
+    EXPECT_EQ(edit.message_id, f.invite_msg);
+    EXPECT_EQ(edit.text, lang_of(f.state, "invite_13"));
+    EXPECT_EQ(bot::get_invite_session(std::to_string(kInvitee)), nullptr);
+}
+
+TEST(TelegramInvite, UploadedFileIsTheSubscription) {
+    InviteFixture f;
+    f.read_invitation();
+    f.runner.handle_update(f.from_invitee("/start " + f.key + "_" + f.task_type + "_default", 3));
+
+    auto big = f.from_invitee("", 4);
+    big.document = tg::IncomingDocument{"1", "huge.yaml", bot::INVITE_DOCUMENT_LIMIT + 1};
+    f.runner.handle_update(big);
+    EXPECT_EQ(f.transport.of("send").back().text, lang_of(f.state, "file_too_large"));
+    ASSERT_TRUE(bot::invite_waiting_for(kInvitee));
+
+    f.transport.document_bytes = kInviteSub;
+    auto file = f.from_invitee("", 5);
+    file.document = tg::IncomingDocument{"2", "mine.yaml", 100};
+    f.runner.handle_update(file);
+    EXPECT_FALSE(bot::invite_waiting_for(kInvitee));
+    f.wait_jobs();
+    std::lock_guard lock(f.executor->mu);
+    ASSERT_EQ(f.executor->seen.size(), 1u) << f.transport.of("edit").back().text;
+    EXPECT_EQ(f.executor->seen[0].task.url, "invite://" + f.key + "/mine.yaml");
+    EXPECT_EQ(f.executor->seen[0].task.site, "mine.yaml");
 }

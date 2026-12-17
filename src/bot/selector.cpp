@@ -189,6 +189,17 @@ Keyboard invite_keyboard(std::string_view username, std::string_view invite_key,
     return rows;
 }
 
+void apply_selection_cache(const SelectionCache& cache, TaskRequest& request,
+                           const config::KoiConfig& config) {
+    request.runtime.sort = cache.sort.value_or("订阅原序");
+    request.merge_items(std::vector<std::string>(cache.selected.begin(), cache.selected.end()), config);
+    std::vector<config::MiaoSpeedSlave> slaves;
+    for (const auto& parsed : config.slaveConfig.parsed_slaves())
+        if (const auto* ms = miaospeed_slave(parsed)) slaves.push_back(*ms);
+    if (cache.slave && !cache.slave->empty()) request.set_slave({*cache.slave}, slaves, std::nullopt);
+    if (!cache.slaves.empty()) request.set_slave(cache.slaves, slaves, std::nullopt);
+}
+
 TaskFlowStage SelectionCache::flow_stage() const {
     if (!slave) return TaskFlowStage::Slave;
     if (!sort) return TaskFlowStage::Sort;
