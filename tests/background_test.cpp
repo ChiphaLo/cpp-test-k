@@ -2,8 +2,6 @@
 // utils/src/collector/blacklist.rs tests, plus the runner's startup jobs.
 #include <gtest/gtest.h>
 
-#include <boost/asio.hpp>
-
 #include <atomic>
 #include <chrono>
 #include <stdexcept>
@@ -14,6 +12,7 @@
 #include "koipy/collector/blacklist.hpp"
 #include "koipy/config/model.hpp"
 #include "koipy/value.hpp"
+#include "support/canned_server.hpp"
 
 namespace bot = koipy::bot;
 namespace col = koipy::collector;
@@ -33,38 +32,9 @@ koipy::config::Command command(std::string name, bool pin, std::string text = ""
     return c;
 }
 
-// Serves the same canned HTTP response to `count` requests on a local port.
-class CannedServer {
-public:
-    CannedServer(std::string reply, int count)
-        : acceptor_(io_, {boost::asio::ip::make_address("127.0.0.1"), 0}), reply_(std::move(reply)) {
-        thread_ = std::thread([this, count] {
-            for (int i = 0; i < count; ++i) {
-                boost::asio::ip::tcp::socket socket(io_);
-                acceptor_.accept(socket);
-                boost::asio::streambuf request;
-                boost::system::error_code ec;
-                boost::asio::read_until(socket, request, "\r\n\r\n", ec);
-                boost::asio::write(socket, boost::asio::buffer(reply_), ec);
-                socket.shutdown(boost::asio::ip::tcp::socket::shutdown_both, ec);
-            }
-        });
-    }
-    ~CannedServer() { thread_.join(); }
-    std::string url(std::string_view path) const {
-        return "http://127.0.0.1:" + std::to_string(acceptor_.local_endpoint().port()) + std::string(path);
-    }
+using koipy::test::CannedServer;
 
-private:
-    boost::asio::io_context io_;
-    boost::asio::ip::tcp::acceptor acceptor_;
-    std::string reply_;
-    std::thread thread_;
-};
-
-std::string http_ok(std::string body) {
-    return "HTTP/1.1 200 OK\r\nContent-Length: " + std::to_string(body.size()) + "\r\nConnection: close\r\n\r\n" + body;
-}
+std::string http_ok(std::string body) { return CannedServer::response("200 OK", "", body); }
 
 }  // namespace
 

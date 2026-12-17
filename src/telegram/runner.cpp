@@ -66,6 +66,15 @@ public:
         ops_.transport().edit_photo(chat_id, msg_id, std::string(data.begin(), data.end()), name,
                                     ops_.parse_plain(caption));
     }
+    void send_reply_text(std::int64_t chat_id, const std::string& text, std::int32_t reply_to) override {
+        ops_.send_text(chat_id, reply_to > 0 ? std::optional<std::int32_t>(reply_to) : std::nullopt, text,
+                       bot::Format::Plain, nullptr);
+    }
+    void send_document_bytes(std::int64_t chat_id, const std::vector<std::uint8_t>& data, const std::string& name,
+                             const std::string& caption) override {
+        ops_.transport().send_file(chat_id, std::nullopt, std::nullopt, std::string(data.begin(), data.end()), name,
+                                   ops_.parse_plain(caption), true);
+    }
 
 private:
     TelegramOps& ops_;
