@@ -317,8 +317,9 @@ void BotRunner::start_guest_execution(const std::string& inline_id) {
         const std::string fallback = bot::guest_compact_text(lang, request, *result);
         if (bot::effective_output(request) == bot::OUTPUT_IMAGE) {
             try {
-                const auto image = bot::render_result_image(request, *result, config, lang,
-                                                            env.resources_dir.value_or("resources"), VERSION);
+                const auto image = bot::render_result_image_with_perf(request, *result, config, lang,
+                                                                      env.resources_dir.value_or("resources"),
+                                                                      VERSION, bot::RenderSource::Guest);
                 const auto elapsed = static_cast<std::int64_t>(result->timeUsed);
                 const auto total = static_cast<std::int64_t>(bot::now_secs() - request.task.createTime);
                 const auto trace = bot::result_trace_caption(config, request);

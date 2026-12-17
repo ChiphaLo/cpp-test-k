@@ -41,16 +41,11 @@ void ImageRealtimeHook::render(MiaoSpeedClient& client, const TaskRequest& reque
     TaskResult result;
     result.data = cleaner_ ? cleaner_->clean(std::move(snapshot), sort, ping_url) : std::move(snapshot);
 
-    const bool log_perf = perf_log_due();
-    const auto started = std::chrono::steady_clock::now();
-    RenderedImage rendered = render_result_image(request, result, *config_, *lang_, resources_, app_version_);
-    if (log_perf) {
-        const auto ms =
-            std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
-        log::debug("实时图已渲染 width=" + std::to_string(rendered.size.first) +
-                   " height=" + std::to_string(rendered.size.second) + " bytes=" +
-                   std::to_string(rendered.bytes.size()) + " elapsed_ms=" + std::to_string(ms));
-    }
+    RenderedImage rendered =
+        perf_log_due()
+            ? render_result_image_with_perf(request, result, *config_, *lang_, resources_, app_version_,
+                                            RenderSource::Realtime)
+            : render_result_image(request, result, *config_, *lang_, resources_, app_version_);
     if (!post_) return;
 
     bool schedule = false;

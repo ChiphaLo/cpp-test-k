@@ -158,6 +158,7 @@ namespace {
 std::optional<RenderedImage> render_metrics_png(const TaskJobEnv& env, const types::NetworkMetricResult& result,
                                                          const std::string& include, const std::string& exclude,
                                                          std::int64_t measure_secs) {
+    auto timer = RenderTimer::start(RenderSource::Checkslaves, env.config->image.memoryMonitor);
     std::filesystem::path resources;
     if (env.resources_dir) {
         resources = *env.resources_dir;
@@ -178,6 +179,7 @@ std::optional<RenderedImage> render_metrics_png(const TaskJobEnv& env, const typ
         auto font = load_font(cfg.resources_dir, *env.config, cfg.frontsize);
         exporter::NetworkMetricsDraw draw(result, std::move(cfg), *env.lang, std::move(font));
         auto [png, size] = draw.draw_with_size();
+        timer.finish(size, result.metrics.size(), png.size());
         return RenderedImage{std::move(png), size, false};
     } catch (const std::exception& e) {
         log::debug(std::string("体检结果图生成失败，改用文本: ") + e.what());

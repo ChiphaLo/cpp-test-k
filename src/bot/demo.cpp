@@ -50,6 +50,7 @@ std::string at_or_empty(const std::vector<std::string>& v, std::size_t i) { retu
 }  // namespace
 
 std::vector<std::uint8_t> render_demo_png(const config::KoiConfig& config, const std::filesystem::path& resources_dir) {
+    auto timer = RenderTimer::start(RenderSource::Demo, config.image.memoryMonitor);
     config::ImageCfg image = config.image;
     image.title = "配色绘图示例";
     config::ColorCfg colors = image.color.value_or(config::ColorCfg{});
@@ -125,7 +126,10 @@ std::vector<std::uint8_t> render_demo_png(const config::KoiConfig& config, const
     exporter::KoiDraw draw(exporter::KoiVariant::Koi, "节点名称", std::move(table), std::move(cfg), exporter::ExportLang{},
                            std::move(font));
     auto canvas = draw.render();
-    return canvas.report_png(config.image.cornerRadius);
+    const std::pair<std::uint32_t, std::uint32_t> size{canvas.width(), canvas.height()};
+    auto png = canvas.report_png(config.image.cornerRadius);
+    timer.finish(size, nodenum, png.size());
+    return png;
 }
 
 }  // namespace koipy::bot

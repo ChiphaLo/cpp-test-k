@@ -17,6 +17,7 @@
 #include "koipy/export/draw.hpp"
 #include "koipy/export/font.hpp"
 #include "koipy/export/table.hpp"
+#include "koipy/bot/perf.hpp"
 #include "koipy/localization/pack.hpp"
 
 namespace koipy::bot {
@@ -54,6 +55,11 @@ exporter::KoiFont load_font(const std::filesystem::path& resources_dir, const co
 RenderedImage render_result_image(const TaskRequest& request, const TaskResult& result,
                                   const config::KoiConfig& config, const localization::LanguagePack& lang,
                                   const std::filesystem::path& resources_dir, std::string_view app_version);
+// render_result_image plus one INFO performance line (RenderTimer) for `source`.
+RenderedImage render_result_image_with_perf(const TaskRequest& request, const TaskResult& result,
+                                            const config::KoiConfig& config, const localization::LanguagePack& lang,
+                                            const std::filesystem::path& resources_dir, std::string_view app_version,
+                                            RenderSource source);
 // Draws the animated report with FFmpeg (blocking); throws RenderError.
 RenderedImage render_result_video(const TaskRequest& request, const TaskResult& result,
                                   const config::KoiConfig& config, const localization::LanguagePack& lang,
