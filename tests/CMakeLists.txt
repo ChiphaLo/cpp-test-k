@@ -45,6 +45,7 @@ add_executable(koipy_tests
     guest_test.cpp
     perf_test.cpp
     download_test.cpp
+    webapi_test.cpp
     born_scheme_test.cpp
 )
 target_link_libraries(koipy_tests PRIVATE koipy::core GTest::gtest GTest::gtest_main ZLIB::ZLIB)
