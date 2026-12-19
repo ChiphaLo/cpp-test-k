@@ -95,6 +95,10 @@ struct SelectionCache {
                             const std::map<std::string, std::vector<std::string>>& rule_item);
 };
 
+// Copies the cached sort, test items and backends into the request
+// (telegram/callback.rs apply_selection_cache).
+void apply_selection_cache(const SelectionCache& cache, TaskRequest& request, const config::KoiConfig& config);
+
 struct SlaveValidation {
     std::vector<std::string> selected;
     std::optional<std::string> license_warning;

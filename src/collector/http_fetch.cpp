@@ -61,6 +61,7 @@ FetchResult fetch_subscription(const std::string& url, const FetchOptions& optio
     curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, &transfer);
     curl_easy_setopt(curl.get(), CURLOPT_HEADERFUNCTION, &on_header);
     curl_easy_setopt(curl.get(), CURLOPT_HEADERDATA, &transfer);
+    if (options.proxy && !options.proxy->empty()) curl_easy_setopt(curl.get(), CURLOPT_PROXY, options.proxy->c_str());
 
     const CURLcode code = curl_easy_perform(curl.get());
     if (transfer.too_large || code == CURLE_FILESIZE_EXCEEDED) {

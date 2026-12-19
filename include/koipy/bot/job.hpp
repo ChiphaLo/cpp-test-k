@@ -1,7 +1,7 @@
 // Port of bot/src/miaospeed/job.rs: loading a task's nodes, running it and
-// publishing the result. Image and video rendering are not ported, so those
-// outputs fall back to text; the HTTP callback hooks (callbacks.rs) are not
-// ported either.
+// publishing the result. Images and videos are drawn by publishing.hpp and
+// realtime.hpp, and a failed render falls back to text. The HTTP callback
+// hooks are in callbacks.hpp.
 #pragma once
 
 #include <functional>
@@ -53,6 +53,17 @@ public:
     // Replaces the message with a photo captioned in the configured parse mode. Throws on failure.
     virtual void edit_photo(std::int64_t chat_id, std::int32_t msg_id, const std::vector<std::uint8_t>& data,
                             const std::string& name, const std::string& caption) = 0;
+    // A reply in the configured parse mode (callback hooks). Defaults to send_plain_text.
+    virtual void send_reply_text(std::int64_t chat_id, const std::string& text, std::int32_t reply_to) {
+        (void)reply_to;
+        send_plain_text(chat_id, text);
+    }
+    // A file from memory (callback hooks). Throws on failure.
+    virtual void send_document_bytes(std::int64_t chat_id, const std::vector<std::uint8_t>& data,
+                                     const std::string& name, const std::string& caption) {
+        (void)chat_id, (void)data, (void)name, (void)caption;
+        throw std::runtime_error("send_document_bytes is not supported here");
+    }
 };
 using OpsTask = std::function<void(TaskJobOps&)>;
 using OpsPoster = std::function<void(OpsTask)>;

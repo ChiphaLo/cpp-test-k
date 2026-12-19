@@ -12,8 +12,10 @@
 #include <variant>
 #include <vector>
 
+#include "koipy/bot/background.hpp"
 #include "koipy/bot/context.hpp"
 #include "koipy/bot/keyboard.hpp"
+#include "koipy/error.hpp"
 #include "koipy/localization/markdown.hpp"
 
 namespace koipy::telegram {
@@ -50,10 +52,22 @@ struct CallbackQuery {
     std::int64_t sender_id = 0;
     std::optional<std::string> sender_username;
     std::string data;
+    // Set for a button on an inline message (a guest result); chat_id and
+    // message_id are then 0.
+    std::optional<std::string> inline_message_id;
     bool operator==(const CallbackQuery&) const = default;
 };
 
-using Update = std::variant<IncomingMessage, CallbackQuery>;
+// updateNewGuestQuery: someone in a chat the bot is not in mentioned it.
+// references are the messages the query points at (the replied message).
+struct GuestQuery {
+    std::int64_t query_id = 0;
+    IncomingMessage message;
+    std::vector<IncomingMessage> references;
+    bool operator==(const GuestQuery&) const = default;
+};
+
+using Update = std::variant<IncomingMessage, CallbackQuery, GuestQuery>;
 
 struct SentMessage {
     std::int64_t chat_id = 0;
@@ -112,6 +126,45 @@ public:
     virtual FormattedText parse_html(std::string_view text) = 0;
     virtual FormattedText parse_markdown(std::string_view text) = 0;
 
+    // The default-scope bot command list (getCommands / setCommands).
+    virtual std::vector<bot::TgBotCommand> get_commands() = 0;
+    virtual void set_commands(const std::vector<bot::TgBotCommand>& commands) = 0;
+    // Round trip to a Telegram server, in seconds.
+    virtual double ping() = 0;
+
+    // The public username of a group, channel or user (invitation links).
+    virtual std::optional<std::string> chat_username(std::int64_t chat_id) {
+        (void)chat_id;
+        return std::nullopt;
+    }
+    // A user's full name, else @username (upstream format_sender_display).
+    virtual std::optional<std::string> user_display_name(std::int64_t user_id) {
+        (void)user_id;
+        return std::nullopt;
+    }
+    // Guest queries: one article result, whose sent message can then be
+    // edited by its inline message id (answerGuestQuery / editInlineMessage*).
+    virtual std::string answer_guest_query(std::int64_t query_id, const std::string& title, const FormattedText& text,
+                                           const bot::Keyboard* buttons) {
+        (void)query_id, (void)title, (void)text, (void)buttons;
+        throw Error::transport("guest queries are not supported");
+    }
+    virtual void edit_inline_text(const std::string& inline_message_id, const FormattedText& text,
+                                  const bot::Keyboard* buttons) {
+        (void)inline_message_id, (void)text, (void)buttons;
+        throw Error::transport("inline messages are not supported");
+    }
+    virtual void edit_inline_media(const std::string& inline_message_id, const std::string& data,
+                                   const std::string& name, const FormattedText& caption, bool as_document) {
+        (void)inline_message_id, (void)data, (void)name, (void)caption, (void)as_document;
+        throw Error::transport("inline messages are not supported");
+    }
+    // The plain text of one of the chat's messages (the config editor reads its path from it).
+    virtual std::optional<std::string> message_text(std::int64_t chat_id, std::int32_t msg_id) {
+        (void)chat_id;
+        (void)msg_id;
+        return std::nullopt;
+    }
 };
 
 }  // namespace koipy::telegram

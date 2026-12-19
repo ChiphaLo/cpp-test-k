@@ -176,8 +176,10 @@ int cmd_run(const std::vector<std::string>& args) {
     koipy::bot::SystemClock clock;
     koipy::telegram::BotRunner runner(client, state, std::move(registry), gate, clock);
     runner.start();
+    runner.start_background();
     const auto outcome = runner.run(g_stop);
     if (outcome.restart) koipy::log::info("收到重启指令，退出后由进程管理器重新拉起");
+    runner.background().cancel_all();
     client.close();
     // Stop the reverse listeners last, then close the pooled backend connections.
     supervisor.shutdown();

@@ -1,5 +1,7 @@
 #include "koipy/bot/job.hpp"
 
+#include "koipy/bot/callbacks.hpp"
+
 #include <cerrno>
 #include <cstring>
 #include <fstream>
@@ -262,8 +264,8 @@ PublishOutcome publish_result(const TaskJobEnv& env, const TaskRequest& request,
 
 namespace {
 
-void run_request_job(const TaskJobEnv& env, std::int64_t chat_id, std::int32_t bot_msg_id, TaskRequest request,
-                     bool is_invite) {
+void run_request_job(const TaskJobEnv& env, const MessageContext& ctx, std::int64_t chat_id, std::int32_t bot_msg_id,
+                     TaskRequest request, bool is_invite) {
     if (!env.executor) {
         post_edit(env, chat_id, bot_msg_id, "❌任务执行链路尚未接入");
         return;
@@ -289,9 +291,11 @@ void run_request_job(const TaskJobEnv& env, std::int64_t chat_id, std::int32_t b
         post_edit(env, chat_id, bot_msg_id, *err);
         return;
     }
-    if (!config.callbacks.onPreSend.empty() || !config.callbacks.onMessage.empty() ||
-        !config.callbacks.onResult.empty())
-        log::warn("回调钩子（callbacks）尚未移植，本次任务不调用");
+    const auto hooks = HookRunner::create(env.config, env.lang);
+    if (hooks) {
+        if (!hooks->on_message(env, ctx, request, chat_id, bot_msg_id)) return;
+        if (!hooks->on_pre_send(env, ctx, request, chat_id, bot_msg_id)) return;
+    }
 
     if (request.task.creator) store_slave_request(*request.task.creator, request);
     std::optional<TaskResult> result;
@@ -307,6 +311,7 @@ void run_request_job(const TaskJobEnv& env, std::int64_t chat_id, std::int32_t b
         post_fallback(env, chat_id, bot_msg_id, "❌任务执行失败：" + error);
         return;
     }
+    if (hooks) hooks->on_result(env, ctx, request, *result, chat_id, bot_msg_id);
 
     const auto outcome = publish_result(env, request, *result, chat_id, bot_msg_id);
     if (should_delete_task_messages(outcome)) {
@@ -322,15 +327,20 @@ void run_request_job(const TaskJobEnv& env, std::int64_t chat_id, std::int32_t b
 
 void run_task_job(const TaskJobEnv& env, const MessageContext& ctx, std::int64_t chat_id, std::int32_t bot_msg_id,
                   TaskPlan plan) {
-    (void)ctx;  // used by the callback hooks upstream, which are not ported
-    run_request_job(env, chat_id, bot_msg_id, std::move(plan.request), false);
+    run_request_job(env, ctx, chat_id, bot_msg_id, std::move(plan.request), false);
 }
 
 void run_selected_task_job(const TaskJobEnv& env, std::int64_t chat_id, std::int32_t bot_msg_id,
                            TaskRequest request) {
     const auto it = request.task.addons.find("is_invite");
     const bool is_invite = it != request.task.addons.end() && it->is_boolean() && it->get<bool>();
-    run_request_job(env, chat_id, bot_msg_id, std::move(request), is_invite);
+    // The context the hooks see for a task started from buttons (telegram/mod.rs).
+    MessageContext hook_ctx;
+    hook_ctx.chat_id = chat_id;
+    hook_ctx.message_id = static_cast<std::int32_t>(request.task.messageID.value_or(bot_msg_id));
+    hook_ctx.sender_id = request.task.creator;
+    hook_ctx.chat_kind = chat_id > 0 ? ChatKind::Private : ChatKind::Group;
+    run_request_job(env, hook_ctx, chat_id, bot_msg_id, std::move(request), is_invite);
 }
 
 }  // namespace koipy::bot

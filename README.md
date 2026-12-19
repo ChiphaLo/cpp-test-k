@@ -40,18 +40,22 @@ TDLib 适配器只在单元测试里对着假的传输层验证过，还没有�
 | `utils/src/miaospeed/reverse_pool.rs` | `src/miaospeed/reverse_pool.cpp` | 反向连接池：TLS 监听、握手校验、连接池、控制链路扩容、按配置刷新端点 |
 | `bot/src/miaospeed/realtime.rs`、`publishing.rs` 的出图 | `src/bot/realtime.cpp`、`publishing.cpp` | 任务结果发图片或视频、出图失败退回文字、测速中实时编辑进度图 |
 | `app/src/main.rs` | `app/bot_main.cpp` | `koipy run` 启动入口 |
+| `bot/src/command/impls/sub.rs` | `src/bot/commands/sub.cpp` | `/subinfo`（`/traffic`、`/流量查询`）、`/checkslave(s)` 后端健康检查 |
+| `bot/src/command/impls/born.rs`、`schemes.rs` | `src/bot/commands/born.cpp`、`schemes.cpp` | 生成后端配置、`miaospeed://` 链接的解析与生成 |
+| `bot/src/background.rs`、`background_tasks.rs` | `src/bot/background.cpp` | 后台定时任务：命令列表同步、黑名单刷新等 |
+| `utils/src/collector/blacklist.rs` | `src/collector/blacklist.cpp` | 域名黑名单下载与匹配 |
+| `bot/src/callbacks.rs` | `src/bot/callbacks.cpp` | 任务完成后的 HTTP 回调钩子 |
+| `bot/src/cache_invite.rs`、`telegram/invite.rs` | `src/bot/invite.cpp`、`src/telegram/invite.cpp` | 邀请测试：邀请链接、受邀人提交订阅或文件、超时取消 |
+| `bot/src/telegram/callback.rs` 的规则、配置编辑、语言、示例图片页面，`demo.rs` | `src/telegram/pages.cpp`、`src/bot/demo.cpp` | 规则菜单、配置编辑器（下一条消息作为新值）、语言切换、示例结果图 |
+| `bot/src/command/impls/guest.rs`、`telegram/guest.rs` | `src/bot/guest.cpp`、`src/telegram/guest.cpp` | 访客内联流程：在机器人不在的群里 @ 机器人发起测试，在一条内联消息上选后端、排序、测试项，再显示进度和结果 |
 
 ## 尚未移植
 
 | 上游 | 说明 |
 | --- | --- |
-| `bot/src/background.rs`、`background_tasks.rs` | 后台定时任务 |
-| `bot/src/cache_invite.rs`、`telegram/invite.rs`、`telegram/guest.rs` | 邀请测试和游客内联流程；相关按钮会提示「尚未移植」 |
-| `bot/src/telegram/callback.rs` 的规则、配置编辑、语言、示例图片页面 | 对应按钮会提示「该按钮的功能尚未移植到 C++ 版」 |
-| `bot/src/command/impls/` 的 born、schemes、sub、guest | `/checkslave(s)`、`/subinfo`、`/traffic`、`/流量查询` 等尚未注册；`/invite` 选完后提示尚未移植 |
-| `bot/src/callbacks.rs` | 任务完成后的 HTTP 回调钩子；配置了会记一条警告 |
-| `bot/src/webapi/`、`demo.rs`、`perf.rs` | Web 配置页、示例图、出图性能统计（CPU 与内存采样）；出图耗时只记一条调试日志 |
-| `utils/src/collector` 的黑名单与下载部分 | |
+| `bot/src/webapi/` | Web 配置页（HTTP 接口与鉴权） |
+| `bot/src/perf.rs` | 出图性能统计（CPU 与内存采样）；出图耗时只记一条调试日志 |
+| `utils/src/collector/download.rs` | 通用文件下载；上游只在自己的测试里用到 |
 | `xtask/` | 上游构建脚本，这里由 CMake 替代 |
 
 ## 与上游的已知差异
@@ -68,6 +72,13 @@ TDLib 适配器只在单元测试里对着假的传输层验证过，还没有�
 - 实时进度图通过主循环编辑任务消息；还没发出的旧图会被最新一张替换，不会排队。TDLib 把这条消息之后的文字编辑改成编辑图片说明（上游 MTProto 的 editMessage 自动如此）。
 - 结果图与上游逐像素对照的用例都关掉了 emoji（时钟 emoji 随当前时间变化）。
 - YAML 解析错误的具体文案与 serde_yaml 不同（只保证都会报错）；vmess JSON 解析失败时只有错误前缀相同。
+- `/subinfo` 的订阅查询在工作线程运行；健康检查缓存用互斥锁保护。
+- 后台任务用停止令牌结束；延迟测量用 TDLib 的 `pingProxy`。
+- 任务回调钩子和后台作业要改消息时，把操作交回主循环执行。
+- 邀请等待和「下一条消息作为输入」（配置编辑、新建规则）是会话状态，由定时器过期，不是上游的异步等待。
+- 从选择页发起的邀请不带话题（topic）。
+- 访客流程用的 TDLib 接口（`updateNewGuestQuery`、`answerGuestQuery`、`editInlineMessage*`）取自 TDLib master，还没有在真实 TDLib 上跑过。访客回复的消息不在查询附带的引用里时，只能取回文字，取不到文件。
+- 「选择完成」按钮（`/api/ok`）和上游一样走未知回调提示。
 
 ## 构建
 

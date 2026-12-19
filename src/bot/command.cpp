@@ -75,13 +75,17 @@ Registry Registry::with_all() {
     // User
     r.register_command("re", repeat_task, Access::user());
     r.register_command("license", license, Access::user());
+    r.register_command("checkslave", checkslaves, Access::user());
+    r.register_command("checkslaves", checkslaves, Access::user());
     r.register_command("rule", rule_new, Access::user());
     r.register_command("new", rule_new, Access::user());
     r.register_command("remove", rule_remove, Access::user());
     r.register_command("demo", demo, Access::user());
     // Tourist
+    r.register_command("subinfo", subinfo, Access::tourist());
+    r.register_command("traffic", subinfo, Access::tourist());
+    r.register_command("流量查询", subinfo, Access::tourist());
     r.register_command("about", about, Access::tourist());
-    // Not ported yet (see README): /checkslave(s), /subinfo, /traffic, /流量查询.
     return r;
 }
 

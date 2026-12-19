@@ -10,6 +10,7 @@
 #include <string>
 #include <unistd.h>
 
+#include "koipy/bot/demo.hpp"
 #include "koipy/bot/publishing.hpp"
 #include "koipy/config/model.hpp"
 #include "koipy/export/anime.hpp"
@@ -372,6 +373,20 @@ Value result_image_case(const Value& c) {
     return out;
 }
 
+// Golden op "demo_image": the sample report behind the "示例图" button.
+Value demo_image_case(const Value& c) {
+    const auto config = koipy::config::KoiConfig::from_yaml_str(c.value("config", "{}"));
+    const fs::path res = report_resources(false);
+    Value out;
+    try {
+        out = Value{{"png", png_summary(koipy::bot::render_demo_png(config, res))}};
+    } catch (const std::exception& e) {
+        out = Value{{"error", e.what()}};
+    }
+    fs::remove_all(res);
+    return out;
+}
+
 }  // namespace
 
 std::optional<Value> run_draw_case(const std::string& op, const Value& c) {
@@ -387,6 +402,11 @@ std::optional<Value> run_draw_case(const std::string& op, const Value& c) {
         } catch (const std::exception& e) {
             return Value{{"error", e.what()}};
         }
+    }
+    if (op == "demo_image") {
+        ::setenv("TZ", "UTC", 1);
+        ::tzset();
+        return demo_image_case(c);
     }
     if (op == "f64_display") {
         Value out = Value::array();

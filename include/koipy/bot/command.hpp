@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <chrono>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -15,6 +16,7 @@
 #include "koipy/bot/context.hpp"
 #include "koipy/bot/filters.hpp"
 #include "koipy/bot/keyboard.hpp"
+#include "koipy/config/model.hpp"
 #include "koipy/value.hpp"
 
 namespace koipy::bot {
@@ -101,11 +103,39 @@ struct LeaveChat {
     std::int64_t chat_id = 0;
     bool operator==(const LeaveChat&) const = default;
 };
+// The one /checkslave(s) run allowed at a time; released when the last copy
+// of the action holding it is gone.
+class CheckSlot {
+public:
+    // nullptr while another check holds the slot.
+    static std::shared_ptr<CheckSlot> try_acquire();
+    CheckSlot(const CheckSlot&) = delete;
+    CheckSlot& operator=(const CheckSlot&) = delete;
+    ~CheckSlot();
+
+private:
+    CheckSlot() = default;
+};
+// Runs a backend health check off the update thread (upstream Action::CheckSlaves).
+struct CheckSlaves {
+    std::string output;  // text / image / json
+    std::string include, exclude;
+    std::vector<config::ParsedSlave> slaves;
+    std::shared_ptr<CheckSlot> slot;
+    bool operator==(const CheckSlaves& other) const;
+};
+// Blocking work (a subscription fetch) run on a worker thread; each returned
+// string is sent as a plain reply. Upstream ran it inside the handler.
+struct DeferredReplies {
+    std::function<std::vector<std::string>()> work;
+    bool operator==(const DeferredReplies& other) const { return !work == !other.work; }
+};
 }  // namespace action
 
 using Action = std::variant<action::Reply, action::ReplyRich, action::ReplyKeyboard, action::ReplyEphemeral,
                             action::SendDocument, action::SubmitTask, action::SubmitPreparedTask, action::InvitePass, action::InviteStart,
-                            action::SendImage, action::Shutdown, action::LeaveChat>;
+                            action::SendImage, action::Shutdown, action::LeaveChat, action::CheckSlaves,
+                            action::DeferredReplies>;
 
 inline Action plain(std::string text) { return action::Reply{std::move(text), Format::Plain}; }
 inline Action html(std::string text) { return action::Reply{std::move(text), Format::Html}; }
@@ -231,7 +261,15 @@ std::vector<Action> log(const MessageContext&, AppState&);
 std::vector<Action> rule_new(const MessageContext&, AppState&);
 std::vector<Action> rule_remove(const MessageContext&, AppState&);
 std::vector<Action> demo(const MessageContext&, AppState&);
+std::vector<Action> subinfo(const MessageContext&, AppState&);
+std::vector<Action> checkslaves(const MessageContext&, AppState&);
+// Not a registered command: the first private message while no admin is set.
+std::vector<Action> born(const MessageContext&, AppState&);
 }  // namespace handlers
+
+// impls/born.rs
+std::optional<std::int64_t> promotion_target(const std::vector<Value>& admin, std::optional<std::int64_t> sender_id);
+bool born_armed(const config::KoiConfig& config);
 
 // impls/crud.rs: runs one /get /set /del command on the raw config.
 std::string execute_cmd(AppState& state, const std::string& cmd, bool is_reload);
@@ -240,5 +278,7 @@ std::string botinfo(const AppState& state);
 bool is_license_code(std::string_view text);
 // impls/rule.rs: the rule details for /rule <name>, or rule3 when not the owner.
 std::string print_rule(const AppState& state, const std::string& rulename, std::int64_t owner, ChatKind chat_kind);
+// The rule menu's heading (no rules yet, or the list).
+std::string rule_menu_text(const AppState& state, bool empty);
 
 }  // namespace koipy::bot

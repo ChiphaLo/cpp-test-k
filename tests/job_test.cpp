@@ -7,6 +7,7 @@
 #include "koipy/bot/cache.hpp"
 #include "koipy/bot/job.hpp"
 #include "koipy/bot/state.hpp"
+#include "support/canned_server.hpp"
 
 using namespace koipy;
 using namespace koipy::bot;
@@ -320,4 +321,36 @@ TEST(JobPipeline, FailedEditIsSentAsNewMessage) {
     ASSERT_EQ(ops.calls.size(), 1u);
     EXPECT_EQ(ops.calls[0].kind, "send");
     EXPECT_EQ(ops.calls[0].text, "结果");
+}
+
+TEST(JobPipeline, BlockingOnMessageHookStopsBeforeExecuting) {
+    koipy::test::CannedServer hook(koipy::test::CannedServer::response("403 Forbidden", "text/plain", "额度已用完"), 1);
+    Pipeline p("hook-block");
+    p.config->callbacks.onMessage = hook.url("/msg");
+    run_selected_task_job(p.env, 42, 57, p.request("json"));
+    EXPECT_EQ(p.executor->runs, 0);
+    ASSERT_EQ(p.ops.calls.size(), 1u);
+    EXPECT_EQ(p.ops.calls[0].kind, "send");
+    EXPECT_NE(p.ops.calls[0].text.find("额度已用完"), std::string::npos) << p.ops.calls[0].text;
+    const auto requests = hook.requests();
+    ASSERT_EQ(requests.size(), 1u);
+    // Started from buttons: the hook sees the command message and its sender.
+    const auto body = Value::parse(requests[0].substr(requests[0].find("\r\n\r\n") + 4));
+    EXPECT_EQ(body["message"]["id"], Value(7));
+    EXPECT_EQ(body["message"]["from_id"], Value(2));
+    EXPECT_EQ(body["slaveRequest"]["nodes"], Value(1));
+}
+
+TEST(JobPipeline, OnResultHookPatchesThePublishedResult) {
+    koipy::test::CannedServer hook(koipy::test::CannedServer::response("200 OK", "application/json", R"({"备注":"已审核"})"),
+                                   1);
+    Pipeline p("hook-result");
+    p.config->callbacks.onResult = hook.url("/res");
+    run_task_job(p.env, MessageContext{}, -100, 58, TaskPlan{p.request("json"), ""});
+    EXPECT_EQ(p.executor->runs, 1);
+    auto item = p.env.hub->image_queue->pop();
+    ASSERT_TRUE(item);
+    const auto* json = std::get_if<std::vector<std::uint8_t>>(&item->image_data);
+    ASSERT_TRUE(json);
+    EXPECT_NE(std::string(json->begin(), json->end()).find("已审核"), std::string::npos);
 }

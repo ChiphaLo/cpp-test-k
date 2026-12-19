@@ -295,6 +295,27 @@ std::optional<CallbackQuery> parse_td_callback(const Value& update, const TdUser
     return q;
 }
 
+std::optional<CallbackQuery> parse_td_inline_callback(const Value& update, const TdUserCache& users) {
+    const Value& payload = child(update, "payload");
+    if (type_of(payload) != "callbackQueryPayloadData") return std::nullopt;
+    CallbackQuery q;
+    q.query_id = std::to_string(get_i64(update, "id"));
+    q.sender_id = get_i64(update, "sender_user_id");
+    if (auto it = users.find(q.sender_id); it != users.end()) q.sender_username = it->second;
+    q.data = base64_decode(get_str(payload, "data")).value_or("");
+    q.inline_message_id = get_str(update, "inline_message_id");
+    return q;
+}
+
+GuestQuery parse_td_guest_query(const Value& update, const TdUserCache& users) {
+    GuestQuery q;
+    q.query_id = get_i64(update, "id");
+    q.message = parse_td_message(child(update, "message"), users);
+    if (const Value& refs = child(update, "reference_messages"); refs.is_array())
+        for (const auto& m : refs) q.references.push_back(parse_td_message(m, users));
+    return q;
+}
+
 // --- client ---
 
 TdClient::TdClient(TdJsonApi api, TdOptions options) : api_(std::move(api)), options_(std::move(options)) {
@@ -353,6 +374,10 @@ void TdClient::dispatch(const Value& object) {
         if (!m.outgoing) updates_.push_back(std::move(m));
     } else if (type == "updateNewCallbackQuery") {
         if (auto q = parse_td_callback(object, users_)) updates_.push_back(std::move(*q));
+    } else if (type == "updateNewInlineCallbackQuery") {
+        if (auto q = parse_td_inline_callback(object, users_)) updates_.push_back(std::move(*q));
+    } else if (type == "updateNewGuestQuery") {
+        updates_.push_back(parse_td_guest_query(object, users_));
     } else if (type == "updateUser") {
         const Value& user = child(object, "user");
         users_[get_i64(user, "id")] = td_primary_username(user);
@@ -608,6 +633,67 @@ void TdClient::edit_photo(std::int64_t chat_id, std::int32_t msg_id, const std::
     photo_messages_.insert({chat_id, msg_id});
 }
 
+namespace {
+Value text_content(const FormattedText& text) {
+    return {{"@type", "inputMessageText"},
+            {"text", to_td_formatted_text(text)},
+            {"link_preview_options", {{"@type", "linkPreviewOptions"}, {"is_disabled", true}}},
+            {"clear_draft", false}};
+}
+}  // namespace
+
+std::string TdClient::answer_guest_query(std::int64_t query_id, const std::string& title, const FormattedText& text,
+                                         const bot::Keyboard* buttons) {
+    const Value answered =
+        request({{"@type", "answerGuestQuery"},
+                 {"guest_query_id", query_id},
+                 {"result",
+                  {{"@type", "inputInlineQueryResultArticle"},
+                   {"id", "0"},
+                   {"url", ""},
+                   {"title", title},
+                   {"description", ""},
+                   {"thumbnail_url", ""},
+                   {"thumbnail_width", 0},
+                   {"thumbnail_height", 0},
+                   {"reply_markup", buttons && !buttons->empty() ? to_td_inline_keyboard(*buttons) : Value(nullptr)},
+                   {"input_message_content", text_content(text)}}}});
+    std::string id = get_str(answered, "id");
+    if (id.empty()) throw Error::transport("answerGuestQuery returned no inline message id");
+    return id;
+}
+
+void TdClient::edit_inline_text(const std::string& inline_message_id, const FormattedText& text,
+                                const bot::Keyboard* buttons) {
+    request({{"@type", "editInlineMessageText"},
+             {"inline_message_id", inline_message_id},
+             {"reply_markup", buttons && !buttons->empty() ? to_td_inline_keyboard(*buttons) : Value(nullptr)},
+             {"input_message_content", text_content(text)}});
+}
+
+void TdClient::edit_inline_media(const std::string& inline_message_id, const std::string& data,
+                                 const std::string& name, const FormattedText& caption, bool as_document) {
+    const std::string temp = stage_upload(name, data);
+    const Value file{{"@type", "inputFileLocal"}, {"path", temp}};
+    Value content = as_document ? Value{{"@type", "inputMessageDocument"},
+                                        {"document", file},
+                                        {"caption", to_td_formatted_text(caption)},
+                                        {"disable_content_type_detection", false}}
+                                : Value{{"@type", "inputMessagePhoto"},
+                                        {"photo", file},
+                                        {"caption", to_td_formatted_text(caption)}};
+    try {
+        request({{"@type", "editInlineMessageMedia"},
+                 {"inline_message_id", inline_message_id},
+                 {"reply_markup", Value(nullptr)},
+                 {"input_message_content", content}});
+    } catch (...) {
+        drop_upload(temp);
+        throw;
+    }
+    drop_upload(temp);
+}
+
 void TdClient::delete_message(std::int64_t chat_id, std::int32_t msg_id, bool revoke) {
     dates_.erase({chat_id, msg_id});
     photo_messages_.erase({chat_id, msg_id});
@@ -652,6 +738,52 @@ void TdClient::answer_callback(const std::string& query_id, const std::string& t
              {"cache_time", 0}});
 }
 
+std::vector<bot::TgBotCommand> TdClient::get_commands() {
+    const Value answer = request({{"@type", "getCommands"},
+                                  {"scope", {{"@type", "botCommandScopeDefault"}}},
+                                  {"language_code", ""}});
+    std::vector<bot::TgBotCommand> out;
+    if (const auto it = answer.find("commands"); it != answer.end() && it->is_array())
+        for (const auto& item : *it)
+            out.push_back({item.value("command", std::string()), item.value("description", std::string())});
+    return out;
+}
+
+void TdClient::set_commands(const std::vector<bot::TgBotCommand>& commands) {
+    Value list = Value::array();
+    for (const auto& c : commands)
+        list.push_back({{"@type", "botCommand"}, {"command", c.command}, {"description", c.description}});
+    request({{"@type", "setCommands"},
+             {"scope", {{"@type", "botCommandScopeDefault"}}},
+             {"language_code", ""},
+             {"commands", std::move(list)}});
+}
+
+// pingProxy with proxy_id 0 measures the direct connection (TDLib's stand-in for MTProto Ping).
+double TdClient::ping() { return request({{"@type", "pingProxy"}, {"proxy_id", 0}}).value("seconds", 0.0); }
+
+std::optional<std::string> TdClient::chat_username(std::int64_t chat_id) {
+    const Value chat = request({{"@type", "getChat"}, {"chat_id", chat_id}});
+    const Value& type = child(chat, "type");
+    const std::string kind = type_of(type);
+    if (kind == "chatTypeSupergroup") {
+        return td_primary_username(
+            request({{"@type", "getSupergroup"}, {"supergroup_id", get_i64(type, "supergroup_id")}}));
+    }
+    if (kind == "chatTypePrivate") {
+        return td_primary_username(request({{"@type", "getUser"}, {"user_id", get_i64(type, "user_id")}}));
+    }
+    return std::nullopt;  // basic groups have no username
+}
+
+std::optional<std::string> TdClient::user_display_name(std::int64_t user_id) {
+    const Value user = request({{"@type", "getUser"}, {"user_id", user_id}});
+    const std::string full = get_str(user, "first_name") + " " + get_str(user, "last_name");
+    if (const std::string name(trim(full)); !name.empty()) return name;
+    if (auto username = td_primary_username(user)) return "@" + *username;
+    return std::nullopt;
+}
+
 void TdClient::leave_chat(std::int64_t chat_id) { request({{"@type", "leaveChat"}, {"chat_id", chat_id}}); }
 
 std::optional<ReplyInfo> TdClient::get_reply(std::int64_t chat_id, std::int32_t msg_id) {
@@ -659,6 +791,11 @@ std::optional<ReplyInfo> TdClient::get_reply(std::int64_t chat_id, std::int32_t 
         request({{"@type", "getRepliedMessage"}, {"chat_id", chat_id}, {"message_id", td_message_id(msg_id)}});
     const IncomingMessage parsed = parse_td_message(m, users_);
     return ReplyInfo{parsed.ctx.sender_id, parsed.ctx.text, parsed.ctx.message_id};
+}
+
+std::optional<std::string> TdClient::message_text(std::int64_t chat_id, std::int32_t msg_id) {
+    const Value m = request({{"@type", "getMessage"}, {"chat_id", chat_id}, {"message_id", td_message_id(msg_id)}});
+    return parse_td_message(m, users_).ctx.text;
 }
 
 std::string TdClient::download(const IncomingDocument& document) {

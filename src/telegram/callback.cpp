@@ -2,9 +2,9 @@
 //
 // Ported: closing and cancelling keyboards, the task selector pages (backend,
 // sort, test items, presets) and submitting from them, the config reload page,
-// and the speed-test controls (stop, realtime toggle). Not ported yet: the rule
-// editor, the config editor pages, the language page, the demo image, guest
-// (inline) sessions and the invite deep link; those answer with an alert.
+// the speed-test controls (stop, realtime toggle) and invitations from the
+// selector. The config editor, rule menu, language page and demo image are in
+// pages.cpp. Not ported yet: guest (inline) sessions, which answer with an alert.
 #include "koipy/telegram/callback.hpp"
 
 #include <algorithm>
@@ -22,17 +22,6 @@
 #include "koipy/types/items.hpp"
 
 namespace koipy::telegram {
-
-void apply_selection_cache(const bot::SelectionCache& cache, bot::TaskRequest& request,
-                           const config::KoiConfig& config) {
-    request.runtime.sort = cache.sort.value_or("订阅原序");
-    request.merge_items(std::vector<std::string>(cache.selected.begin(), cache.selected.end()), config);
-    std::vector<config::MiaoSpeedSlave> slaves;
-    for (const auto& parsed : config.slaveConfig.parsed_slaves())
-        if (const auto* ms = bot::miaospeed_slave(parsed)) slaves.push_back(*ms);
-    if (cache.slave && !cache.slave->empty()) request.set_slave({*cache.slave}, slaves, std::nullopt);
-    if (!cache.slaves.empty()) request.set_slave(cache.slaves, slaves, std::nullopt);
-}
 
 std::int64_t invite_owner_id(const bot::SelectionCache& cache, std::int64_t fallback) {
     if (cache.request && cache.request->task.creator) return *cache.request->task.creator;
@@ -82,8 +71,6 @@ bool reload_config(bot::AppState& state, bool save) {
 }
 
 namespace {
-
-constexpr std::string_view NOT_PORTED_ALERT = "❌该按钮的功能尚未移植到 C++ 版";
 
 std::string lang_or(const bot::AppState& state, std::string_view key, std::string_view fallback) {
     return bot::lang_text_or(state, key, fallback);
@@ -136,18 +123,35 @@ void BotRunner::edit_slave_multi_selector(const CallbackQuery& query, const bot:
     edit_callback_message(query, lang_get(state_, "slave_multi_select"), &buttons);
 }
 
-// Invitations are not ported (telegram/invite.rs): say so in place of the deep link.
-void BotRunner::invite_after_selector(const CallbackQuery& query, const std::string& key) {
-    bot::remove_selection_cache(key);
-    log::warn("邀请测试尚未移植，选择流程在此结束");
-    edit_callback_message(query, "❌邀请测试尚未移植到 C++ 版", nullptr);
+// The selector is done: the invitee gets the deep-link keyboard. The selector
+// cache stays, keyed by the command, for invite_pass to read.
+void BotRunner::invite_after_selector(const CallbackQuery& query, std::int32_t command_id,
+                                      const bot::SelectionCache& cache) {
+    std::int32_t target_id = command_id;
+    if (cache.request && cache.request->task.messageID)
+        target_id = static_cast<std::int32_t>(*cache.request->task.messageID);
+    const std::int64_t owner_id = invite_owner_id(cache, query.chat_id);
+    const std::int64_t target_user_id = cache.invite_target_uid.value_or(owner_id);
+    const std::string owner_name = sender_display(owner_id);
+    try {
+        transport_.delete_message(query.chat_id, query.message_id, true);
+    } catch (const std::exception& e) {
+        log::debug(std::string("删除选择器消息失败: ") + e.what());
+    }
+    try {
+        // CallbackQuery carries no topic, so the invitation goes to the main thread.
+        start_invite(InviteTarget{query.chat_id, target_id, command_id, target_user_id, owner_id, owner_name,
+                                  std::nullopt});
+    } catch (const std::exception& e) {
+        log::warn(std::string("发送邀请消息失败: ") + e.what());
+    }
 }
 
 void BotRunner::advance_after_slave(const CallbackQuery& query, const std::string& key, std::int32_t target_id,
                                     const bot::SelectionCache& cache) {
     if (cache.sort) {
         if (!cache.selected.empty()) return submit_from_cache(query, key, target_id);
-        if (cache.invite) return invite_after_selector(query, key);
+        if (cache.invite) return invite_after_selector(query, target_id, cache);
         return show_script_selector(query, cache);
     }
     const auto buttons = bot::sort_selector_buttons(*state_.language());
@@ -209,17 +213,21 @@ void BotRunner::handle_callback(const CallbackQuery& query) {
         case RouteKind::RuleSetting:
         case RouteKind::RuleNew:
         case RouteKind::RuleClose:
-        case RouteKind::CfgPage:
-        case RouteKind::CfgContent:
-        case RouteKind::CfgComeback:
-        case RouteKind::CfgDel:
-        case RouteKind::CfgEdit:
-        case RouteKind::LangSelect:
-        case RouteKind::DemoImage:
+            // Answers the press itself: an alert when the presser may not use the menu.
+            try {
+                handle_rule_page(query, route);
+            } catch (const std::exception& e) {
+                log::warn(std::string("规则按钮处理失败: ") + e.what());
+            }
+            return;
         case RouteKind::Guest:
-        case RouteKind::SelectOk:
-            log::debug("回调尚未移植 data=" + query.data);
-            return alert(std::string(NOT_PORTED_ALERT));
+            try {
+                handle_guest_button(query, route.guest);
+            } catch (const std::exception& e) {
+                log::warn(std::string("访客按钮处理失败: ") + e.what());
+            }
+            return;
+        case RouteKind::SelectOk:  // upstream has no page for it either
         case RouteKind::Unknown:
             return alert(lang_or(state_, "unknown_callback", "❌ 未知的回调类型"));
         default:
@@ -260,6 +268,19 @@ void BotRunner::handle_callback(const CallbackQuery& query) {
                                       nullptr);
                 break;
             }
+            case RouteKind::CfgPage:
+            case RouteKind::CfgContent:
+            case RouteKind::CfgComeback:
+            case RouteKind::CfgDel:
+            case RouteKind::CfgEdit:
+                handle_cfg_page(query, route);
+                break;
+            case RouteKind::LangSelect:
+                handle_lang_select(query, route.text);
+                break;
+            case RouteKind::DemoImage:
+                send_demo_image(query);
+                break;
             case RouteKind::ScriptPage: {
                 auto cache = bot::selection_cache(key).value_or(bot::SelectionCache{});
                 cache.page = route.page;
@@ -289,7 +310,7 @@ void BotRunner::handle_callback(const CallbackQuery& query) {
                 auto cache = bot::selection_cache(key).value_or(bot::SelectionCache{});
                 if (auto value = bot::sort_option_value(route.text)) cache.sort = std::string(*value);
                 bot::set_selection_cache(key, cache);
-                if (cache.invite) invite_after_selector(query, key);
+                if (cache.invite) invite_after_selector(query, target_id, cache);
                 else if (!cache.selected.empty()) submit_from_cache(query, key, target_id);
                 else show_script_selector(query, cache);
                 break;

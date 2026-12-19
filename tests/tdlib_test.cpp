@@ -103,6 +103,8 @@ struct FakeTd {
                        {"chat_id", q.at("chat_id")},
                        {"sender_id", {{"@type", "messageSenderUser"}, {"user_id", 777}}},
                        {"content", {{"@type", "messageText"}, {"text", {{"@type", "formattedText"}, {"text", "quoted"}}}}}});
+        } else if (t == "answerGuestQuery") {
+            answer(q, {{"@type", "inlineMessageId"}, {"id", "IMID-" + std::to_string(q.at("guest_query_id").get<std::int64_t>())}});
         } else if (t == "downloadFile") {
             answer(q, {{"@type", "file"}, {"local", {{"@type", "localFile"}, {"path", download_path}}}});
         } else if (t == "close") {
@@ -464,4 +466,61 @@ TEST(TdLib, RunnerOverTdClientRepliesToCommands) {
     EXPECT_EQ(sends[0]["reply_to"]["message_id"], 20LL << 20);
     const std::string text = sends[0]["input_message_content"]["text"]["text"];
     EXPECT_NE(text.find("3.0.0"), std::string::npos);
+}
+
+TEST(TdLib, GuestQueriesAndInlineButtons) {
+    FakeTd td;
+    tg::TdClient client(td.api(), options());
+    client.authorize();
+    Value guest = Value::parse(R"({"@type":"updateNewGuestQuery","id":88})");
+    guest["message"] = new_message(-100777, 21, "@KoiBot /test")["message"];
+    guest["message"]["reply_to"] = {{"@type", "messageReplyToMessage"}, {"chat_id", -100777}, {"message_id", 20LL << 20}};
+    guest["reference_messages"] = Value::array({new_message(-100777, 20, "https://a.b/sub")["message"]});
+    td.push(guest);
+    td.push({{"@type", "updateNewInlineCallbackQuery"},
+             {"id", "5555"},
+             {"sender_user_id", 42},
+             {"inline_message_id", "IMID-88"},
+             {"chat_instance", "1"},
+             {"payload", {{"@type", "callbackQueryPayloadData"}, {"data", koipy::base64_encode("/api/g/ok")}}}});
+
+    std::vector<tg::Update> got;
+    for (int i = 0; i < 10; ++i) {
+        if (auto u = client.poll(std::chrono::milliseconds(1))) got.push_back(*u);
+    }
+    ASSERT_EQ(got.size(), 2u);
+    const auto& query = std::get<tg::GuestQuery>(got[0]);
+    EXPECT_EQ(query.query_id, 88);
+    EXPECT_EQ(query.message.ctx.text, "@KoiBot /test");
+    EXPECT_EQ(query.message.ctx.reply_to_message_id, 20);
+    ASSERT_EQ(query.references.size(), 1u);
+    EXPECT_EQ(query.references[0].ctx.message_id, 20);
+    EXPECT_EQ(query.references[0].ctx.text, "https://a.b/sub");
+    const auto& press = std::get<tg::CallbackQuery>(got[1]);
+    EXPECT_EQ(press.query_id, "5555");
+    EXPECT_EQ(press.data, "/api/g/ok");
+    EXPECT_EQ(press.inline_message_id, "IMID-88");
+    EXPECT_EQ(press.chat_id, 0);
+    EXPECT_EQ(press.message_id, 0);
+
+    bot::Keyboard keyboard{{bot::InlineButton::localized("OK", "/api/g/ok")}};
+    EXPECT_EQ(client.answer_guest_query(88, "测试", tg::FormattedText{"pick", {}}, &keyboard), "IMID-88");
+    const auto answered = td.of("answerGuestQuery").at(0);
+    EXPECT_EQ(answered["guest_query_id"], 88);
+    EXPECT_EQ(answered["result"]["@type"], "inputInlineQueryResultArticle");
+    EXPECT_EQ(answered["result"]["title"], "测试");
+    EXPECT_EQ(answered["result"]["input_message_content"]["text"]["text"], "pick");
+    EXPECT_EQ(answered["result"]["reply_markup"]["@type"], "replyMarkupInlineKeyboard");
+
+    client.edit_inline_text("IMID-88", tg::FormattedText{"done", {}}, nullptr);
+    const auto edited = td.of("editInlineMessageText").at(0);
+    EXPECT_EQ(edited["inline_message_id"], "IMID-88");
+    EXPECT_TRUE(edited["reply_markup"].is_null());
+    EXPECT_EQ(edited["input_message_content"]["text"]["text"], "done");
+
+    client.edit_inline_media("IMID-88", "PNGDATA", "koipy-result.png", tg::FormattedText{"cap", {}}, false);
+    const auto media = td.of("editInlineMessageMedia").at(0);
+    EXPECT_EQ(media["inline_message_id"], "IMID-88");
+    EXPECT_EQ(media["input_message_content"]["@type"], "inputMessagePhoto");
+    EXPECT_EQ(media["input_message_content"]["caption"]["text"], "cap");
 }

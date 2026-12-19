@@ -2,8 +2,8 @@
 
 // A small part of utils/src/collector: the user agents, the subscription
 // size limit, a blocking subscription download (libcurl) and two header
-// helpers. Proxy support, the blacklist collector, site-title scraping and
-// the network measurements are not ported.
+// helpers. The blacklist collector is in blacklist.hpp; site-title scraping
+// is not ported.
 
 #include <cstddef>
 #include <cstdint>
@@ -38,6 +38,8 @@ struct FetchOptions {
     std::string user_agent{DEFAULT_SUB_UA};
     long timeout_seconds = 20;
     std::size_t size_limit = SUB_SIZE_LIMIT;
+    /// Proxy URL for this request; empty uses libcurl's environment defaults.
+    std::optional<std::string> proxy;
 };
 
 /// Downloads a subscription. Throws CollectorError on transport errors, on a

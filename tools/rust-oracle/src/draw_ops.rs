@@ -318,6 +318,14 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
                 Err(e) => json!({"error": e}),
             })
         }
+        "demo_image" => {
+            // SAFETY: as above.
+            unsafe { std::env::set_var("TZ", "UTC") };
+            Ok(match demo_image(case) {
+                Ok(v) => v,
+                Err(e) => json!({"error": e}),
+            })
+        }
         "f64_display" => {
             let values = case.get("values").and_then(J::as_array).cloned().unwrap_or_default();
             Ok(J::Array(values.iter().map(|v| J::String(format!("{}", f64_arg(v)))).collect()))
@@ -459,4 +467,14 @@ fn result_image(case: &J) -> Result<J, String> {
     });
     let _ = std::fs::remove_dir_all(&res);
     out
+}
+
+/// The sample report behind the "示例图" button (bot/src/demo.rs).
+fn demo_image(case: &J) -> Result<J, String> {
+    let config = koipy_core::config::KoiConfig::from_yaml_str(case.get("config").and_then(J::as_str).unwrap_or("{}"))
+        .map_err(|e| e.to_string())?;
+    let res = report_resources(false)?;
+    let out = koipy_bot::demo::render_demo_png(&config, &res).and_then(|png| png_summary(&png));
+    let _ = std::fs::remove_dir_all(&res);
+    out.map(|png| json!({"png": png}))
 }

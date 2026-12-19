@@ -1,19 +1,28 @@
 // Port of bot/src/telegram/mod.rs: run, handle_update and send_action.
 //
-// Not ported yet (see README): invite input, born (first admin), pending
-// input channels and scheme messages. Button presses are in callback.cpp.
-// SubmitTask runs the task on a worker thread; its Telegram calls come back to
-// this thread through drain_job_calls, because the TDLib client is not shared.
+// Not ported yet (see README): the pending input channel of the button pages.
+// Invitations are in invite.cpp.
+// Button presses are in callback.cpp.
+// SubmitTask, CheckSlaves and DeferredReplies run on a worker thread; their
+// Telegram calls come back to this thread through drain_job_calls, because the
+// TDLib client is not shared.
 
 #include "koipy/telegram/runner.hpp"
 
+#include <cmath>
 #include <thread>
 #include <type_traits>
 #include <utility>
 #include <variant>
 
+#include "koipy/bot/cache.hpp"
 #include "koipy/bot/connections.hpp"
+#include "koipy/bot/ops.hpp"
+#include "koipy/bot/task_types.hpp"
+#include "koipy/miaospeed/reverse_pool.hpp"
+#include "koipy/bot/schemes.hpp"
 #include "koipy/bot/selector.hpp"
+#include "koipy/bot/sub.hpp"
 #include "koipy/error.hpp"
 #include "koipy/log.hpp"
 #include "koipy/strutil.hpp"
@@ -57,6 +66,15 @@ public:
                     const std::string& name, const std::string& caption) override {
         ops_.transport().edit_photo(chat_id, msg_id, std::string(data.begin(), data.end()), name,
                                     ops_.parse_plain(caption));
+    }
+    void send_reply_text(std::int64_t chat_id, const std::string& text, std::int32_t reply_to) override {
+        ops_.send_text(chat_id, reply_to > 0 ? std::optional<std::int32_t>(reply_to) : std::nullopt, text,
+                       bot::Format::Plain, nullptr);
+    }
+    void send_document_bytes(std::int64_t chat_id, const std::vector<std::uint8_t>& data, const std::string& name,
+                             const std::string& caption) override {
+        ops_.transport().send_file(chat_id, std::nullopt, std::nullopt, std::string(data.begin(), data.end()), name,
+                                   ops_.parse_plain(caption), true);
     }
 
 private:
@@ -134,6 +152,10 @@ void BotRunner::start() {
 
 bool BotRunner::handle_update(const Update& update) {
     if (const auto* message = std::get_if<IncomingMessage>(&update)) return handle_message(*message);
+    if (const auto* guest = std::get_if<GuestQuery>(&update)) {
+        handle_guest_query(*guest);
+        return false;
+    }
     handle_callback(std::get<CallbackQuery>(update));
     return false;
 }
@@ -166,6 +188,18 @@ bool BotRunner::handle_message(const IncomingMessage& message) {
         return false;
     }
 
+    // A waiting invitee's message is their subscription.
+    if (handle_invite_input(msg)) return false;
+
+    // No admin yet: the first private sender becomes the admin and the bot restarts.
+    if (context.chat_kind == bot::ChatKind::Private && bot::born_armed(*config)) {
+        auto actions = bot::handlers::born(context, state_);
+        if (!actions.empty()) return run_actions(msg, std::move(actions));
+    }
+
+    // An answer to a question the config editor or a rule dialog asked.
+    if (deliver_pending_input(msg)) return false;
+
     const auto language = state_.language();
     const bot::DispatchEnv env{bot_usernames_, *config, *language, gate_};
     bot::Decision decision = bot::decide(context, env, registry_, flood_);
@@ -191,6 +225,12 @@ bool BotRunner::handle_message(const IncomingMessage& message) {
             send_action(msg, bot::ephemeral(decision.reply, 10));
             return false;
         case bot::Decision::Kind::Ignore:
+            if (decision.ignore == bot::IgnoreKind::NotACommand && bot::is_scheme_message(context.text) &&
+                bot::is_admin_actor(config->admin, context.sender_id.value_or(-1),
+                                    context.sender_username ? std::optional<std::string_view>(*context.sender_username)
+                                                            : std::nullopt)) {
+                run_actions(msg, bot::parse_scheme(context, state_));
+            }
             return false;
     }
     return false;
@@ -240,9 +280,12 @@ void BotRunner::send_action(const IncomingMessage& message, bot::Action action) 
                 submit_task(message, a);
             } else if constexpr (std::is_same_v<T, bot::action::SubmitPreparedTask>) {
                 submit_prepared_task(message, *a.request);
-            } else if constexpr (std::is_same_v<T, bot::action::InvitePass> ||
-                                 std::is_same_v<T, bot::action::InviteStart>) {
-                log::warn("邀请测试尚未移植，已忽略该动作");
+            } else if constexpr (std::is_same_v<T, bot::action::InvitePass>) {
+                run_invite_pass(message, a.params);
+            } else if constexpr (std::is_same_v<T, bot::action::InviteStart>) {
+                std::string owner = sender_display(a.owner_id);
+                start_invite(InviteTarget{a.target_chat_id, a.target_message_id, message.ctx.message_id,
+                                          a.target_user_id, a.owner_id, std::move(owner), message.topic_id});
             } else if constexpr (std::is_same_v<T, bot::action::SendImage>) {
                 transport_.send_chat_action(chat_id, a.force_document);
                 std::optional<FormattedText> caption;
@@ -257,9 +300,73 @@ void BotRunner::send_action(const IncomingMessage& message, bot::Action action) 
                 const SentMessage sent = transport_.send_file(chat_id, std::nullopt, a.source.path, a.source.data,
                                                               a.source.name, caption, true);
                 if (a.delete_after_secs) hub_->delete_queue.put(chat_id, sent.message_id, *a.delete_after_secs, false);
+            } else if constexpr (std::is_same_v<T, bot::action::CheckSlaves>) {
+                start_check(message, std::move(a));
+            } else if constexpr (std::is_same_v<T, bot::action::DeferredReplies>) {
+                run_deferred(message, std::move(a));
             }
         },
         action);
+}
+
+void BotRunner::start_check(const IncomingMessage& message, bot::action::CheckSlaves job) {
+    const std::int64_t chat_id = message.ctx.chat_id;
+    const std::int32_t reply_to = message.ctx.message_id;
+    const std::string notice = state_.language()->get_or("ws_info9", "");
+    const SentMessage sent = ops_.send_text(chat_id, reply_to, notice, bot::Format::Plain, nullptr);
+    // `this` is used only inside drain_job_calls, which runs on the live runner.
+    spawn_job([this, sent, reply_to, job = std::move(job)](const bot::TaskJobEnv& env) mutable {
+        auto actions = bot::run_check_with_progress(env, job, [&](std::string text) {
+            env.hub->edit_queue.put(sent.chat_id, sent.message_id, std::move(text), 0, std::nullopt);
+        });
+        env.hub->edit_queue.finish_message(sent.chat_id, sent.message_id);
+        job.slot.reset();  // the next check may start once the probes are done
+        env.post([this, sent, reply_to, actions = std::move(actions)](bot::TaskJobOps&) mutable {
+            deliver_check_result(sent.chat_id, sent.message_id, reply_to, std::move(actions));
+        });
+    });
+}
+
+void BotRunner::deliver_check_result(std::int64_t chat_id, std::int32_t bot_msg_id, std::int32_t reply_to,
+                                     std::vector<bot::Action> actions) {
+    for (auto& action : actions) {
+        try {
+            if (auto* image = std::get_if<bot::action::SendImage>(&action)) {
+                std::optional<FormattedText> caption;
+                if (image->caption) caption = ops_.parse_plain(*image->caption);
+                const SentMessage sent = transport_.send_file(chat_id, reply_to, std::nullopt, image->data, image->name,
+                                                              caption, image->force_document);
+                if (image->delete_after_secs)
+                    hub_->delete_queue.put(chat_id, sent.message_id, *image->delete_after_secs, false);
+                ops_.delete_message(chat_id, bot_msg_id, false);
+            } else if (auto* doc = std::get_if<bot::action::SendDocument>(&action)) {
+                transport_.send_chat_action(chat_id, true);
+                std::optional<FormattedText> caption;
+                if (doc->caption) caption = ops_.parse_plain(*doc->caption);
+                const SentMessage sent = transport_.send_file(chat_id, std::nullopt, doc->source.path, doc->source.data,
+                                                              doc->source.name, caption, true);
+                if (doc->delete_after_secs)
+                    hub_->delete_queue.put(chat_id, sent.message_id, *doc->delete_after_secs, false);
+                ops_.delete_message(chat_id, bot_msg_id, true);
+            } else if (auto* reply = std::get_if<bot::action::Reply>(&action)) {
+                ops_.edit_message_text(chat_id, bot_msg_id, reply->text, nullptr);
+            } else {
+                log::warn("体检任务的非预期动作，已忽略");
+            }
+        } catch (const std::exception& e) {
+            log::error(std::string("体检结果发送失败: ") + e.what());
+        }
+    }
+}
+
+void BotRunner::run_deferred(const IncomingMessage& message, bot::action::DeferredReplies deferred) {
+    if (!deferred.work) return;
+    spawn_job([this, message, work = std::move(deferred.work)](const bot::TaskJobEnv& env) {
+        auto replies = work();
+        env.post([this, message, replies = std::move(replies)](bot::TaskJobOps&) {
+            for (const auto& text : replies) send_action(message, bot::plain(text));
+        });
+    });
 }
 
 void BotRunner::handle_config_update(const IncomingMessage& message) {
@@ -386,7 +493,83 @@ void BotRunner::cron_tick() {
     bot::tick(*hub_, ops_, clock_);
     TransportImageSender sender(ops_);
     bot::cron_image_send(sender, *hub_->image_queue, clock_);
+    expire_invites();
+    expire_pending_inputs();
     drain_job_calls();
+}
+
+void sync_bot_commands(Transport& transport, const config::KoiConfig& config, const localization::LanguagePack& lang) {
+    if (config.bot.bypassMode) log::debug(lang.get_or("bypass", ""));
+    std::vector<bot::TgBotCommand> existing;
+    if (!config.bot.autoResetCommands) {
+        try {
+            existing = transport.get_commands();
+        } catch (const std::exception& e) {
+            log::warn(std::string("读取 TG 已有 bot 命令失败，按空列表处理 error=") + e.what());
+        }
+    }
+    auto planned = bot::plan_bot_commands(config, std::move(existing));
+    if (!planned) return;
+    log::info(lang.get_or("setcmd", ""));
+    try {
+        transport.set_commands(*planned);
+    } catch (const std::exception& e) {
+        log::warn(std::string("设置 bot 命令失败 error=") + e.what());
+        return;
+    }
+    std::string listed;
+    for (const auto& c : *planned) listed += (listed.empty() ? "" : ", ") + ("/" + c.command + " " + c.description);
+    log::debug(lang.get_or("setcmd2", "") + "[" + listed + "]");
+}
+
+void log_latency(Transport& transport) {
+    try {
+        const double seconds = transport.ping();
+        log::info("Ping Pong time used: " + std::to_string(static_cast<long long>(std::llround(seconds * 1000.0))) + "ms");
+    } catch (const std::exception& e) {
+        log::warn(std::string("Ping 失败 error=") + e.what());
+    }
+}
+
+std::string runtime_usage_report(const bot::CronHub& hub) {
+    const auto usage = bot::ProcessUsage::sample();
+    const auto [edit_pending, edit_dropped] = hub.edit_queue.stats();
+    const auto [delete_pending, delete_dropped] = hub.delete_queue.stats();
+    auto opt = [](const auto& v) { return v ? std::to_string(*v) : std::string("None"); };
+    return "Bot runtime usage edit_in_flight=" + std::to_string(hub.edit_queue.in_flight_count()) +
+           " active_tests=" + std::to_string(usage.chat + usage.guest) + " chat=" + std::to_string(usage.chat) +
+           " guest=" + std::to_string(usage.guest) + " backend_runs=" + std::to_string(usage.backend) +
+           " rss_bytes=" + opt(usage.rss) + " peak_rss_bytes=" + opt(usage.peak_rss) + " cpu_time_seconds=" +
+           (usage.cpu_time ? std::to_string(usage.cpu_time->count()) : std::string("None")) +
+           " edit_pending=" + std::to_string(edit_pending) + " edit_dropped=" + std::to_string(edit_dropped) +
+           " delete_pending=" + std::to_string(delete_pending) + " delete_dropped=" + std::to_string(delete_dropped) +
+           " reverse_buffered_bytes=" + std::to_string(miaospeed::reverse_buffered_bytes());
+}
+
+void BotRunner::start_background() {
+    const auto config = state_.config();
+    const auto lang = state_.language();
+    sync_bot_commands(transport_, *config, *lang);
+    log_latency(transport_);
+    background_->create("init-sub-blacklist", [config, lang](std::stop_token) { bot::init_sub_blacklist(*config, *lang); });
+    background_->create("runtime-maintenance", [this, hub = hub_](std::stop_token stop) {
+        using namespace std::chrono;
+        auto next_cleanup = steady_clock::now();
+        auto next_report = next_cleanup;
+        while (!stop.stop_requested()) {
+            const auto now = steady_clock::now();
+            if (now >= next_cleanup) {
+                bot::cleanup_subscription_cache(state_.config()->bot.cacheTime, bot::now_secs());
+                next_cleanup = now + seconds(30);
+            }
+            if (now >= next_report) {
+                if (log::level() <= log::Level::Debug) log::debug(runtime_usage_report(*hub));
+                next_report = now + seconds(60);
+            }
+            const auto wait = duration<double>(std::min(next_cleanup, next_report) - steady_clock::now()).count();
+            if (bot::sleep_or_stop(stop, std::max(wait, 0.001))) return;
+        }
+    });
 }
 
 RunOutcome BotRunner::run(const std::atomic<bool>& stop) {
