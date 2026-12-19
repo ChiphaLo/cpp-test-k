@@ -53,6 +53,11 @@ public:
     void send_plain_text(std::int64_t chat_id, const std::string& text) override {
         ops_.send_text(chat_id, std::nullopt, text, bot::Format::Plain, nullptr);
     }
+    void edit_photo(std::int64_t chat_id, std::int32_t msg_id, const std::vector<std::uint8_t>& data,
+                    const std::string& name, const std::string& caption) override {
+        ops_.transport().edit_photo(chat_id, msg_id, std::string(data.begin(), data.end()), name,
+                                    ops_.parse_plain(caption));
+    }
 
 private:
     TelegramOps& ops_;
@@ -100,8 +105,13 @@ BotRunner::BotRunner(Transport& transport, bot::AppState& state, bot::Registry r
       registry_(std::move(registry)),
       gate_(gate),
       clock_(clock),
-      ops_(transport, resolve_parse_mode(*state.config())),
-      executor_(bot::make_task_executor(state, std::make_shared<bot::ConnectionRegistry>(), hub_)) {
+      ops_(transport, resolve_parse_mode(*state.config())) {
+    // Live result images edit the task message from this thread, like the job calls.
+    executor_ = bot::make_task_executor(state, std::make_shared<bot::ConnectionRegistry>(), hub_,
+                                        [jobs = jobs_](bot::OpsTask call) {
+                                            std::lock_guard lock(jobs->mu);
+                                            jobs->calls.push_back(std::move(call));
+                                        });
     state_.set_task_executor(executor_);
 }
 
@@ -340,6 +350,7 @@ void BotRunner::spawn_job(std::function<void(const bot::TaskJobEnv&)> job) {
     env.hub = hub_;
     env.invoker = state_.default_invoker();
     env.data_dir = state_.data_dir();
+    env.resources_dir = state_.resources_dir();
     env.post = [jobs = jobs_](bot::OpsTask call) {
         std::lock_guard lock(jobs->mu);
         jobs->calls.push_back(std::move(call));

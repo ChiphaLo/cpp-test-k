@@ -1,8 +1,10 @@
 #include "koipy/bot/executor.hpp"
 
 #include "koipy/bot/cache.hpp"
+#include "koipy/bot/realtime.hpp"
 #include "koipy/bot/task_builder.hpp"
 #include "koipy/types/items.hpp"
+#include "koipy/version.hpp"
 
 namespace koipy::bot {
 
@@ -95,13 +97,19 @@ TaskResult MiaoSpeedTaskExecutor::execute_with_sink(TaskRequest& request, std::s
         [&] { return service->execute_with_sink(request, app_version, invoker, std::move(sink)); });
 }
 
-std::shared_ptr<MiaoSpeedTaskExecutor> make_task_executor(const AppState& state,
-                                                          std::shared_ptr<ConnectionRegistry> registry,
-                                                          std::shared_ptr<CronHub> hub) {
+std::shared_ptr<MiaoSpeedTaskExecutor> make_task_executor(
+    const AppState& state, std::shared_ptr<ConnectionRegistry> registry, std::shared_ptr<CronHub> hub,
+    std::function<void(std::function<void(TaskJobOps&)>)> post) {
     const auto config = state.config();
     auto cleaner = std::make_shared<CoreResultCleaner>(state.language(), config->image.speedFormat);
     auto service = std::make_shared<MiaoSpeedTaskService>(std::move(registry), state.language());
     service->with_progress_hub(std::move(hub)).with_cleaner(cleaner).with_runtime_defaults(config->runtime);
+    // Live rendering needs a Telegram thread to edit on; offline callers have none.
+    if (post) {
+        const std::filesystem::path resources = state.resources_dir().value_or("resources");
+        service->with_realtime_factory(std::make_shared<ImageRealtimeFactory>(
+            config, state.language(), resources, cleaner, std::string(koipy::VERSION), std::move(post)));
+    }
     return std::make_shared<MiaoSpeedTaskExecutor>(std::move(service));
 }
 

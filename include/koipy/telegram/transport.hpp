@@ -95,6 +95,10 @@ public:
                                   const std::optional<std::string>& path, const std::string& data,
                                   const std::string& name, const std::optional<FormattedText>& caption,
                                   bool as_document) = 0;
+    // Replaces a message's content with a photo (live progress images). The
+    // keyboard goes away; later edit_text calls on that message edit its caption.
+    virtual void edit_photo(std::int64_t chat_id, std::int32_t msg_id, const std::string& data,
+                            const std::string& name, const FormattedText& caption) = 0;
     virtual void delete_message(std::int64_t chat_id, std::int32_t msg_id, bool revoke) = 0;
     // Unix seconds; nullopt when the message is unknown or deleted.
     virtual std::optional<std::int64_t> message_date(std::int64_t chat_id, std::int32_t msg_id) = 0;

@@ -2,6 +2,7 @@
 // bot/src/command/impls/task.rs: task command → request → backend run.
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -71,8 +72,11 @@ public:
 // install_task_executor without the live-render factory, which needs the
 // Telegram client: progress goes to the hub's edit queue, results are cleaned
 // with the configured speed format, and runtime defaults come from the config.
-std::shared_ptr<MiaoSpeedTaskExecutor> make_task_executor(const AppState& state,
-                                                          std::shared_ptr<ConnectionRegistry> registry,
-                                                          std::shared_ptr<CronHub> hub);
+// With `post` set, image and video tasks also get live result images
+// (realtime.rs), whose photo edits run where `post` hands them.
+class TaskJobOps;
+std::shared_ptr<MiaoSpeedTaskExecutor> make_task_executor(
+    const AppState& state, std::shared_ptr<ConnectionRegistry> registry, std::shared_ptr<CronHub> hub,
+    std::function<void(std::function<void(TaskJobOps&)>)> post = {});
 
 }  // namespace koipy::bot

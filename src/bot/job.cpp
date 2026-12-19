@@ -200,6 +200,7 @@ PublishOutcome publish_result(const TaskJobEnv& env, const TaskRequest& request,
                               std::int64_t chat_id, std::int32_t bot_msg_id) {
     const auto& config = *env.config;
     const auto& lang = *env.lang;
+    const std::filesystem::path resources = env.resources_dir.value_or("resources");
     const auto output = effective_output(request);
 
     if (output != OUTPUT_JSON) {
@@ -207,25 +208,49 @@ PublishOutcome publish_result(const TaskJobEnv& env, const TaskRequest& request,
             post_fallback(env, chat_id, bot_msg_id, std::move(*text));
             return PublishOutcome::TextFallback;
         }
-        // Image and video rendering (utils/src/export) are not ported yet.
-        log::warn("结果渲染失败，退化为文本: 结果图片渲染尚未移植");
-        post_fallback(env, chat_id, bot_msg_id,
-                      render_result_fallback_text(lang, "结果图片渲染尚未移植到 C++ 版", result));
+    }
+
+    std::vector<std::uint8_t> bytes;
+    std::string name, caption;
+    bool force_document = true;
+    try {
+        if (output == OUTPUT_JSON) {
+            name = result_json_filename(request);
+            const auto json = render_result_json(result);
+            bytes.assign(json.begin(), json.end());
+            caption = result_delivery_caption(lang, config, request, result, false);
+        } else if (output == OUTPUT_VIDEO) {
+            auto video = render_result_video(request, result, config, lang, resources, VERSION);
+            bytes = std::move(video.bytes);
+            name = result_media_filename(request, "mp4");
+            force_document = video.force_document;
+            caption = result_delivery_caption(lang, config, request, result, true);
+        } else {
+            auto image = render_result_image(request, result, config, lang, resources, VERSION);
+            log::debug("结果图已渲染 width=" + std::to_string(image.size.first) +
+                       " height=" + std::to_string(image.size.second) +
+                       " nodes=" + std::to_string(result_node_count(lang, result)) +
+                       " bytes=" + std::to_string(image.bytes.size()));
+            bytes = std::move(image.bytes);
+            name = result_media_filename(request, "png");
+            force_document = image.force_document;
+            caption = result_delivery_caption(lang, config, request, result, true);
+        }
+    } catch (const RenderError& e) {
+        log::warn(std::string("结果渲染失败，退化为文本 error=") + e.what());
+        post_fallback(env, chat_id, bot_msg_id, render_result_fallback_text(lang, e.what(), result));
         return PublishOutcome::TextFallback;
     }
 
-    const auto name = result_json_filename(request);
-    const auto json = render_result_json(result);
-    std::vector<std::uint8_t> bytes(json.begin(), json.end());
     maybe_save_output(env, name, bytes);
     ImageSendItem item;
     item.chat_id = chat_id;
-    item.caption = result_delivery_caption(lang, config, request, result, false);
+    item.caption = std::move(caption);
     // Reply to the command because the receipt is deleted before delivery.
     item.reply_to_msg_id = request.task.messageID ? static_cast<std::int32_t>(*request.task.messageID) : bot_msg_id;
     item.image_name = name;
     item.image_data = std::move(bytes);
-    item.force_document = true;
+    item.force_document = force_document;
     item.protect_content = config.runtime.protectContent.value_or(false);
     item.priority = ImageSendPriority::High;
     if (const auto it = request.task.addons.find("topic_id"); it != request.task.addons.end() && it->is_number_integer())

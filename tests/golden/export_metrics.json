@@ -1,0 +1,1981 @@
+[
+  {
+    "op": "metrics_report",
+    "result": {
+      "metrics": [
+        {
+          "id": "s1",
+          "name": "本地后端",
+          "status": "🟩",
+          "timestamp": "2026-10-09T00:00:00",
+          "version": "1.19",
+          "min_rtt": 10.4,
+          "avg_rtt": 12.6,
+          "max_rtt": 15.1,
+          "url_test": 33.7,
+          "median_rtt": 12.0,
+          "error": "",
+          "first_error": "",
+          "retries": 0,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 0.0,
+          "jitter": 1.2,
+          "successful_samples": 10,
+          "failed_samples": 0,
+          "std_dev_rtt": 2.0,
+          "percentile_95_rtt": 15.0,
+          "unsupported": null
+        },
+        {
+          "id": "s2",
+          "name": "反向端",
+          "status": "❌",
+          "timestamp": "",
+          "version": "1.19",
+          "min_rtt": -1.0,
+          "avg_rtt": -1.0,
+          "max_rtt": -1.0,
+          "url_test": 88.0,
+          "median_rtt": -1.0,
+          "error": "",
+          "first_error": "",
+          "retries": 0,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": -1.0,
+          "jitter": -1.0,
+          "successful_samples": 0,
+          "failed_samples": 0,
+          "std_dev_rtt": -1.0,
+          "percentile_95_rtt": -1.0,
+          "unsupported": "不支持"
+        }
+      ],
+      "slaves": [
+        {
+          "id": "s1"
+        },
+        {
+          "id": "s2"
+        }
+      ]
+    },
+    "expected": {
+      "ok": {
+        "primary_key": "后端名称",
+        "columns": [
+          [
+            "name",
+            "后端名称"
+          ],
+          [
+            "status",
+            "状态"
+          ],
+          [
+            "timestamp",
+            "timestamp"
+          ],
+          [
+            "version",
+            "后端版本"
+          ],
+          [
+            "min_rtt",
+            "最低延迟"
+          ],
+          [
+            "avg_rtt",
+            "平均延迟"
+          ],
+          [
+            "median_rtt",
+            "中位延迟"
+          ],
+          [
+            "max_rtt",
+            "最高延迟"
+          ],
+          [
+            "url_test",
+            "真延迟"
+          ],
+          [
+            "error",
+            "失败原因"
+          ],
+          [
+            "retries",
+            "复测结果"
+          ],
+          [
+            "packet_loss",
+            "丢包率"
+          ],
+          [
+            "jitter",
+            "平均抖动"
+          ],
+          [
+            "successful_samples",
+            "成功次数"
+          ],
+          [
+            "failed_samples",
+            "失败次数"
+          ],
+          [
+            "std_dev_rtt",
+            "延迟标准差"
+          ]
+        ],
+        "table": [
+          [
+            "后端名称",
+            [
+              "本地后端",
+              "反向端"
+            ]
+          ],
+          [
+            "状态",
+            [
+              "🟩",
+              "❌"
+            ]
+          ],
+          [
+            "timestamp",
+            [
+              "2026-10-09T00:00:00",
+              ""
+            ]
+          ],
+          [
+            "后端版本",
+            [
+              "1.19",
+              "1.19"
+            ]
+          ],
+          [
+            "最低延迟",
+            [
+              "10.4ms",
+              "不支持"
+            ]
+          ],
+          [
+            "平均延迟",
+            [
+              "12.6ms",
+              "不支持"
+            ]
+          ],
+          [
+            "中位延迟",
+            [
+              "12ms",
+              "不支持"
+            ]
+          ],
+          [
+            "最高延迟",
+            [
+              "15.1ms",
+              "不支持"
+            ]
+          ],
+          [
+            "真延迟",
+            [
+              "33.7ms",
+              "88ms"
+            ]
+          ],
+          [
+            "失败原因",
+            [
+              "-",
+              "-"
+            ]
+          ],
+          [
+            "复测结果",
+            [
+              "-",
+              "-"
+            ]
+          ],
+          [
+            "丢包率",
+            [
+              "0",
+              "不支持"
+            ]
+          ],
+          [
+            "平均抖动",
+            [
+              "1.2ms",
+              "不支持"
+            ]
+          ],
+          [
+            "成功次数",
+            [
+              "10",
+              "0"
+            ]
+          ],
+          [
+            "失败次数",
+            [
+              "0",
+              "0"
+            ]
+          ],
+          [
+            "延迟标准差",
+            [
+              "2ms",
+              "不支持"
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "op": "metrics_report",
+    "result": {
+      "metrics": [
+        {
+          "id": "s1",
+          "name": "本地后端",
+          "status": "🟩",
+          "timestamp": "2026-10-09T00:00:00",
+          "version": "1.19",
+          "min_rtt": 10.4,
+          "avg_rtt": 12.6,
+          "max_rtt": 15.1,
+          "url_test": 33.7,
+          "median_rtt": 12.0,
+          "error": "",
+          "first_error": "",
+          "retries": 0,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 0.0,
+          "jitter": 1.2,
+          "successful_samples": 10,
+          "failed_samples": 0,
+          "std_dev_rtt": 2.0,
+          "percentile_95_rtt": 15.0,
+          "unsupported": null
+        },
+        {
+          "id": "s2",
+          "name": "反向端",
+          "status": "❌",
+          "timestamp": "",
+          "version": "1.19",
+          "min_rtt": -1.0,
+          "avg_rtt": -1.0,
+          "max_rtt": -1.0,
+          "url_test": 88.0,
+          "median_rtt": -1.0,
+          "error": "",
+          "first_error": "",
+          "retries": 0,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": -1.0,
+          "jitter": -1.0,
+          "successful_samples": 0,
+          "failed_samples": 0,
+          "std_dev_rtt": -1.0,
+          "percentile_95_rtt": -1.0,
+          "unsupported": "不支持"
+        },
+        {
+          "id": "s3",
+          "name": "Slow 后端",
+          "status": "🧊",
+          "timestamp": "",
+          "version": "1.18",
+          "min_rtt": 0.004,
+          "avg_rtt": 1234.5678,
+          "max_rtt": 99999.999,
+          "url_test": 0.001,
+          "median_rtt": 0.005,
+          "error": "",
+          "first_error": "",
+          "retries": 2,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 0.30000000000000004,
+          "jitter": 0.0,
+          "successful_samples": 7,
+          "failed_samples": 3,
+          "std_dev_rtt": 1e-7,
+          "percentile_95_rtt": -1.0,
+          "unsupported": null
+        },
+        {
+          "id": "s4",
+          "name": "坏后端",
+          "status": "⚠️",
+          "timestamp": "",
+          "version": "",
+          "min_rtt": -1.0,
+          "avg_rtt": -1.0,
+          "max_rtt": -1.0,
+          "url_test": 50.0,
+          "median_rtt": -1.0,
+          "error": "response_timeout",
+          "first_error": "",
+          "retries": 1,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 1e+21,
+          "jitter": -1.0,
+          "successful_samples": 0,
+          "failed_samples": 0,
+          "std_dev_rtt": -1.0,
+          "percentile_95_rtt": -1.0,
+          "unsupported": null
+        },
+        {
+          "id": "s5",
+          "name": "边界",
+          "status": "🟨",
+          "timestamp": "",
+          "version": "",
+          "min_rtt": 5e-324,
+          "avg_rtt": 0.015,
+          "max_rtt": 0.005,
+          "url_test": 12.345,
+          "median_rtt": 1.005,
+          "error": "no_such_reason_key",
+          "first_error": "",
+          "retries": 0,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": -0.0,
+          "jitter": 2.675,
+          "successful_samples": 0,
+          "failed_samples": 0,
+          "std_dev_rtt": -1.0,
+          "percentile_95_rtt": -1.0,
+          "unsupported": null
+        }
+      ],
+      "slaves": [
+        {
+          "id": "s1"
+        },
+        {
+          "id": "s2"
+        },
+        {
+          "id": "s3"
+        },
+        {
+          "id": "s4"
+        },
+        {
+          "id": "s5"
+        }
+      ]
+    },
+    "reasons": [
+      "",
+      "response_timeout",
+      "configuration",
+      "internal",
+      "busy",
+      "connect_failed",
+      "unknown_x"
+    ],
+    "expected": {
+      "ok": {
+        "primary_key": "后端名称",
+        "columns": [
+          [
+            "name",
+            "后端名称"
+          ],
+          [
+            "status",
+            "状态"
+          ],
+          [
+            "timestamp",
+            "timestamp"
+          ],
+          [
+            "version",
+            "后端版本"
+          ],
+          [
+            "min_rtt",
+            "最低延迟"
+          ],
+          [
+            "avg_rtt",
+            "平均延迟"
+          ],
+          [
+            "median_rtt",
+            "中位延迟"
+          ],
+          [
+            "max_rtt",
+            "最高延迟"
+          ],
+          [
+            "url_test",
+            "真延迟"
+          ],
+          [
+            "error",
+            "失败原因"
+          ],
+          [
+            "retries",
+            "复测结果"
+          ],
+          [
+            "packet_loss",
+            "丢包率"
+          ],
+          [
+            "jitter",
+            "平均抖动"
+          ],
+          [
+            "successful_samples",
+            "成功次数"
+          ],
+          [
+            "failed_samples",
+            "失败次数"
+          ],
+          [
+            "std_dev_rtt",
+            "延迟标准差"
+          ]
+        ],
+        "table": [
+          [
+            "后端名称",
+            [
+              "本地后端",
+              "反向端",
+              "Slow 后端",
+              "坏后端",
+              "边界"
+            ]
+          ],
+          [
+            "状态",
+            [
+              "🟩",
+              "❌",
+              "🧊",
+              "⚠️",
+              "🟨"
+            ]
+          ],
+          [
+            "timestamp",
+            [
+              "2026-10-09T00:00:00",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          [
+            "后端版本",
+            [
+              "1.19",
+              "1.19",
+              "1.18",
+              "",
+              ""
+            ]
+          ],
+          [
+            "最低延迟",
+            [
+              "10.4ms",
+              "不支持",
+              "<0.01ms",
+              "N/A",
+              "<0.01ms"
+            ]
+          ],
+          [
+            "平均延迟",
+            [
+              "12.6ms",
+              "不支持",
+              "1234.57ms",
+              "N/A",
+              "0.01ms"
+            ]
+          ],
+          [
+            "中位延迟",
+            [
+              "12ms",
+              "不支持",
+              "<0.01ms",
+              "N/A",
+              "1ms"
+            ]
+          ],
+          [
+            "最高延迟",
+            [
+              "15.1ms",
+              "不支持",
+              "100000ms",
+              "N/A",
+              "<0.01ms"
+            ]
+          ],
+          [
+            "真延迟",
+            [
+              "33.7ms",
+              "88ms",
+              "<0.01ms",
+              "—",
+              "—"
+            ]
+          ],
+          [
+            "失败原因",
+            [
+              "-",
+              "-",
+              "-",
+              "响应超时",
+              "no_such_reason_key"
+            ]
+          ],
+          [
+            "复测结果",
+            [
+              "-",
+              "-",
+              "2 ✅",
+              "1 ❌",
+              "-"
+            ]
+          ],
+          [
+            "丢包率",
+            [
+              "0",
+              "不支持",
+              "0.30000000000000004",
+              "1000000000000000000000",
+              "-0"
+            ]
+          ],
+          [
+            "平均抖动",
+            [
+              "1.2ms",
+              "不支持",
+              "0ms",
+              "N/A",
+              "2.67ms"
+            ]
+          ],
+          [
+            "成功次数",
+            [
+              "10",
+              "0",
+              "7",
+              "0",
+              "0"
+            ]
+          ],
+          [
+            "失败次数",
+            [
+              "0",
+              "0",
+              "3",
+              "0",
+              "0"
+            ]
+          ],
+          [
+            "延迟标准差",
+            [
+              "2ms",
+              "不支持",
+              "<0.01ms",
+              "N/A",
+              "N/A"
+            ]
+          ]
+        ],
+        "labels": [
+          "-",
+          "响应超时",
+          "配置异常",
+          "internal",
+          "后端忙",
+          "connect_failed",
+          "unknown_x"
+        ]
+      }
+    }
+  },
+  {
+    "op": "metrics_report",
+    "result": {
+      "metrics": [
+        {
+          "id": "s1",
+          "name": "本地后端",
+          "status": "🟩",
+          "timestamp": "2026-10-09T00:00:00",
+          "version": "1.19",
+          "min_rtt": 10.4,
+          "avg_rtt": 12.6,
+          "max_rtt": 15.1,
+          "url_test": 33.7,
+          "median_rtt": 12.0,
+          "error": "",
+          "first_error": "",
+          "retries": 0,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 0.0,
+          "jitter": 1.2,
+          "successful_samples": 10,
+          "failed_samples": 0,
+          "std_dev_rtt": 2.0,
+          "percentile_95_rtt": 15.0,
+          "unsupported": null
+        },
+        {
+          "id": "s3",
+          "name": "Slow 后端",
+          "status": "🧊",
+          "timestamp": "",
+          "version": "1.18",
+          "min_rtt": 0.004,
+          "avg_rtt": 1234.5678,
+          "max_rtt": 99999.999,
+          "url_test": 0.001,
+          "median_rtt": 0.005,
+          "error": "",
+          "first_error": "",
+          "retries": 2,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 0.30000000000000004,
+          "jitter": 0.0,
+          "successful_samples": 7,
+          "failed_samples": 3,
+          "std_dev_rtt": 1e-7,
+          "percentile_95_rtt": -1.0,
+          "unsupported": null
+        },
+        {
+          "id": "s4",
+          "name": "坏后端",
+          "status": "⚠️",
+          "timestamp": "",
+          "version": "",
+          "min_rtt": -1.0,
+          "avg_rtt": -1.0,
+          "max_rtt": -1.0,
+          "url_test": 50.0,
+          "median_rtt": -1.0,
+          "error": "response_timeout",
+          "first_error": "",
+          "retries": 1,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 1e+21,
+          "jitter": -1.0,
+          "successful_samples": 0,
+          "failed_samples": 0,
+          "std_dev_rtt": -1.0,
+          "percentile_95_rtt": -1.0,
+          "unsupported": null
+        }
+      ],
+      "slaves": [
+        {
+          "id": "s1"
+        },
+        {
+          "id": "s2"
+        },
+        {
+          "id": "s3"
+        }
+      ]
+    },
+    "pack_file": "en-us.yml",
+    "expected": {
+      "ok": {
+        "primary_key": "Slave Name",
+        "columns": [
+          [
+            "name",
+            "Slave Name"
+          ],
+          [
+            "status",
+            "Status"
+          ],
+          [
+            "timestamp",
+            "timestamp"
+          ],
+          [
+            "version",
+            "Slave Version"
+          ],
+          [
+            "min_rtt",
+            "Min RTT"
+          ],
+          [
+            "avg_rtt",
+            "Avg RTT"
+          ],
+          [
+            "median_rtt",
+            "Median RTT"
+          ],
+          [
+            "max_rtt",
+            "Max RTT"
+          ],
+          [
+            "url_test",
+            "Real Latency"
+          ],
+          [
+            "error",
+            "Failure"
+          ],
+          [
+            "retries",
+            "Retries"
+          ],
+          [
+            "packet_loss",
+            "Packet Loss"
+          ],
+          [
+            "jitter",
+            "Jitter"
+          ],
+          [
+            "successful_samples",
+            "Successful Samples"
+          ],
+          [
+            "failed_samples",
+            "Failed Samples"
+          ],
+          [
+            "std_dev_rtt",
+            "RTT StdDev"
+          ]
+        ],
+        "table": [
+          [
+            "Slave Name",
+            [
+              "本地后端",
+              "Slow 后端",
+              "坏后端"
+            ]
+          ],
+          [
+            "Status",
+            [
+              "🟩",
+              "🧊",
+              "⚠️"
+            ]
+          ],
+          [
+            "timestamp",
+            [
+              "2026-10-09T00:00:00",
+              "",
+              ""
+            ]
+          ],
+          [
+            "Slave Version",
+            [
+              "1.19",
+              "1.18",
+              ""
+            ]
+          ],
+          [
+            "Min RTT",
+            [
+              "10.4ms",
+              "<0.01ms",
+              "N/A"
+            ]
+          ],
+          [
+            "Avg RTT",
+            [
+              "12.6ms",
+              "1234.57ms",
+              "N/A"
+            ]
+          ],
+          [
+            "Median RTT",
+            [
+              "12ms",
+              "<0.01ms",
+              "N/A"
+            ]
+          ],
+          [
+            "Max RTT",
+            [
+              "15.1ms",
+              "100000ms",
+              "N/A"
+            ]
+          ],
+          [
+            "Real Latency",
+            [
+              "33.7ms",
+              "<0.01ms",
+              "—"
+            ]
+          ],
+          [
+            "Failure",
+            [
+              "-",
+              "-",
+              "Response timeout"
+            ]
+          ],
+          [
+            "Retries",
+            [
+              "-",
+              "2 ✅",
+              "1 ❌"
+            ]
+          ],
+          [
+            "Packet Loss",
+            [
+              "0",
+              "0.30000000000000004",
+              "1000000000000000000000"
+            ]
+          ],
+          [
+            "Jitter",
+            [
+              "1.2ms",
+              "0ms",
+              "N/A"
+            ]
+          ],
+          [
+            "Successful Samples",
+            [
+              "10",
+              "7",
+              "0"
+            ]
+          ],
+          [
+            "Failed Samples",
+            [
+              "0",
+              "3",
+              "0"
+            ]
+          ],
+          [
+            "RTT StdDev",
+            [
+              "2ms",
+              "<0.01ms",
+              "N/A"
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "op": "metrics_report",
+    "result": {
+      "metrics": [
+        {
+          "id": "s1",
+          "name": "本地后端",
+          "status": "🟩",
+          "timestamp": "2026-10-09T00:00:00",
+          "version": "1.19",
+          "min_rtt": 10.4,
+          "avg_rtt": 12.6,
+          "max_rtt": 15.1,
+          "url_test": 33.7,
+          "median_rtt": 12.0,
+          "error": "",
+          "first_error": "",
+          "retries": 0,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 0.0,
+          "jitter": 1.2,
+          "successful_samples": 10,
+          "failed_samples": 0,
+          "std_dev_rtt": 2.0,
+          "percentile_95_rtt": 15.0,
+          "unsupported": null
+        },
+        {
+          "id": "s2",
+          "name": "反向端",
+          "status": "❌",
+          "timestamp": "",
+          "version": "1.19",
+          "min_rtt": -1.0,
+          "avg_rtt": -1.0,
+          "max_rtt": -1.0,
+          "url_test": 88.0,
+          "median_rtt": -1.0,
+          "error": "",
+          "first_error": "",
+          "retries": 0,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": -1.0,
+          "jitter": -1.0,
+          "successful_samples": 0,
+          "failed_samples": 0,
+          "std_dev_rtt": -1.0,
+          "percentile_95_rtt": -1.0,
+          "unsupported": "不支持"
+        }
+      ],
+      "slaves": [
+        {
+          "id": "s1"
+        },
+        {
+          "id": "s2"
+        }
+      ]
+    },
+    "render": true,
+    "expected": {
+      "ok": {
+        "primary_key": "后端名称",
+        "columns": [
+          [
+            "name",
+            "后端名称"
+          ],
+          [
+            "status",
+            "状态"
+          ],
+          [
+            "timestamp",
+            "timestamp"
+          ],
+          [
+            "version",
+            "后端版本"
+          ],
+          [
+            "min_rtt",
+            "最低延迟"
+          ],
+          [
+            "avg_rtt",
+            "平均延迟"
+          ],
+          [
+            "median_rtt",
+            "中位延迟"
+          ],
+          [
+            "max_rtt",
+            "最高延迟"
+          ],
+          [
+            "url_test",
+            "真延迟"
+          ],
+          [
+            "error",
+            "失败原因"
+          ],
+          [
+            "retries",
+            "复测结果"
+          ],
+          [
+            "packet_loss",
+            "丢包率"
+          ],
+          [
+            "jitter",
+            "平均抖动"
+          ],
+          [
+            "successful_samples",
+            "成功次数"
+          ],
+          [
+            "failed_samples",
+            "失败次数"
+          ],
+          [
+            "std_dev_rtt",
+            "延迟标准差"
+          ]
+        ],
+        "table": [
+          [
+            "后端名称",
+            [
+              "本地后端",
+              "反向端"
+            ]
+          ],
+          [
+            "状态",
+            [
+              "🟩",
+              "❌"
+            ]
+          ],
+          [
+            "timestamp",
+            [
+              "2026-10-09T00:00:00",
+              ""
+            ]
+          ],
+          [
+            "后端版本",
+            [
+              "1.19",
+              "1.19"
+            ]
+          ],
+          [
+            "最低延迟",
+            [
+              "10.4ms",
+              "不支持"
+            ]
+          ],
+          [
+            "平均延迟",
+            [
+              "12.6ms",
+              "不支持"
+            ]
+          ],
+          [
+            "中位延迟",
+            [
+              "12ms",
+              "不支持"
+            ]
+          ],
+          [
+            "最高延迟",
+            [
+              "15.1ms",
+              "不支持"
+            ]
+          ],
+          [
+            "真延迟",
+            [
+              "33.7ms",
+              "88ms"
+            ]
+          ],
+          [
+            "失败原因",
+            [
+              "-",
+              "-"
+            ]
+          ],
+          [
+            "复测结果",
+            [
+              "-",
+              "-"
+            ]
+          ],
+          [
+            "丢包率",
+            [
+              "0",
+              "不支持"
+            ]
+          ],
+          [
+            "平均抖动",
+            [
+              "1.2ms",
+              "不支持"
+            ]
+          ],
+          [
+            "成功次数",
+            [
+              "10",
+              "0"
+            ]
+          ],
+          [
+            "失败次数",
+            [
+              "0",
+              "0"
+            ]
+          ],
+          [
+            "延迟标准差",
+            [
+              "2ms",
+              "不支持"
+            ]
+          ]
+        ],
+        "png": {
+          "w": 4122,
+          "h": 455,
+          "fnv": "91d784a6f2e15257"
+        },
+        "size": [
+          4122,
+          455
+        ]
+      }
+    }
+  },
+  {
+    "op": "metrics_report",
+    "result": {
+      "metrics": [
+        {
+          "id": "s1",
+          "name": "本地后端",
+          "status": "🟩",
+          "timestamp": "2026-10-09T00:00:00",
+          "version": "1.19",
+          "min_rtt": 10.4,
+          "avg_rtt": 12.6,
+          "max_rtt": 15.1,
+          "url_test": 33.7,
+          "median_rtt": 12.0,
+          "error": "",
+          "first_error": "",
+          "retries": 0,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 0.0,
+          "jitter": 1.2,
+          "successful_samples": 10,
+          "failed_samples": 0,
+          "std_dev_rtt": 2.0,
+          "percentile_95_rtt": 15.0,
+          "unsupported": null
+        },
+        {
+          "id": "s2",
+          "name": "反向端",
+          "status": "❌",
+          "timestamp": "",
+          "version": "1.19",
+          "min_rtt": -1.0,
+          "avg_rtt": -1.0,
+          "max_rtt": -1.0,
+          "url_test": 88.0,
+          "median_rtt": -1.0,
+          "error": "",
+          "first_error": "",
+          "retries": 0,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": -1.0,
+          "jitter": -1.0,
+          "successful_samples": 0,
+          "failed_samples": 0,
+          "std_dev_rtt": -1.0,
+          "percentile_95_rtt": -1.0,
+          "unsupported": "不支持"
+        },
+        {
+          "id": "s3",
+          "name": "Slow 后端",
+          "status": "🧊",
+          "timestamp": "",
+          "version": "1.18",
+          "min_rtt": 0.004,
+          "avg_rtt": 1234.5678,
+          "max_rtt": 99999.999,
+          "url_test": 0.001,
+          "median_rtt": 0.005,
+          "error": "",
+          "first_error": "",
+          "retries": 2,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 0.30000000000000004,
+          "jitter": 0.0,
+          "successful_samples": 7,
+          "failed_samples": 3,
+          "std_dev_rtt": 1e-7,
+          "percentile_95_rtt": -1.0,
+          "unsupported": null
+        },
+        {
+          "id": "s4",
+          "name": "坏后端",
+          "status": "⚠️",
+          "timestamp": "",
+          "version": "",
+          "min_rtt": -1.0,
+          "avg_rtt": -1.0,
+          "max_rtt": -1.0,
+          "url_test": 50.0,
+          "median_rtt": -1.0,
+          "error": "response_timeout",
+          "first_error": "",
+          "retries": 1,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 1e+21,
+          "jitter": -1.0,
+          "successful_samples": 0,
+          "failed_samples": 0,
+          "std_dev_rtt": -1.0,
+          "percentile_95_rtt": -1.0,
+          "unsupported": null
+        },
+        {
+          "id": "s5",
+          "name": "边界",
+          "status": "🟨",
+          "timestamp": "",
+          "version": "",
+          "min_rtt": 5e-324,
+          "avg_rtt": 0.015,
+          "max_rtt": 0.005,
+          "url_test": 12.345,
+          "median_rtt": 1.005,
+          "error": "no_such_reason_key",
+          "first_error": "",
+          "retries": 0,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": -0.0,
+          "jitter": 2.675,
+          "successful_samples": 0,
+          "failed_samples": 0,
+          "std_dev_rtt": -1.0,
+          "percentile_95_rtt": -1.0,
+          "unsupported": null
+        }
+      ],
+      "slaves": [
+        {
+          "id": "s1"
+        },
+        {
+          "id": "s2"
+        },
+        {
+          "id": "s3"
+        },
+        {
+          "id": "s4"
+        },
+        {
+          "id": "s5"
+        }
+      ]
+    },
+    "render": true,
+    "emoji": true,
+    "expected": {
+      "ok": {
+        "primary_key": "后端名称",
+        "columns": [
+          [
+            "name",
+            "后端名称"
+          ],
+          [
+            "status",
+            "状态"
+          ],
+          [
+            "timestamp",
+            "timestamp"
+          ],
+          [
+            "version",
+            "后端版本"
+          ],
+          [
+            "min_rtt",
+            "最低延迟"
+          ],
+          [
+            "avg_rtt",
+            "平均延迟"
+          ],
+          [
+            "median_rtt",
+            "中位延迟"
+          ],
+          [
+            "max_rtt",
+            "最高延迟"
+          ],
+          [
+            "url_test",
+            "真延迟"
+          ],
+          [
+            "error",
+            "失败原因"
+          ],
+          [
+            "retries",
+            "复测结果"
+          ],
+          [
+            "packet_loss",
+            "丢包率"
+          ],
+          [
+            "jitter",
+            "平均抖动"
+          ],
+          [
+            "successful_samples",
+            "成功次数"
+          ],
+          [
+            "failed_samples",
+            "失败次数"
+          ],
+          [
+            "std_dev_rtt",
+            "延迟标准差"
+          ]
+        ],
+        "table": [
+          [
+            "后端名称",
+            [
+              "本地后端",
+              "反向端",
+              "Slow 后端",
+              "坏后端",
+              "边界"
+            ]
+          ],
+          [
+            "状态",
+            [
+              "🟩",
+              "❌",
+              "🧊",
+              "⚠️",
+              "🟨"
+            ]
+          ],
+          [
+            "timestamp",
+            [
+              "2026-10-09T00:00:00",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          [
+            "后端版本",
+            [
+              "1.19",
+              "1.19",
+              "1.18",
+              "",
+              ""
+            ]
+          ],
+          [
+            "最低延迟",
+            [
+              "10.4ms",
+              "不支持",
+              "<0.01ms",
+              "N/A",
+              "<0.01ms"
+            ]
+          ],
+          [
+            "平均延迟",
+            [
+              "12.6ms",
+              "不支持",
+              "1234.57ms",
+              "N/A",
+              "0.01ms"
+            ]
+          ],
+          [
+            "中位延迟",
+            [
+              "12ms",
+              "不支持",
+              "<0.01ms",
+              "N/A",
+              "1ms"
+            ]
+          ],
+          [
+            "最高延迟",
+            [
+              "15.1ms",
+              "不支持",
+              "100000ms",
+              "N/A",
+              "<0.01ms"
+            ]
+          ],
+          [
+            "真延迟",
+            [
+              "33.7ms",
+              "88ms",
+              "<0.01ms",
+              "—",
+              "—"
+            ]
+          ],
+          [
+            "失败原因",
+            [
+              "-",
+              "-",
+              "-",
+              "响应超时",
+              "no_such_reason_key"
+            ]
+          ],
+          [
+            "复测结果",
+            [
+              "-",
+              "-",
+              "2 ✅",
+              "1 ❌",
+              "-"
+            ]
+          ],
+          [
+            "丢包率",
+            [
+              "0",
+              "不支持",
+              "0.30000000000000004",
+              "1000000000000000000000",
+              "-0"
+            ]
+          ],
+          [
+            "平均抖动",
+            [
+              "1.2ms",
+              "不支持",
+              "0ms",
+              "N/A",
+              "2.67ms"
+            ]
+          ],
+          [
+            "成功次数",
+            [
+              "10",
+              "0",
+              "7",
+              "0",
+              "0"
+            ]
+          ],
+          [
+            "失败次数",
+            [
+              "0",
+              "0",
+              "3",
+              "0",
+              "0"
+            ]
+          ],
+          [
+            "延迟标准差",
+            [
+              "2ms",
+              "不支持",
+              "<0.01ms",
+              "N/A",
+              "N/A"
+            ]
+          ]
+        ],
+        "png": {
+          "w": 4823,
+          "h": 650,
+          "fnv": "24b4e27b3321f885"
+        },
+        "size": [
+          4823,
+          650
+        ]
+      }
+    }
+  },
+  {
+    "op": "metrics_report",
+    "result": {
+      "metrics": [
+        {
+          "id": "s1",
+          "name": "本地后端",
+          "status": "🟩",
+          "timestamp": "2026-10-09T00:00:00",
+          "version": "1.19",
+          "min_rtt": 10.4,
+          "avg_rtt": 12.6,
+          "max_rtt": 15.1,
+          "url_test": 33.7,
+          "median_rtt": 12.0,
+          "error": "",
+          "first_error": "",
+          "retries": 0,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 0.0,
+          "jitter": 1.2,
+          "successful_samples": 10,
+          "failed_samples": 0,
+          "std_dev_rtt": 2.0,
+          "percentile_95_rtt": 15.0,
+          "unsupported": null
+        },
+        {
+          "id": "s4",
+          "name": "坏后端",
+          "status": "⚠️",
+          "timestamp": "",
+          "version": "",
+          "min_rtt": -1.0,
+          "avg_rtt": -1.0,
+          "max_rtt": -1.0,
+          "url_test": 50.0,
+          "median_rtt": -1.0,
+          "error": "response_timeout",
+          "first_error": "",
+          "retries": 1,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 1e+21,
+          "jitter": -1.0,
+          "successful_samples": 0,
+          "failed_samples": 0,
+          "std_dev_rtt": -1.0,
+          "percentile_95_rtt": -1.0,
+          "unsupported": null
+        }
+      ],
+      "slaves": [
+        {
+          "id": "s1"
+        },
+        {
+          "id": "s2"
+        }
+      ]
+    },
+    "render": true,
+    "emoji": true,
+    "pack_file": "en-us.yml",
+    "cfg": {
+      "image": {
+        "invert": true
+      },
+      "slave": {
+        "id": "s1",
+        "comment": "c"
+      },
+      "timeused": "4"
+    },
+    "expected": {
+      "ok": {
+        "primary_key": "Slave Name",
+        "columns": [
+          [
+            "name",
+            "Slave Name"
+          ],
+          [
+            "status",
+            "Status"
+          ],
+          [
+            "timestamp",
+            "timestamp"
+          ],
+          [
+            "version",
+            "Slave Version"
+          ],
+          [
+            "min_rtt",
+            "Min RTT"
+          ],
+          [
+            "avg_rtt",
+            "Avg RTT"
+          ],
+          [
+            "median_rtt",
+            "Median RTT"
+          ],
+          [
+            "max_rtt",
+            "Max RTT"
+          ],
+          [
+            "url_test",
+            "Real Latency"
+          ],
+          [
+            "error",
+            "Failure"
+          ],
+          [
+            "retries",
+            "Retries"
+          ],
+          [
+            "packet_loss",
+            "Packet Loss"
+          ],
+          [
+            "jitter",
+            "Jitter"
+          ],
+          [
+            "successful_samples",
+            "Successful Samples"
+          ],
+          [
+            "failed_samples",
+            "Failed Samples"
+          ],
+          [
+            "std_dev_rtt",
+            "RTT StdDev"
+          ]
+        ],
+        "table": [
+          [
+            "Slave Name",
+            [
+              "本地后端",
+              "坏后端"
+            ]
+          ],
+          [
+            "Status",
+            [
+              "🟩",
+              "⚠️"
+            ]
+          ],
+          [
+            "timestamp",
+            [
+              "2026-10-09T00:00:00",
+              ""
+            ]
+          ],
+          [
+            "Slave Version",
+            [
+              "1.19",
+              ""
+            ]
+          ],
+          [
+            "Min RTT",
+            [
+              "10.4ms",
+              "N/A"
+            ]
+          ],
+          [
+            "Avg RTT",
+            [
+              "12.6ms",
+              "N/A"
+            ]
+          ],
+          [
+            "Median RTT",
+            [
+              "12ms",
+              "N/A"
+            ]
+          ],
+          [
+            "Max RTT",
+            [
+              "15.1ms",
+              "N/A"
+            ]
+          ],
+          [
+            "Real Latency",
+            [
+              "33.7ms",
+              "—"
+            ]
+          ],
+          [
+            "Failure",
+            [
+              "-",
+              "Response timeout"
+            ]
+          ],
+          [
+            "Retries",
+            [
+              "-",
+              "1 ❌"
+            ]
+          ],
+          [
+            "Packet Loss",
+            [
+              "0",
+              "1000000000000000000000"
+            ]
+          ],
+          [
+            "Jitter",
+            [
+              "1.2ms",
+              "N/A"
+            ]
+          ],
+          [
+            "Successful Samples",
+            [
+              "10",
+              "0"
+            ]
+          ],
+          [
+            "Failed Samples",
+            [
+              "0",
+              "0"
+            ]
+          ],
+          [
+            "RTT StdDev",
+            [
+              "2ms",
+              "N/A"
+            ]
+          ]
+        ],
+        "png": {
+          "w": 5207,
+          "h": 455,
+          "fnv": "2f60368b4c7e952b"
+        },
+        "size": [
+          5207,
+          455
+        ]
+      }
+    }
+  },
+  {
+    "op": "metrics_report",
+    "result": {
+      "metrics": [],
+      "slaves": []
+    },
+    "render": true,
+    "expected": {
+      "ok": {
+        "error": "绘图错误: metrics_result is empty."
+      }
+    }
+  },
+  {
+    "op": "metrics_report",
+    "result": {
+      "metrics": [
+        {
+          "id": "s1",
+          "name": "本地后端",
+          "status": "🟩",
+          "timestamp": "2026-10-09T00:00:00",
+          "version": "1.19",
+          "min_rtt": 10.4,
+          "avg_rtt": 12.6,
+          "max_rtt": 15.1,
+          "url_test": 33.7,
+          "median_rtt": 12.0,
+          "error": "",
+          "first_error": "",
+          "retries": 0,
+          "consecutive_failures": 0,
+          "connect_ms": 0.0,
+          "total_ms": 0.0,
+          "packet_loss": 0.0,
+          "jitter": 1.2,
+          "successful_samples": 10,
+          "failed_samples": 0,
+          "std_dev_rtt": 2.0,
+          "percentile_95_rtt": 15.0,
+          "unsupported": null
+        }
+      ],
+      "slaves": []
+    },
+    "render": true,
+    "expected": {
+      "ok": {
+        "error": "绘图错误: metrics_result is empty."
+      }
+    }
+  },
+  {
+    "op": "f64_display",
+    "values": [
+      0,
+      "-0",
+      1,
+      -1,
+      12.6,
+      0.1,
+      0.30000000000000004,
+      1e+21,
+      1e+22,
+      1.2345678901234568e+20,
+      1e-7,
+      5e-324,
+      1.7976931348623157e+308,
+      0.000025,
+      100,
+      1000000000000000.0,
+      1e+16,
+      0.5,
+      -2.675,
+      "NaN",
+      "inf",
+      "-inf",
+      33.7,
+      1234.5678
+    ],
+    "expected": {
+      "ok": [
+        "0",
+        "-0",
+        "1",
+        "-1",
+        "12.6",
+        "0.1",
+        "0.30000000000000004",
+        "1000000000000000000000",
+        "10000000000000000000000",
+        "123456789012345680000",
+        "0.0000001",
+        "0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005",
+        "179769313486231570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "0.000025",
+        "100",
+        "1000000000000000",
+        "10000000000000000",
+        "0.5",
+        "-2.675",
+        "NaN",
+        "inf",
+        "-inf",
+        "33.7",
+        "1234.5678"
+      ]
+    }
+  }
+]

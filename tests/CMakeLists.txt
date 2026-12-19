@@ -13,6 +13,9 @@ add_executable(koipy_tests
     golden_rest_cases.cpp
     golden_pipeline_cases.cpp
     golden_view_cases.cpp
+    golden_export_cases.cpp
+    golden_draw_cases.cpp
+    draw_test.cpp
     bot_command_test.cpp
     telegram_runner_test.cpp
     tdlib_test.cpp
@@ -32,8 +35,11 @@ add_executable(koipy_tests
     publishing_test.cpp
     job_test.cpp
     task_command_test.cpp
+    export_test.cpp
+    logo_test.cpp
+    reverse_pool_test.cpp
 )
-target_link_libraries(koipy_tests PRIVATE koipy::core GTest::gtest GTest::gtest_main)
+target_link_libraries(koipy_tests PRIVATE koipy::core GTest::gtest GTest::gtest_main ZLIB::ZLIB)
 target_compile_definitions(koipy_tests PRIVATE KOIPY_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"
     KOIPY_RESOURCES_DIR="${PROJECT_SOURCE_DIR}/resources")
 gtest_discover_tests(koipy_tests)

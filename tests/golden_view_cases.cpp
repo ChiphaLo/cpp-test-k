@@ -128,6 +128,8 @@ Value or_error(F&& f) {
 
 }  // namespace
 
+std::optional<Value> run_export_case(const std::string& op, const Value& c);
+
 std::optional<Value> run_view_case(const std::string& op, const Value& c) {
     if (op == "cfgsel") {
         const auto lang = pack_of(c);
@@ -192,5 +194,5 @@ std::optional<Value> run_view_case(const std::string& op, const Value& c) {
                      {"script_page", selection.script_page}};
     }
     if (op == "progress") return progress_case(c);
-    return std::nullopt;
+    return run_export_case(op, c);
 }

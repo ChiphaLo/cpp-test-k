@@ -92,6 +92,8 @@ public:
     SentMessage send_file(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
                           const std::optional<std::string>& path, const std::string& data, const std::string& name,
                           const std::optional<FormattedText>& caption, bool as_document) override;
+    void edit_photo(std::int64_t chat_id, std::int32_t msg_id, const std::string& data, const std::string& name,
+                    const FormattedText& caption) override;
     void delete_message(std::int64_t chat_id, std::int32_t msg_id, bool revoke) override;
     std::optional<std::int64_t> message_date(std::int64_t chat_id, std::int32_t msg_id) override;
     void send_chat_action(std::int64_t chat_id, bool uploading_document) override;
@@ -115,6 +117,9 @@ private:
     SentMessage await_sent(const Value& message);
     void handle_auth_state(const Value& state);
     FormattedText parse_entities(std::string_view text, Value parse_mode);
+    // Writes upload bytes under database_dir/upload; drop_upload removes them.
+    std::string stage_upload(const std::string& name, const std::string& data);
+    void drop_upload(const std::string& temp);
 
     TdJsonApi api_;
     TdOptions options_;
@@ -128,6 +133,8 @@ private:
     TdUserCache users_;
     std::map<std::pair<std::int64_t, std::int32_t>, std::int64_t> dates_;
     std::set<std::string> temp_files_;
+    // Messages whose text was replaced by a photo: their text edits go to the caption.
+    std::set<std::pair<std::int64_t, std::int32_t>> photo_messages_;
     bool closed_ = false;
 };
 

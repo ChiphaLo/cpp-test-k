@@ -87,6 +87,12 @@ public:
                          (path ? *path : name + ":" + data) + "|" + (caption ? caption->text : ""), false, {}});
         return {chat_id, id};
     }
+    void edit_photo(std::int64_t chat_id, std::int32_t msg_id, const std::string& data, const std::string& name,
+                    const tg::FormattedText& caption) override {
+        calls.push_back({"edit_photo", chat_id, msg_id, std::nullopt, name + ":" + std::to_string(data.size()) + "|" +
+                                                                          caption.text,
+                         false, {}});
+    }
     void delete_message(std::int64_t chat_id, std::int32_t msg_id, bool) override {
         dates.erase({chat_id, msg_id});
         calls.push_back({"delete", chat_id, msg_id, std::nullopt, "", false, {}});
@@ -472,6 +478,7 @@ TEST(TelegramRunner, SubmittedTaskRunsOnWorkerAndEditsReceipt) {
     config.slaveConfig.slaves = std::vector<koipy::Value>{
         koipy::load_yaml("type: miaospeed\nid: local\naddress: 127.0.0.1:8765\ntoken: t\ncomment: 本地\n")};
     Fixture f(std::move(config));
+    f.state.set_resources_dir((std::filesystem::temp_directory_path() / "koipy-no-resources").string());
     auto executor = std::make_shared<PlanningExecutor>();
     executor->url = sub.string();
     f.runner.set_task_executor(executor);
@@ -490,7 +497,9 @@ TEST(TelegramRunner, SubmittedTaskRunsOnWorkerAndEditsReceipt) {
     auto edits = f.transport.of("edit");
     ASSERT_EQ(edits.size(), 1u);
     EXPECT_EQ(edits[0].message_id, receipt);
-    EXPECT_NE(edits[0].text.find("结果图片渲染尚未移植到 C++ 版"), std::string::npos) << edits[0].text;
+    // No drawing assets in this fixture: the report falls back to text with the reason.
+    EXPECT_NE(edits[0].text.find("⚠️结果图生成失败"), std::string::npos) << edits[0].text;
+    EXPECT_NE(edits[0].text.find("字体加载失败"), std::string::npos) << edits[0].text;
     std::filesystem::remove_all(dir);
 }
 
@@ -540,6 +549,7 @@ TEST(TelegramCallback, SelectorPagesLeadToASubmittedTask) {
                           "    cipher: aes-256-gcm\n    password: pw\n";
 
     Fixture f(config_with_slave());
+    f.state.set_resources_dir((std::filesystem::temp_directory_path() / "koipy-no-resources").string());
     f.runner.set_task_executor(std::make_shared<PlanningExecutor>());
 
     // /test without options opens the backend selector, replying to the command.
@@ -587,7 +597,7 @@ TEST(TelegramCallback, SelectorPagesLeadToASubmittedTask) {
     edits = f.transport.of("edit");
     ASSERT_EQ(edits.size(), 3u);
     EXPECT_EQ(edits[2].message_id, receipt);
-    EXPECT_NE(edits[2].text.find("结果图片渲染尚未移植到 C++ 版"), std::string::npos) << edits[2].text;
+    EXPECT_NE(edits[2].text.find("字体加载失败"), std::string::npos) << edits[2].text;
     EXPECT_EQ(f.transport.of("answer").size(), 3u);
     std::filesystem::remove_all(dir);
 }

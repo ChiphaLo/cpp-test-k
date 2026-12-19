@@ -518,6 +518,16 @@ SentMessage TdClient::send_text(std::int64_t chat_id, std::optional<std::int32_t
 
 void TdClient::edit_text(std::int64_t chat_id, std::int32_t msg_id, const FormattedText& text,
                          const bot::Keyboard* buttons) {
+    if (photo_messages_.count({chat_id, msg_id})) {
+        // MTProto's editMessage edits a media message's caption; TDLib needs the caption call.
+        request({{"@type", "editMessageCaption"},
+                 {"chat_id", chat_id},
+                 {"message_id", td_message_id(msg_id)},
+                 {"reply_markup", buttons && !buttons->empty() ? to_td_inline_keyboard(*buttons) : Value(nullptr)},
+                 {"caption", to_td_formatted_text(text)},
+                 {"show_caption_above_media", false}});
+        return;
+    }
     request({{"@type", "editMessageText"},
              {"chat_id", chat_id},
              {"message_id", td_message_id(msg_id)},
@@ -536,13 +546,7 @@ SentMessage TdClient::send_file(std::int64_t chat_id, std::optional<std::int32_t
     std::string local = path.value_or("");
     std::string temp;
     if (!path) {
-        const fs::path dir = fs::path(options_.database_dir) / "upload";
-        fs::create_directories(dir);
-        std::random_device rd;
-        const std::string base = fs::path(name.empty() ? std::string("file") : name).filename().string();
-        temp = (dir / (std::to_string(rd()) + "-" + base)).string();
-        std::ofstream(temp, std::ios::binary).write(data.data(), static_cast<std::streamsize>(data.size()));
-        temp_files_.insert(temp);
+        temp = stage_upload(name, data);
         local = temp;
     }
     const Value input_file{{"@type", "inputFileLocal"}, {"path", local}};
@@ -559,23 +563,54 @@ SentMessage TdClient::send_file(std::int64_t chat_id, std::optional<std::int32_t
                                    {"reply_to", reply_to_object(reply_to)},
                                    {"input_message_content", content}}));
     } catch (...) {
-        if (!temp.empty()) {
-            std::error_code ec;
-            fs::remove(temp, ec);
-            temp_files_.erase(temp);
-        }
+        if (!temp.empty()) drop_upload(temp);
         throw;
     }
-    if (!temp.empty()) {
-        std::error_code ec;
-        fs::remove(temp, ec);
-        temp_files_.erase(temp);
-    }
+    if (!temp.empty()) drop_upload(temp);
     return sent;
+}
+
+std::string TdClient::stage_upload(const std::string& name, const std::string& data) {
+    const fs::path dir = fs::path(options_.database_dir) / "upload";
+    fs::create_directories(dir);
+    std::random_device rd;
+    const std::string base = fs::path(name.empty() ? std::string("file") : name).filename().string();
+    std::string temp = (dir / (std::to_string(rd()) + "-" + base)).string();
+    std::ofstream(temp, std::ios::binary).write(data.data(), static_cast<std::streamsize>(data.size()));
+    temp_files_.insert(temp);
+    return temp;
+}
+
+void TdClient::drop_upload(const std::string& temp) {
+    std::error_code ec;
+    fs::remove(temp, ec);
+    temp_files_.erase(temp);
+}
+
+void TdClient::edit_photo(std::int64_t chat_id, std::int32_t msg_id, const std::string& data,
+                          const std::string& name, const FormattedText& caption) {
+    const std::string temp = stage_upload(name, data);
+    // editMessageMedia answers once the edit is done, so the file can go right after.
+    try {
+        request({{"@type", "editMessageMedia"},
+                 {"chat_id", chat_id},
+                 {"message_id", td_message_id(msg_id)},
+                 {"reply_markup", Value(nullptr)},
+                 {"input_message_content",
+                  {{"@type", "inputMessagePhoto"},
+                   {"photo", {{"@type", "inputFileLocal"}, {"path", temp}}},
+                   {"caption", to_td_formatted_text(caption)}}}});
+    } catch (...) {
+        drop_upload(temp);
+        throw;
+    }
+    drop_upload(temp);
+    photo_messages_.insert({chat_id, msg_id});
 }
 
 void TdClient::delete_message(std::int64_t chat_id, std::int32_t msg_id, bool revoke) {
     dates_.erase({chat_id, msg_id});
+    photo_messages_.erase({chat_id, msg_id});
     request({{"@type", "deleteMessages"},
              {"chat_id", chat_id},
              {"message_ids", Value::array({td_message_id(msg_id)})},

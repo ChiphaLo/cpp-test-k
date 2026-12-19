@@ -1,0 +1,925 @@
+[
+  {
+    "op": "logo",
+    "kind": "shadowsocks",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1086,
+          "fnv": "631adc30d90b79d9"
+        },
+        "files": [
+          "Wireguard.png",
+          "shadowsocks_reverse_False.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "shadowsocks",
+    "reverse": true,
+    "color": "#e482a3",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1086,
+          "fnv": "440d4fedb1d85aa8"
+        },
+        "files": [
+          "Wireguard.png",
+          "shadowsocks_color_e482a3_reverse_True.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "shadowsocks",
+    "background": "#ffffff",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1086,
+          "fnv": "e0aa42e8ff5b13ae"
+        },
+        "files": [
+          "Wireguard.png",
+          "shadowsocks_background_ffffff_reverse_False.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "shadowsocks",
+    "background": "#202020",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1086,
+          "fnv": "631adc30d90b79d9"
+        },
+        "files": [
+          "Wireguard.png",
+          "shadowsocks_background_202020_reverse_False.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "shadowsocks",
+    "color": "bad",
+    "expected": {
+      "err": "绘图错误: Invalid color format: bad. Support hex and RGB strings."
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "vmess",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 896,
+          "h": 896,
+          "fnv": "d8e8e122c4bae4ce"
+        },
+        "files": [
+          "Wireguard.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "vmess",
+    "background": "#ffffff",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 896,
+          "h": 896,
+          "fnv": "d8e8e122c4bae4ce"
+        },
+        "files": [
+          "Wireguard.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "vmess",
+    "background": "#000000",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 896,
+          "h": 896,
+          "fnv": "d8e8e122c4bae4ce"
+        },
+        "files": [
+          "Wireguard.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "wireguard",
+    "background": "#888888",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1200,
+          "h": 800,
+          "fnv": "648cf0919a708234"
+        },
+        "files": [
+          "Wireguard.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "wireguard",
+    "background": "nonsense",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1200,
+          "h": 800,
+          "fnv": "648cf0919a708234"
+        },
+        "files": [
+          "Wireguard.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "xray",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1000,
+          "fnv": "36a4626926faff65"
+        },
+        "files": [
+          "Wireguard.png",
+          "v2ray.png",
+          "xray_color_000000.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "xray",
+    "background": "#aed0ee",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1000,
+          "fnv": "36a4626926faff65"
+        },
+        "files": [
+          "Wireguard.png",
+          "v2ray.png",
+          "xray_background_aed0ee_color_000000.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "xray",
+    "background": "#101010",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1000,
+          "fnv": "5117df6481515935"
+        },
+        "files": [
+          "Wireguard.png",
+          "v2ray.png",
+          "xray_background_101010_color_FFFFFF.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "xray",
+    "color": "#123456",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1000,
+          "fnv": "e1c4bd570b9c1375"
+        },
+        "files": [
+          "Wireguard.png",
+          "v2ray.png",
+          "xray_color_123456.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "hysteria",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 442,
+          "h": 323,
+          "fnv": "54283f204fdb991e"
+        },
+        "files": [
+          "Wireguard.png",
+          "hysteria_color2_000000.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "hysteria",
+    "background": "#000000",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 442,
+          "h": 323,
+          "fnv": "752f6bbd53f1d8f4"
+        },
+        "files": [
+          "Wireguard.png",
+          "hysteria_background_000000_color2_FFFFFF.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "miu",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 512,
+          "h": 512,
+          "fnv": "8d350e665faee48c"
+        },
+        "files": [
+          "Wireguard.png",
+          "miu.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "ssh",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1000,
+          "fnv": "a774690038c7603d"
+        },
+        "files": [
+          "Wireguard.png",
+          "ssh_reverse_False.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "ssh",
+    "reverse": true,
+    "color": "#ff0000",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1000,
+          "fnv": "17e4609291598e1b"
+        },
+        "files": [
+          "Wireguard.png",
+          "ssh_color_ff0000_reverse_True.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "ssh",
+    "color": "nope",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1000,
+          "fnv": "a774690038c7603d"
+        },
+        "files": [
+          "Wireguard.png",
+          "ssh_color_nope_reverse_False.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "sudoku",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1000,
+          "fnv": "2a63c3672cd79f58"
+        },
+        "files": [
+          "Wireguard.png",
+          "sudoku_reverse_False.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "sudoku",
+    "reverse": true,
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1000,
+          "fnv": "43abf592914d4a34"
+        },
+        "files": [
+          "Wireguard.png",
+          "sudoku_reverse_True.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "surge",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1000,
+          "fnv": "1ec85bcbfeb8942c"
+        },
+        "files": [
+          "Wireguard.png",
+          "surge_reverse_False.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "surge",
+    "background": "#000000",
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1000,
+          "fnv": "404a1f6c0a3c14f8"
+        },
+        "files": [
+          "Wireguard.png",
+          "surge_background_000000_reverse_False.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo",
+    "kind": "surge",
+    "color": "#00ff00",
+    "reverse": true,
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 1000,
+          "h": 1000,
+          "fnv": "61f1345b9a32994d"
+        },
+        "files": [
+          "Wireguard.png",
+          "surge_color_00ff00_reverse_True.png",
+          "v2ray.png"
+        ]
+      }
+    }
+  },
+  {
+    "op": "logo_resolve",
+    "names": [
+      "vless/tcp",
+      "hysteria2",
+      "shadowsocks",
+      "shadowsocksr",
+      "vmess",
+      "wireguard",
+      "miu",
+      "ssh",
+      "sudoku",
+      "snell-v4",
+      "trojan",
+      "xray-vless",
+      "ss",
+      ""
+    ],
+    "expected": {
+      "ok": [
+        [
+          "Xray",
+          1.0
+        ],
+        [
+          "Hysteria",
+          1.0
+        ],
+        [
+          "Shadowsocks",
+          1.0
+        ],
+        [
+          "Shadowsocks",
+          1.0
+        ],
+        [
+          "Vmess",
+          1.0
+        ],
+        [
+          "Wireguard",
+          1.0
+        ],
+        [
+          "Miu",
+          1.0
+        ],
+        [
+          "Ssh",
+          1.0
+        ],
+        [
+          "Sudoku",
+          1.5
+        ],
+        [
+          "Surge",
+          1.5
+        ],
+        null,
+        [
+          "Xray",
+          1.0
+        ],
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "op": "svg_path",
+    "input": "M 10 10 L 20 10 L 20 20 Z M 30 30 l 5 5 L 40 40",
+    "expected": {
+      "ok": [
+        [
+          [
+            10.0,
+            10.0
+          ],
+          [
+            20.0,
+            10.0
+          ],
+          [
+            20.0,
+            20.0
+          ]
+        ],
+        [
+          [
+            30.0,
+            30.0
+          ],
+          [
+            35.0,
+            35.0
+          ],
+          [
+            40.0,
+            40.0
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "svg_path",
+    "input": "M 0 0 h 10 v 10 H 5 c 1 1 2 2 3 3 s 1 1 2 2",
+    "expected": {
+      "ok": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            5.0,
+            10.0
+          ],
+          [
+            5.300000000000001,
+            10.3
+          ],
+          [
+            5.600000000000001,
+            10.600000000000001
+          ],
+          [
+            5.899999999999999,
+            10.899999999999999
+          ],
+          [
+            6.200000000000001,
+            11.200000000000003
+          ],
+          [
+            6.5,
+            11.5
+          ],
+          [
+            6.800000000000001,
+            11.8
+          ],
+          [
+            7.1,
+            12.099999999999998
+          ],
+          [
+            7.4,
+            12.400000000000002
+          ],
+          [
+            7.700000000000001,
+            12.7
+          ],
+          [
+            8.0,
+            13.0
+          ],
+          [
+            8.272000000000002,
+            13.272000000000002
+          ],
+          [
+            8.496000000000002,
+            13.496000000000004
+          ],
+          [
+            8.683999999999997,
+            13.683999999999996
+          ],
+          [
+            8.848000000000003,
+            13.848000000000003
+          ],
+          [
+            9.0,
+            14.0
+          ],
+          [
+            9.152000000000001,
+            14.152000000000001
+          ],
+          [
+            9.315999999999999,
+            14.315999999999999
+          ],
+          [
+            9.504000000000001,
+            14.504000000000001
+          ],
+          [
+            9.728000000000002,
+            14.728000000000002
+          ],
+          [
+            10.0,
+            15.0
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "svg_path",
+    "input": "m 1,2 3,4 -.5,.5 z m 1 1 S 2 2 3 3 V 9 h -1.25",
+    "expected": {
+      "ok": [
+        [
+          [
+            1.0,
+            2.0
+          ],
+          [
+            4.0,
+            6.0
+          ],
+          [
+            3.5,
+            6.5
+          ]
+        ],
+        [
+          [
+            4.5,
+            7.5
+          ],
+          [
+            4.431000000000001,
+            7.347000000000001
+          ],
+          [
+            4.248000000000002,
+            6.936000000000002
+          ],
+          [
+            3.986999999999999,
+            6.3389999999999995
+          ],
+          [
+            3.6840000000000006,
+            5.628
+          ],
+          [
+            3.375,
+            4.875
+          ],
+          [
+            3.0960000000000005,
+            4.152
+          ],
+          [
+            2.883,
+            3.5309999999999997
+          ],
+          [
+            2.7720000000000002,
+            3.084
+          ],
+          [
+            2.7990000000000004,
+            2.883
+          ],
+          [
+            3.0,
+            3.0
+          ],
+          [
+            3.0,
+            9.0
+          ],
+          [
+            1.75,
+            9.0
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "svg_path",
+    "input": "M 1 2 L",
+    "expected": {
+      "ok": [
+        [
+          [
+            1.0,
+            2.0
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "draw_text",
+    "text": "测试ABC",
+    "x": 10,
+    "y": 10,
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 400,
+          "h": 120,
+          "fnv": "dd185eb82c2ab73b"
+        },
+        "width": 146,
+        "bbox": [
+          145,
+          53
+        ]
+      }
+    }
+  },
+  {
+    "op": "draw_text",
+    "text": "节点名称|类型|HTTP(S)延迟",
+    "size": 24,
+    "w": 500,
+    "h": 60,
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 500,
+          "h": 60,
+          "fnv": "fb9f4a031d22209d"
+        },
+        "width": 285,
+        "bbox": [
+          284,
+          33
+        ]
+      }
+    }
+  },
+  {
+    "op": "draw_text",
+    "text": "第一行\n第二行 🧬 x",
+    "size": 30,
+    "spacing": 8,
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 400,
+          "h": 120,
+          "fnv": "06112cd4f21d7133"
+        },
+        "width": 268,
+        "bbox": [
+          268,
+          42
+        ]
+      }
+    }
+  },
+  {
+    "op": "draw_text",
+    "text": "彩虹 rainbow",
+    "frame": 7,
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 400,
+          "h": 120,
+          "fnv": "9e58088a1c4f4f1e"
+        },
+        "width": 234,
+        "bbox": [
+          234,
+          53
+        ]
+      }
+    }
+  },
+  {
+    "op": "draw_text",
+    "text": "koipy",
+    "alpha": 32,
+    "w": 200,
+    "h": 60,
+    "quantize": true,
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 200,
+          "h": 60,
+          "fnv": "f98b15bf405339da"
+        },
+        "width": 97,
+        "bbox": [
+          97,
+          53
+        ]
+      }
+    }
+  },
+  {
+    "op": "draw_text",
+    "text": "圆角",
+    "round": 24,
+    "fill": [
+      200,
+      10,
+      10
+    ],
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 400,
+          "h": 120,
+          "fnv": "cdaffe28d99344ab"
+        },
+        "width": 74,
+        "bbox": [
+          70,
+          53
+        ]
+      }
+    }
+  },
+  {
+    "op": "draw_text",
+    "text": "gyjpq ÀÉÎ ¿½",
+    "size": 17,
+    "w": 300,
+    "h": 40,
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 300,
+          "h": 40,
+          "fnv": "b3f402d0bb1cf5db"
+        },
+        "width": 102,
+        "bbox": [
+          102,
+          23
+        ]
+      }
+    }
+  },
+  {
+    "op": "draw_text",
+    "text": "",
+    "w": 10,
+    "h": 10,
+    "expected": {
+      "ok": {
+        "image": {
+          "w": 10,
+          "h": 10,
+          "fnv": "40fca59d2e3b82d5"
+        },
+        "width": 0,
+        "bbox": [
+          0,
+          53
+        ]
+      }
+    }
+  }
+]

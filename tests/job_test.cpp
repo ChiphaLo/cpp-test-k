@@ -137,6 +137,10 @@ public:
     }
     void delete_message(std::int64_t chat, std::int32_t msg, bool) override { calls.push_back({"delete", chat, msg, ""}); }
     void send_plain_text(std::int64_t chat, const std::string& text) override { calls.push_back({"send", chat, 0, text}); }
+    void edit_photo(std::int64_t chat, std::int32_t msg, const std::vector<std::uint8_t>&, const std::string& name,
+                    const std::string& caption) override {
+        calls.push_back({"photo:" + name, chat, msg, caption});
+    }
 };
 
 class FixedExecutor final : public TaskExecutor {
@@ -206,18 +210,42 @@ struct Pipeline {
 
 TEST(JobPipeline, ImageOutputFallsBackToTextAndKeepsMessages) {
     Pipeline p("image");
+    // No drawing assets: the image cannot be drawn and the report falls back to text.
+    p.env.resources_dir = (std::filesystem::temp_directory_path() / "koipy-no-resources").string();
     run_task_job(p.env, MessageContext{}, -100, 50, TaskPlan{p.request("image"), ""});
     EXPECT_EQ(p.executor->runs, 1);
     EXPECT_EQ(p.executor->proxies_seen, 1u);
     ASSERT_EQ(p.ops.calls.size(), 1u);
     EXPECT_EQ(p.ops.calls[0].kind, "edit");
     EXPECT_EQ(p.ops.calls[0].msg_id, 50);
-    EXPECT_NE(p.ops.calls[0].text.find("结果图片渲染尚未移植到 C++ 版"), std::string::npos) << p.ops.calls[0].text;
+    EXPECT_TRUE(p.ops.calls[0].text.starts_with("⚠️结果图生成失败，已改为文本结果。\n原因：字体加载失败: "))
+        << p.ops.calls[0].text;
+    EXPECT_NE(p.ops.calls[0].text.find("1. HK-01"), std::string::npos) << p.ops.calls[0].text;
     EXPECT_TRUE(p.env.hub->image_queue->is_empty());
     // The request is kept for /re.
     auto cached = load_slave_request(2);
     ASSERT_TRUE(cached);
     EXPECT_EQ(cached->task.botMsgID, std::optional<std::int64_t>(50));
+}
+
+TEST(JobPipeline, ImageOutputQueuesAPngAndDeletesMessages) {
+    Pipeline p("image-png");
+    p.env.resources_dir = KOIPY_RESOURCES_DIR;
+    run_task_job(p.env, MessageContext{}, -100, 52, TaskPlan{p.request("image"), ""});
+    auto item = p.env.hub->image_queue->pop();
+    ASSERT_TRUE(item);
+    const auto* png = std::get_if<std::vector<std::uint8_t>>(&item->image_data);
+    ASSERT_TRUE(png);
+    ASSERT_GT(png->size(), 8u);
+    EXPECT_EQ(std::string(png->begin(), png->begin() + 8), "\x89PNG\r\n\x1a\n");
+    EXPECT_FALSE(item->force_document);
+    ASSERT_TRUE(item->image_name);
+    EXPECT_TRUE(item->image_name->ends_with("-local.png")) << *item->image_name;
+    EXPECT_TRUE(item->caption.starts_with("⏱️测试耗时=")) << item->caption;
+    EXPECT_EQ(item->reply_to_msg_id, 7);
+    ASSERT_EQ(p.ops.calls.size(), 2u);
+    EXPECT_EQ(p.ops.calls[0].kind, "delete");
+    EXPECT_EQ(p.ops.calls[0].msg_id, 52);
 }
 
 TEST(JobPipeline, JsonOutputQueuesDocumentAndDeletesMessages) {

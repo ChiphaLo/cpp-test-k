@@ -41,7 +41,8 @@ jobs:
             || echo "::warning::apt-get update reported an error; continuing with the lists it fetched"
           sudo apt-get install -y --no-install-recommends cmake ninja-build clang \
             libyaml-dev nlohmann-json3-dev libssl-dev libpcre2-dev \
-            libcurl4-openssl-dev libgtest-dev libgmock-dev libboost-dev
+            libcurl4-openssl-dev libgtest-dev libgmock-dev libboost-dev \
+            libfreetype-dev libpng-dev zlib1g-dev
       - name: Configure
         run: >
           cmake -S . -B build -G Ninja
