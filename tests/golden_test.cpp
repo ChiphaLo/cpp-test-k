@@ -1,0 +1,213 @@
+// Differential tests: every case in tests/golden/*.json was run through the
+// upstream Rust koipy-core by tools/rust-oracle, which recorded the expected
+// result. Here the same case runs through the C++ port and must match.
+
+#include <gtest/gtest.h>
+
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <sstream>
+#include <string>
+
+#include "koipy/cleaner/cleaner.hpp"
+#include "koipy/config/model.hpp"
+#include "koipy/json_writer.hpp"
+#include "koipy/miaospeed/signature.hpp"
+#include "koipy/parser/command.hpp"
+#include "koipy/parser/yaml_path.hpp"
+#include "koipy/safe/safe.hpp"
+#include "koipy/strutil.hpp"
+#include "koipy/subconvert/parsers.hpp"
+#include "koipy/subconvert/producers.hpp"
+#include "koipy/subconvert/util.hpp"
+#include "koipy/subconvert/yaml_dump.hpp"
+#include "koipy/value.hpp"
+
+namespace {
+
+using koipy::Value;
+
+std::string str(const Value& c, const char* key) {
+    auto it = c.find(key);
+    return it != c.end() && it->is_string() ? it->get<std::string>() : std::string();
+}
+
+bool flag(const Value& c, const char* key, bool def) {
+    auto it = c.find(key);
+    return it != c.end() && it->is_boolean() ? it->get<bool>() : def;
+}
+
+Value optional_str(const std::optional<std::string>& s) { return s ? Value(*s) : Value(nullptr); }
+
+Value proxies_json(const std::vector<koipy::subconvert::Proxy>& proxies) {
+    Value out = Value::array();
+    for (const auto& p : proxies) out.push_back(p);
+    return out;
+}
+
+Value run_case(const Value& c) {
+    using namespace koipy;
+    const auto op = str(c, "op");
+    const auto input = str(c, "input");
+    auto cfg_of = [&]() {
+        auto it = c.find("cfg");
+        return it == c.end() ? config::SubConverterCfg{} : config::SubConverterCfg::from_value(*it);
+    };
+
+    if (op == "urlsplit") {
+        auto u = subconvert::urlsplit(input);
+        Value out = Value::object();
+        out["scheme"] = u.scheme;
+        out["username"] = optional_str(u.username);
+        out["password"] = optional_str(u.password);
+        out["hostname"] = u.hostname;
+        out["port"] = u.port ? Value(*u.port) : Value(nullptr);
+        out["path"] = u.path;
+        out["query"] = u.query;
+        out["fragment"] = u.fragment;
+        return out;
+    }
+    if (op == "parse_line") return subconvert::parse_line(input);
+    if (op == "parse_subscription") return proxies_json(subconvert::parse_subscription(input, flag(c, "strict", false)));
+    if (op == "convert") return subconvert::convert(input, str(c, "target"), flag(c, "strict", false));
+    if (op == "yaml_dump") {
+        subconvert::YamlDumpOptions options;
+        options.allow_unicode = flag(c, "allow_unicode", true);
+        options.sort_keys = flag(c, "sort_keys", false);
+        return subconvert::yaml_dump(load_yaml(input), options);
+    }
+    if (op == "infer_value") {
+        auto v = parser::infer_and_parse_value(input);
+        Value out = Value::object();
+        out["value"] = v;
+        out["type"] = parser::value_type_display(parser::detect_type(v));
+        return out;
+    }
+    if (op == "parse_command") {
+        auto p = parser::parse_command(input);
+        Value out = Value::object();
+        out["operation"] = p.operation;
+        out["path"] = p.path;
+        out["value"] = p.value;
+        return out;
+    }
+    if (op == "yaml_path") {
+        auto handler = parser::YamlPathHandler::from_yaml(str(c, "yaml"));
+        Value results = Value::array();
+        parser::YamlCommandExecutor exec(handler);
+        for (const auto& cmd : c.value("commands", Value::array())) {
+            auto r = exec.execute(cmd.get<std::string>());
+            Value item = Value::object();
+            item["ok"] = r.ok;
+            item["message"] = r.message;
+            item["value"] = r.value ? *r.value : Value(nullptr);
+            results.push_back(std::move(item));
+        }
+        Value out = Value::object();
+        out["results"] = std::move(results);
+        out["data"] = handler.data();
+        out["paths"] = handler.get_all_paths("");
+        return out;
+    }
+    if (op == "b64decode_text") return subconvert::b64decode_text(input);
+    if (op == "parse_query") return subconvert::parse_query(input);
+    if (op == "split_csv") return subconvert::split_csv(input);
+    if (op == "parse_command_option") return cleaner::parse_command_option(input);
+    if (op == "parse_site") return cleaner::parse_site(input);
+    if (op == "parse_url") {
+        if (c.contains("cfg")) {
+            auto cfg = cfg_of();
+            return optional_str(cleaner::parse_url(input, &cfg));
+        }
+        return optional_str(cleaner::parse_url(input));
+    }
+    if (op == "sub_convert") return cleaner::sub_convert(input, cfg_of());
+    if (op == "protocol_join") return cleaner::protocol_join(input, cfg_of());
+    if (op == "hide_sensitive_address") return cleaner::hide_sensitive_address(input);
+    if (op == "is_valid_path") return cleaner::is_valid_path(input);
+    if (op == "remove_mentions") {
+        std::vector<std::string> names;
+        for (const auto& n : c.value("usernames", Value::array())) names.push_back(n.get<std::string>());
+        auto r = cleaner::ArgCleaner::remove_standalone_mentions(input, names);
+        return r ? Value(*r) : Value(nullptr);
+    }
+    if (op == "getarg") return cleaner::ArgCleaner::getarg(input, str(c, "sep"));
+    if (op == "age_decrypt") return utf8_lossy(safe::decrypt_age_if_needed(input, str(c, "key")));
+    if (op == "age_decrypt_sha256") {
+        auto out = safe::decrypt_age_if_needed(input, str(c, "key"));
+        Value v = Value::object();
+        v["len"] = out.size();
+        v["sha256"] = safe::sha256_32bytes(utf8_lossy(out));
+        return v;
+    }
+    if (op == "fernet_decrypt") return utf8_lossy(safe::fernet_decrypt(input, str(c, "key")));
+    if (op == "xor_text") {
+        Value arr = Value::array();
+        for (unsigned char b : safe::xor_text(input, str(c, "key"))) arr.push_back(b);
+        return arr;
+    }
+    if (op == "gen_xor_key") return safe::gen_xor_key();
+    if (op == "sha256_32bytes") return safe::sha256_32bytes(input);
+    if (op == "hash_ms") return miaospeed::hash_ms(str(c, "build_token"), str(c, "token"), input);
+    throw std::logic_error("unknown op " + op);
+}
+
+// Messages that embed a third-party parser's diagnostics (serde_yaml /
+// serde_json in Rust, yaml-cpp / nlohmann in C++) only need to agree up to
+// the first colon; the rest is library-specific wording.
+bool error_matches(const std::string& expected, const std::string& actual) {
+    for (const char* loose : {"Invalid YAML content:", "invalid vmess json:", "Error executing command: Invalid YAML"}) {
+        const std::string prefix(loose);
+        if (expected.rfind(prefix, 0) == 0) return actual.rfind(prefix, 0) == 0;
+    }
+    return expected == actual;
+}
+
+// Round-trip through text so integer/float representations compare by value.
+Value normalize(const Value& v) { return koipy::load_json(koipy::to_json_string(v, false)); }
+
+class GoldenTest : public ::testing::TestWithParam<std::string> {};
+
+TEST_P(GoldenTest, MatchesRustOracle) {
+    const auto path = std::filesystem::path(KOIPY_GOLDEN_DIR) / (GetParam() + ".json");
+    std::ifstream in(path);
+    ASSERT_TRUE(in) << path;
+    std::stringstream buffer;
+    buffer << in.rdbuf();
+    const Value cases = koipy::load_json(buffer.str());
+    ASSERT_TRUE(cases.is_array());
+    int index = 0;
+    for (const auto& c : cases) {
+        SCOPED_TRACE("case #" + std::to_string(index++) + " op=" + str(c, "op") + " input=" + str(c, "input").substr(0, 120));
+        const auto& expected = c.at("expected");
+        if (expected.contains("err")) {
+            const bool yaml_parse_error = str(c, "op") == "yaml_dump";
+            try {
+                auto actual = run_case(c);
+                ADD_FAILURE() << "expected error '" << expected["err"].get<std::string>() << "' but got "
+                              << koipy::to_json_string(actual, false);
+            } catch (const std::exception& e) {
+                if (!yaml_parse_error) {
+                    EXPECT_TRUE(error_matches(expected["err"].get<std::string>(), e.what()))
+                        << "expected error: " << expected["err"].get<std::string>() << "\n  actual error: " << e.what();
+                }
+            }
+            continue;
+        }
+        try {
+            auto actual = normalize(run_case(c));
+            const auto& want = expected.at("ok");
+            EXPECT_EQ(actual, want) << "expected: " << koipy::to_json_string(want, true)
+                                    << "\n  actual: " << koipy::to_json_string(actual, true);
+        } catch (const std::exception& e) {
+            ADD_FAILURE() << "unexpected error: " << e.what();
+        }
+    }
+}
+
+INSTANTIATE_TEST_SUITE_P(Upstream, GoldenTest,
+                         ::testing::Values("subconvert_parse_line", "subconvert_subscription", "subconvert_convert",
+                                           "subconvert_util", "yaml_dump", "parser", "cleaner", "safe"));
+
+}  // namespace

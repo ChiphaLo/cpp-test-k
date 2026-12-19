@@ -1,0 +1,13 @@
+[package]
+name = "koipy-rust-oracle"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Runs golden test cases through upstream koipy-core (Rust) to produce expected outputs for the C++ port."
+
+[dependencies]
+koipy-core = { git = "https://github.com/koipy-org/koipy", rev = "ff7198eb9476366313fc01cb491ee922e6b4c13d" }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_yaml = "0.9"
+
+[workspace]

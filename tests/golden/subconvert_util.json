@@ -1,0 +1,361 @@
+[
+  {
+    "op": "urlsplit",
+    "input": "https://user:pw@Example.COM:8443/p/a/t/h?q=1&r=2#frag",
+    "expected": {
+      "ok": {
+        "scheme": "https",
+        "username": "user",
+        "password": "pw",
+        "hostname": "example.com",
+        "port": 8443,
+        "path": "/p/a/t/h",
+        "query": "q=1&r=2",
+        "fragment": "frag"
+      }
+    }
+  },
+  {
+    "op": "urlsplit",
+    "input": "http://[::1]:80/",
+    "expected": {
+      "ok": {
+        "scheme": "http",
+        "username": null,
+        "password": null,
+        "hostname": "::1",
+        "port": 80,
+        "path": "/",
+        "query": "",
+        "fragment": ""
+      }
+    }
+  },
+  {
+    "op": "urlsplit",
+    "input": "ss://abc@host:65536",
+    "expected": {
+      "ok": {
+        "scheme": "ss",
+        "username": "abc",
+        "password": null,
+        "hostname": "host",
+        "port": null,
+        "path": "",
+        "query": "",
+        "fragment": ""
+      }
+    }
+  },
+  {
+    "op": "urlsplit",
+    "input": "//host/path",
+    "expected": {
+      "ok": {
+        "scheme": "",
+        "username": null,
+        "password": null,
+        "hostname": "host",
+        "port": null,
+        "path": "/path",
+        "query": "",
+        "fragment": ""
+      }
+    }
+  },
+  {
+    "op": "urlsplit",
+    "input": "host:443",
+    "expected": {
+      "ok": {
+        "scheme": "host",
+        "username": null,
+        "password": null,
+        "hostname": "",
+        "port": null,
+        "path": "443",
+        "query": "",
+        "fragment": ""
+      }
+    }
+  },
+  {
+    "op": "urlsplit",
+    "input": "mailto:x@y.z",
+    "expected": {
+      "ok": {
+        "scheme": "mailto",
+        "username": null,
+        "password": null,
+        "hostname": "",
+        "port": null,
+        "path": "x@y.z",
+        "query": "",
+        "fragment": ""
+      }
+    }
+  },
+  {
+    "op": "urlsplit",
+    "input": "HTTPS://例子.测试/路径?查询=值#片段",
+    "expected": {
+      "ok": {
+        "scheme": "https",
+        "username": null,
+        "password": null,
+        "hostname": "例子.测试",
+        "port": null,
+        "path": "/路径",
+        "query": "查询=值",
+        "fragment": "片段"
+      }
+    }
+  },
+  {
+    "op": "urlsplit",
+    "input": "http://h:abc/",
+    "expected": {
+      "ok": {
+        "scheme": "http",
+        "username": null,
+        "password": null,
+        "hostname": "h",
+        "port": null,
+        "path": "/",
+        "query": "",
+        "fragment": ""
+      }
+    }
+  },
+  {
+    "op": "urlsplit",
+    "input": "http://[bad/",
+    "expected": {
+      "ok": {
+        "scheme": "http",
+        "username": null,
+        "password": null,
+        "hostname": "[bad",
+        "port": null,
+        "path": "/",
+        "query": "",
+        "fragment": ""
+      }
+    }
+  },
+  {
+    "op": "urlsplit",
+    "input": "http://user@host",
+    "expected": {
+      "ok": {
+        "scheme": "http",
+        "username": "user",
+        "password": null,
+        "hostname": "host",
+        "port": null,
+        "path": "",
+        "query": "",
+        "fragment": ""
+      }
+    }
+  },
+  {
+    "op": "urlsplit",
+    "input": "",
+    "expected": {
+      "ok": {
+        "scheme": "",
+        "username": null,
+        "password": null,
+        "hostname": "",
+        "port": null,
+        "path": "",
+        "query": "",
+        "fragment": ""
+      }
+    }
+  },
+  {
+    "op": "urlsplit",
+    "input": "scheme:",
+    "expected": {
+      "ok": {
+        "scheme": "scheme",
+        "username": null,
+        "password": null,
+        "hostname": "",
+        "port": null,
+        "path": "",
+        "query": "",
+        "fragment": ""
+      }
+    }
+  },
+  {
+    "op": "urlsplit",
+    "input": "http://host:0/",
+    "expected": {
+      "ok": {
+        "scheme": "http",
+        "username": null,
+        "password": null,
+        "hostname": "host",
+        "port": 0,
+        "path": "/",
+        "query": "",
+        "fragment": ""
+      }
+    }
+  },
+  {
+    "op": "b64decode_text",
+    "input": "aGVsbG8g5LiW55WM",
+    "expected": {
+      "ok": "hello 世界"
+    }
+  },
+  {
+    "op": "b64decode_text",
+    "input": "aGVsbG8",
+    "expected": {
+      "ok": "hello"
+    }
+  },
+  {
+    "op": "b64decode_text",
+    "input": "YT9iPmM",
+    "expected": {
+      "ok": "a?b>c"
+    }
+  },
+  {
+    "op": "b64decode_text",
+    "input": "!!!",
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "b64decode_text",
+    "input": "",
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "b64decode_text",
+    "input": "aGVsbG8gd29ybGQ",
+    "expected": {
+      "ok": "hello world"
+    }
+  },
+  {
+    "op": "b64decode_text",
+    "input": " aGVs bG8= ",
+    "expected": {
+      "ok": "hello"
+    }
+  },
+  {
+    "op": "parse_query",
+    "input": "a=1&b=2&a=3",
+    "expected": {
+      "ok": {
+        "a": "3",
+        "b": "2"
+      }
+    }
+  },
+  {
+    "op": "parse_query",
+    "input": "x=%E4%BD%A0&y=a+b&z",
+    "expected": {
+      "ok": {
+        "x": "你",
+        "y": "a b",
+        "z": ""
+      }
+    }
+  },
+  {
+    "op": "parse_query",
+    "input": "&&k=&=v",
+    "expected": {
+      "ok": {
+        "k": "",
+        "": "v"
+      }
+    }
+  },
+  {
+    "op": "parse_query",
+    "input": "plugin=obfs-local%3Bobfs%3Dhttp",
+    "expected": {
+      "ok": {
+        "plugin": "obfs-local;obfs=http"
+      }
+    }
+  },
+  {
+    "op": "parse_query",
+    "input": "",
+    "expected": {
+      "ok": {}
+    }
+  },
+  {
+    "op": "split_csv",
+    "input": "a, b ,c",
+    "expected": {
+      "ok": [
+        "a",
+        "b",
+        "c"
+      ]
+    }
+  },
+  {
+    "op": "split_csv",
+    "input": "a=\"b, c\", d",
+    "expected": {
+      "ok": [
+        "a=\"b, c\"",
+        "d"
+      ]
+    }
+  },
+  {
+    "op": "split_csv",
+    "input": "x='y,z',w",
+    "expected": {
+      "ok": [
+        "x='y,z'",
+        "w"
+      ]
+    }
+  },
+  {
+    "op": "split_csv",
+    "input": "",
+    "expected": {
+      "ok": []
+    }
+  },
+  {
+    "op": "split_csv",
+    "input": ",,",
+    "expected": {
+      "ok": []
+    }
+  },
+  {
+    "op": "split_csv",
+    "input": "k=v, h=\"a\\\"b\", z",
+    "expected": {
+      "ok": [
+        "k=v",
+        "h=\"a\\\"b\", z"
+      ]
+    }
+  }
+]

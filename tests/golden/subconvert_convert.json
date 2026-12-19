@@ -1,0 +1,983 @@
+[
+  {
+    "op": "convert",
+    "input": "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ@1.2.3.4:8388#SS%20Node\nss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwQHNzOncwcmRANS42LjcuODo0NDM=#legacy\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Dbing.com#obfs\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Btls%3Bhost%3Dv.example.com%3Bpath%3D%2Fws#v2ray\nss://2022-blake3-aes-128-gcm:YctPZ6U7xPPcU%2Bgp3u%2B0tx%2FtRizJN9K8y%2BuKlW2qjlI%3D@[2001:db8::1]:443#ipv6\nssr://c3NyLmV4YW1wbGUuY29tOjQ0MzphdXRoX2FlczEyOF9tZDU6YWVzLTI1Ni1jZmI6dGxzMS4yX3RpY2tldF9hdXRoOmMyVmpjbVYwLz9vYmZzcGFyYW09YjJKbWN5NWxlR0Z0Y0d4bExtTnZiUSZwcm90b3BhcmFtPU16STZZV0pqJnJlbWFya3M9VTFOU0lPaUtndWVDdVEmZ3JvdXA9WjNKdw\nvmess://eyJ2IjogIjIiLCAicHMiOiAiVk0g6IqC54K5IiwgImFkZCI6ICJ2bS5leGFtcGxlLmNvbSIsICJwb3J0IjogIjQ0MyIsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogIndzIiwgInR5cGUiOiAibm9uZSIsICJob3N0IjogImNkbi5leGFtcGxlLmNvbSIsICJwYXRoIjogIi9yYXk/ZWQ9MjA0OCIsICJ0bHMiOiAidGxzIiwgInNuaSI6ICJzbmkuZXhhbXBsZS5jb20iLCAiYWxwbiI6ICJoMixodHRwLzEuMSIsICJmcCI6ICJjaHJvbWUifQ==\nvmess://eyJ2IjogIjIiLCAicHMiOiAiZ3JwYyIsICJhZGQiOiAidm0uZXhhbXBsZS5jb20iLCAicG9ydCI6IDg0NDMsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogImdycGMiLCAidHlwZSI6ICJub25lIiwgImhvc3QiOiAiY2RuLmV4YW1wbGUuY29tIiwgInBhdGgiOiAic3ZjIiwgInRscyI6ICIiLCAic25pIjogInNuaS5leGFtcGxlLmNvbSIsICJhbHBuIjogImgyLGh0dHAvMS4xIiwgImZwIjogImNocm9tZSJ9\n# comment line\n\nSTATUS=used:1GB;total:10GB\ntrojan://p%40ssword@tj.example.com:443?sni=tj.example.com&allowInsecure=1&type=ws&path=%2Ftj&host=tj.example.com#Trojan%20WS\nhysteria2://auth-pass@hy2.example.com:443?sni=hy2.example.com&insecure=1&obfs=salamander&obfs-password=obfspw&up=100&down=200#HY2",
+    "target": "ClashMeta",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ@1.2.3.4:8388#SS%20Node\nss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwQHNzOncwcmRANS42LjcuODo0NDM=#legacy\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Dbing.com#obfs\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Btls%3Bhost%3Dv.example.com%3Bpath%3D%2Fws#v2ray\nss://2022-blake3-aes-128-gcm:YctPZ6U7xPPcU%2Bgp3u%2B0tx%2FtRizJN9K8y%2BuKlW2qjlI%3D@[2001:db8::1]:443#ipv6\nssr://c3NyLmV4YW1wbGUuY29tOjQ0MzphdXRoX2FlczEyOF9tZDU6YWVzLTI1Ni1jZmI6dGxzMS4yX3RpY2tldF9hdXRoOmMyVmpjbVYwLz9vYmZzcGFyYW09YjJKbWN5NWxlR0Z0Y0d4bExtTnZiUSZwcm90b3BhcmFtPU16STZZV0pqJnJlbWFya3M9VTFOU0lPaUtndWVDdVEmZ3JvdXA9WjNKdw\nvmess://eyJ2IjogIjIiLCAicHMiOiAiVk0g6IqC54K5IiwgImFkZCI6ICJ2bS5leGFtcGxlLmNvbSIsICJwb3J0IjogIjQ0MyIsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogIndzIiwgInR5cGUiOiAibm9uZSIsICJob3N0IjogImNkbi5leGFtcGxlLmNvbSIsICJwYXRoIjogIi9yYXk/ZWQ9MjA0OCIsICJ0bHMiOiAidGxzIiwgInNuaSI6ICJzbmkuZXhhbXBsZS5jb20iLCAiYWxwbiI6ICJoMixodHRwLzEuMSIsICJmcCI6ICJjaHJvbWUifQ==\nvmess://eyJ2IjogIjIiLCAicHMiOiAiZ3JwYyIsICJhZGQiOiAidm0uZXhhbXBsZS5jb20iLCAicG9ydCI6IDg0NDMsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogImdycGMiLCAidHlwZSI6ICJub25lIiwgImhvc3QiOiAiY2RuLmV4YW1wbGUuY29tIiwgInBhdGgiOiAic3ZjIiwgInRscyI6ICIiLCAic25pIjogInNuaS5leGFtcGxlLmNvbSIsICJhbHBuIjogImgyLGh0dHAvMS4xIiwgImZwIjogImNocm9tZSJ9\n# comment line\n\nSTATUS=used:1GB;total:10GB\ntrojan://p%40ssword@tj.example.com:443?sni=tj.example.com&allowInsecure=1&type=ws&path=%2Ftj&host=tj.example.com#Trojan%20WS\nhysteria2://auth-pass@hy2.example.com:443?sni=hy2.example.com&insecure=1&obfs=salamander&obfs-password=obfspw&up=100&down=200#HY2",
+    "target": "clash",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ@1.2.3.4:8388#SS%20Node\nss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwQHNzOncwcmRANS42LjcuODo0NDM=#legacy\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Dbing.com#obfs\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Btls%3Bhost%3Dv.example.com%3Bpath%3D%2Fws#v2ray\nss://2022-blake3-aes-128-gcm:YctPZ6U7xPPcU%2Bgp3u%2B0tx%2FtRizJN9K8y%2BuKlW2qjlI%3D@[2001:db8::1]:443#ipv6\nssr://c3NyLmV4YW1wbGUuY29tOjQ0MzphdXRoX2FlczEyOF9tZDU6YWVzLTI1Ni1jZmI6dGxzMS4yX3RpY2tldF9hdXRoOmMyVmpjbVYwLz9vYmZzcGFyYW09YjJKbWN5NWxlR0Z0Y0d4bExtTnZiUSZwcm90b3BhcmFtPU16STZZV0pqJnJlbWFya3M9VTFOU0lPaUtndWVDdVEmZ3JvdXA9WjNKdw\nvmess://eyJ2IjogIjIiLCAicHMiOiAiVk0g6IqC54K5IiwgImFkZCI6ICJ2bS5leGFtcGxlLmNvbSIsICJwb3J0IjogIjQ0MyIsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogIndzIiwgInR5cGUiOiAibm9uZSIsICJob3N0IjogImNkbi5leGFtcGxlLmNvbSIsICJwYXRoIjogIi9yYXk/ZWQ9MjA0OCIsICJ0bHMiOiAidGxzIiwgInNuaSI6ICJzbmkuZXhhbXBsZS5jb20iLCAiYWxwbiI6ICJoMixodHRwLzEuMSIsICJmcCI6ICJjaHJvbWUifQ==\nvmess://eyJ2IjogIjIiLCAicHMiOiAiZ3JwYyIsICJhZGQiOiAidm0uZXhhbXBsZS5jb20iLCAicG9ydCI6IDg0NDMsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogImdycGMiLCAidHlwZSI6ICJub25lIiwgImhvc3QiOiAiY2RuLmV4YW1wbGUuY29tIiwgInBhdGgiOiAic3ZjIiwgInRscyI6ICIiLCAic25pIjogInNuaS5leGFtcGxlLmNvbSIsICJhbHBuIjogImgyLGh0dHAvMS4xIiwgImZwIjogImNocm9tZSJ9\n# comment line\n\nSTATUS=used:1GB;total:10GB\ntrojan://p%40ssword@tj.example.com:443?sni=tj.example.com&allowInsecure=1&type=ws&path=%2Ftj&host=tj.example.com#Trojan%20WS\nhysteria2://auth-pass@hy2.example.com:443?sni=hy2.example.com&insecure=1&obfs=salamander&obfs-password=obfspw&up=100&down=200#HY2",
+    "target": "meta",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ@1.2.3.4:8388#SS%20Node\nss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwQHNzOncwcmRANS42LjcuODo0NDM=#legacy\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Dbing.com#obfs\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Btls%3Bhost%3Dv.example.com%3Bpath%3D%2Fws#v2ray\nss://2022-blake3-aes-128-gcm:YctPZ6U7xPPcU%2Bgp3u%2B0tx%2FtRizJN9K8y%2BuKlW2qjlI%3D@[2001:db8::1]:443#ipv6\nssr://c3NyLmV4YW1wbGUuY29tOjQ0MzphdXRoX2FlczEyOF9tZDU6YWVzLTI1Ni1jZmI6dGxzMS4yX3RpY2tldF9hdXRoOmMyVmpjbVYwLz9vYmZzcGFyYW09YjJKbWN5NWxlR0Z0Y0d4bExtTnZiUSZwcm90b3BhcmFtPU16STZZV0pqJnJlbWFya3M9VTFOU0lPaUtndWVDdVEmZ3JvdXA9WjNKdw\nvmess://eyJ2IjogIjIiLCAicHMiOiAiVk0g6IqC54K5IiwgImFkZCI6ICJ2bS5leGFtcGxlLmNvbSIsICJwb3J0IjogIjQ0MyIsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogIndzIiwgInR5cGUiOiAibm9uZSIsICJob3N0IjogImNkbi5leGFtcGxlLmNvbSIsICJwYXRoIjogIi9yYXk/ZWQ9MjA0OCIsICJ0bHMiOiAidGxzIiwgInNuaSI6ICJzbmkuZXhhbXBsZS5jb20iLCAiYWxwbiI6ICJoMixodHRwLzEuMSIsICJmcCI6ICJjaHJvbWUifQ==\nvmess://eyJ2IjogIjIiLCAicHMiOiAiZ3JwYyIsICJhZGQiOiAidm0uZXhhbXBsZS5jb20iLCAicG9ydCI6IDg0NDMsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogImdycGMiLCAidHlwZSI6ICJub25lIiwgImhvc3QiOiAiY2RuLmV4YW1wbGUuY29tIiwgInBhdGgiOiAic3ZjIiwgInRscyI6ICIiLCAic25pIjogInNuaS5leGFtcGxlLmNvbSIsICJhbHBuIjogImgyLGh0dHAvMS4xIiwgImZwIjogImNocm9tZSJ9\n# comment line\n\nSTATUS=used:1GB;total:10GB\ntrojan://p%40ssword@tj.example.com:443?sni=tj.example.com&allowInsecure=1&type=ws&path=%2Ftj&host=tj.example.com#Trojan%20WS\nhysteria2://auth-pass@hy2.example.com:443?sni=hy2.example.com&insecure=1&obfs=salamander&obfs-password=obfspw&up=100&down=200#HY2",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ@1.2.3.4:8388#SS%20Node\nss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwQHNzOncwcmRANS42LjcuODo0NDM=#legacy\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Dbing.com#obfs\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Btls%3Bhost%3Dv.example.com%3Bpath%3D%2Fws#v2ray\nss://2022-blake3-aes-128-gcm:YctPZ6U7xPPcU%2Bgp3u%2B0tx%2FtRizJN9K8y%2BuKlW2qjlI%3D@[2001:db8::1]:443#ipv6\nssr://c3NyLmV4YW1wbGUuY29tOjQ0MzphdXRoX2FlczEyOF9tZDU6YWVzLTI1Ni1jZmI6dGxzMS4yX3RpY2tldF9hdXRoOmMyVmpjbVYwLz9vYmZzcGFyYW09YjJKbWN5NWxlR0Z0Y0d4bExtTnZiUSZwcm90b3BhcmFtPU16STZZV0pqJnJlbWFya3M9VTFOU0lPaUtndWVDdVEmZ3JvdXA9WjNKdw\nvmess://eyJ2IjogIjIiLCAicHMiOiAiVk0g6IqC54K5IiwgImFkZCI6ICJ2bS5leGFtcGxlLmNvbSIsICJwb3J0IjogIjQ0MyIsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogIndzIiwgInR5cGUiOiAibm9uZSIsICJob3N0IjogImNkbi5leGFtcGxlLmNvbSIsICJwYXRoIjogIi9yYXk/ZWQ9MjA0OCIsICJ0bHMiOiAidGxzIiwgInNuaSI6ICJzbmkuZXhhbXBsZS5jb20iLCAiYWxwbiI6ICJoMixodHRwLzEuMSIsICJmcCI6ICJjaHJvbWUifQ==\nvmess://eyJ2IjogIjIiLCAicHMiOiAiZ3JwYyIsICJhZGQiOiAidm0uZXhhbXBsZS5jb20iLCAicG9ydCI6IDg0NDMsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogImdycGMiLCAidHlwZSI6ICJub25lIiwgImhvc3QiOiAiY2RuLmV4YW1wbGUuY29tIiwgInBhdGgiOiAic3ZjIiwgInRscyI6ICIiLCAic25pIjogInNuaS5leGFtcGxlLmNvbSIsICJhbHBuIjogImgyLGh0dHAvMS4xIiwgImZwIjogImNocm9tZSJ9\n# comment line\n\nSTATUS=used:1GB;total:10GB\ntrojan://p%40ssword@tj.example.com:443?sni=tj.example.com&allowInsecure=1&type=ws&path=%2Ftj&host=tj.example.com#Trojan%20WS\nhysteria2://auth-pass@hy2.example.com:443?sni=hy2.example.com&insecure=1&obfs=salamander&obfs-password=obfspw&up=100&down=200#HY2",
+    "target": "json",
+    "strict": false,
+    "expected": {
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ@1.2.3.4:8388#SS%20Node\nss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwQHNzOncwcmRANS42LjcuODo0NDM=#legacy\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Dbing.com#obfs\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Btls%3Bhost%3Dv.example.com%3Bpath%3D%2Fws#v2ray\nss://2022-blake3-aes-128-gcm:YctPZ6U7xPPcU%2Bgp3u%2B0tx%2FtRizJN9K8y%2BuKlW2qjlI%3D@[2001:db8::1]:443#ipv6\nssr://c3NyLmV4YW1wbGUuY29tOjQ0MzphdXRoX2FlczEyOF9tZDU6YWVzLTI1Ni1jZmI6dGxzMS4yX3RpY2tldF9hdXRoOmMyVmpjbVYwLz9vYmZzcGFyYW09YjJKbWN5NWxlR0Z0Y0d4bExtTnZiUSZwcm90b3BhcmFtPU16STZZV0pqJnJlbWFya3M9VTFOU0lPaUtndWVDdVEmZ3JvdXA9WjNKdw\nvmess://eyJ2IjogIjIiLCAicHMiOiAiVk0g6IqC54K5IiwgImFkZCI6ICJ2bS5leGFtcGxlLmNvbSIsICJwb3J0IjogIjQ0MyIsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogIndzIiwgInR5cGUiOiAibm9uZSIsICJob3N0IjogImNkbi5leGFtcGxlLmNvbSIsICJwYXRoIjogIi9yYXk/ZWQ9MjA0OCIsICJ0bHMiOiAidGxzIiwgInNuaSI6ICJzbmkuZXhhbXBsZS5jb20iLCAiYWxwbiI6ICJoMixodHRwLzEuMSIsICJmcCI6ICJjaHJvbWUifQ==\nvmess://eyJ2IjogIjIiLCAicHMiOiAiZ3JwYyIsICJhZGQiOiAidm0uZXhhbXBsZS5jb20iLCAicG9ydCI6IDg0NDMsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogImdycGMiLCAidHlwZSI6ICJub25lIiwgImhvc3QiOiAiY2RuLmV4YW1wbGUuY29tIiwgInBhdGgiOiAic3ZjIiwgInRscyI6ICIiLCAic25pIjogInNuaS5leGFtcGxlLmNvbSIsICJhbHBuIjogImgyLGh0dHAvMS4xIiwgImZwIjogImNocm9tZSJ9\n# comment line\n\nSTATUS=used:1GB;total:10GB\ntrojan://p%40ssword@tj.example.com:443?sni=tj.example.com&allowInsecure=1&type=ws&path=%2Ftj&host=tj.example.com#Trojan%20WS\nhysteria2://auth-pass@hy2.example.com:443?sni=hy2.example.com&insecure=1&obfs=salamander&obfs-password=obfspw&up=100&down=200#HY2",
+    "target": "JSON",
+    "strict": false,
+    "expected": {
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ@1.2.3.4:8388#SS%20Node\nss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwQHNzOncwcmRANS42LjcuODo0NDM=#legacy\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Dbing.com#obfs\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Btls%3Bhost%3Dv.example.com%3Bpath%3D%2Fws#v2ray\nss://2022-blake3-aes-128-gcm:YctPZ6U7xPPcU%2Bgp3u%2B0tx%2FtRizJN9K8y%2BuKlW2qjlI%3D@[2001:db8::1]:443#ipv6\nssr://c3NyLmV4YW1wbGUuY29tOjQ0MzphdXRoX2FlczEyOF9tZDU6YWVzLTI1Ni1jZmI6dGxzMS4yX3RpY2tldF9hdXRoOmMyVmpjbVYwLz9vYmZzcGFyYW09YjJKbWN5NWxlR0Z0Y0d4bExtTnZiUSZwcm90b3BhcmFtPU16STZZV0pqJnJlbWFya3M9VTFOU0lPaUtndWVDdVEmZ3JvdXA9WjNKdw\nvmess://eyJ2IjogIjIiLCAicHMiOiAiVk0g6IqC54K5IiwgImFkZCI6ICJ2bS5leGFtcGxlLmNvbSIsICJwb3J0IjogIjQ0MyIsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogIndzIiwgInR5cGUiOiAibm9uZSIsICJob3N0IjogImNkbi5leGFtcGxlLmNvbSIsICJwYXRoIjogIi9yYXk/ZWQ9MjA0OCIsICJ0bHMiOiAidGxzIiwgInNuaSI6ICJzbmkuZXhhbXBsZS5jb20iLCAiYWxwbiI6ICJoMixodHRwLzEuMSIsICJmcCI6ICJjaHJvbWUifQ==\nvmess://eyJ2IjogIjIiLCAicHMiOiAiZ3JwYyIsICJhZGQiOiAidm0uZXhhbXBsZS5jb20iLCAicG9ydCI6IDg0NDMsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogImdycGMiLCAidHlwZSI6ICJub25lIiwgImhvc3QiOiAiY2RuLmV4YW1wbGUuY29tIiwgInBhdGgiOiAic3ZjIiwgInRscyI6ICIiLCAic25pIjogInNuaS5leGFtcGxlLmNvbSIsICJhbHBuIjogImgyLGh0dHAvMS4xIiwgImZwIjogImNocm9tZSJ9\n# comment line\n\nSTATUS=used:1GB;total:10GB\ntrojan://p%40ssword@tj.example.com:443?sni=tj.example.com&allowInsecure=1&type=ws&path=%2Ftj&host=tj.example.com#Trojan%20WS\nhysteria2://auth-pass@hy2.example.com:443?sni=hy2.example.com&insecure=1&obfs=salamander&obfs-password=obfspw&up=100&down=200#HY2",
+    "target": "singbox",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: singbox"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ@1.2.3.4:8388#SS%20Node\nss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwQHNzOncwcmRANS42LjcuODo0NDM=#legacy\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Dbing.com#obfs\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Btls%3Bhost%3Dv.example.com%3Bpath%3D%2Fws#v2ray\nss://2022-blake3-aes-128-gcm:YctPZ6U7xPPcU%2Bgp3u%2B0tx%2FtRizJN9K8y%2BuKlW2qjlI%3D@[2001:db8::1]:443#ipv6\nssr://c3NyLmV4YW1wbGUuY29tOjQ0MzphdXRoX2FlczEyOF9tZDU6YWVzLTI1Ni1jZmI6dGxzMS4yX3RpY2tldF9hdXRoOmMyVmpjbVYwLz9vYmZzcGFyYW09YjJKbWN5NWxlR0Z0Y0d4bExtTnZiUSZwcm90b3BhcmFtPU16STZZV0pqJnJlbWFya3M9VTFOU0lPaUtndWVDdVEmZ3JvdXA9WjNKdw\nvmess://eyJ2IjogIjIiLCAicHMiOiAiVk0g6IqC54K5IiwgImFkZCI6ICJ2bS5leGFtcGxlLmNvbSIsICJwb3J0IjogIjQ0MyIsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogIndzIiwgInR5cGUiOiAibm9uZSIsICJob3N0IjogImNkbi5leGFtcGxlLmNvbSIsICJwYXRoIjogIi9yYXk/ZWQ9MjA0OCIsICJ0bHMiOiAidGxzIiwgInNuaSI6ICJzbmkuZXhhbXBsZS5jb20iLCAiYWxwbiI6ICJoMixodHRwLzEuMSIsICJmcCI6ICJjaHJvbWUifQ==\nvmess://eyJ2IjogIjIiLCAicHMiOiAiZ3JwYyIsICJhZGQiOiAidm0uZXhhbXBsZS5jb20iLCAicG9ydCI6IDg0NDMsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogImdycGMiLCAidHlwZSI6ICJub25lIiwgImhvc3QiOiAiY2RuLmV4YW1wbGUuY29tIiwgInBhdGgiOiAic3ZjIiwgInRscyI6ICIiLCAic25pIjogInNuaS5leGFtcGxlLmNvbSIsICJhbHBuIjogImgyLGh0dHAvMS4xIiwgImZwIjogImNocm9tZSJ9\n# comment line\n\nSTATUS=used:1GB;total:10GB\ntrojan://p%40ssword@tj.example.com:443?sni=tj.example.com&allowInsecure=1&type=ws&path=%2Ftj&host=tj.example.com#Trojan%20WS\nhysteria2://auth-pass@hy2.example.com:443?sni=hy2.example.com&insecure=1&obfs=salamander&obfs-password=obfspw&up=100&down=200#HY2",
+    "target": "surge",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: surge"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ@1.2.3.4:8388#SS%20Node\nss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwQHNzOncwcmRANS42LjcuODo0NDM=#legacy\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Dbing.com#obfs\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Btls%3Bhost%3Dv.example.com%3Bpath%3D%2Fws#v2ray\nss://2022-blake3-aes-128-gcm:YctPZ6U7xPPcU%2Bgp3u%2B0tx%2FtRizJN9K8y%2BuKlW2qjlI%3D@[2001:db8::1]:443#ipv6\nssr://c3NyLmV4YW1wbGUuY29tOjQ0MzphdXRoX2FlczEyOF9tZDU6YWVzLTI1Ni1jZmI6dGxzMS4yX3RpY2tldF9hdXRoOmMyVmpjbVYwLz9vYmZzcGFyYW09YjJKbWN5NWxlR0Z0Y0d4bExtTnZiUSZwcm90b3BhcmFtPU16STZZV0pqJnJlbWFya3M9VTFOU0lPaUtndWVDdVEmZ3JvdXA9WjNKdw\nvmess://eyJ2IjogIjIiLCAicHMiOiAiVk0g6IqC54K5IiwgImFkZCI6ICJ2bS5leGFtcGxlLmNvbSIsICJwb3J0IjogIjQ0MyIsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogIndzIiwgInR5cGUiOiAibm9uZSIsICJob3N0IjogImNkbi5leGFtcGxlLmNvbSIsICJwYXRoIjogIi9yYXk/ZWQ9MjA0OCIsICJ0bHMiOiAidGxzIiwgInNuaSI6ICJzbmkuZXhhbXBsZS5jb20iLCAiYWxwbiI6ICJoMixodHRwLzEuMSIsICJmcCI6ICJjaHJvbWUifQ==\nvmess://eyJ2IjogIjIiLCAicHMiOiAiZ3JwYyIsICJhZGQiOiAidm0uZXhhbXBsZS5jb20iLCAicG9ydCI6IDg0NDMsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogImdycGMiLCAidHlwZSI6ICJub25lIiwgImhvc3QiOiAiY2RuLmV4YW1wbGUuY29tIiwgInBhdGgiOiAic3ZjIiwgInRscyI6ICIiLCAic25pIjogInNuaS5leGFtcGxlLmNvbSIsICJhbHBuIjogImgyLGh0dHAvMS4xIiwgImZwIjogImNocm9tZSJ9\n# comment line\n\nSTATUS=used:1GB;total:10GB\ntrojan://p%40ssword@tj.example.com:443?sni=tj.example.com&allowInsecure=1&type=ws&path=%2Ftj&host=tj.example.com#Trojan%20WS\nhysteria2://auth-pass@hy2.example.com:443?sni=hy2.example.com&insecure=1&obfs=salamander&obfs-password=obfspw&up=100&down=200#HY2",
+    "target": "",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: "
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "ClashMeta",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "clash",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "meta",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "json",
+    "strict": false,
+    "expected": {
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "JSON",
+    "strict": false,
+    "expected": {
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "singbox",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: singbox"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "surge",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: surge"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: "
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg",
+    "target": "ClashMeta",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg",
+    "target": "clash",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg",
+    "target": "meta",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg",
+    "target": "json",
+    "strict": false,
+    "expected": {
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg",
+    "target": "JSON",
+    "strict": false,
+    "expected": {
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg",
+    "target": "singbox",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: singbox"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg",
+    "target": "surge",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: surge"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg",
+    "target": "",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: "
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "ClashMeta",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "clash",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "meta",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "json",
+    "strict": false,
+    "expected": {
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "JSON",
+    "strict": false,
+    "expected": {
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "singbox",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: singbox"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "surge",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: surge"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Y0dGemMzZHZjbVFAMS4yLjMuNDo4Mzg4I1NTJTIwTm9kZQpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHB3UUhOek9uY3djbVJBTlM0MkxqY3VPRG8wTkRNPSNsZWdhY3kKc3M6Ly9ZV1Z6TFRFeU9DMW5ZMjA2ZEdWemRBQGV4YW1wbGUuY29tOjgzODgvP3BsdWdpbj1vYmZzLWxvY2FsJTNCb2JmcyUzRGh0dHAlM0JvYmZzLWhvc3QlM0RiaW5nLmNvbSNvYmZzCnNzOi8vWVdWekxURXlPQzFuWTIwNmRHVnpkQUBleGFtcGxlLmNvbTo4Mzg4Lz9wbHVnaW49djJyYXktcGx1Z2luJTNCbW9kZSUzRHdlYnNvY2tldCUzQnRscyUzQmhvc3QlM0R2LmV4YW1wbGUuY29tJTNCcGF0aCUzRCUyRndzI3YycmF5CnNzOi8vMjAyMi1ibGFrZTMtYWVzLTEyOC1nY206WWN0UFo2VTd4UFBjVSUyQmdwM3UlMkIwdHglMkZ0Uml6Sk45Szh5JTJCdUtsVzJxamxJJTNEQFsyMDAxOmRiODo6MV06NDQzI2lwdjYKc3NyOi8vYzNOeUxtVjRZVzF3YkdVdVkyOXRPalEwTXpwaGRYUm9YMkZsY3pFeU9GOXRaRFU2WVdWekxUSTFOaTFqWm1JNmRHeHpNUzR5WDNScFkydGxkRjloZFhSb09tTXlWbXBqYlZZd0x6OXZZbVp6Y0dGeVlXMDlZakpLYldONU5XeGxSMFowWTBkNGJFeHRUblppVVNad2NtOTBiM0JoY21GdFBVMTZTVFpaVjBwcUpuSmxiV0Z5YTNNOVZURk9VMGxQYVV0bmRXVkRkVkVtWjNKdmRYQTlXak5LZHcKdm1lc3M6Ly9leUoySWpvZ0lqSWlMQ0FpY0hNaU9pQWlWazBnNklxQzU0SzVJaXdnSW1Ga1pDSTZJQ0oyYlM1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3YjNKMElqb2dJalEwTXlJc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0luZHpJaXdnSW5SNWNHVWlPaUFpYm05dVpTSXNJQ0pvYjNOMElqb2dJbU5rYmk1bGVHRnRjR3hsTG1OdmJTSXNJQ0p3WVhSb0lqb2dJaTl5WVhrL1pXUTlNakEwT0NJc0lDSjBiSE1pT2lBaWRHeHpJaXdnSW5OdWFTSTZJQ0p6Ym1rdVpYaGhiWEJzWlM1amIyMGlMQ0FpWVd4d2JpSTZJQ0pvTWl4b2RIUndMekV1TVNJc0lDSm1jQ0k2SUNKamFISnZiV1VpZlE9PQp2bWVzczovL2V5SjJJam9nSWpJaUxDQWljSE1pT2lBaVozSndZeUlzSUNKaFpHUWlPaUFpZG0wdVpYaGhiWEJzWlM1amIyMGlMQ0FpY0c5eWRDSTZJRGcwTkRNc0lDSnBaQ0k2SUNKaU9ETXhNemd4WkMwMk16STBMVFJrTlRNdFlXUTBaaTA0WTJSaE5EaGlNekE0TVRFaUxDQWlZV2xrSWpvZ0lqQWlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWlibVYwSWpvZ0ltZHljR01pTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW1odmMzUWlPaUFpWTJSdUxtVjRZVzF3YkdVdVkyOXRJaXdnSW5CaGRHZ2lPaUFpYzNaaklpd2dJblJzY3lJNklDSWlMQ0FpYzI1cElqb2dJbk51YVM1bGVHRnRjR3hsTG1OdmJTSXNJQ0poYkhCdUlqb2dJbWd5TEdoMGRIQXZNUzR4SWl3Z0ltWndJam9nSW1Ob2NtOXRaU0o5CiMgY29tbWVudCBsaW5lCgpTVEFUVVM9dXNlZDoxR0I7dG90YWw6MTBHQgp0cm9qYW46Ly9wJTQwc3N3b3JkQHRqLmV4YW1wbGUuY29tOjQ0Mz9zbmk9dGouZXhhbXBsZS5jb20mYWxsb3dJbnNlY3VyZT0xJnR5cGU9d3MmcGF0aD0lMkZ0aiZob3N0PXRqLmV4YW1wbGUuY29tI1Ryb2phbiUyMFdTCmh5c3RlcmlhMjovL2F1dGgtcGFzc0BoeTIuZXhhbXBsZS5jb206NDQzP3NuaT1oeTIuZXhhbXBsZS5jb20maW5zZWN1cmU9MSZvYmZzPXNhbGFtYW5kZXImb2Jmcy1wYXNzd29yZD1vYmZzcHcmdXA9MTAwJmRvd249MjAwI0hZMg==",
+    "target": "",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: "
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: a, type: ss, server: 1.1.1.1, port: 443, cipher: aes-128-gcm, password: x, udp: true}\n  - name: b\n    type: vmess\n    server: v.example.com\n    port: 8443\n    uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n    alterId: 0\n    cipher: auto\n    network: ws\n    ws-opts: {path: /x, headers: {Host: h.com}}\n    tls: true\n  - name: 'c: quoted'\n    type: trojan\n    server: t.example.com\n    port: 443\n    password: '123456'\n    sni: t.example.com\n    skip-cert-verify: false\nproxy-groups: []\n",
+    "target": "ClashMeta",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: a\n  type: ss\n  server: 1.1.1.1\n  port: 443\n  cipher: aes-128-gcm\n  password: x\n  udp: true\n- name: b\n  type: vmess\n  server: v.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  network: ws\n  ws-opts:\n    path: /x\n    headers:\n      Host: h.com\n  tls: true\n- name: c: quoted\n  type: trojan\n  server: t.example.com\n  port: 443\n  password: '123456'\n  sni: t.example.com\n  skip-cert-verify: false\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: a, type: ss, server: 1.1.1.1, port: 443, cipher: aes-128-gcm, password: x, udp: true}\n  - name: b\n    type: vmess\n    server: v.example.com\n    port: 8443\n    uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n    alterId: 0\n    cipher: auto\n    network: ws\n    ws-opts: {path: /x, headers: {Host: h.com}}\n    tls: true\n  - name: 'c: quoted'\n    type: trojan\n    server: t.example.com\n    port: 443\n    password: '123456'\n    sni: t.example.com\n    skip-cert-verify: false\nproxy-groups: []\n",
+    "target": "clash",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: a\n  type: ss\n  server: 1.1.1.1\n  port: 443\n  cipher: aes-128-gcm\n  password: x\n  udp: true\n- name: b\n  type: vmess\n  server: v.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  network: ws\n  ws-opts:\n    path: /x\n    headers:\n      Host: h.com\n  tls: true\n- name: c: quoted\n  type: trojan\n  server: t.example.com\n  port: 443\n  password: '123456'\n  sni: t.example.com\n  skip-cert-verify: false\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: a, type: ss, server: 1.1.1.1, port: 443, cipher: aes-128-gcm, password: x, udp: true}\n  - name: b\n    type: vmess\n    server: v.example.com\n    port: 8443\n    uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n    alterId: 0\n    cipher: auto\n    network: ws\n    ws-opts: {path: /x, headers: {Host: h.com}}\n    tls: true\n  - name: 'c: quoted'\n    type: trojan\n    server: t.example.com\n    port: 443\n    password: '123456'\n    sni: t.example.com\n    skip-cert-verify: false\nproxy-groups: []\n",
+    "target": "meta",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: a\n  type: ss\n  server: 1.1.1.1\n  port: 443\n  cipher: aes-128-gcm\n  password: x\n  udp: true\n- name: b\n  type: vmess\n  server: v.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  network: ws\n  ws-opts:\n    path: /x\n    headers:\n      Host: h.com\n  tls: true\n- name: c: quoted\n  type: trojan\n  server: t.example.com\n  port: 443\n  password: '123456'\n  sni: t.example.com\n  skip-cert-verify: false\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: a, type: ss, server: 1.1.1.1, port: 443, cipher: aes-128-gcm, password: x, udp: true}\n  - name: b\n    type: vmess\n    server: v.example.com\n    port: 8443\n    uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n    alterId: 0\n    cipher: auto\n    network: ws\n    ws-opts: {path: /x, headers: {Host: h.com}}\n    tls: true\n  - name: 'c: quoted'\n    type: trojan\n    server: t.example.com\n    port: 443\n    password: '123456'\n    sni: t.example.com\n    skip-cert-verify: false\nproxy-groups: []\n",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: a\n  type: ss\n  server: 1.1.1.1\n  port: 443\n  cipher: aes-128-gcm\n  password: x\n  udp: true\n- name: b\n  type: vmess\n  server: v.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  network: ws\n  ws-opts:\n    path: /x\n    headers:\n      Host: h.com\n  tls: true\n- name: c: quoted\n  type: trojan\n  server: t.example.com\n  port: 443\n  password: '123456'\n  sni: t.example.com\n  skip-cert-verify: false\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: a, type: ss, server: 1.1.1.1, port: 443, cipher: aes-128-gcm, password: x, udp: true}\n  - name: b\n    type: vmess\n    server: v.example.com\n    port: 8443\n    uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n    alterId: 0\n    cipher: auto\n    network: ws\n    ws-opts: {path: /x, headers: {Host: h.com}}\n    tls: true\n  - name: 'c: quoted'\n    type: trojan\n    server: t.example.com\n    port: 443\n    password: '123456'\n    sni: t.example.com\n    skip-cert-verify: false\nproxy-groups: []\n",
+    "target": "json",
+    "strict": false,
+    "expected": {
+      "ok": "[\n  {\n    \"name\": \"a\",\n    \"type\": \"ss\",\n    \"server\": \"1.1.1.1\",\n    \"port\": 443,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"x\",\n    \"udp\": true\n  },\n  {\n    \"name\": \"b\",\n    \"type\": \"vmess\",\n    \"server\": \"v.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/x\",\n      \"headers\": {\n        \"Host\": \"h.com\"\n      }\n    },\n    \"tls\": true\n  },\n  {\n    \"name\": \"c: quoted\",\n    \"type\": \"trojan\",\n    \"server\": \"t.example.com\",\n    \"port\": 443,\n    \"password\": \"123456\",\n    \"sni\": \"t.example.com\",\n    \"skip-cert-verify\": false\n  }\n]"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: a, type: ss, server: 1.1.1.1, port: 443, cipher: aes-128-gcm, password: x, udp: true}\n  - name: b\n    type: vmess\n    server: v.example.com\n    port: 8443\n    uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n    alterId: 0\n    cipher: auto\n    network: ws\n    ws-opts: {path: /x, headers: {Host: h.com}}\n    tls: true\n  - name: 'c: quoted'\n    type: trojan\n    server: t.example.com\n    port: 443\n    password: '123456'\n    sni: t.example.com\n    skip-cert-verify: false\nproxy-groups: []\n",
+    "target": "JSON",
+    "strict": false,
+    "expected": {
+      "ok": "[\n  {\n    \"name\": \"a\",\n    \"type\": \"ss\",\n    \"server\": \"1.1.1.1\",\n    \"port\": 443,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"x\",\n    \"udp\": true\n  },\n  {\n    \"name\": \"b\",\n    \"type\": \"vmess\",\n    \"server\": \"v.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/x\",\n      \"headers\": {\n        \"Host\": \"h.com\"\n      }\n    },\n    \"tls\": true\n  },\n  {\n    \"name\": \"c: quoted\",\n    \"type\": \"trojan\",\n    \"server\": \"t.example.com\",\n    \"port\": 443,\n    \"password\": \"123456\",\n    \"sni\": \"t.example.com\",\n    \"skip-cert-verify\": false\n  }\n]"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: a, type: ss, server: 1.1.1.1, port: 443, cipher: aes-128-gcm, password: x, udp: true}\n  - name: b\n    type: vmess\n    server: v.example.com\n    port: 8443\n    uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n    alterId: 0\n    cipher: auto\n    network: ws\n    ws-opts: {path: /x, headers: {Host: h.com}}\n    tls: true\n  - name: 'c: quoted'\n    type: trojan\n    server: t.example.com\n    port: 443\n    password: '123456'\n    sni: t.example.com\n    skip-cert-verify: false\nproxy-groups: []\n",
+    "target": "singbox",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: singbox"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: a, type: ss, server: 1.1.1.1, port: 443, cipher: aes-128-gcm, password: x, udp: true}\n  - name: b\n    type: vmess\n    server: v.example.com\n    port: 8443\n    uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n    alterId: 0\n    cipher: auto\n    network: ws\n    ws-opts: {path: /x, headers: {Host: h.com}}\n    tls: true\n  - name: 'c: quoted'\n    type: trojan\n    server: t.example.com\n    port: 443\n    password: '123456'\n    sni: t.example.com\n    skip-cert-verify: false\nproxy-groups: []\n",
+    "target": "surge",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: surge"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: a, type: ss, server: 1.1.1.1, port: 443, cipher: aes-128-gcm, password: x, udp: true}\n  - name: b\n    type: vmess\n    server: v.example.com\n    port: 8443\n    uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n    alterId: 0\n    cipher: auto\n    network: ws\n    ws-opts: {path: /x, headers: {Host: h.com}}\n    tls: true\n  - name: 'c: quoted'\n    type: trojan\n    server: t.example.com\n    port: 443\n    password: '123456'\n    sni: t.example.com\n    skip-cert-verify: false\nproxy-groups: []\n",
+    "target": "",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: "
+    }
+  },
+  {
+    "op": "convert",
+    "input": "{\"outbounds\": [{\"type\": \"shadowsocks\", \"tag\": \"sb-ss\", \"server\": \"1.2.3.4\", \"server_port\": 8388, \"method\": \"aes-128-gcm\", \"password\": \"pw\"}, {\"type\": \"vless\", \"tag\": \"sb-vl\", \"server\": \"v.com\", \"server_port\": 443, \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\", \"flow\": \"xtls-rprx-vision\", \"tls\": {\"enabled\": true, \"server_name\": \"v.com\", \"reality\": {\"enabled\": true, \"public_key\": \"pk\", \"short_id\": \"ab\"}, \"utls\": {\"enabled\": true, \"fingerprint\": \"chrome\"}}}, {\"type\": \"direct\", \"tag\": \"direct\"}]}",
+    "target": "ClashMeta",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "{\"outbounds\": [{\"type\": \"shadowsocks\", \"tag\": \"sb-ss\", \"server\": \"1.2.3.4\", \"server_port\": 8388, \"method\": \"aes-128-gcm\", \"password\": \"pw\"}, {\"type\": \"vless\", \"tag\": \"sb-vl\", \"server\": \"v.com\", \"server_port\": 443, \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\", \"flow\": \"xtls-rprx-vision\", \"tls\": {\"enabled\": true, \"server_name\": \"v.com\", \"reality\": {\"enabled\": true, \"public_key\": \"pk\", \"short_id\": \"ab\"}, \"utls\": {\"enabled\": true, \"fingerprint\": \"chrome\"}}}, {\"type\": \"direct\", \"tag\": \"direct\"}]}",
+    "target": "clash",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "{\"outbounds\": [{\"type\": \"shadowsocks\", \"tag\": \"sb-ss\", \"server\": \"1.2.3.4\", \"server_port\": 8388, \"method\": \"aes-128-gcm\", \"password\": \"pw\"}, {\"type\": \"vless\", \"tag\": \"sb-vl\", \"server\": \"v.com\", \"server_port\": 443, \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\", \"flow\": \"xtls-rprx-vision\", \"tls\": {\"enabled\": true, \"server_name\": \"v.com\", \"reality\": {\"enabled\": true, \"public_key\": \"pk\", \"short_id\": \"ab\"}, \"utls\": {\"enabled\": true, \"fingerprint\": \"chrome\"}}}, {\"type\": \"direct\", \"tag\": \"direct\"}]}",
+    "target": "meta",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "{\"outbounds\": [{\"type\": \"shadowsocks\", \"tag\": \"sb-ss\", \"server\": \"1.2.3.4\", \"server_port\": 8388, \"method\": \"aes-128-gcm\", \"password\": \"pw\"}, {\"type\": \"vless\", \"tag\": \"sb-vl\", \"server\": \"v.com\", \"server_port\": 443, \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\", \"flow\": \"xtls-rprx-vision\", \"tls\": {\"enabled\": true, \"server_name\": \"v.com\", \"reality\": {\"enabled\": true, \"public_key\": \"pk\", \"short_id\": \"ab\"}, \"utls\": {\"enabled\": true, \"fingerprint\": \"chrome\"}}}, {\"type\": \"direct\", \"tag\": \"direct\"}]}",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "{\"outbounds\": [{\"type\": \"shadowsocks\", \"tag\": \"sb-ss\", \"server\": \"1.2.3.4\", \"server_port\": 8388, \"method\": \"aes-128-gcm\", \"password\": \"pw\"}, {\"type\": \"vless\", \"tag\": \"sb-vl\", \"server\": \"v.com\", \"server_port\": 443, \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\", \"flow\": \"xtls-rprx-vision\", \"tls\": {\"enabled\": true, \"server_name\": \"v.com\", \"reality\": {\"enabled\": true, \"public_key\": \"pk\", \"short_id\": \"ab\"}, \"utls\": {\"enabled\": true, \"fingerprint\": \"chrome\"}}}, {\"type\": \"direct\", \"tag\": \"direct\"}]}",
+    "target": "json",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "{\"outbounds\": [{\"type\": \"shadowsocks\", \"tag\": \"sb-ss\", \"server\": \"1.2.3.4\", \"server_port\": 8388, \"method\": \"aes-128-gcm\", \"password\": \"pw\"}, {\"type\": \"vless\", \"tag\": \"sb-vl\", \"server\": \"v.com\", \"server_port\": 443, \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\", \"flow\": \"xtls-rprx-vision\", \"tls\": {\"enabled\": true, \"server_name\": \"v.com\", \"reality\": {\"enabled\": true, \"public_key\": \"pk\", \"short_id\": \"ab\"}, \"utls\": {\"enabled\": true, \"fingerprint\": \"chrome\"}}}, {\"type\": \"direct\", \"tag\": \"direct\"}]}",
+    "target": "JSON",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "{\"outbounds\": [{\"type\": \"shadowsocks\", \"tag\": \"sb-ss\", \"server\": \"1.2.3.4\", \"server_port\": 8388, \"method\": \"aes-128-gcm\", \"password\": \"pw\"}, {\"type\": \"vless\", \"tag\": \"sb-vl\", \"server\": \"v.com\", \"server_port\": 443, \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\", \"flow\": \"xtls-rprx-vision\", \"tls\": {\"enabled\": true, \"server_name\": \"v.com\", \"reality\": {\"enabled\": true, \"public_key\": \"pk\", \"short_id\": \"ab\"}, \"utls\": {\"enabled\": true, \"fingerprint\": \"chrome\"}}}, {\"type\": \"direct\", \"tag\": \"direct\"}]}",
+    "target": "singbox",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "{\"outbounds\": [{\"type\": \"shadowsocks\", \"tag\": \"sb-ss\", \"server\": \"1.2.3.4\", \"server_port\": 8388, \"method\": \"aes-128-gcm\", \"password\": \"pw\"}, {\"type\": \"vless\", \"tag\": \"sb-vl\", \"server\": \"v.com\", \"server_port\": 443, \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\", \"flow\": \"xtls-rprx-vision\", \"tls\": {\"enabled\": true, \"server_name\": \"v.com\", \"reality\": {\"enabled\": true, \"public_key\": \"pk\", \"short_id\": \"ab\"}, \"utls\": {\"enabled\": true, \"fingerprint\": \"chrome\"}}}, {\"type\": \"direct\", \"tag\": \"direct\"}]}",
+    "target": "surge",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "{\"outbounds\": [{\"type\": \"shadowsocks\", \"tag\": \"sb-ss\", \"server\": \"1.2.3.4\", \"server_port\": 8388, \"method\": \"aes-128-gcm\", \"password\": \"pw\"}, {\"type\": \"vless\", \"tag\": \"sb-vl\", \"server\": \"v.com\", \"server_port\": 443, \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\", \"flow\": \"xtls-rprx-vision\", \"tls\": {\"enabled\": true, \"server_name\": \"v.com\", \"reality\": {\"enabled\": true, \"public_key\": \"pk\", \"short_id\": \"ab\"}, \"utls\": {\"enabled\": true, \"fingerprint\": \"chrome\"}}}, {\"type\": \"direct\", \"tag\": \"direct\"}]}",
+    "target": "",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "SS 节点 = ss, 1.2.3.4, 8388, encrypt-method=aes-256-gcm, password=pass, obfs=http, obfs-host=bing.com, udp-relay=true\nVM = vmess, vm.example.com, 443, username=b831381d-6324-4d53-ad4f-8cda48b30811, ws=true, ws-path=/p, ws-headers=Host:cdn.example.com, tls=true, sni=a.com, skip-cert-verify=true\nTJ = trojan, tj.example.com, 443, password=pw, sni=tj.example.com, skip-cert-verify=true\nH = http, h.example.com, 8080, user, pass\nS5 = socks5, s.example.com, 1080, user, pass, tls=true\nHY2 = hysteria2, hy.example.com, 443, password=pw, sni=hy.example.com\nTUIC = tuic, t.example.com, 443, token=tok, alpn=h3\nshadowsocks=1.2.3.4:443, method=chacha20-ietf-poly1305, password=pwd, obfs=wss, obfs-host=cdn.com, obfs-uri=/ws, fast-open=false, udp-relay=true, tag=QX-SS\nvmess=vm.example.com:443, method=aes-128-gcm, password=b831381d-6324-4d53-ad4f-8cda48b30811, obfs=over-tls, obfs-host=vm.example.com, tag=QX-VM\ntrojan=tj.example.com:443, password=pw, over-tls=true, tls-host=tj.example.com, tls-verification=false, tag=QX-TJ\nhttp=h.example.com:443, username=u, password=p, over-tls=true, tag=QX-H",
+    "target": "ClashMeta",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS 节点\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n- name: VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  sni: a.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /p\n- name: TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n  skip-cert-verify: true\n- name: H\n  type: http\n  server: h.example.com\n  port: 8080\n- name: S5\n  type: socks5\n  server: s.example.com\n  port: 1080\n  tls: true\n- name: QX-SS\n  type: ss\n  server: 1.2.3.4\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: pwd\n- name: QX-VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  alterId: 0\n  cipher: auto\n- name: QX-TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n- name: QX-H\n  type: http\n  server: h.example.com\n  port: 443\n  username: u\n  password: p\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "SS 节点 = ss, 1.2.3.4, 8388, encrypt-method=aes-256-gcm, password=pass, obfs=http, obfs-host=bing.com, udp-relay=true\nVM = vmess, vm.example.com, 443, username=b831381d-6324-4d53-ad4f-8cda48b30811, ws=true, ws-path=/p, ws-headers=Host:cdn.example.com, tls=true, sni=a.com, skip-cert-verify=true\nTJ = trojan, tj.example.com, 443, password=pw, sni=tj.example.com, skip-cert-verify=true\nH = http, h.example.com, 8080, user, pass\nS5 = socks5, s.example.com, 1080, user, pass, tls=true\nHY2 = hysteria2, hy.example.com, 443, password=pw, sni=hy.example.com\nTUIC = tuic, t.example.com, 443, token=tok, alpn=h3\nshadowsocks=1.2.3.4:443, method=chacha20-ietf-poly1305, password=pwd, obfs=wss, obfs-host=cdn.com, obfs-uri=/ws, fast-open=false, udp-relay=true, tag=QX-SS\nvmess=vm.example.com:443, method=aes-128-gcm, password=b831381d-6324-4d53-ad4f-8cda48b30811, obfs=over-tls, obfs-host=vm.example.com, tag=QX-VM\ntrojan=tj.example.com:443, password=pw, over-tls=true, tls-host=tj.example.com, tls-verification=false, tag=QX-TJ\nhttp=h.example.com:443, username=u, password=p, over-tls=true, tag=QX-H",
+    "target": "clash",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS 节点\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n- name: VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  sni: a.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /p\n- name: TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n  skip-cert-verify: true\n- name: H\n  type: http\n  server: h.example.com\n  port: 8080\n- name: S5\n  type: socks5\n  server: s.example.com\n  port: 1080\n  tls: true\n- name: QX-SS\n  type: ss\n  server: 1.2.3.4\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: pwd\n- name: QX-VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  alterId: 0\n  cipher: auto\n- name: QX-TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n- name: QX-H\n  type: http\n  server: h.example.com\n  port: 443\n  username: u\n  password: p\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "SS 节点 = ss, 1.2.3.4, 8388, encrypt-method=aes-256-gcm, password=pass, obfs=http, obfs-host=bing.com, udp-relay=true\nVM = vmess, vm.example.com, 443, username=b831381d-6324-4d53-ad4f-8cda48b30811, ws=true, ws-path=/p, ws-headers=Host:cdn.example.com, tls=true, sni=a.com, skip-cert-verify=true\nTJ = trojan, tj.example.com, 443, password=pw, sni=tj.example.com, skip-cert-verify=true\nH = http, h.example.com, 8080, user, pass\nS5 = socks5, s.example.com, 1080, user, pass, tls=true\nHY2 = hysteria2, hy.example.com, 443, password=pw, sni=hy.example.com\nTUIC = tuic, t.example.com, 443, token=tok, alpn=h3\nshadowsocks=1.2.3.4:443, method=chacha20-ietf-poly1305, password=pwd, obfs=wss, obfs-host=cdn.com, obfs-uri=/ws, fast-open=false, udp-relay=true, tag=QX-SS\nvmess=vm.example.com:443, method=aes-128-gcm, password=b831381d-6324-4d53-ad4f-8cda48b30811, obfs=over-tls, obfs-host=vm.example.com, tag=QX-VM\ntrojan=tj.example.com:443, password=pw, over-tls=true, tls-host=tj.example.com, tls-verification=false, tag=QX-TJ\nhttp=h.example.com:443, username=u, password=p, over-tls=true, tag=QX-H",
+    "target": "meta",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS 节点\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n- name: VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  sni: a.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /p\n- name: TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n  skip-cert-verify: true\n- name: H\n  type: http\n  server: h.example.com\n  port: 8080\n- name: S5\n  type: socks5\n  server: s.example.com\n  port: 1080\n  tls: true\n- name: QX-SS\n  type: ss\n  server: 1.2.3.4\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: pwd\n- name: QX-VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  alterId: 0\n  cipher: auto\n- name: QX-TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n- name: QX-H\n  type: http\n  server: h.example.com\n  port: 443\n  username: u\n  password: p\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "SS 节点 = ss, 1.2.3.4, 8388, encrypt-method=aes-256-gcm, password=pass, obfs=http, obfs-host=bing.com, udp-relay=true\nVM = vmess, vm.example.com, 443, username=b831381d-6324-4d53-ad4f-8cda48b30811, ws=true, ws-path=/p, ws-headers=Host:cdn.example.com, tls=true, sni=a.com, skip-cert-verify=true\nTJ = trojan, tj.example.com, 443, password=pw, sni=tj.example.com, skip-cert-verify=true\nH = http, h.example.com, 8080, user, pass\nS5 = socks5, s.example.com, 1080, user, pass, tls=true\nHY2 = hysteria2, hy.example.com, 443, password=pw, sni=hy.example.com\nTUIC = tuic, t.example.com, 443, token=tok, alpn=h3\nshadowsocks=1.2.3.4:443, method=chacha20-ietf-poly1305, password=pwd, obfs=wss, obfs-host=cdn.com, obfs-uri=/ws, fast-open=false, udp-relay=true, tag=QX-SS\nvmess=vm.example.com:443, method=aes-128-gcm, password=b831381d-6324-4d53-ad4f-8cda48b30811, obfs=over-tls, obfs-host=vm.example.com, tag=QX-VM\ntrojan=tj.example.com:443, password=pw, over-tls=true, tls-host=tj.example.com, tls-verification=false, tag=QX-TJ\nhttp=h.example.com:443, username=u, password=p, over-tls=true, tag=QX-H",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- name: SS 节点\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n- name: VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  sni: a.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /p\n- name: TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n  skip-cert-verify: true\n- name: H\n  type: http\n  server: h.example.com\n  port: 8080\n- name: S5\n  type: socks5\n  server: s.example.com\n  port: 1080\n  tls: true\n- name: QX-SS\n  type: ss\n  server: 1.2.3.4\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: pwd\n- name: QX-VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  alterId: 0\n  cipher: auto\n- name: QX-TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n- name: QX-H\n  type: http\n  server: h.example.com\n  port: 443\n  username: u\n  password: p\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "SS 节点 = ss, 1.2.3.4, 8388, encrypt-method=aes-256-gcm, password=pass, obfs=http, obfs-host=bing.com, udp-relay=true\nVM = vmess, vm.example.com, 443, username=b831381d-6324-4d53-ad4f-8cda48b30811, ws=true, ws-path=/p, ws-headers=Host:cdn.example.com, tls=true, sni=a.com, skip-cert-verify=true\nTJ = trojan, tj.example.com, 443, password=pw, sni=tj.example.com, skip-cert-verify=true\nH = http, h.example.com, 8080, user, pass\nS5 = socks5, s.example.com, 1080, user, pass, tls=true\nHY2 = hysteria2, hy.example.com, 443, password=pw, sni=hy.example.com\nTUIC = tuic, t.example.com, 443, token=tok, alpn=h3\nshadowsocks=1.2.3.4:443, method=chacha20-ietf-poly1305, password=pwd, obfs=wss, obfs-host=cdn.com, obfs-uri=/ws, fast-open=false, udp-relay=true, tag=QX-SS\nvmess=vm.example.com:443, method=aes-128-gcm, password=b831381d-6324-4d53-ad4f-8cda48b30811, obfs=over-tls, obfs-host=vm.example.com, tag=QX-VM\ntrojan=tj.example.com:443, password=pw, over-tls=true, tls-host=tj.example.com, tls-verification=false, tag=QX-TJ\nhttp=h.example.com:443, username=u, password=p, over-tls=true, tag=QX-H",
+    "target": "json",
+    "strict": false,
+    "expected": {
+      "ok": "[\n  {\n    \"name\": \"SS 节点\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"pass\"\n  },\n  {\n    \"name\": \"VM\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"sni\": \"a.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/p\"\n    }\n  },\n  {\n    \"name\": \"TJ\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"udp\": true,\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true\n  },\n  {\n    \"name\": \"H\",\n    \"type\": \"http\",\n    \"server\": \"h.example.com\",\n    \"port\": 8080\n  },\n  {\n    \"name\": \"S5\",\n    \"type\": \"socks5\",\n    \"server\": \"s.example.com\",\n    \"port\": 1080,\n    \"tls\": true\n  },\n  {\n    \"name\": \"QX-SS\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"pwd\"\n  },\n  {\n    \"name\": \"QX-VM\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"alterId\": 0,\n    \"cipher\": \"auto\"\n  },\n  {\n    \"name\": \"QX-TJ\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"udp\": true\n  },\n  {\n    \"name\": \"QX-H\",\n    \"type\": \"http\",\n    \"server\": \"h.example.com\",\n    \"port\": 443,\n    \"username\": \"u\",\n    \"password\": \"p\"\n  }\n]"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "SS 节点 = ss, 1.2.3.4, 8388, encrypt-method=aes-256-gcm, password=pass, obfs=http, obfs-host=bing.com, udp-relay=true\nVM = vmess, vm.example.com, 443, username=b831381d-6324-4d53-ad4f-8cda48b30811, ws=true, ws-path=/p, ws-headers=Host:cdn.example.com, tls=true, sni=a.com, skip-cert-verify=true\nTJ = trojan, tj.example.com, 443, password=pw, sni=tj.example.com, skip-cert-verify=true\nH = http, h.example.com, 8080, user, pass\nS5 = socks5, s.example.com, 1080, user, pass, tls=true\nHY2 = hysteria2, hy.example.com, 443, password=pw, sni=hy.example.com\nTUIC = tuic, t.example.com, 443, token=tok, alpn=h3\nshadowsocks=1.2.3.4:443, method=chacha20-ietf-poly1305, password=pwd, obfs=wss, obfs-host=cdn.com, obfs-uri=/ws, fast-open=false, udp-relay=true, tag=QX-SS\nvmess=vm.example.com:443, method=aes-128-gcm, password=b831381d-6324-4d53-ad4f-8cda48b30811, obfs=over-tls, obfs-host=vm.example.com, tag=QX-VM\ntrojan=tj.example.com:443, password=pw, over-tls=true, tls-host=tj.example.com, tls-verification=false, tag=QX-TJ\nhttp=h.example.com:443, username=u, password=p, over-tls=true, tag=QX-H",
+    "target": "JSON",
+    "strict": false,
+    "expected": {
+      "ok": "[\n  {\n    \"name\": \"SS 节点\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"pass\"\n  },\n  {\n    \"name\": \"VM\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"sni\": \"a.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/p\"\n    }\n  },\n  {\n    \"name\": \"TJ\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"udp\": true,\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true\n  },\n  {\n    \"name\": \"H\",\n    \"type\": \"http\",\n    \"server\": \"h.example.com\",\n    \"port\": 8080\n  },\n  {\n    \"name\": \"S5\",\n    \"type\": \"socks5\",\n    \"server\": \"s.example.com\",\n    \"port\": 1080,\n    \"tls\": true\n  },\n  {\n    \"name\": \"QX-SS\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"pwd\"\n  },\n  {\n    \"name\": \"QX-VM\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"alterId\": 0,\n    \"cipher\": \"auto\"\n  },\n  {\n    \"name\": \"QX-TJ\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"udp\": true\n  },\n  {\n    \"name\": \"QX-H\",\n    \"type\": \"http\",\n    \"server\": \"h.example.com\",\n    \"port\": 443,\n    \"username\": \"u\",\n    \"password\": \"p\"\n  }\n]"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "SS 节点 = ss, 1.2.3.4, 8388, encrypt-method=aes-256-gcm, password=pass, obfs=http, obfs-host=bing.com, udp-relay=true\nVM = vmess, vm.example.com, 443, username=b831381d-6324-4d53-ad4f-8cda48b30811, ws=true, ws-path=/p, ws-headers=Host:cdn.example.com, tls=true, sni=a.com, skip-cert-verify=true\nTJ = trojan, tj.example.com, 443, password=pw, sni=tj.example.com, skip-cert-verify=true\nH = http, h.example.com, 8080, user, pass\nS5 = socks5, s.example.com, 1080, user, pass, tls=true\nHY2 = hysteria2, hy.example.com, 443, password=pw, sni=hy.example.com\nTUIC = tuic, t.example.com, 443, token=tok, alpn=h3\nshadowsocks=1.2.3.4:443, method=chacha20-ietf-poly1305, password=pwd, obfs=wss, obfs-host=cdn.com, obfs-uri=/ws, fast-open=false, udp-relay=true, tag=QX-SS\nvmess=vm.example.com:443, method=aes-128-gcm, password=b831381d-6324-4d53-ad4f-8cda48b30811, obfs=over-tls, obfs-host=vm.example.com, tag=QX-VM\ntrojan=tj.example.com:443, password=pw, over-tls=true, tls-host=tj.example.com, tls-verification=false, tag=QX-TJ\nhttp=h.example.com:443, username=u, password=p, over-tls=true, tag=QX-H",
+    "target": "singbox",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: singbox"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "SS 节点 = ss, 1.2.3.4, 8388, encrypt-method=aes-256-gcm, password=pass, obfs=http, obfs-host=bing.com, udp-relay=true\nVM = vmess, vm.example.com, 443, username=b831381d-6324-4d53-ad4f-8cda48b30811, ws=true, ws-path=/p, ws-headers=Host:cdn.example.com, tls=true, sni=a.com, skip-cert-verify=true\nTJ = trojan, tj.example.com, 443, password=pw, sni=tj.example.com, skip-cert-verify=true\nH = http, h.example.com, 8080, user, pass\nS5 = socks5, s.example.com, 1080, user, pass, tls=true\nHY2 = hysteria2, hy.example.com, 443, password=pw, sni=hy.example.com\nTUIC = tuic, t.example.com, 443, token=tok, alpn=h3\nshadowsocks=1.2.3.4:443, method=chacha20-ietf-poly1305, password=pwd, obfs=wss, obfs-host=cdn.com, obfs-uri=/ws, fast-open=false, udp-relay=true, tag=QX-SS\nvmess=vm.example.com:443, method=aes-128-gcm, password=b831381d-6324-4d53-ad4f-8cda48b30811, obfs=over-tls, obfs-host=vm.example.com, tag=QX-VM\ntrojan=tj.example.com:443, password=pw, over-tls=true, tls-host=tj.example.com, tls-verification=false, tag=QX-TJ\nhttp=h.example.com:443, username=u, password=p, over-tls=true, tag=QX-H",
+    "target": "surge",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: surge"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "SS 节点 = ss, 1.2.3.4, 8388, encrypt-method=aes-256-gcm, password=pass, obfs=http, obfs-host=bing.com, udp-relay=true\nVM = vmess, vm.example.com, 443, username=b831381d-6324-4d53-ad4f-8cda48b30811, ws=true, ws-path=/p, ws-headers=Host:cdn.example.com, tls=true, sni=a.com, skip-cert-verify=true\nTJ = trojan, tj.example.com, 443, password=pw, sni=tj.example.com, skip-cert-verify=true\nH = http, h.example.com, 8080, user, pass\nS5 = socks5, s.example.com, 1080, user, pass, tls=true\nHY2 = hysteria2, hy.example.com, 443, password=pw, sni=hy.example.com\nTUIC = tuic, t.example.com, 443, token=tok, alpn=h3\nshadowsocks=1.2.3.4:443, method=chacha20-ietf-poly1305, password=pwd, obfs=wss, obfs-host=cdn.com, obfs-uri=/ws, fast-open=false, udp-relay=true, tag=QX-SS\nvmess=vm.example.com:443, method=aes-128-gcm, password=b831381d-6324-4d53-ad4f-8cda48b30811, obfs=over-tls, obfs-host=vm.example.com, tag=QX-VM\ntrojan=tj.example.com:443, password=pw, over-tls=true, tls-host=tj.example.com, tls-verification=false, tag=QX-TJ\nhttp=h.example.com:443, username=u, password=p, over-tls=true, tag=QX-H",
+    "target": "",
+    "strict": false,
+    "expected": {
+      "err": "Unsupported target platform: "
+    }
+  },
+  {
+    "op": "convert",
+    "input": "not a subscription at all",
+    "target": "ClashMeta",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "not a subscription at all",
+    "target": "clash",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "not a subscription at all",
+    "target": "meta",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "not a subscription at all",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "not a subscription at all",
+    "target": "json",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "not a subscription at all",
+    "target": "JSON",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "not a subscription at all",
+    "target": "singbox",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "not a subscription at all",
+    "target": "surge",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "not a subscription at all",
+    "target": "",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "",
+    "target": "ClashMeta",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "",
+    "target": "clash",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "",
+    "target": "meta",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "",
+    "target": "json",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "",
+    "target": "JSON",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "",
+    "target": "singbox",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "",
+    "target": "surge",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "",
+    "target": "",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies: []\n",
+    "target": "ClashMeta",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies: []\n",
+    "target": "clash",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies: []\n",
+    "target": "meta",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies: []\n",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies: []\n",
+    "target": "json",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies: []\n",
+    "target": "JSON",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies: []\n",
+    "target": "singbox",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies: []\n",
+    "target": "surge",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies: []\n",
+    "target": "",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: x}\n",
+    "target": "ClashMeta",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: x}\n",
+    "target": "clash",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: x}\n",
+    "target": "meta",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: x}\n",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: x}\n",
+    "target": "json",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: x}\n",
+    "target": "JSON",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: x}\n",
+    "target": "singbox",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: x}\n",
+    "target": "surge",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n  - {name: x}\n",
+    "target": "",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "port: 7890\nmode: rule\n",
+    "target": "ClashMeta",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "port: 7890\nmode: rule\n",
+    "target": "clash",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "port: 7890\nmode: rule\n",
+    "target": "meta",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "port: 7890\nmode: rule\n",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "port: 7890\nmode: rule\n",
+    "target": "json",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "port: 7890\nmode: rule\n",
+    "target": "JSON",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "port: 7890\nmode: rule\n",
+    "target": "singbox",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "port: 7890\nmode: rule\n",
+    "target": "surge",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "port: 7890\nmode: rule\n",
+    "target": "",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ@1.2.3.4:8388#SS%20Node\nss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwQHNzOncwcmRANS42LjcuODo0NDM=#legacy\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Dbing.com#obfs\nss://YWVzLTEyOC1nY206dGVzdA@example.com:8388/?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Btls%3Bhost%3Dv.example.com%3Bpath%3D%2Fws#v2ray\nss://2022-blake3-aes-128-gcm:YctPZ6U7xPPcU%2Bgp3u%2B0tx%2FtRizJN9K8y%2BuKlW2qjlI%3D@[2001:db8::1]:443#ipv6\nssr://c3NyLmV4YW1wbGUuY29tOjQ0MzphdXRoX2FlczEyOF9tZDU6YWVzLTI1Ni1jZmI6dGxzMS4yX3RpY2tldF9hdXRoOmMyVmpjbVYwLz9vYmZzcGFyYW09YjJKbWN5NWxlR0Z0Y0d4bExtTnZiUSZwcm90b3BhcmFtPU16STZZV0pqJnJlbWFya3M9VTFOU0lPaUtndWVDdVEmZ3JvdXA9WjNKdw\nvmess://eyJ2IjogIjIiLCAicHMiOiAiVk0g6IqC54K5IiwgImFkZCI6ICJ2bS5leGFtcGxlLmNvbSIsICJwb3J0IjogIjQ0MyIsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogIndzIiwgInR5cGUiOiAibm9uZSIsICJob3N0IjogImNkbi5leGFtcGxlLmNvbSIsICJwYXRoIjogIi9yYXk/ZWQ9MjA0OCIsICJ0bHMiOiAidGxzIiwgInNuaSI6ICJzbmkuZXhhbXBsZS5jb20iLCAiYWxwbiI6ICJoMixodHRwLzEuMSIsICJmcCI6ICJjaHJvbWUifQ==\nvmess://eyJ2IjogIjIiLCAicHMiOiAiZ3JwYyIsICJhZGQiOiAidm0uZXhhbXBsZS5jb20iLCAicG9ydCI6IDg0NDMsICJpZCI6ICJiODMxMzgxZC02MzI0LTRkNTMtYWQ0Zi04Y2RhNDhiMzA4MTEiLCAiYWlkIjogIjAiLCAic2N5IjogImF1dG8iLCAibmV0IjogImdycGMiLCAidHlwZSI6ICJub25lIiwgImhvc3QiOiAiY2RuLmV4YW1wbGUuY29tIiwgInBhdGgiOiAic3ZjIiwgInRscyI6ICIiLCAic25pIjogInNuaS5leGFtcGxlLmNvbSIsICJhbHBuIjogImgyLGh0dHAvMS4xIiwgImZwIjogImNocm9tZSJ9\n# comment line\n\nSTATUS=used:1GB;total:10GB\ntrojan://p%40ssword@tj.example.com:443?sni=tj.example.com&allowInsecure=1&type=ws&path=%2Ftj&host=tj.example.com#Trojan%20WS\nhysteria2://auth-pass@hy2.example.com:443?sni=hy2.example.com&insecure=1&obfs=salamander&obfs-password=obfspw&up=100&down=200#HY2",
+    "target": "clashmeta",
+    "strict": true,
+    "expected": {
+      "err": "not a supported platform line"
+    }
+  }
+]

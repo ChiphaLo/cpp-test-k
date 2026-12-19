@@ -1,0 +1,144 @@
+//! Golden-file oracle: reads a JSON array of cases on stdin, runs each through
+//! upstream koipy-core, and prints the cases with an `expected` field added
+//! (`{"ok": ...}` or `{"err": "..."}`).
+
+use koipy_core::cleaner::{self, ArgCleaner};
+use koipy_core::config::SubConverterCfg;
+use koipy_core::miaospeed::signature::hash_ms;
+use koipy_core::parser::command::{YamlCommandExecutor, detect_type, infer_and_parse_value, parse_command};
+use koipy_core::parser::yaml_path::YamlPathHandler;
+use koipy_core::safe;
+use koipy_core::subconvet::{self, parsers, producers, util, yaml_dump};
+use serde_json::{Value as J, json};
+use std::io::Read;
+
+fn to_json(v: &serde_yaml::Value) -> J {
+    producers::value_to_json(v)
+}
+
+fn s<'a>(case: &'a J, key: &str) -> &'a str {
+    case.get(key).and_then(J::as_str).unwrap_or("")
+}
+
+fn b(case: &J, key: &str, default: bool) -> bool {
+    case.get(key).and_then(J::as_bool).unwrap_or(default)
+}
+
+fn cfg(case: &J) -> SubConverterCfg {
+    match case.get("cfg") {
+        Some(v) => serde_json::from_value(v.clone()).expect("cfg"),
+        None => SubConverterCfg::default(),
+    }
+}
+
+fn opt_str(v: Option<String>) -> J {
+    v.map(J::String).unwrap_or(J::Null)
+}
+
+fn run(case: &J) -> Result<J, String> {
+    let op = s(case, "op");
+    let input = s(case, "input");
+    Ok(match op {
+        "urlsplit" => {
+            let u = util::urlsplit(input);
+            json!({"scheme": u.scheme, "username": u.username, "password": u.password, "hostname": u.hostname,
+                   "port": u.port, "path": u.path, "query": u.query, "fragment": u.fragment})
+        }
+        "parse_line" => to_json(&serde_yaml::Value::Mapping(
+            parsers::parse_line(input).map_err(|e| e.to_string())?,
+        )),
+        "parse_subscription" => {
+            let proxies = subconvet::parse_subscription(input, b(case, "strict", false)).map_err(|e| e.to_string())?;
+            J::Array(proxies.into_iter().map(|p| to_json(&serde_yaml::Value::Mapping(p))).collect())
+        }
+        "convert" => J::String(
+            subconvet::convert(input, s(case, "target"), b(case, "strict", false)).map_err(|e| e.to_string())?,
+        ),
+        "yaml_dump" => {
+            let value: serde_yaml::Value = serde_yaml::from_str(input).map_err(|e| e.to_string())?;
+            let options = yaml_dump::YamlDumpOptions {
+                allow_unicode: b(case, "allow_unicode", true),
+                sort_keys: b(case, "sort_keys", false),
+            };
+            J::String(yaml_dump::dump(&value, options))
+        }
+        "infer_value" => {
+            let v = infer_and_parse_value(input);
+            json!({"value": to_json(&v), "type": detect_type(&v).as_display()})
+        }
+        "parse_command" => {
+            let p = parse_command(input)?;
+            json!({"operation": p.operation, "path": p.path, "value": to_json(&p.value)})
+        }
+        "yaml_path" => {
+            let mut handler = YamlPathHandler::from_yaml(s(case, "yaml")).map_err(|e| e.to_string())?;
+            let mut results = Vec::new();
+            {
+                let mut exec = YamlCommandExecutor::new(&mut handler);
+                for cmd in case.get("commands").and_then(J::as_array).into_iter().flatten() {
+                    let (ok, msg, value) = exec.execute(cmd.as_str().unwrap_or(""));
+                    results.push(json!({"ok": ok, "message": msg, "value": value.as_ref().map(to_json)}));
+                }
+            }
+            json!({"results": results, "data": to_json(handler.data()), "paths": handler.get_all_paths("")})
+        }
+        "b64decode_text" => J::String(util::b64decode_text(input)),
+        "parse_query" => to_json(&serde_yaml::Value::Mapping(util::parse_query(input))),
+        "split_csv" => json!(parsers::split_csv(input)),
+        "parse_command_option" => cleaner::parse_command_option(input),
+        "parse_site" => J::String(cleaner::parse_site(input)),
+        "parse_url" => {
+            let c = case.get("cfg").map(|_| cfg(case));
+            opt_str(cleaner::parse_url(input, c.as_ref()))
+        }
+        "sub_convert" => J::String(cleaner::sub_convert(input, &cfg(case))),
+        "protocol_join" => J::String(cleaner::protocol_join(input, &cfg(case))),
+        "hide_sensitive_address" => J::String(cleaner::hide_sensitive_address(input)),
+        "is_valid_path" => J::Bool(cleaner::is_valid_path(input)),
+        "remove_mentions" => {
+            let names: Vec<String> = case
+                .get("usernames")
+                .and_then(J::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(|v| v.as_str().map(str::to_string))
+                .collect();
+            match ArgCleaner::remove_standalone_mentions(Some(input), &names) {
+                Some(v) => json!(v),
+                None => J::Null,
+            }
+        }
+        "getarg" => json!(ArgCleaner::getarg(Some(input), s(case, "sep"))),
+        "age_decrypt" => {
+            let out = safe::decrypt_age_if_needed(input.as_bytes(), s(case, "key")).map_err(|e| e.to_string())?;
+            J::String(String::from_utf8_lossy(&out).into_owned())
+        }
+        "age_decrypt_sha256" => {
+            let out = safe::decrypt_age_if_needed(input.as_bytes(), s(case, "key")).map_err(|e| e.to_string())?;
+            json!({"len": out.len(), "sha256": String::from_utf8_lossy(&safe::sha256_32bytes(&String::from_utf8_lossy(&out))).into_owned()})
+        }
+        "fernet_decrypt" => {
+            let out = safe::fernet_decrypt(input, s(case, "key")).map_err(|e| e.to_string())?;
+            J::String(String::from_utf8_lossy(&out).into_owned())
+        }
+        "xor_text" => json!(safe::xor_text(input.as_bytes(), s(case, "key"))),
+        "gen_xor_key" => J::String(safe::gen_xor_key()),
+        "sha256_32bytes" => J::String(String::from_utf8_lossy(&safe::sha256_32bytes(input)).into_owned()),
+        "hash_ms" => J::String(hash_ms(s(case, "build_token"), s(case, "token"), input)),
+        other => return Err(format!("unknown op {other}")),
+    })
+}
+
+fn main() {
+    let mut raw = String::new();
+    std::io::stdin().read_to_string(&mut raw).expect("stdin");
+    let mut cases: Vec<J> = serde_json::from_str(&raw).expect("cases json");
+    for case in &mut cases {
+        let expected = match run(case) {
+            Ok(v) => json!({"ok": v}),
+            Err(e) => json!({"err": e}),
+        };
+        case.as_object_mut().expect("case object").insert("expected".into(), expected);
+    }
+    println!("{}", serde_json::to_string_pretty(&cases).expect("serialize"));
+}
