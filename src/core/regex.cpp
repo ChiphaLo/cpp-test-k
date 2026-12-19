@@ -1,6 +1,7 @@
 // PCRE2 backed regular expressions.
 #define PCRE2_CODE_UNIT_WIDTH 8
 #include "koipy/regex.hpp"
+#include "koipy/strutil.hpp"
 
 #include <pcre2.h>
 
@@ -109,6 +110,16 @@ std::string Regex::replace_all(std::string_view subject, std::string_view replac
     }
     out.append(subject.substr(last));
     return out;
+}
+
+bool unicode_is_alphanumeric(char32_t cp) {
+    if (cp < 0x80) {
+        return (cp >= '0' && cp <= '9') || (cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z');
+    }
+    static const Regex kAlnum(R"(^[\p{Alphabetic}\p{N}]$)");
+    std::string text;
+    utf8_append(text, cp);
+    return kAlnum.is_match(text);
 }
 
 }  // namespace koipy

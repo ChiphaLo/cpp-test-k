@@ -11,6 +11,9 @@ namespace koipy {
 
 std::string ascii_lower(std::string_view text);
 std::string ascii_upper(std::string_view text);
+// Rust str::to_lowercase: Unicode simple case mapping (C.UTF-8 towlower) plus
+// the two special cases Rust applies (U+0130 and word-final sigma).
+std::string unicode_lowercase(std::string_view text);
 
 // Unicode White_Space aware trimming, like Rust str::trim.
 std::string_view trim(std::string_view text);
@@ -26,6 +29,9 @@ void utf8_append(std::string& out, char32_t cp);
 // String::from_utf8_lossy.
 std::string utf8_lossy(std::string_view bytes);
 bool is_valid_utf8(std::string_view bytes);
+
+// Rust `{:?}` of a str: quoted, with \\ \" \t \r \n \0 and control chars escaped.
+std::string rust_debug_str(std::string_view text);
 
 // First `count` characters (code points) of a UTF-8 string.
 std::string take_chars(std::string_view text, std::size_t count);

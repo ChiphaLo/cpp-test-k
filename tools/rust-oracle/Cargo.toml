@@ -7,6 +7,7 @@ description = "Runs golden test cases through upstream koipy-core (Rust) to prod
 
 [dependencies]
 koipy-core = { git = "https://github.com/koipy-org/koipy", rev = "ff7198eb9476366313fc01cb491ee922e6b4c13d" }
+koipy-bot = { git = "https://github.com/koipy-org/koipy", rev = "ff7198eb9476366313fc01cb491ee922e6b4c13d" }
 serde_json = { version = "1", features = ["preserve_order"] }
 serde_yaml = "0.9"
 

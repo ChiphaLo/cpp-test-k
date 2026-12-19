@@ -1,0 +1,630 @@
+[
+  {
+    "op": "ms_reverse",
+    "input": "{}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n0",
+    "ts": "1700000000",
+    "expected": {
+      "ok": {
+        "frame": {
+          "error": {
+            "silent": true,
+            "message": "no reverse handshake frame"
+          }
+        },
+        "reply": {
+          "error": {
+            "silent": true,
+            "message": "no reverse control reply"
+          }
+        },
+        "hello_sign": "vqo1NPNvPMQHYr045mhJiG6STKdYOHmkBKehBwNu_85NjaphRhfljSSLWO1is8SZ-Tviwt68SJ10qMjCvLCBpw==",
+        "ack_sign": "R7dloXawQx2A7deAZf3msy4lYQF9-sydwlySlg4IzizXZ_dxO9JOfy5FSGF2jiqWWkoXCcdy9XijCqtiqzyFCA=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "[]",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n1",
+    "ts": "1700000001",
+    "expected": {
+      "ok": {
+        "frame": {
+          "error": {
+            "silent": true,
+            "message": "no reverse handshake frame"
+          }
+        },
+        "reply": {
+          "error": {
+            "silent": true,
+            "message": "no reverse control reply"
+          }
+        },
+        "hello_sign": "DLw_l8kThjY7oAkKpp2bPYYEyvVjG4hXoosDE1mTHUabNPU9OMGQy4hxDnQSIm8Y7EoThZ93h-CEEqHoKGNSoQ==",
+        "ack_sign": "N7kafghu053YmMm8XukI7kLE3wZFEfbOyl784CZjji-QfQAmQH2oJ-1QskQsQMSHzVe3IzBueYOpMvAddinXRg=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "null",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n2",
+    "ts": "1700000002",
+    "expected": {
+      "ok": {
+        "frame": {
+          "error": {
+            "silent": true,
+            "message": "no reverse handshake frame"
+          }
+        },
+        "reply": {
+          "error": {
+            "silent": true,
+            "message": "no reverse control reply"
+          }
+        },
+        "hello_sign": "Jph65vjL_9BUQsrkmKgtIjVnoc4TSk8Myb0HtLYjlIXq4Kb9BP_iPI5Pji8jhUmOKFcVCn_c0qt_8uUEKnvczQ==",
+        "ack_sign": "b-TxC1FijvYBG2Bq6Q9daNVNpiO8pQ_S3SooDp1WVmykKyYsJue8AglvHrGZQCgpiMLB6JzqkA0flQ3H9W4Ajg=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "1",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n3",
+    "ts": "1700000003",
+    "expected": {
+      "ok": {
+        "frame": {
+          "error": {
+            "silent": true,
+            "message": "no reverse handshake frame"
+          }
+        },
+        "reply": {
+          "error": {
+            "silent": true,
+            "message": "no reverse control reply"
+          }
+        },
+        "hello_sign": "-eQMdND0Cn8Q_VO2z_07CwMVDsT47uBa0BfRVRH8GRliIEM6oaQf7I6dbIEQ3YTTqlMyFe11E7kwNxUXcbkFgQ==",
+        "ack_sign": "frm8Y2xp9B4TxfMON_vyhMzKBjzgjVBMtlv1ayRvIJ2YcrhhZkmIyw2ctwDn0omTgZBi-YiCN2GLLsfLKSfcfg=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "\"x\"",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n4",
+    "ts": "1700000004",
+    "expected": {
+      "ok": {
+        "frame": {
+          "error": {
+            "silent": true,
+            "message": "no reverse handshake frame"
+          }
+        },
+        "reply": {
+          "error": {
+            "silent": true,
+            "message": "no reverse control reply"
+          }
+        },
+        "hello_sign": "CXerqKdb7ICxABj0lf9PbQhOM0puIIlherQj33CWw4GvpZMhLziTTzVShfMW2y9AcY-qLTISxNsA3M4RlzylYg==",
+        "ack_sign": "0WM_arcPtxmt7PeXb9gl-srhPRUTUwQAyw-0ja2j4cI5hrta2416_-z7bJ5QnGWx4PSPAW9QgClJemUpd2RITQ=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"hello\"}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n5",
+    "ts": "1700000005",
+    "expected": {
+      "ok": {
+        "frame": {
+          "wire": "{\"Type\":\"hello\",\"Protocol\":\"\",\"Version\":\"\",\"Nonce\":\"\",\"Timestamp\":null,\"Sign\":\"\",\"Role\":\"\"}"
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 'hello'"
+          }
+        },
+        "hello_sign": "f69SLQLS7gTsSMx6gBPLEX1N9QGtCf9yO_EI09fYmp0CnZi0nfXSMswa5RIVZW-6AlDZ8AicDGC6NvycqjsfHw==",
+        "ack_sign": "WgyF5YQlyN-30CbYKK1AQQaYICZi-RYjwhr0oPCD5HjpQNiImIGaDcsG93YwVQ6uXvPXC4Fceo8Z6TmyCleqlQ=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"hello\",\"Protocol\":\"msr-v1\",\"Version\":\"1.2\",\"Nonce\":\"n\",\"Timestamp\":1700000000,\"Sign\":\"s\",\"Role\":\"control\"}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n6",
+    "ts": "1700000006",
+    "expected": {
+      "ok": {
+        "frame": {
+          "wire": "{\"Type\":\"hello\",\"Protocol\":\"msr-v1\",\"Version\":\"1.2\",\"Nonce\":\"n\",\"Timestamp\":1700000000,\"Sign\":\"s\",\"Role\":\"control\"}"
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 'hello'"
+          }
+        },
+        "hello_sign": "AzExOZ-N7l-XEDMW0oNMbC0SXpeBiPs5mWHHkVvYj0eO3ZthvdlKoC3Y6Ljol0aW5br16kmUxamqe2Udj5aR6w==",
+        "ack_sign": "4rABw3qQrIF6efrM-GJi3mz4VXMWV5F1gxHK9fG4BbYRFg6wtfJ3t49QWLPQ1dEF1iGbiUdOw2nHHLNAnOIS8w=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"hello\",\"Version\":3,\"Nonce\":true,\"Sign\":null,\"Role\":[\"a\",{\"k\":\"v'q\"}],\"Timestamp\":\"123\"}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n7",
+    "ts": "1700000007",
+    "expected": {
+      "ok": {
+        "frame": {
+          "wire": "{\"Type\":\"hello\",\"Protocol\":\"\",\"Version\":\"3\",\"Nonce\":\"True\",\"Timestamp\":\"123\",\"Sign\":\"\",\"Role\":\"['a', {'k': 'v\\\\'q'}]\"}"
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 'hello'"
+          }
+        },
+        "hello_sign": "26-SU2z8XAsUk5iv7EdEbXY22qMPr7PaKjtqadQNOa6eXMy_2cqPc4J8tuQJMY8o4wzBwGlMkViV3EZvq9iCOA==",
+        "ack_sign": "WitaapY2482UZAqHe2JRGyu8UHAJIRmDj1GSv3iELawumMJDa6EK7mKaQS1-pDEBp55Zl20eCYkMN5mrHUnb1g=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"hello\",\"Version\":1.5e300,\"Nonce\":{\"a\":[1,2.5,null]},\"Timestamp\":-1.5}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n8",
+    "ts": "1700000008",
+    "expected": {
+      "ok": {
+        "frame": {
+          "wire": "{\"Type\":\"hello\",\"Protocol\":\"\",\"Version\":\"1.5e+300\",\"Nonce\":\"{'a': [1, 2.5, None]}\",\"Timestamp\":-1.5,\"Sign\":\"\",\"Role\":\"\"}"
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 'hello'"
+          }
+        },
+        "hello_sign": "QgUXAElyRXlg-zFnQIfuIqt6e-KkftHEy4fDl7P9L0qEvM6CtepbZn_ZujzMd3Nse6V9yUkPWvkLh7UyA3yCXw==",
+        "ack_sign": "gMy8xSBGqPxrjrhKdmmQGE229Am9jDcasOxsZG27zsFQS_C-ZHAxJML65Rk2ZkIbTjPCIlR9OSZ_6UHn8hynig=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"ack\"}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n9",
+    "ts": "1700000009",
+    "expected": {
+      "ok": {
+        "frame": {
+          "wire": "{\"Type\":\"ack\",\"Protocol\":\"msr-v1\",\"Sign\":\"\",\"Version\":\"\",\"Name\":\"\",\"Timestamp\":0,\"SessionID\":\"\",\"Heartbeat\":30,\"MaxTasks\":0,\"Pool\":0,\"Control\":true}"
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 'ack'"
+          }
+        },
+        "hello_sign": "JaQuvvdOQb4r5qb5Co2hOoiY1Ka-BSDKV8snF2-RsWHbPyXO2i65cgDG_x4iuwPPVHdOxtPYFfy7wusAfRBxRg==",
+        "ack_sign": "1JNx5AnYQqJWtYv9YTS3rYxU5w5njSpEhWuQUKDFBQmu2sz14wInHYRUYonK1V4CNZ4IuL86Y65yquNUgpPWBQ=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"ack\",\"Sign\":\"x\",\"Version\":\"v\",\"Name\":\"n\",\"Timestamp\":12,\"SessionID\":\"s\",\"Heartbeat\":5,\"MaxTasks\":3,\"Pool\":2,\"Control\":false}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n10",
+    "ts": "1700000010",
+    "expected": {
+      "ok": {
+        "frame": {
+          "wire": "{\"Type\":\"ack\",\"Protocol\":\"msr-v1\",\"Sign\":\"x\",\"Version\":\"v\",\"Name\":\"n\",\"Timestamp\":12,\"SessionID\":\"s\",\"Heartbeat\":5,\"MaxTasks\":3,\"Pool\":2,\"Control\":false}"
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 'ack'"
+          }
+        },
+        "hello_sign": "iIop6_6iJIUcOgnQwIJKFgDWMnkf-T7sp7oRMQIb8DbvMG1rj9okPu-_jO88iMhfj0xVFIoWgzojqfbvLC6LlA==",
+        "ack_sign": "QMODDOqkTDPZpbHmJZFrRVWRp4OLcQMgx90YTq--c6Lki91LqINCNtgVhq-1E5O98mGGzAJZKlXGvjYaP3SFkA=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"ack\",\"Timestamp\":1.5,\"Heartbeat\":\"5\",\"Pool\":18446744073709551615,\"Control\":1}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n11",
+    "ts": "1700000011",
+    "expected": {
+      "ok": {
+        "frame": {
+          "wire": "{\"Type\":\"ack\",\"Protocol\":\"msr-v1\",\"Sign\":\"\",\"Version\":\"\",\"Name\":\"\",\"Timestamp\":0,\"SessionID\":\"\",\"Heartbeat\":30,\"MaxTasks\":0,\"Pool\":0,\"Control\":true}"
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 'ack'"
+          }
+        },
+        "hello_sign": "cg5rDwXeaa7txysXvsMwS5ZDRUGBEkl2uLWBv-MVlnV4VZ7sUzFM0yUs9nHRfZDPo-gJYYdJ2nZAoT2JYiBidA==",
+        "ack_sign": "MmHZEUIO-hVY9aqEfayta9DquINmPtSiWzw5_3kWMZGJJIXCZtk9xgvd6wb6YX6jDInFMWhoCQFnhnpbxhEK7g=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"error\",\"Error\":\"boom\"}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n12",
+    "ts": "1700000012",
+    "expected": {
+      "ok": {
+        "frame": {
+          "wire": "{\"Type\":\"error\",\"Error\":\"boom\"}"
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 'error'"
+          }
+        },
+        "hello_sign": "-vsIG3aC6K5WsUHIrc5vI2EcTnL8ezLOm_vsG21T-iQJiL9XEPG35NFKBHarZ5WrAU3HxXnQOxD66cxAwGj4zQ==",
+        "ack_sign": "_zZD2FCEJhK-3C_bGHo2j8ssRsyM4VTZRp3nRRM19jhPVtTITO6_0lbrA1yYdr7Lt4xsSGflAXV8Iald-6pRdw=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"error\",\"Error\":5}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n13",
+    "ts": "1700000013",
+    "expected": {
+      "ok": {
+        "frame": {
+          "wire": "{\"Type\":\"error\",\"Error\":\"\"}"
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 'error'"
+          }
+        },
+        "hello_sign": "BmlMIvmcu63_zBZTVUKrDngklvtEmkqPijEDihr1Q8_4t4oFtTKIDXJUwjhaW9e-3hRRAMFMMpA1A_yHhDtoqA==",
+        "ack_sign": "jWEg_fjjPqg0uTdQSdC8DYiwiNeyKkUccqY5vZjAK4fnjEMKSuI80MVvWovl9g666dSmXbAJh2uHzMQ_VIk--g=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"scale\"}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n14",
+    "ts": "1700000014",
+    "expected": {
+      "ok": {
+        "frame": {
+          "wire": "{\"Type\":\"scale\",\"Pool\":1,\"Seq\":0}"
+        },
+        "reply": {
+          "wire": "{\"Type\":\"scale\",\"Seq\":0,\"Pool\":1,\"Error\":\"\"}"
+        },
+        "hello_sign": "Hje-Vxhf0SYpbOW4XpHT66KEQA3VbyoeCqZrIFVAa-rf3Lje2N13N4ebGFGbWsvsedLC0xHXK3zDSomMTZUAoQ==",
+        "ack_sign": "wBGpKp_VOarvVP_4oAuoDD3JfQoc2gcARgSY9jWzZxPWzUW9oBbUAsignNbg3B2jrYakVCOW2PeMQwhwnOt19Q=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"scale\",\"Pool\":4,\"Seq\":9,\"Error\":\"e\"}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n15",
+    "ts": "1700000015",
+    "expected": {
+      "ok": {
+        "frame": {
+          "wire": "{\"Type\":\"scale\",\"Pool\":4,\"Seq\":9}"
+        },
+        "reply": {
+          "wire": "{\"Type\":\"scale\",\"Seq\":9,\"Pool\":4,\"Error\":\"e\"}"
+        },
+        "hello_sign": "TqK-UY6ul-6vPOY9la7w02-rhdXMsEr6dgHs18RDUslc4eFfirUGV1rMrvtV8CTu5Gh5iSv5rhFms7--AY7vyA==",
+        "ack_sign": "NuOyulsCr6XVp3rTH68rkzPfHM5UrwEvx9cU2lrWYuHKtCl9mGwq307WRjwhhcJZYiMn8tiTyitIfTfvy6I1VQ=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"scale\",\"Pool\":-3,\"Seq\":\"9\"}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n16",
+    "ts": "1700000016",
+    "expected": {
+      "ok": {
+        "frame": {
+          "wire": "{\"Type\":\"scale\",\"Pool\":-3,\"Seq\":0}"
+        },
+        "reply": {
+          "wire": "{\"Type\":\"scale\",\"Seq\":0,\"Pool\":-3,\"Error\":\"\"}"
+        },
+        "hello_sign": "VvBybfLOAdo5nc2gQ6Y9KHY8iCCEdYlrgnh9wACK7fo2tZMhZNVCjU5wgQRpAwGw9BYMD0_kfI3BWt312L0zZA==",
+        "ack_sign": "kWFC5wAyJr-jna2K0xHYmv6AdIDrH1Th2fRp00WYRndbNpshp_sVKOuolu98Qea68B1tGyM4bOf1orHjYo0rOQ=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"HELLO\"}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n17",
+    "ts": "1700000017",
+    "expected": {
+      "ok": {
+        "frame": {
+          "error": {
+            "silent": false,
+            "message": "invalid reverse handshake, unexpected Type 'HELLO'"
+          }
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 'HELLO'"
+          }
+        },
+        "hello_sign": "rkTl30Sg9LXiF_5zovN_2LJoYnr_wX7BJsChqgJvIxKy9M2aXrOjR1d9UFkx_0i6JqBB7FfUTNS-TZ0Dg08FZA==",
+        "ack_sign": "ITFX_SOkO8ZI7xE_rfmVxXvFi0t6L45767nVQnI27X7aySJcgRskGpUwmH4Q7Zw-ZmSjSKTJB1y6uT8ImYXbnA=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":5}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n18",
+    "ts": "1700000018",
+    "expected": {
+      "ok": {
+        "frame": {
+          "error": {
+            "silent": false,
+            "message": "invalid reverse handshake, unexpected Type 5"
+          }
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 5"
+          }
+        },
+        "hello_sign": "UmxqguBy3IyP3V-JQVpmbMnX4p2ASDKJB69ph3_ToZdSNFWuEXEoZ7oFxa2Q-Xm1WWe2xUq_z7tLLA8nFyI-oQ==",
+        "ack_sign": "KjEaNAf153zm7RVcGbXk8YGyH7krHyrVxhMuzuWWNHyR1NpQg7d8pCTLEOtZgQq0K_iysVegPRlmW0ZvbNjXXw=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":null}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n19",
+    "ts": "1700000019",
+    "expected": {
+      "ok": {
+        "frame": {
+          "error": {
+            "silent": false,
+            "message": "invalid reverse handshake, unexpected Type None"
+          }
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type None"
+          }
+        },
+        "hello_sign": "Piazc9g_YVItTVqOxuomj4TiG4J51e_g1LbQmCnaYk0PM87vU45B36rLHGUWyP9BTEltCheviics2FNBGkagOw==",
+        "ack_sign": "j5XOfJoN9MVQmYTQFtCbBNHN8HzxFc9_JcyZSKI-7cM-1EeAjGzOeZg-kqKoCxMLAeup-xY92-AI6-VN0QR6dQ=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"it's\\\\\"}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n20",
+    "ts": "1700000020",
+    "expected": {
+      "ok": {
+        "frame": {
+          "error": {
+            "silent": false,
+            "message": "invalid reverse handshake, unexpected Type 'it\\'s\\\\'"
+          }
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 'it\\'s\\\\'"
+          }
+        },
+        "hello_sign": "lAIOwCXOTiGoAc7HEuznE6njLshdQPAD4vHJuZakc1TdhS8S3IUFXkR7fAKFK_Mwy3_tIk-ArojfCp6f7nL_nA==",
+        "ack_sign": "yRSjUSTAV8LG7tuZ3nhthMOekUeQbXxK3H_SQveMcB09zPhbv0TQCB5uFArAEFbyibCdXSo0ZJLToZmmgkA1HQ=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":[1,\"a\"]}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n21",
+    "ts": "1700000021",
+    "expected": {
+      "ok": {
+        "frame": {
+          "error": {
+            "silent": false,
+            "message": "invalid reverse handshake, unexpected Type [1, 'a']"
+          }
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type [1, 'a']"
+          }
+        },
+        "hello_sign": "cXEwJIafo1NidVsezY-PVsNbPAmPW8cmukjhLjQ9DLM3vnckpEV1NnP5uP2y2JICrUNlQd8J6ep5toY80NRjTw==",
+        "ack_sign": "ElG3PlrXs2jcI-NuNliGtl3jnLyMylOWhJDzeAY1qzVAVqM9Eu2nxQt1NO9hROYnSpVvwSN2N9wtfGTQn3jDMw=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":{\"x\":false}}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n22",
+    "ts": "1700000022",
+    "expected": {
+      "ok": {
+        "frame": {
+          "error": {
+            "silent": false,
+            "message": "invalid reverse handshake, unexpected Type {'x': False}"
+          }
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type {'x': False}"
+          }
+        },
+        "hello_sign": "qjKpvKcMypHdeJjkFHOK-H3x3AMEPUnlu2ZR__jM2psmBN4CvjmgYH0SHq6RVIrSL1C9J31udgTCsaF-3pgh-w==",
+        "ack_sign": "dF9T6r55AHqGbzwoQbQo0Ry6UiKyVSmcAjck57O4OkxX1kv-OtMZRc5jMh2Yq8GYYKrKBMTuFZkioPrS1VzdPQ=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Other\":1}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n23",
+    "ts": "1700000023",
+    "expected": {
+      "ok": {
+        "frame": {
+          "error": {
+            "silent": false,
+            "message": "invalid reverse handshake, unexpected Type None"
+          }
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type None"
+          }
+        },
+        "hello_sign": "vEi1G9AOBUtGfTHhoyznmktrskUZDqAADDi3U3okAeXm0sHN3AfDo_Q7rcoCjd4R9pXl2WBiLFbGs1lTk3aNdA==",
+        "ack_sign": "X6OjP65UP5gqISeh1R2Wu5nBjvalvR4EIxwPEjQQeWIGWYezUO7BIKXBrcepLESSHytsNUkAzQQGDmtUHWjC-w=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":\"hello\",\"Type2\":1}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n24",
+    "ts": "1700000024",
+    "expected": {
+      "ok": {
+        "frame": {
+          "wire": "{\"Type\":\"hello\",\"Protocol\":\"\",\"Version\":\"\",\"Nonce\":\"\",\"Timestamp\":null,\"Sign\":\"\",\"Role\":\"\"}"
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 'hello'"
+          }
+        },
+        "hello_sign": "bd3lBDV9vPVnOWfj5piXg4PigUL5Sd03NeKKn1SduKxWl-iaOQa8n6IAPMDzqC26j6HoWQ94IoUL60Fj2IdlZg==",
+        "ack_sign": "Nbup1E2dG-wIJ4K-bTdRKBwbjjB9y83jSmWEbdc-j9ngZ6pwX7bLMwNOMrsEPCE5wCjJ9v6rWXthW_PCqW0lQg=="
+      }
+    }
+  },
+  {
+    "op": "ms_reverse",
+    "input": "{\"Type\":1e21}",
+    "token": "tok",
+    "build_token": "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN",
+    "nonce": "n25",
+    "ts": "1700000025",
+    "expected": {
+      "ok": {
+        "frame": {
+          "error": {
+            "silent": false,
+            "message": "invalid reverse handshake, unexpected Type 1e+21"
+          }
+        },
+        "reply": {
+          "error": {
+            "silent": false,
+            "message": "unexpected reverse control reply Type 1e+21"
+          }
+        },
+        "hello_sign": "5IQTYQfuWdKoSKf0o_3KLFaseik1OW1jHuOMmDXZro6zMaBpfUKuMdFvVPMIkoYxiJfxzwwlbeCtXqkYn_rq8g==",
+        "ack_sign": "EMK_UBOPRann50uKh_pcd8HenpzboPaoTN29-FF5JIZCnxNDnP2Tym3uiee9rH53e-fWt2p9YY643zFAMM6lpw=="
+      }
+    }
+  }
+]

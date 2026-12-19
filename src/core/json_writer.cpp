@@ -64,6 +64,15 @@ std::string ryu_format(double value) {
     return out;
 }
 
+std::string zmij_format(double value) {
+    std::string out = ryu_format(value);
+    // zmij uses the same digits and fixed-notation range as ryu (first-digit
+    // exponent -5..=15); it only writes the exponent sign explicitly.
+    const auto e = out.find('e');
+    if (e != std::string::npos && out[e + 1] != '-') out.insert(e + 1, "+");
+    return out;
+}
+
 std::string rust_display_float(double value) {
     if (std::isnan(value)) return "NaN";
     if (std::isinf(value)) return value < 0 ? "-inf" : "inf";
@@ -124,9 +133,9 @@ std::string json_quote(const std::string& text) {
 
 namespace {
 
-void write(const Value& value, bool pretty, int depth, std::string& out) {
+void write(const Value& value, bool pretty, int depth, std::string& out, int width) {
     auto indent = [&](int d) {
-        if (pretty) out.append(static_cast<std::size_t>(d) * 2, ' ');
+        if (pretty) out.append(static_cast<std::size_t>(d) * static_cast<std::size_t>(width), ' ');
     };
     switch (value.type()) {
         case Value::value_t::null:
@@ -144,7 +153,7 @@ void write(const Value& value, bool pretty, int depth, std::string& out) {
             return;
         case Value::value_t::number_float: {
             double f = value.get<double>();
-            out += std::isfinite(f) ? ryu_format(f) : "null";
+            out += std::isfinite(f) ? zmij_format(f) : "null";
             return;
         }
         case Value::value_t::string:
@@ -165,7 +174,7 @@ void write(const Value& value, bool pretty, int depth, std::string& out) {
                 first = false;
                 if (pretty) out += "\n";
                 indent(depth + 1);
-                write(item, pretty, depth + 1, out);
+                write(item, pretty, depth + 1, out, width);
             }
             if (pretty) out += "\n";
             indent(depth);
@@ -186,7 +195,7 @@ void write(const Value& value, bool pretty, int depth, std::string& out) {
                 indent(depth + 1);
                 out += json_quote(it.key());
                 out += pretty ? ": " : ":";
-                write(it.value(), pretty, depth + 1, out);
+                write(it.value(), pretty, depth + 1, out, width);
             }
             if (pretty) out += "\n";
             indent(depth);
@@ -200,7 +209,13 @@ void write(const Value& value, bool pretty, int depth, std::string& out) {
 
 std::string to_json_string(const Value& value, bool pretty) {
     std::string out;
-    write(value, pretty, 0, out);
+    write(value, pretty, 0, out, 2);
+    return out;
+}
+
+std::string to_json_string_indent(const Value& value, int width) {
+    std::string out;
+    write(value, true, 0, out, width);
     return out;
 }
 

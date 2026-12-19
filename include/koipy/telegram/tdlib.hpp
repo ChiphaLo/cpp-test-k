@@ -1,0 +1,133 @@
+// Transport implementation on TDLib, Telegram's official client library, through
+// its JSON interface (td_json_client.h). libtdjson is loaded at run time with
+// dlopen, so building koipy needs no TDLib headers or libraries.
+//
+// Upstream koipy uses grammers (MTProto, bot token sign-in). TDLib speaks the
+// same protocol and signs in with the same api_id/api_hash/bot token.
+// Written against the TDLib 1.8 JSON API (setTdlibParameters with flat fields,
+// reply_to/inputMessageReplyToMessage, link_preview_options).
+#pragma once
+
+#include <chrono>
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <string_view>
+
+#include "koipy/config/loader.hpp"
+#include "koipy/telegram/transport.hpp"
+#include "koipy/value.hpp"
+
+namespace koipy::telegram {
+
+// The four functions of td_json_client.h. Tests substitute a scripted fake.
+struct TdJsonApi {
+    std::function<int()> create_client_id;
+    std::function<void(int, const char*)> send;
+    std::function<const char*(double)> receive;
+    std::function<const char*(const char*)> execute;
+
+    // dlopen()s libtdjson: `path` when set, else $KOIPY_TDJSON, else the default
+    // library names. Throws koipy::Error (Kind::Transport) when it is missing.
+    static TdJsonApi load(const std::string& path = "");
+};
+
+struct TdOptions {
+    config::BotCredentials credentials;
+    std::string database_dir;            // TDLib session and file cache
+    std::optional<std::string> proxy;    // bot.proxy: socks5://, http:// or https://
+    bool ipv6 = false;                   // bot.ipv6
+    std::chrono::milliseconds request_timeout{60000};
+    std::string application_version = "3.0.0";
+};
+
+// TDLib message ids are server message ids shifted left by 20 bits.
+std::int64_t td_message_id(std::int32_t server_id);
+std::int32_t server_message_id(std::int64_t td_id);
+// Bot API chat id of a sender chat to the bare peer id upstream reports.
+std::int64_t bare_peer_id(std::int64_t chat_id);
+// Bot API chat id ranges: user > 0, basic group, supergroup/channel <= -10^12.
+bot::ChatKind chat_kind_of(std::int64_t chat_id);
+
+// Conversions between koipy types and TDLib JSON objects.
+Value to_td_formatted_text(const FormattedText& text);
+FormattedText from_td_formatted_text(const Value& object);
+Value to_td_inline_keyboard(const bot::Keyboard& keyboard);
+// "socks5://user:pass@host:port" etc. to an addProxy request; nullopt when unsupported.
+std::optional<Value> td_add_proxy_request(std::string_view proxy);
+
+// Usernames learnt from updateUser, for sender_username.
+using TdUserCache = std::map<std::int64_t, std::optional<std::string>>;
+// Primary username of a TDLib user object.
+std::optional<std::string> td_primary_username(const Value& user);
+// updateNewMessage's message / updateNewCallbackQuery to koipy updates.
+IncomingMessage parse_td_message(const Value& message, const TdUserCache& users);
+std::optional<CallbackQuery> parse_td_callback(const Value& update, const TdUserCache& users);
+
+class TdClient : public Transport {
+public:
+    TdClient(TdJsonApi api, TdOptions options);
+    ~TdClient() override;
+    TdClient(const TdClient&) = delete;
+    TdClient& operator=(const TdClient&) = delete;
+
+    // Sets parameters, applies the proxy and signs in with the bot token.
+    // Returns once TDLib reports authorizationStateReady; throws on failure.
+    void authorize();
+    // Sends close and waits (bounded) for authorizationStateClosed.
+    void close();
+
+    // Transport
+    std::optional<Update> poll(std::chrono::milliseconds timeout) override;
+    BotIdentity me() override;
+    SentMessage send_text(std::int64_t chat_id, std::optional<std::int32_t> reply_to, const FormattedText& text,
+                          const bot::Keyboard* buttons) override;
+    void edit_text(std::int64_t chat_id, std::int32_t msg_id, const FormattedText& text,
+                   const bot::Keyboard* buttons) override;
+    SentMessage send_file(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
+                          const std::optional<std::string>& path, const std::string& data, const std::string& name,
+                          const std::optional<FormattedText>& caption, bool as_document) override;
+    void delete_message(std::int64_t chat_id, std::int32_t msg_id, bool revoke) override;
+    std::optional<std::int64_t> message_date(std::int64_t chat_id, std::int32_t msg_id) override;
+    void send_chat_action(std::int64_t chat_id, bool uploading_document) override;
+    void answer_callback(const std::string& query_id, const std::string& text, bool alert) override;
+    void leave_chat(std::int64_t chat_id) override;
+    std::optional<ReplyInfo> get_reply(std::int64_t chat_id, std::int32_t msg_id) override;
+    std::string download(const IncomingDocument& document) override;
+    FormattedText parse_html(std::string_view text) override;
+    FormattedText parse_markdown(std::string_view text) override;
+
+    const std::string& authorization_state() const { return auth_state_; }
+
+private:
+    // Sends `query` and waits for its answer; throws koipy::Error on a TDLib error.
+    Value request(Value query);
+    void send_raw(Value query);
+    // Handles one object from td_receive; false on timeout.
+    bool pump(std::chrono::milliseconds timeout);
+    void dispatch(const Value& object);
+    // Waits for updateMessageSendSucceeded/Failed of a message returned by sendMessage.
+    SentMessage await_sent(const Value& message);
+    void handle_auth_state(const Value& state);
+    FormattedText parse_entities(std::string_view text, Value parse_mode);
+
+    TdJsonApi api_;
+    TdOptions options_;
+    int client_id_ = 0;
+    std::uint64_t next_extra_ = 1;
+    std::string auth_state_;
+    std::optional<std::string> auth_error_;
+    std::map<std::string, Value> responses_;
+    std::map<std::int64_t, Value> send_results_;  // old (temporary) message id -> final message or error
+    std::deque<Update> updates_;
+    TdUserCache users_;
+    std::map<std::pair<std::int64_t, std::int32_t>, std::int64_t> dates_;
+    std::set<std::string> temp_files_;
+    bool closed_ = false;
+};
+
+}  // namespace koipy::telegram

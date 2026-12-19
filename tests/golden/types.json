@@ -1,0 +1,3861 @@
+[
+  {
+    "op": "format_ms",
+    "ms": -1,
+    "expected": {
+      "ok": "N/A"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": -0.0,
+    "expected": {
+      "ok": "-0ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 0,
+    "expected": {
+      "ok": "0ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 0.001,
+    "expected": {
+      "ok": "<0.01ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 0.0099,
+    "expected": {
+      "ok": "<0.01ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 0.01,
+    "expected": {
+      "ok": "0.01ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 0.005,
+    "expected": {
+      "ok": "<0.01ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 0.125,
+    "expected": {
+      "ok": "0.12ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 0.135,
+    "expected": {
+      "ok": "0.14ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 1,
+    "expected": {
+      "ok": "1ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 1.5,
+    "expected": {
+      "ok": "1.5ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 1.1,
+    "expected": {
+      "ok": "1.1ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 12.345,
+    "expected": {
+      "ok": "12.35ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 12.355,
+    "expected": {
+      "ok": "12.36ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 100,
+    "expected": {
+      "ok": "100ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 1e+300,
+    "expected": {
+      "ok": "1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 123456.789,
+    "expected": {
+      "ok": "123456.79ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 2.675,
+    "expected": {
+      "ok": "2.67ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 0.015,
+    "expected": {
+      "ok": "0.01ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "ms": 0.025,
+    "expected": {
+      "ok": "0.03ms"
+    }
+  },
+  {
+    "op": "format_ms",
+    "expected": {
+      "ok": "N/A"
+    }
+  },
+  {
+    "op": "metrics",
+    "input": "{\"metrics\": [], \"slaves\": []}",
+    "expected": {
+      "ok": {
+        "json": "{\"metrics\":[],\"slaves\":[]}",
+        "truthy": false,
+        "flags": []
+      }
+    }
+  },
+  {
+    "op": "metrics",
+    "input": "{\"metrics\": [{\"id\": \"a\"}], \"slaves\": [{\"x\": 1}]}",
+    "expected": {
+      "ok": {
+        "json": "{\"metrics\":[{\"id\":\"a\",\"name\":\"\",\"status\":\"\\u274c\",\"timestamp\":\"\",\"version\":\"\",\"min_rtt\":-1.0,\"avg_rtt\":-1.0,\"max_rtt\":-1.0,\"url_test\":-1.0,\"median_rtt\":-1.0,\"error\":\"\",\"first_error\":\"\",\"retries\":0,\"consecutive_failures\":0,\"connect_ms\":0.0,\"total_ms\":0.0,\"packet_loss\":-1.0,\"jitter\":-1.0,\"successful_samples\":0,\"failed_samples\":0,\"std_dev_rtt\":-1.0,\"percentile_95_rtt\":-1.0,\"unsupported\":null}],\"slaves\":[{\"x\":1}]}",
+        "truthy": true,
+        "flags": [
+          [
+            false,
+            true,
+            false
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "op": "metrics",
+    "input": "{\"metrics\": [{\"id\": \"a\", \"name\": \"n\", \"timestamp\": \"t\", \"url_test\": 0.12, \"retries\": 3, \"unsupported\": \"x\"}], \"slaves\": []}",
+    "expected": {
+      "ok": {
+        "json": "{\"metrics\":[{\"id\":\"a\",\"name\":\"n\",\"status\":\"\\u274c\",\"timestamp\":\"t\",\"version\":\"\",\"min_rtt\":-1.0,\"avg_rtt\":-1.0,\"max_rtt\":-1.0,\"url_test\":0.12,\"median_rtt\":-1.0,\"error\":\"\",\"first_error\":\"\",\"retries\":3,\"consecutive_failures\":0,\"connect_ms\":0.0,\"total_ms\":0.0,\"packet_loss\":-1.0,\"jitter\":-1.0,\"successful_samples\":0,\"failed_samples\":0,\"std_dev_rtt\":-1.0,\"percentile_95_rtt\":-1.0,\"unsupported\":\"x\"}],\"slaves\":[]}",
+        "truthy": false,
+        "flags": [
+          [
+            true,
+            false,
+            true
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "op": "metrics",
+    "input": "{\"metrics\": [{\"id\": \"b\", \"url_test\": 5, \"error\": \"busy\"}, {\"id\": \"c\", \"error\": \"configuration\"}, {\"id\": \"d\", \"error\": \"timeout\"}, {\"id\": \"e\", \"url_test\": \"bad\"}]}",
+    "expected": {
+      "err": "invalid metrics: invalid type: string \"bad\", expected f64 at line 1 column 159"
+    }
+  },
+  {
+    "op": "metrics",
+    "input": "{\"metrics\":[{\"id\":\"f\",\"url_test\":1e400}]}",
+    "expected": {
+      "err": "invalid metrics: number out of range at line 1 column 38"
+    }
+  },
+  {
+    "op": "metrics",
+    "input": "{\"slaves\": [1, \"two\", null, {\"k\": [1, 2]}]}",
+    "expected": {
+      "ok": {
+        "json": "{\"metrics\":[],\"slaves\":[1,\"two\",null,{\"k\":[1,2]}]}",
+        "truthy": false,
+        "flags": []
+      }
+    }
+  },
+  {
+    "op": "metrics",
+    "input": "{\"metrics\": [{\"id\": \"g\", \"successful_samples\": -5, \"failed_samples\": 9007199254740993, \"jitter\": 0.1, \"packet_loss\": 12.5}]}",
+    "expected": {
+      "ok": {
+        "json": "{\"metrics\":[{\"id\":\"g\",\"name\":\"\",\"status\":\"\\u274c\",\"timestamp\":\"\",\"version\":\"\",\"min_rtt\":-1.0,\"avg_rtt\":-1.0,\"max_rtt\":-1.0,\"url_test\":-1.0,\"median_rtt\":-1.0,\"error\":\"\",\"first_error\":\"\",\"retries\":0,\"consecutive_failures\":0,\"connect_ms\":0.0,\"total_ms\":0.0,\"packet_loss\":12.5,\"jitter\":0.1,\"successful_samples\":-5,\"failed_samples\":9007199254740993,\"std_dev_rtt\":-1.0,\"percentile_95_rtt\":-1.0,\"unsupported\":null}],\"slaves\":[]}",
+        "truthy": false,
+        "flags": [
+          [
+            false,
+            true,
+            false
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "op": "metrics",
+    "input": "{\"metrics\": [{\"id\": \"h\", \"retries\": -1}]}",
+    "expected": {
+      "err": "invalid metrics: invalid value: integer `-1`, expected u32 at line 1 column 38"
+    }
+  },
+  {
+    "op": "metrics",
+    "input": "{}",
+    "expected": {
+      "ok": {
+        "json": "{\"metrics\":[],\"slaves\":[]}",
+        "truthy": false,
+        "flags": []
+      }
+    }
+  },
+  {
+    "op": "metrics",
+    "input": "{\"metrics\": [{\"id\": \"b\", \"url_test\": 5, \"error\": \"busy\"}, {\"id\": \"c\", \"error\": \"configuration\"}, {\"id\": \"d\", \"error\": \"timeout\"}, {\"id\": \"e\", \"error\": \"internal\"}, {\"id\": \"z\", \"url_test\": 0}]}",
+    "expected": {
+      "ok": {
+        "json": "{\"metrics\":[{\"id\":\"b\",\"name\":\"\",\"status\":\"\\u274c\",\"timestamp\":\"\",\"version\":\"\",\"min_rtt\":-1.0,\"avg_rtt\":-1.0,\"max_rtt\":-1.0,\"url_test\":5.0,\"median_rtt\":-1.0,\"error\":\"busy\",\"first_error\":\"\",\"retries\":0,\"consecutive_failures\":0,\"connect_ms\":0.0,\"total_ms\":0.0,\"packet_loss\":-1.0,\"jitter\":-1.0,\"successful_samples\":0,\"failed_samples\":0,\"std_dev_rtt\":-1.0,\"percentile_95_rtt\":-1.0,\"unsupported\":null},{\"id\":\"c\",\"name\":\"\",\"status\":\"\\u274c\",\"timestamp\":\"\",\"version\":\"\",\"min_rtt\":-1.0,\"avg_rtt\":-1.0,\"max_rtt\":-1.0,\"url_test\":-1.0,\"median_rtt\":-1.0,\"error\":\"configuration\",\"first_error\":\"\",\"retries\":0,\"consecutive_failures\":0,\"connect_ms\":0.0,\"total_ms\":0.0,\"packet_loss\":-1.0,\"jitter\":-1.0,\"successful_samples\":0,\"failed_samples\":0,\"std_dev_rtt\":-1.0,\"percentile_95_rtt\":-1.0,\"unsupported\":null},{\"id\":\"d\",\"name\":\"\",\"status\":\"\\u274c\",\"timestamp\":\"\",\"version\":\"\",\"min_rtt\":-1.0,\"avg_rtt\":-1.0,\"max_rtt\":-1.0,\"url_test\":-1.0,\"median_rtt\":-1.0,\"error\":\"timeout\",\"first_error\":\"\",\"retries\":0,\"consecutive_failures\":0,\"connect_ms\":0.0,\"total_ms\":0.0,\"packet_loss\":-1.0,\"jitter\":-1.0,\"successful_samples\":0,\"failed_samples\":0,\"std_dev_rtt\":-1.0,\"percentile_95_rtt\":-1.0,\"unsupported\":null},{\"id\":\"e\",\"name\":\"\",\"status\":\"\\u274c\",\"timestamp\":\"\",\"version\":\"\",\"min_rtt\":-1.0,\"avg_rtt\":-1.0,\"max_rtt\":-1.0,\"url_test\":-1.0,\"median_rtt\":-1.0,\"error\":\"internal\",\"first_error\":\"\",\"retries\":0,\"consecutive_failures\":0,\"connect_ms\":0.0,\"total_ms\":0.0,\"packet_loss\":-1.0,\"jitter\":-1.0,\"successful_samples\":0,\"failed_samples\":0,\"std_dev_rtt\":-1.0,\"percentile_95_rtt\":-1.0,\"unsupported\":null},{\"id\":\"z\",\"name\":\"\",\"status\":\"\\u274c\",\"timestamp\":\"\",\"version\":\"\",\"min_rtt\":-1.0,\"avg_rtt\":-1.0,\"max_rtt\":-1.0,\"url_test\":0.0,\"median_rtt\":-1.0,\"error\":\"\",\"first_error\":\"\",\"retries\":0,\"consecutive_failures\":0,\"connect_ms\":0.0,\"total_ms\":0.0,\"packet_loss\":-1.0,\"jitter\":-1.0,\"successful_samples\":0,\"failed_samples\":0,\"std_dev_rtt\":-1.0,\"percentile_95_rtt\":-1.0,\"unsupported\":null}],\"slaves\":[]}",
+        "truthy": false,
+        "flags": [
+          [
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "op": "metrics",
+    "input": "{\"metrics\":[{\"id\":\"i\",\"url_test\":Infinity}]}",
+    "expected": {
+      "err": "invalid metrics: expected value at line 1 column 34"
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": 10.0, \"download\": 20.0, \"total\": 1000.0}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 10.0,
+          "download": 20.0,
+          "total": 1000.0,
+          "used": 30.0,
+          "remain": 970.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          10.0,
+          20.0,
+          1000.0,
+          30.0,
+          970.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：10 B\n⬇️已用下行：20 B\n💧总流量：1000 B\n🚗总共使用：30.0 B\n⏳剩余流量：970 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": 10.0, \"download\": 20.0, \"total\": 1000.0}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 10.0,
+          "download": 20.0,
+          "total": 1000.0,
+          "used": 30.0,
+          "remain": 970.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          10.0,
+          20.0,
+          1000.0,
+          30.0,
+          970.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：10 B\n⬇️已用下行：20 B\n💧总流量：1000 B\n🚗总共使用：30.0 B\n⏳剩余流量：970 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": 10.0, \"download\": 20.0, \"total\": 1000.0}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 10.0,
+          "download": 20.0,
+          "total": 1000.0,
+          "used": 30.0,
+          "remain": 970.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          10.0,
+          20.0,
+          1000.0,
+          30.0,
+          970.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:10 B\n⬇️Used Download:20 B\n💧Total Traffic:1000 B\n🚗Total Used:30.0 B\n⏳Remaining Traffic:970 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": 5.0, \"unknown_key\": 1.0}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 5.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 5.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          5.0,
+          0.0,
+          0.0,
+          5.0,
+          -5.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：5 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：5.0 B\n⏳剩余流量：-5 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": 5.0, \"unknown_key\": 1.0}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 5.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 5.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          5.0,
+          0.0,
+          0.0,
+          5.0,
+          -5.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：5 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：5.0 B\n⏳剩余流量：-5 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": 5.0, \"unknown_key\": 1.0}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 5.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 5.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          5.0,
+          0.0,
+          0.0,
+          5.0,
+          -5.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:5 B\n⬇️Used Download:0 B\n💧Total Traffic:0 B\n🚗Total Used:5.0 B\n⏳Remaining Traffic:-5 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"site\": \"https://a.com\", \"update_interval\": 24}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": "https://a.com",
+          "update_interval": 24
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：https://a.com\n♻️更新间隔：24小时\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"site\": \"https://a.com\", \"update_interval\": 24}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": "https://a.com",
+          "update_interval": 24
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：https://a.com\n♻️更新间隔：24小时\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"site\": \"https://a.com\", \"update_interval\": 24}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": "https://a.com",
+          "update_interval": 24
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:https://a.com\n♻️Update Interval:24Hours\n⬆️Used Upload:0 B\n⬇️Used Download:0 B\n💧Total Traffic:0 B\n🚗Total Used:0.0 B\n⏳Remaining Traffic:0 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"site\": \"\", \"update_interval\": 0}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": "",
+          "update_interval": 0
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"site\": \"\", \"update_interval\": 0}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": "",
+          "update_interval": 0
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"site\": \"\", \"update_interval\": 0}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": "",
+          "update_interval": 0
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:0 B\n⬇️Used Download:0 B\n💧Total Traffic:0 B\n🚗Total Used:0.0 B\n⏳Remaining Traffic:0 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": \"1024\", \"download\": \" 2048 \", \"total\": \"1099511627776\", \"update_interval\": \"12\"}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 1024.0,
+          "download": 2048.0,
+          "total": 1099511627776.0,
+          "used": 3072.0,
+          "remain": 1099511624704.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": 12
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          1.0,
+          2.0,
+          1.0,
+          3.0,
+          1024.0
+        ],
+        "units": [
+          "KiB",
+          "KiB"
+        ],
+        "pretty": "🌐官网：无法获取\n♻️更新间隔：12小时\n⬆️已用上行：1 KiB\n⬇️已用下行：2 KiB\n💧总流量：1 TiB\n🚗总共使用：3.0 KiB\n⏳剩余流量：1024 GiB\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": \"1024\", \"download\": \" 2048 \", \"total\": \"1099511627776\", \"update_interval\": \"12\"}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 1024.0,
+          "download": 2048.0,
+          "total": 1099511627776.0,
+          "used": 3072.0,
+          "remain": 1099511624704.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": 12
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          1.0,
+          2.0,
+          1.0,
+          3.0,
+          1024.0
+        ],
+        "units": [
+          "KiB",
+          "KiB"
+        ],
+        "pretty": "🌐官网：无法获取\n♻️更新间隔：12小时\n⬆️已用上行：1 KiB\n⬇️已用下行：2 KiB\n💧总流量：1 TiB\n🚗总共使用：3.0 KiB\n⏳剩余流量：1024 GiB\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": \"1024\", \"download\": \" 2048 \", \"total\": \"1099511627776\", \"update_interval\": \"12\"}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 1024.0,
+          "download": 2048.0,
+          "total": 1099511627776.0,
+          "used": 3072.0,
+          "remain": 1099511624704.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": 12
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          1.0,
+          2.0,
+          1.0,
+          3.0,
+          1024.0
+        ],
+        "units": [
+          "KiB",
+          "KiB"
+        ],
+        "pretty": "🌐Official Website:N/A\n♻️Update Interval:12Hours\n⬆️Used Upload:1 KiB\n⬇️Used Download:2 KiB\n💧Total Traffic:1 TiB\n🚗Total Used:3.0 KiB\n⏳Remaining Traffic:1024 GiB\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": true, \"total\": null, \"site\": 5, \"update_interval\": 3.9}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": 3
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n♻️更新间隔：3小时\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": true, \"total\": null, \"site\": 5, \"update_interval\": 3.9}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": 3
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n♻️更新间隔：3小时\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": true, \"total\": null, \"site\": 5, \"update_interval\": 3.9}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": 3
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:N/A\n♻️Update Interval:3Hours\n⬆️Used Upload:0 B\n⬇️Used Download:0 B\n💧Total Traffic:0 B\n🚗Total Used:0.0 B\n⏳Remaining Traffic:0 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": 1536, \"download\": 1610612736, \"total\": 10995116277760, \"used\": 100}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 1536.0,
+          "download": 1610612736.0,
+          "total": 10995116277760.0,
+          "used": 1610614372.0,
+          "remain": 10993505663388.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          2.0,
+          2.0,
+          10.0,
+          1.5,
+          10.0
+        ],
+        "units": [
+          "KiB",
+          "GiB"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：2 KiB\n⬇️已用下行：2 GiB\n💧总流量：10 TiB\n🚗总共使用：1.5 GiB\n⏳剩余流量：10 TiB\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": 1536, \"download\": 1610612736, \"total\": 10995116277760, \"used\": 100}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 1536.0,
+          "download": 1610612736.0,
+          "total": 10995116277760.0,
+          "used": 1610614372.0,
+          "remain": 10993505663388.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          2.0,
+          2.0,
+          10.0,
+          1.5,
+          10.0
+        ],
+        "units": [
+          "KiB",
+          "GiB"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：2 KiB\n⬇️已用下行：2 GiB\n💧总流量：10 TiB\n🚗总共使用：1.5 GiB\n⏳剩余流量：10 TiB\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": 1536, \"download\": 1610612736, \"total\": 10995116277760, \"used\": 100}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 1536.0,
+          "download": 1610612736.0,
+          "total": 10995116277760.0,
+          "used": 1610614372.0,
+          "remain": 10993505663388.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          2.0,
+          2.0,
+          10.0,
+          1.5,
+          10.0
+        ],
+        "units": [
+          "KiB",
+          "GiB"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:2 KiB\n⬇️Used Download:2 GiB\n💧Total Traffic:10 TiB\n🚗Total Used:1.5 GiB\n⏳Remaining Traffic:10 TiB\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"used\": 1572864, \"remain\": 7, \"total\": 0}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 1572864.0,
+          "remain": 7.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          1.5,
+          -1572864.0
+        ],
+        "units": [
+          "B",
+          "MiB"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：1.5 MiB\n⏳剩余流量：-1572864 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"used\": 1572864, \"remain\": 7, \"total\": 0}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 1572864.0,
+          "remain": 7.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          1.5,
+          -1572864.0
+        ],
+        "units": [
+          "B",
+          "MiB"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：1.5 MiB\n⏳剩余流量：-1572864 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"used\": 1572864, \"remain\": 7, \"total\": 0}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 1572864.0,
+          "remain": 7.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          1.5,
+          -1572864.0
+        ],
+        "units": [
+          "B",
+          "MiB"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:0 B\n⬇️Used Download:0 B\n💧Total Traffic:0 B\n🚗Total Used:1.5 MiB\n⏳Remaining Traffic:-1572864 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"total\": 1073741824, \"upload\": 805306368, \"download\": 536870912}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 805306368.0,
+          "download": 536870912.0,
+          "total": 1073741824.0,
+          "used": 1342177280.0,
+          "remain": -268435456.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          768.0,
+          512.0,
+          1.0,
+          1.2,
+          -268435456.0
+        ],
+        "units": [
+          "MiB",
+          "GiB"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：768 MiB\n⬇️已用下行：512 MiB\n💧总流量：1 GiB\n🚗总共使用：1.2 GiB\n⏳剩余流量：-268435456 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"total\": 1073741824, \"upload\": 805306368, \"download\": 536870912}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 805306368.0,
+          "download": 536870912.0,
+          "total": 1073741824.0,
+          "used": 1342177280.0,
+          "remain": -268435456.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          768.0,
+          512.0,
+          1.0,
+          1.2,
+          -268435456.0
+        ],
+        "units": [
+          "MiB",
+          "GiB"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：768 MiB\n⬇️已用下行：512 MiB\n💧总流量：1 GiB\n🚗总共使用：1.2 GiB\n⏳剩余流量：-268435456 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"total\": 1073741824, \"upload\": 805306368, \"download\": 536870912}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 805306368.0,
+          "download": 536870912.0,
+          "total": 1073741824.0,
+          "used": 1342177280.0,
+          "remain": -268435456.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          768.0,
+          512.0,
+          1.0,
+          1.2,
+          -268435456.0
+        ],
+        "units": [
+          "MiB",
+          "GiB"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:768 MiB\n⬇️Used Download:512 MiB\n💧Total Traffic:1 GiB\n🚗Total Used:1.2 GiB\n⏳Remaining Traffic:-268435456 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": \"inf\"}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": null,
+          "download": 0.0,
+          "total": 0.0,
+          "used": null,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          null,
+          0.0,
+          0.0,
+          null,
+          null
+        ],
+        "units": [
+          "YiB",
+          "YiB"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：9223372036854775807 YiB\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：inf YiB\n⏳剩余流量：-9223372036854775808 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": \"inf\"}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": null,
+          "download": 0.0,
+          "total": 0.0,
+          "used": null,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          null,
+          0.0,
+          0.0,
+          null,
+          null
+        ],
+        "units": [
+          "YiB",
+          "YiB"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：9223372036854775807 YiB\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：inf YiB\n⏳剩余流量：-9223372036854775808 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": \"inf\"}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": null,
+          "download": 0.0,
+          "total": 0.0,
+          "used": null,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          null,
+          0.0,
+          0.0,
+          null,
+          null
+        ],
+        "units": [
+          "YiB",
+          "YiB"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:9223372036854775807 YiB\n⬇️Used Download:0 B\n💧Total Traffic:0 B\n🚗Total Used:inf YiB\n⏳Remaining Traffic:-9223372036854775808 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": \"nan\", \"total\": 5}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": null,
+          "download": 0.0,
+          "total": 5.0,
+          "used": null,
+          "remain": null,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          null,
+          0.0,
+          5.0,
+          null,
+          null
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：5 B\n🚗总共使用：NaN B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": \"nan\", \"total\": 5}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": null,
+          "download": 0.0,
+          "total": 5.0,
+          "used": null,
+          "remain": null,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          null,
+          0.0,
+          5.0,
+          null,
+          null
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：5 B\n🚗总共使用：NaN B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": \"nan\", \"total\": 5}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": null,
+          "download": 0.0,
+          "total": 5.0,
+          "used": null,
+          "remain": null,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          null,
+          0.0,
+          5.0,
+          null,
+          null
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:0 B\n⬇️Used Download:0 B\n💧Total Traffic:5 B\n🚗Total Used:NaN B\n⏳Remaining Traffic:0 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"update_interval\": \"x\"}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"update_interval\": \"x\"}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"update_interval\": \"x\"}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:0 B\n⬇️Used Download:0 B\n💧Total Traffic:0 B\n🚗Total Used:0.0 B\n⏳Remaining Traffic:0 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"update_interval\": 18446744073709551615}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": 9223372036854775807
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n♻️更新间隔：9223372036854775807小时\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"update_interval\": 18446744073709551615}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": 9223372036854775807
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n♻️更新间隔：9223372036854775807小时\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"update_interval\": 18446744073709551615}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": 9223372036854775807
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:N/A\n♻️Update Interval:9223372036854775807Hours\n⬆️Used Upload:0 B\n⬇️Used Download:0 B\n💧Total Traffic:0 B\n🚗Total Used:0.0 B\n⏳Remaining Traffic:0 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"update_interval\": -3}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": -3
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n♻️更新间隔：-3小时\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"update_interval\": -3}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": -3
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n♻️更新间隔：-3小时\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"update_interval\": -3}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": -3
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:N/A\n♻️Update Interval:-3Hours\n⬆️Used Upload:0 B\n⬇️Used Download:0 B\n💧Total Traffic:0 B\n🚗Total Used:0.0 B\n⏳Remaining Traffic:0 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": 2560.0, \"download\": 3584.0, \"total\": 524288.0}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 2560.0,
+          "download": 3584.0,
+          "total": 524288.0,
+          "used": 6144.0,
+          "remain": 518144.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          2.0,
+          4.0,
+          512.0,
+          6.0,
+          506.0
+        ],
+        "units": [
+          "KiB",
+          "KiB"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：2 KiB\n⬇️已用下行：4 KiB\n💧总流量：512 KiB\n🚗总共使用：6.0 KiB\n⏳剩余流量：506 KiB\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": 2560.0, \"download\": 3584.0, \"total\": 524288.0}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 2560.0,
+          "download": 3584.0,
+          "total": 524288.0,
+          "used": 6144.0,
+          "remain": 518144.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          2.0,
+          4.0,
+          512.0,
+          6.0,
+          506.0
+        ],
+        "units": [
+          "KiB",
+          "KiB"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：2 KiB\n⬇️已用下行：4 KiB\n💧总流量：512 KiB\n🚗总共使用：6.0 KiB\n⏳剩余流量：506 KiB\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"upload\": 2560.0, \"download\": 3584.0, \"total\": 524288.0}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 2560.0,
+          "download": 3584.0,
+          "total": 524288.0,
+          "used": 6144.0,
+          "remain": 518144.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          2.0,
+          4.0,
+          512.0,
+          6.0,
+          506.0
+        ],
+        "units": [
+          "KiB",
+          "KiB"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:2 KiB\n⬇️Used Download:4 KiB\n💧Total Traffic:512 KiB\n🚗Total Used:6.0 KiB\n⏳Remaining Traffic:506 KiB\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"used\": 256.0, \"total\": \"2475880078570760549798248448\"}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 2.4758800785707605e+27,
+          "used": 256.0,
+          "remain": 2.4758800785707605e+27,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          2048.0,
+          256.0,
+          2048.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：2048 YiB\n🚗总共使用：256.0 B\n⏳剩余流量：2048 YiB\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"used\": 256.0, \"total\": \"2475880078570760549798248448\"}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 2.4758800785707605e+27,
+          "used": 256.0,
+          "remain": 2.4758800785707605e+27,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          2048.0,
+          256.0,
+          2048.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：2048 YiB\n🚗总共使用：256.0 B\n⏳剩余流量：2048 YiB\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"used\": 256.0, \"total\": \"2475880078570760549798248448\"}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 2.4758800785707605e+27,
+          "used": 256.0,
+          "remain": 2.4758800785707605e+27,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          2048.0,
+          256.0,
+          2048.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:0 B\n⬇️Used Download:0 B\n💧Total Traffic:2048 YiB\n🚗Total Used:256.0 B\n⏳Remaining Traffic:2048 YiB\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"expire\": -1}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": -1.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"expire\": -1}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": -1.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"expire\": -1}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": -1.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:0 B\n⬇️Used Download:0 B\n💧Total Traffic:0 B\n🚗Total Used:0.0 B\n⏳Remaining Traffic:0 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"expire\": 0}",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"expire\": 0}",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"expire\": 0}",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:0 B\n⬇️Used Download:0 B\n💧Total Traffic:0 B\n🚗Total Used:0.0 B\n⏳Remaining Traffic:0 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "[]",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "[]",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "[]",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:0 B\n⬇️Used Download:0 B\n💧Total Traffic:0 B\n🚗Total Used:0.0 B\n⏳Remaining Traffic:0 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "\"str\"",
+    "lang": "",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "\"str\"",
+    "lang": "zh-CN.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐官网：无法获取\n⬆️已用上行：0 B\n⬇️已用下行：0 B\n💧总流量：0 B\n🚗总共使用：0.0 B\n⏳剩余流量：0 B\n⏱️过期时间：长期有效 剩余(∞天)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "\"str\"",
+    "lang": "en-us.yml",
+    "now": 1000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 0.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ],
+        "pretty": "🌐Official Website:N/A\n⬆️Used Upload:0 B\n⬇️Used Download:0 B\n💧Total Traffic:0 B\n🚗Total Used:0.0 B\n⏳Remaining Traffic:0 B\n⏱️Expiration Date:长期有效 Left(∞Days)\n",
+        "expstr": "长期有效"
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"expire\": 999}",
+    "now": 1000,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 999.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": true,
+        "diff": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ]
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"expire\": 1001}",
+    "now": 1000,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 1001.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ]
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"expire\": 93780}",
+    "now": 0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 93780.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ]
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"expire\": 1000}",
+    "now": 94780.5,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 1000.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": true,
+        "diff": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ]
+      }
+    }
+  },
+  {
+    "op": "subinfo",
+    "input": "{\"expire\": 1700000000.0}",
+    "now": 1600000000.0,
+    "expected": {
+      "ok": {
+        "info": {
+          "upload": 0.0,
+          "download": 0.0,
+          "total": 0.0,
+          "used": 0.0,
+          "remain": 0.0,
+          "expire": 1700000000.0,
+          "site": null,
+          "update_interval": null
+        },
+        "expired_at": false,
+        "diff": [
+          1157.0,
+          9.0,
+          46.0
+        ],
+        "fmt": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "B",
+          "B"
+        ]
+      }
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 0.5,
+    "expected": {
+      "ok": [
+        0.0,
+        0.5
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 1.5,
+    "expected": {
+      "ok": [
+        2.0,
+        1.5
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 2.5,
+    "expected": {
+      "ok": [
+        2.0,
+        2.5
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": -0.5,
+    "expected": {
+      "ok": [
+        0.0,
+        -0.5
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": -1.5,
+    "expected": {
+      "ok": [
+        -2.0,
+        -1.5
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 0.45,
+    "expected": {
+      "ok": [
+        0.0,
+        0.4
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 0.25,
+    "expected": {
+      "ok": [
+        0.0,
+        0.2
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 0.35,
+    "expected": {
+      "ok": [
+        0.0,
+        0.4
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 2.675,
+    "expected": {
+      "ok": [
+        3.0,
+        2.7
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 1.05,
+    "expected": {
+      "ok": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 1.15,
+    "expected": {
+      "ok": [
+        1.0,
+        1.2
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 1.25,
+    "expected": {
+      "ok": [
+        1.0,
+        1.2
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 3.3333,
+    "expected": {
+      "ok": [
+        3.0,
+        3.3
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": -2.5,
+    "expected": {
+      "ok": [
+        -2.0,
+        -2.5
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 1e+16,
+    "expected": {
+      "ok": [
+        1e+16,
+        1e+16
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 0.49999999999999994,
+    "expected": {
+      "ok": [
+        0.0,
+        0.5
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 12.5,
+    "expected": {
+      "ok": [
+        12.0,
+        12.5
+      ]
+    }
+  },
+  {
+    "op": "py_round",
+    "value": 13.5,
+    "expected": {
+      "ok": [
+        14.0,
+        13.5
+      ]
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "SPEED_AVERAGE",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "SPEED_AVERAGE",
+          "script": {
+            "type": "gofunc",
+            "name": "SPEED_AVERAGE",
+            "rank": -97,
+            "content": ""
+          }
+        },
+        "uspeed": false,
+        "speed": true,
+        "geo": false,
+        "ping": false,
+        "builtin": true,
+        "merged": {
+          "name": "SPEED_AVERAGE",
+          "script": {
+            "type": "gofunc",
+            "name": "SPEED_AVERAGE",
+            "rank": -97,
+            "content": ""
+          }
+        },
+        "preset": [],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "USPEED_PER_SECOND",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "USPEED_PER_SECOND",
+          "script": {
+            "type": "gofunc",
+            "name": "USPEED_PER_SECOND",
+            "rank": -92,
+            "content": ""
+          }
+        },
+        "uspeed": true,
+        "speed": true,
+        "geo": false,
+        "ping": false,
+        "builtin": true,
+        "merged": {
+          "name": "USPEED_PER_SECOND",
+          "script": {
+            "type": "gofunc",
+            "name": "USPEED_PER_SECOND",
+            "rank": -92,
+            "content": ""
+          }
+        },
+        "preset": [],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "TEST_PING_RTT",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "TEST_PING_RTT",
+          "script": {
+            "type": "gofunc",
+            "name": "TEST_PING_RTT",
+            "rank": -100,
+            "content": ""
+          }
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": true,
+        "builtin": true,
+        "merged": {
+          "name": "TEST_PING_RTT",
+          "script": {
+            "type": "gofunc",
+            "name": "TEST_PING_RTT",
+            "rank": -100,
+            "content": ""
+          }
+        },
+        "preset": [],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "TEST_PING_PACKET_LOSS",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "TEST_PING_PACKET_LOSS",
+          "script": {
+            "type": "gofunc",
+            "name": "TEST_PING_PACKET_LOSS",
+            "rank": 0,
+            "content": ""
+          }
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": true,
+        "builtin": true,
+        "merged": {
+          "name": "TEST_PING_PACKET_LOSS",
+          "script": {
+            "type": "gofunc",
+            "name": "TEST_PING_PACKET_LOSS",
+            "rank": 0,
+            "content": ""
+          }
+        },
+        "preset": [],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "UDP_TYPE",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "UDP_TYPE",
+          "script": {
+            "type": "gofunc",
+            "name": "UDP_TYPE",
+            "rank": 100,
+            "content": ""
+          }
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": true,
+        "builtin": true,
+        "merged": {
+          "name": "UDP_TYPE",
+          "script": {
+            "type": "gofunc",
+            "name": "UDP_TYPE",
+            "rank": 100,
+            "content": ""
+          }
+        },
+        "preset": [],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "TEST_HIJACK_DETECTION",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "TEST_HIJACK_DETECTION",
+          "script": {
+            "type": "gofunc",
+            "name": "TEST_HIJACK_DETECTION",
+            "rank": 1,
+            "content": ""
+          }
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": true,
+        "builtin": true,
+        "merged": {
+          "name": "TEST_HIJACK_DETECTION",
+          "script": {
+            "type": "gofunc",
+            "name": "TEST_HIJACK_DETECTION",
+            "rank": 1,
+            "content": ""
+          }
+        },
+        "preset": [],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "TEST_PING_MAX_CONN",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "TEST_PING_MAX_CONN",
+          "script": {
+            "type": "gofunc",
+            "name": "TEST_PING_MAX_CONN",
+            "rank": -100,
+            "content": ""
+          }
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": true,
+        "builtin": true,
+        "merged": {
+          "name": "TEST_PING_MAX_CONN",
+          "script": {
+            "type": "gofunc",
+            "name": "TEST_PING_MAX_CONN",
+            "rank": -100,
+            "content": ""
+          }
+        },
+        "preset": [],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "TEST_HTTP_CODE",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "TEST_HTTP_CODE",
+          "script": {
+            "type": "gofunc",
+            "name": "TEST_HTTP_CODE",
+            "rank": -100,
+            "content": ""
+          }
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": true,
+        "builtin": true,
+        "merged": {
+          "name": "TEST_HTTP_CODE",
+          "script": {
+            "type": "gofunc",
+            "name": "TEST_HTTP_CODE",
+            "rank": -100,
+            "content": ""
+          }
+        },
+        "preset": [],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "TEST_SCRIPT",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "TEST_SCRIPT",
+          "script": null
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": false,
+        "builtin": false,
+        "merged": {
+          "name": "TEST_SCRIPT",
+          "script": null
+        },
+        "preset": [],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "BASE",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "BASE",
+          "script": null
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": false,
+        "builtin": false,
+        "merged": null,
+        "preset": [],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "nope",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "nope",
+          "script": null
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": false,
+        "builtin": false,
+        "merged": null,
+        "preset": [],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "ping",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "ping",
+          "script": null
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": false,
+        "builtin": false,
+        "merged": null,
+        "preset": [
+          "TEST_PING_RTT",
+          "TEST_PING_CONN",
+          "TEST_PING_MAX_RTT",
+          "TEST_PING_SD_RTT",
+          "TEST_PING_PACKET_LOSS"
+        ],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "speed",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "speed",
+          "script": null
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": false,
+        "builtin": false,
+        "merged": null,
+        "preset": [
+          "TEST_PING_RTT",
+          "TEST_PING_CONN",
+          "SPEED_AVERAGE",
+          "SPEED_MAX",
+          "SPEED_PER_SECOND",
+          "UDP_TYPE",
+          "TEST_HIJACK_DETECTION"
+        ],
+        "command": [
+          "TEST_PING_RTT",
+          "TEST_PING_CONN",
+          "SPEED_AVERAGE",
+          "SPEED_MAX",
+          "SPEED_PER_SECOND",
+          "UDP_TYPE"
+        ]
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "uspeed",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "uspeed",
+          "script": null
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": false,
+        "builtin": false,
+        "merged": null,
+        "preset": [
+          "TEST_PING_RTT",
+          "TEST_PING_CONN",
+          "USPEED_AVERAGE",
+          "USPEED_MAX",
+          "USPEED_PER_SECOND",
+          "UDP_TYPE"
+        ],
+        "command": [
+          "TEST_PING_RTT",
+          "TEST_PING_CONN",
+          "USPEED_AVERAGE",
+          "USPEED_MAX",
+          "USPEED_PER_SECOND",
+          "UDP_TYPE"
+        ]
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "topo",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "topo",
+          "script": null
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": false,
+        "builtin": false,
+        "merged": null,
+        "preset": [
+          "GEOIP_INBOUND",
+          "GEOIP_OUTBOUND"
+        ],
+        "command": [
+          "GEOIP_INBOUND",
+          "GEOIP_OUTBOUND"
+        ]
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "all",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "all",
+          "script": null
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": false,
+        "builtin": false,
+        "merged": null,
+        "preset": [
+          "TEST_PING_RTT",
+          "TEST_PING_CONN",
+          "TEST_PING_SD_RTT",
+          "TEST_PING_MAX_RTT",
+          "SPEED_AVERAGE",
+          "SPEED_MAX",
+          "SPEED_PER_SECOND",
+          "UDP_TYPE"
+        ],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "analyze",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "analyze",
+          "script": null
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": false,
+        "builtin": false,
+        "merged": null,
+        "preset": [],
+        "command": [
+          "GEOIP_INBOUND",
+          "GEOIP_OUTBOUND"
+        ]
+      }
+    }
+  },
+  {
+    "op": "builtin_item",
+    "input": "",
+    "expected": {
+      "ok": {
+        "item": {
+          "name": "",
+          "script": null
+        },
+        "uspeed": false,
+        "speed": false,
+        "geo": false,
+        "ping": false,
+        "builtin": false,
+        "merged": null,
+        "preset": [],
+        "command": []
+      }
+    }
+  },
+  {
+    "op": "item_from_script",
+    "input": "[{\"type\": \"gofunc\", \"name\": \"NOT_A_BUILTIN\", \"rank\": 5}, {\"type\": \"gofunc\", \"name\": \"SPEED_AVERAGE\", \"rank\": -97}]",
+    "name": "NOT_A_BUILTIN",
+    "expected": {
+      "ok": {
+        "sorted": [
+          {
+            "name": "SPEED_AVERAGE",
+            "script": {
+              "type": "gofunc",
+              "name": "SPEED_AVERAGE",
+              "rank": -97,
+              "content": ""
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gofunc",
+              "name": "NOT_A_BUILTIN",
+              "rank": 5,
+              "content": ""
+            }
+          }
+        ],
+        "found": {
+          "name": "TEST_SCRIPT",
+          "script": {
+            "type": "gofunc",
+            "name": "NOT_A_BUILTIN",
+            "rank": 5,
+            "content": ""
+          }
+        }
+      }
+    }
+  },
+  {
+    "op": "item_from_script",
+    "input": "[{\"type\": \"gofunc\", \"name\": \"NOT_A_BUILTIN\", \"rank\": 5}, {\"type\": \"gofunc\", \"name\": \"SPEED_AVERAGE\", \"rank\": -97}]",
+    "name": "missing",
+    "expected": {
+      "ok": {
+        "sorted": [
+          {
+            "name": "SPEED_AVERAGE",
+            "script": {
+              "type": "gofunc",
+              "name": "SPEED_AVERAGE",
+              "rank": -97,
+              "content": ""
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gofunc",
+              "name": "NOT_A_BUILTIN",
+              "rank": 5,
+              "content": ""
+            }
+          }
+        ],
+        "found": null
+      }
+    }
+  },
+  {
+    "op": "item_from_script",
+    "input": "[{\"type\": \"gojajs\", \"name\": \"Netflix\", \"rank\": 3, \"content\": \"function handler(){}\"}, {\"type\": \"gojajs\", \"name\": \"Disney\", \"rank\": -1, \"content\": \"x\"}, {\"type\": \"cpython\", \"name\": \"Py\", \"rank\": 0, \"content\": \"print(1)\"}, {\"type\": \"weird\", \"name\": \"W\", \"rank\": 0}]",
+    "name": "Netflix",
+    "expected": {
+      "ok": {
+        "sorted": [
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "Disney",
+              "rank": -1,
+              "content": "x"
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "cpython",
+              "name": "Py",
+              "rank": 0,
+              "content": "print(1)"
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "weird",
+              "name": "W",
+              "rank": 0,
+              "content": ""
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "Netflix",
+              "rank": 3,
+              "content": "function handler(){}"
+            }
+          }
+        ],
+        "found": {
+          "name": "TEST_SCRIPT",
+          "script": {
+            "type": "gojajs",
+            "name": "Netflix",
+            "rank": 3,
+            "content": "function handler(){}"
+          }
+        }
+      }
+    }
+  },
+  {
+    "op": "item_from_script",
+    "input": "[{\"type\": \"gojajs\", \"name\": \"Netflix\", \"rank\": 3, \"content\": \"function handler(){}\"}, {\"type\": \"gojajs\", \"name\": \"Disney\", \"rank\": -1, \"content\": \"x\"}, {\"type\": \"cpython\", \"name\": \"Py\", \"rank\": 0, \"content\": \"print(1)\"}, {\"type\": \"weird\", \"name\": \"W\", \"rank\": 0}]",
+    "name": "missing",
+    "expected": {
+      "ok": {
+        "sorted": [
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "Disney",
+              "rank": -1,
+              "content": "x"
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "cpython",
+              "name": "Py",
+              "rank": 0,
+              "content": "print(1)"
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "weird",
+              "name": "W",
+              "rank": 0,
+              "content": ""
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "Netflix",
+              "rank": 3,
+              "content": "function handler(){}"
+            }
+          }
+        ],
+        "found": null
+      }
+    }
+  },
+  {
+    "op": "item_from_script",
+    "input": "[{\"name\": \"A\", \"rank\": 2}, {\"name\": \"B\", \"rank\": 2}, {\"name\": \"C\", \"rank\": 1}, {\"type\": \"gofunc\", \"name\": \"UDP_TYPE\", \"rank\": 100}]",
+    "name": "A",
+    "expected": {
+      "ok": {
+        "sorted": [
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "C",
+              "rank": 1,
+              "content": ""
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "A",
+              "rank": 2,
+              "content": ""
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "B",
+              "rank": 2,
+              "content": ""
+            }
+          },
+          {
+            "name": "UDP_TYPE",
+            "script": {
+              "type": "gofunc",
+              "name": "UDP_TYPE",
+              "rank": 100,
+              "content": ""
+            }
+          }
+        ],
+        "found": {
+          "name": "TEST_SCRIPT",
+          "script": {
+            "type": "gojajs",
+            "name": "A",
+            "rank": 2,
+            "content": ""
+          }
+        }
+      }
+    }
+  },
+  {
+    "op": "item_from_script",
+    "input": "[{\"name\": \"A\", \"rank\": 2}, {\"name\": \"B\", \"rank\": 2}, {\"name\": \"C\", \"rank\": 1}, {\"type\": \"gofunc\", \"name\": \"UDP_TYPE\", \"rank\": 100}]",
+    "name": "missing",
+    "expected": {
+      "ok": {
+        "sorted": [
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "C",
+              "rank": 1,
+              "content": ""
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "A",
+              "rank": 2,
+              "content": ""
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "B",
+              "rank": 2,
+              "content": ""
+            }
+          },
+          {
+            "name": "UDP_TYPE",
+            "script": {
+              "type": "gofunc",
+              "name": "UDP_TYPE",
+              "rank": 100,
+              "content": ""
+            }
+          }
+        ],
+        "found": null
+      }
+    }
+  },
+  {
+    "op": "item_from_script",
+    "input": "[{\"type\": \"gojajs\", \"name\": \"Dir\", \"content\": \"resources\"}, {\"type\": \"gojajs\", \"name\": \"Empty\", \"content\": \"\"}]",
+    "name": "Dir",
+    "expected": {
+      "ok": {
+        "sorted": [
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "Dir",
+              "rank": 0,
+              "content": "resources"
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "Empty",
+              "rank": 0,
+              "content": ""
+            }
+          }
+        ],
+        "found": {
+          "name": "TEST_SCRIPT",
+          "script": {
+            "type": "gojajs",
+            "name": "Dir",
+            "rank": 0,
+            "content": "resources"
+          }
+        }
+      }
+    }
+  },
+  {
+    "op": "item_from_script",
+    "input": "[{\"type\": \"gojajs\", \"name\": \"Dir\", \"content\": \"resources\"}, {\"type\": \"gojajs\", \"name\": \"Empty\", \"content\": \"\"}]",
+    "name": "missing",
+    "expected": {
+      "ok": {
+        "sorted": [
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "Dir",
+              "rank": 0,
+              "content": "resources"
+            }
+          },
+          {
+            "name": "TEST_SCRIPT",
+            "script": {
+              "type": "gojajs",
+              "name": "Empty",
+              "rank": 0,
+              "content": ""
+            }
+          }
+        ],
+        "found": null
+      }
+    }
+  }
+]

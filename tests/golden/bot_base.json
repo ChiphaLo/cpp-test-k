@@ -1,0 +1,8481 @@
+[
+  {
+    "op": "bot_parse_invocation",
+    "input": "/start",
+    "expected": {
+      "ok": {
+        "name": "start",
+        "target": null,
+        "args": [],
+        "raw_args": ""
+      }
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "  /test@KoiBot arg1  arg2\nline2",
+    "expected": {
+      "ok": {
+        "name": "test",
+        "target": "koibot",
+        "args": [
+          "arg1",
+          "arg2",
+          "line2"
+        ],
+        "raw_args": "arg1  arg2\nline2"
+      }
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/Test?x=1 a",
+    "expected": {
+      "ok": {
+        "name": "test",
+        "target": null,
+        "args": [
+          "a"
+        ],
+        "raw_args": "a"
+      }
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/ x",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/cmd@",
+    "expected": {
+      "ok": {
+        "name": "cmd",
+        "target": "",
+        "args": [],
+        "raw_args": ""
+      }
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/@bot",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/名字 a",
+    "expected": {
+      "ok": {
+        "name": "名字",
+        "target": null,
+        "args": [
+          "a"
+        ],
+        "raw_args": "a"
+      }
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/a-b c",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/a_b　c　d",
+    "expected": {
+      "ok": {
+        "name": "a_b",
+        "target": null,
+        "args": [
+          "c",
+          "d"
+        ],
+        "raw_args": "c　d"
+      }
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "text",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/start@Bot?x a",
+    "expected": {
+      "ok": {
+        "name": "start",
+        "target": "bot",
+        "args": [
+          "a"
+        ],
+        "raw_args": "a"
+      }
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/ab cd",
+    "expected": {
+      "ok": {
+        "name": "ab",
+        "target": null,
+        "args": [
+          "cd"
+        ],
+        "raw_args": "cd"
+      }
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/x\ty\tz",
+    "expected": {
+      "ok": {
+        "name": "x",
+        "target": null,
+        "args": [
+          "y",
+          "z"
+        ],
+        "raw_args": "y\tz"
+      }
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/UPPER@MiXed  ",
+    "expected": {
+      "ok": {
+        "name": "upper",
+        "target": "mixed",
+        "args": [],
+        "raw_args": ""
+      }
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/٣٤ a",
+    "expected": {
+      "ok": {
+        "name": "٣٤",
+        "target": null,
+        "args": [
+          "a"
+        ],
+        "raw_args": "a"
+      }
+    }
+  },
+  {
+    "op": "bot_parse_invocation",
+    "input": "/é b",
+    "expected": {
+      "ok": {
+        "name": "é",
+        "target": null,
+        "args": [
+          "b"
+        ],
+        "raw_args": "b"
+      }
+    }
+  },
+  {
+    "op": "bot_split_actor",
+    "values": [
+      12345,
+      "67890",
+      "admin",
+      "Alice",
+      "  Bob  ",
+      "007"
+    ],
+    "expected": {
+      "ok": {
+        "ids": [
+          7,
+          12345,
+          67890
+        ],
+        "names": [
+          "admin",
+          "alice",
+          "bob"
+        ]
+      }
+    }
+  },
+  {
+    "op": "bot_split_actor",
+    "values": [
+      true,
+      false
+    ],
+    "expected": {
+      "ok": {
+        "ids": [
+          0,
+          1
+        ],
+        "names": []
+      }
+    }
+  },
+  {
+    "op": "bot_split_actor",
+    "values": [
+      1.5
+    ],
+    "expected": {
+      "ok": {
+        "ids": [],
+        "names": []
+      }
+    }
+  },
+  {
+    "op": "bot_split_actor",
+    "values": [
+      "",
+      "",
+      " "
+    ],
+    "expected": {
+      "ok": {
+        "ids": [],
+        "names": []
+      }
+    }
+  },
+  {
+    "op": "bot_split_actor",
+    "values": [
+      "ÀLICE",
+      "Σ",
+      "ΟΔΟΣ",
+      "İx",
+      "KelvinK"
+    ],
+    "expected": {
+      "ok": {
+        "ids": [],
+        "names": [
+          "i̇x",
+          "kelvink",
+          "àlice",
+          "οδος",
+          "σ"
+        ]
+      }
+    }
+  },
+  {
+    "op": "bot_split_actor",
+    "values": [
+      9223372036854775807,
+      "9223372036854775808",
+      "-5",
+      -5,
+      "+5"
+    ],
+    "expected": {
+      "ok": {
+        "ids": [
+          -5,
+          9223372036854775807
+        ],
+        "names": [
+          "+5",
+          "-5"
+        ]
+      }
+    }
+  },
+  {
+    "op": "bot_split_actor",
+    "values": [
+      null,
+      [
+        1
+      ],
+      {
+        "a": 1
+      }
+    ],
+    "expected": {
+      "ok": {
+        "ids": [],
+        "names": []
+      }
+    }
+  },
+  {
+    "op": "bot_actor",
+    "values": [
+      1
+    ],
+    "user": [
+      2
+    ],
+    "actor": 1,
+    "username": null,
+    "expected": {
+      "ok": {
+        "in": true,
+        "admin": true,
+        "member": true
+      }
+    }
+  },
+  {
+    "op": "bot_actor",
+    "values": [
+      "Alice"
+    ],
+    "user": [
+      2
+    ],
+    "actor": -1,
+    "username": "ALICE",
+    "expected": {
+      "ok": {
+        "in": true,
+        "admin": true,
+        "member": true
+      }
+    }
+  },
+  {
+    "op": "bot_actor",
+    "values": [
+      "Alice"
+    ],
+    "user": [
+      2
+    ],
+    "actor": -1,
+    "username": "  alice ",
+    "expected": {
+      "ok": {
+        "in": true,
+        "admin": true,
+        "member": true
+      }
+    }
+  },
+  {
+    "op": "bot_actor",
+    "values": [
+      "12345"
+    ],
+    "user": [
+      2
+    ],
+    "actor": 12345,
+    "username": null,
+    "expected": {
+      "ok": {
+        "in": true,
+        "admin": true,
+        "member": true
+      }
+    }
+  },
+  {
+    "op": "bot_actor",
+    "values": [],
+    "user": [
+      2
+    ],
+    "actor": null,
+    "username": "x",
+    "expected": {
+      "ok": {
+        "in": false,
+        "admin": null,
+        "member": null
+      }
+    }
+  },
+  {
+    "op": "bot_actor",
+    "values": [
+      "Bob"
+    ],
+    "user": [
+      2
+    ],
+    "actor": null,
+    "username": "bob",
+    "expected": {
+      "ok": {
+        "in": true,
+        "admin": null,
+        "member": null
+      }
+    }
+  },
+  {
+    "op": "bot_actor",
+    "values": [
+      true
+    ],
+    "user": [
+      2
+    ],
+    "actor": 1,
+    "username": null,
+    "expected": {
+      "ok": {
+        "in": true,
+        "admin": true,
+        "member": true
+      }
+    }
+  },
+  {
+    "op": "bot_actor",
+    "values": [
+      1.0
+    ],
+    "user": [
+      2
+    ],
+    "actor": 1,
+    "username": null,
+    "expected": {
+      "ok": {
+        "in": false,
+        "admin": false,
+        "member": false
+      }
+    }
+  },
+  {
+    "op": "bot_actor",
+    "values": [
+      "ΟΔΟΣ"
+    ],
+    "user": [
+      2
+    ],
+    "actor": null,
+    "username": "οδος",
+    "expected": {
+      "ok": {
+        "in": true,
+        "admin": null,
+        "member": null
+      }
+    }
+  },
+  {
+    "op": "bot_actor",
+    "values": [
+      "ΟΔΟΣ"
+    ],
+    "user": [
+      2
+    ],
+    "actor": null,
+    "username": "οδοσ",
+    "expected": {
+      "ok": {
+        "in": false,
+        "admin": null,
+        "member": null
+      }
+    }
+  },
+  {
+    "op": "bot_actor",
+    "values": [
+      1
+    ],
+    "user": [
+      2
+    ],
+    "actor": 2,
+    "username": null,
+    "expected": {
+      "ok": {
+        "in": false,
+        "admin": false,
+        "member": true
+      }
+    }
+  },
+  {
+    "op": "bot_callback_master",
+    "user": [
+      100
+    ],
+    "strict": false,
+    "admin": [
+      1
+    ],
+    "owner": 7,
+    "actor": 100,
+    "username": null,
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_callback_master",
+    "user": [
+      100
+    ],
+    "strict": false,
+    "admin": [
+      1
+    ],
+    "owner": 7,
+    "actor": 1,
+    "username": null,
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_callback_master",
+    "user": [
+      100
+    ],
+    "strict": false,
+    "admin": [
+      1
+    ],
+    "owner": 7,
+    "actor": 7,
+    "username": null,
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_callback_master",
+    "user": [
+      100
+    ],
+    "strict": false,
+    "admin": [
+      1
+    ],
+    "owner": 7,
+    "actor": 999,
+    "username": null,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_callback_master",
+    "user": [
+      100
+    ],
+    "strict": true,
+    "admin": [
+      1
+    ],
+    "owner": 7,
+    "actor": 100,
+    "username": null,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_callback_master",
+    "user": [
+      100
+    ],
+    "strict": true,
+    "admin": [
+      1
+    ],
+    "owner": 7,
+    "actor": 7,
+    "username": null,
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_callback_master",
+    "user": [],
+    "strict": false,
+    "admin": [
+      1
+    ],
+    "owner": null,
+    "actor": 100,
+    "username": null,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_callback_master",
+    "user": [
+      "@x"
+    ],
+    "strict": false,
+    "admin": [],
+    "owner": null,
+    "actor": null,
+    "username": null,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_callback_master",
+    "user": [
+      "Name"
+    ],
+    "strict": false,
+    "admin": [],
+    "owner": null,
+    "actor": null,
+    "username": "name",
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_group_filter",
+    "group": [
+      -100123
+    ],
+    "whitelist": [
+      "invite"
+    ],
+    "chat": -100123,
+    "command": "invite",
+    "my": 2026,
+    "cy": 2026,
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_group_filter",
+    "group": [
+      -100123
+    ],
+    "whitelist": [
+      "invite"
+    ],
+    "chat": 123,
+    "command": "invite",
+    "my": 2026,
+    "cy": 2026,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_group_filter",
+    "group": [
+      -100123
+    ],
+    "whitelist": [
+      "invite"
+    ],
+    "chat": -100456,
+    "command": "invite",
+    "my": 2026,
+    "cy": 2026,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_group_filter",
+    "group": [
+      -100123
+    ],
+    "whitelist": [
+      "invite"
+    ],
+    "chat": -100123,
+    "command": "invite",
+    "my": 2025,
+    "cy": 2026,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_group_filter",
+    "group": [
+      -100123
+    ],
+    "whitelist": [
+      "invite"
+    ],
+    "chat": -100123,
+    "command": "test",
+    "my": 2026,
+    "cy": 2026,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_group_filter",
+    "group": [
+      -100123
+    ],
+    "whitelist": [
+      "invite"
+    ],
+    "chat": -100123,
+    "command": null,
+    "my": 2026,
+    "cy": 2026,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_group_filter",
+    "group": [
+      -100123
+    ],
+    "whitelist": [],
+    "chat": -100123,
+    "command": "invite",
+    "my": 2026,
+    "cy": 2026,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_group_filter",
+    "group": [
+      "-100123"
+    ],
+    "whitelist": [
+      "invite"
+    ],
+    "chat": -100123,
+    "command": "invite",
+    "my": 2026,
+    "cy": 2026,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_group_filter",
+    "group": [
+      -100123.0
+    ],
+    "whitelist": [
+      "invite"
+    ],
+    "chat": -100123,
+    "command": "invite",
+    "my": 2026,
+    "cy": 2026,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_anti_group",
+    "anti": true,
+    "added_by": 7,
+    "admin": [
+      42
+    ],
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_anti_group",
+    "anti": true,
+    "added_by": 42,
+    "admin": [
+      42
+    ],
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_anti_group",
+    "anti": false,
+    "added_by": 7,
+    "admin": [
+      42
+    ],
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_anti_group",
+    "anti": true,
+    "added_by": 42,
+    "admin": [
+      "42"
+    ],
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_anti_group",
+    "anti": true,
+    "added_by": 42,
+    "admin": [
+      42.0
+    ],
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_length_filter",
+    "length": 5,
+    "min": -1,
+    "max": -1,
+    "lens": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      1000
+    ],
+    "expected": {
+      "ok": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "op": "bot_length_filter",
+    "length": -1,
+    "min": 2,
+    "max": 4,
+    "lens": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      1000
+    ],
+    "expected": {
+      "ok": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "op": "bot_length_filter",
+    "length": -1,
+    "min": 2,
+    "max": -1,
+    "lens": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      1000
+    ],
+    "expected": {
+      "ok": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "op": "bot_length_filter",
+    "length": -1,
+    "min": -1,
+    "max": 3,
+    "lens": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      1000
+    ],
+    "expected": {
+      "ok": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "op": "bot_length_filter",
+    "length": -1,
+    "min": 5,
+    "max": 2,
+    "lens": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      1000
+    ],
+    "expected": {
+      "err": "初始化失败: min_length (5) cannot be greater than max_length (2)"
+    }
+  },
+  {
+    "op": "bot_length_filter",
+    "length": 1,
+    "min": 5,
+    "max": 2,
+    "lens": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      1000
+    ],
+    "expected": {
+      "ok": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "op": "bot_length_filter",
+    "length": -1,
+    "min": -1,
+    "max": -1,
+    "lens": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      1000
+    ],
+    "expected": {
+      "ok": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "op": "bot_length_filter",
+    "length": 0,
+    "min": -1,
+    "max": -1,
+    "lens": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      1000
+    ],
+    "expected": {
+      "ok": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "op": "bot_flood",
+    "steps": [
+      [
+        1,
+        0.8,
+        0
+      ],
+      [
+        1,
+        0.8,
+        300
+      ],
+      [
+        1,
+        0.8,
+        500
+      ],
+      [
+        1,
+        0.8,
+        2500
+      ],
+      [
+        2,
+        10,
+        0
+      ],
+      [
+        2,
+        10,
+        0
+      ],
+      [
+        3,
+        0,
+        0
+      ],
+      [
+        3,
+        -1,
+        10
+      ],
+      [
+        1,
+        0.8,
+        2500
+      ]
+    ],
+    "expected": {
+      "ok": {
+        "flooded": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "tracked": 2
+      }
+    }
+  },
+  {
+    "op": "bot_flood_applies",
+    "input": "private",
+    "include_guest": false,
+    "guest": false,
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_flood_applies",
+    "input": "private",
+    "include_guest": false,
+    "guest": true,
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_flood_applies",
+    "input": "private",
+    "include_guest": true,
+    "guest": false,
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_flood_applies",
+    "input": "private",
+    "include_guest": true,
+    "guest": true,
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_flood_applies",
+    "input": "group",
+    "include_guest": false,
+    "guest": false,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_flood_applies",
+    "input": "group",
+    "include_guest": false,
+    "guest": true,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_flood_applies",
+    "input": "group",
+    "include_guest": true,
+    "guest": false,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_flood_applies",
+    "input": "group",
+    "include_guest": true,
+    "guest": true,
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_flood_applies",
+    "input": "channel",
+    "include_guest": false,
+    "guest": false,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_flood_applies",
+    "input": "channel",
+    "include_guest": false,
+    "guest": true,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_flood_applies",
+    "input": "channel",
+    "include_guest": true,
+    "guest": false,
+    "expected": {
+      "ok": false
+    }
+  },
+  {
+    "op": "bot_flood_applies",
+    "input": "channel",
+    "include_guest": true,
+    "guest": true,
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": null,
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://proxy.example.com:1080",
+    "expected": {
+      "ok": {
+        "scheme": "socks5",
+        "hostname": "proxy.example.com",
+        "port": 1080,
+        "username": null,
+        "password": null
+      }
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://user:pass@proxy.example.com:1080",
+    "expected": {
+      "ok": {
+        "scheme": "socks5",
+        "hostname": "proxy.example.com",
+        "port": 1080,
+        "username": "user",
+        "password": "pass"
+      }
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "http://user:pass@proxy.example.com:8080",
+    "expected": {
+      "ok": {
+        "scheme": "http",
+        "hostname": "proxy.example.com",
+        "port": 8080,
+        "username": "user",
+        "password": "pass"
+      }
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks4://h:1",
+    "expected": {
+      "ok": {
+        "scheme": "socks4",
+        "hostname": "h",
+        "port": 1,
+        "username": null,
+        "password": null
+      }
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "SOCKS5://Host:1080",
+    "expected": {
+      "ok": {
+        "scheme": "socks5",
+        "hostname": "Host",
+        "port": 1080,
+        "username": null,
+        "password": null
+      }
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://h:1080/path?x",
+    "expected": {
+      "ok": {
+        "scheme": "socks5",
+        "hostname": "h",
+        "port": 1080,
+        "username": null,
+        "password": null
+      }
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://user:pw@h:1080#f",
+    "expected": {
+      "ok": {
+        "scheme": "socks5",
+        "hostname": "h",
+        "port": 1080,
+        "username": "user",
+        "password": "pw"
+      }
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://:1080",
+    "expected": {
+      "ok": {
+        "scheme": "socks5",
+        "hostname": "",
+        "port": 1080,
+        "username": null,
+        "password": null
+      }
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "https://www.example.com/path?x=1#s",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "ftp://a:1",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "proxy.example.com:1080",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://onlyhost",
+    "expected": {
+      "err": "Failed to parse proxy address"
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://user:pass:extra@host:1080",
+    "expected": {
+      "err": "Failed to parse proxy address"
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://user@host:1080",
+    "expected": {
+      "err": "Failed to parse proxy address"
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://host:port",
+    "expected": {
+      "err": "Failed to parse proxy address"
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5:host:1080",
+    "expected": {
+      "err": "Failed to parse proxy address"
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://a@b@h:1",
+    "expected": {
+      "err": "Failed to parse proxy address"
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://h:+80",
+    "expected": {
+      "ok": {
+        "scheme": "socks5",
+        "hostname": "h",
+        "port": 80,
+        "username": null,
+        "password": null
+      }
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://h: 80 ",
+    "expected": {
+      "ok": {
+        "scheme": "socks5",
+        "hostname": "h",
+        "port": 80,
+        "username": null,
+        "password": null
+      }
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://h:99999999999999999999",
+    "expected": {
+      "err": "Failed to parse proxy address"
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "1socks://h:1",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": ":x",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "bot_parse_proxy",
+    "url": "socks5://h:-1",
+    "expected": {
+      "ok": {
+        "scheme": "socks5",
+        "hostname": "h",
+        "port": -1,
+        "username": null,
+        "password": null
+      }
+    }
+  },
+  {
+    "op": "bot_guess_text",
+    "text": "/cmd arg",
+    "quote": null,
+    "reply": null,
+    "expected": {
+      "ok": "arg"
+    }
+  },
+  {
+    "op": "bot_guess_text",
+    "text": "/cmd   a  b",
+    "quote": null,
+    "reply": null,
+    "expected": {
+      "ok": "a"
+    }
+  },
+  {
+    "op": "bot_guess_text",
+    "text": "/cmd",
+    "quote": "q",
+    "reply": null,
+    "expected": {
+      "ok": "q"
+    }
+  },
+  {
+    "op": "bot_guess_text",
+    "text": "/cmd",
+    "quote": "",
+    "reply": {
+      "text": "r",
+      "same_id": false,
+      "empty": false
+    },
+    "expected": {
+      "ok": "r"
+    }
+  },
+  {
+    "op": "bot_guess_text",
+    "text": "/cmd",
+    "quote": null,
+    "reply": {
+      "text": "r",
+      "same_id": true,
+      "empty": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "bot_guess_text",
+    "text": "/cmd",
+    "quote": null,
+    "reply": {
+      "text": "r",
+      "same_id": false,
+      "empty": true
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "bot_guess_text",
+    "text": "/cmd",
+    "quote": null,
+    "reply": {
+      "text": null,
+      "same_id": false,
+      "empty": false
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "bot_guess_text",
+    "text": null,
+    "quote": null,
+    "reply": null,
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "bot_guess_text",
+    "text": "  /cmd　x y",
+    "quote": null,
+    "reply": null,
+    "expected": {
+      "ok": "y"
+    }
+  },
+  {
+    "op": "bot_page_of_keyboard",
+    "rows": null,
+    "expected": {
+      "ok": 1
+    }
+  },
+  {
+    "op": "bot_page_of_keyboard",
+    "rows": [],
+    "expected": {
+      "ok": 1
+    }
+  },
+  {
+    "op": "bot_page_of_keyboard",
+    "rows": [
+      [
+        "a",
+        "b"
+      ]
+    ],
+    "expected": {
+      "ok": 1
+    }
+  },
+  {
+    "op": "bot_page_of_keyboard",
+    "rows": [
+      [
+        "x"
+      ],
+      [
+        "2/5"
+      ]
+    ],
+    "expected": {
+      "ok": 2
+    }
+  },
+  {
+    "op": "bot_page_of_keyboard",
+    "rows": [
+      [
+        "1/2/3",
+        "03/4"
+      ]
+    ],
+    "expected": {
+      "ok": 3
+    }
+  },
+  {
+    "op": "bot_page_of_keyboard",
+    "rows": [
+      [
+        "/5",
+        "a/"
+      ]
+    ],
+    "expected": {
+      "ok": 1
+    }
+  },
+  {
+    "op": "bot_page_of_keyboard",
+    "rows": [
+      [
+        "99999999999/2",
+        "4/2"
+      ]
+    ],
+    "expected": {
+      "ok": 4
+    }
+  },
+  {
+    "op": "bot_page_of_keyboard",
+    "rows": [
+      [
+        "١/٢",
+        "7/8"
+      ]
+    ],
+    "expected": {
+      "ok": 7
+    }
+  },
+  {
+    "op": "bot_quote_plus",
+    "input": "a b&c=d",
+    "expected": {
+      "ok": "a+b%26c%3Dd"
+    }
+  },
+  {
+    "op": "bot_quote_plus",
+    "input": "中文",
+    "expected": {
+      "ok": "%E4%B8%AD%E6%96%87"
+    }
+  },
+  {
+    "op": "bot_quote_plus",
+    "input": "~._-",
+    "expected": {
+      "ok": "~._-"
+    }
+  },
+  {
+    "op": "bot_quote_plus",
+    "input": "+%",
+    "expected": {
+      "ok": "%2B%25"
+    }
+  },
+  {
+    "op": "bot_quote_plus",
+    "input": "",
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "bot_quote_plus",
+    "input": "Ünï",
+    "expected": {
+      "ok": "%C3%9Cn%C3%AF"
+    }
+  },
+  {
+    "op": "bot_unquote_plus",
+    "input": "a+b%20c",
+    "expected": {
+      "ok": "a b c"
+    }
+  },
+  {
+    "op": "bot_unquote_plus",
+    "input": "%zz%2",
+    "expected": {
+      "ok": "%zz%2"
+    }
+  },
+  {
+    "op": "bot_unquote_plus",
+    "input": "%E4%B8%AD",
+    "expected": {
+      "ok": "中"
+    }
+  },
+  {
+    "op": "bot_unquote_plus",
+    "input": "%+F",
+    "expected": {
+      "ok": "\u000f"
+    }
+  },
+  {
+    "op": "bot_unquote_plus",
+    "input": "%-F",
+    "expected": {
+      "ok": "%-F"
+    }
+  },
+  {
+    "op": "bot_unquote_plus",
+    "input": "%FF%FE",
+    "expected": {
+      "ok": "��"
+    }
+  },
+  {
+    "op": "bot_unquote_plus",
+    "input": "100%",
+    "expected": {
+      "ok": "100%"
+    }
+  },
+  {
+    "op": "bot_unquote_plus",
+    "input": "%4",
+    "expected": {
+      "ok": "%4"
+    }
+  },
+  {
+    "op": "bot_build",
+    "input": "/api/x",
+    "params": [],
+    "expected": {
+      "ok": "koipy:/api/x"
+    }
+  },
+  {
+    "op": "bot_build",
+    "input": "/api/x",
+    "params": [
+      [
+        "a",
+        "1"
+      ],
+      [
+        "b",
+        null
+      ],
+      [
+        "c d",
+        "e&f"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/x?a=1&c+d=e%26f"
+    }
+  },
+  {
+    "op": "bot_build",
+    "input": "/api/x",
+    "params": [
+      [
+        "b",
+        null
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/x?"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/rule?name=",
+    "params": [],
+    "expected": {
+      "ok": "koipy:/api/rule?name="
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/rule?name=",
+    "params": [
+      [
+        "page",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/rule?name=&page=2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/rule?name=",
+    "params": [
+      [
+        "value",
+        "x y"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/rule?name=&value=x+y"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/rule?name=",
+    "params": [
+      [
+        "name",
+        "n"
+      ],
+      [
+        "page",
+        "3"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/rule?name=n&page=3"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/rule?name=",
+    "params": [
+      [
+        "a",
+        "1"
+      ],
+      [
+        "b",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/rule?name=&a=1&b=2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/script/page/",
+    "params": [],
+    "expected": {
+      "ok": "koipy:/api/script/page/"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/script/page/",
+    "params": [
+      [
+        "page",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/script/page/2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/script/page/",
+    "params": [
+      [
+        "value",
+        "x y"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/script/page/x y"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/script/page/",
+    "params": [
+      [
+        "name",
+        "n"
+      ],
+      [
+        "page",
+        "3"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/script/page/3"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/script/page/",
+    "params": [
+      [
+        "a",
+        "1"
+      ],
+      [
+        "b",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/script/page/"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/s/page/",
+    "params": [],
+    "expected": {
+      "ok": "koipy:/api/s/page/"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/s/page/",
+    "params": [
+      [
+        "page",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/s/page/2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/s/page/",
+    "params": [
+      [
+        "value",
+        "x y"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/s/page/x y"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/s/page/",
+    "params": [
+      [
+        "name",
+        "n"
+      ],
+      [
+        "page",
+        "3"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/s/page/3"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/s/page/",
+    "params": [
+      [
+        "a",
+        "1"
+      ],
+      [
+        "b",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/s/page/"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/sort/",
+    "params": [],
+    "expected": {
+      "ok": "koipy:/api/sort/"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/sort/",
+    "params": [
+      [
+        "page",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/sort/2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/sort/",
+    "params": [
+      [
+        "value",
+        "x y"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/sort/x y"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/sort/",
+    "params": [
+      [
+        "name",
+        "n"
+      ],
+      [
+        "page",
+        "3"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/sort/3"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/sort/",
+    "params": [
+      [
+        "a",
+        "1"
+      ],
+      [
+        "b",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/sort/"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/close",
+    "params": [],
+    "expected": {
+      "ok": "koipy:/api/close"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/close",
+    "params": [
+      [
+        "page",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/close?page=2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/close",
+    "params": [
+      [
+        "value",
+        "x y"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/close?value=x+y"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/close",
+    "params": [
+      [
+        "name",
+        "n"
+      ],
+      [
+        "page",
+        "3"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/close?page=3"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/close",
+    "params": [
+      [
+        "a",
+        "1"
+      ],
+      [
+        "b",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/close?a=1&b=2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/config?c=",
+    "params": [],
+    "expected": {
+      "ok": "koipy:/api/config?c="
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/config?c=",
+    "params": [
+      [
+        "page",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/config?c=&page=2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/config?c=",
+    "params": [
+      [
+        "value",
+        "x y"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/config?c=&value=x+y"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/config?c=",
+    "params": [
+      [
+        "name",
+        "n"
+      ],
+      [
+        "page",
+        "3"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/config?c=&name=n&page=3"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/config?c=",
+    "params": [
+      [
+        "a",
+        "1"
+      ],
+      [
+        "b",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/config?c=&a=1&b=2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/script?show=&x=1&show=2",
+    "params": [],
+    "expected": {
+      "ok": "koipy:/api/script?show=2&x=1"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/script?show=&x=1&show=2",
+    "params": [
+      [
+        "page",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/script?show=2&x=1&page=2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/script?show=&x=1&show=2",
+    "params": [
+      [
+        "value",
+        "x y"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/script?show=2&x=1&value=x+y"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/script?show=&x=1&show=2",
+    "params": [
+      [
+        "name",
+        "n"
+      ],
+      [
+        "page",
+        "3"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/script?show=2&x=1&name=n&page=3"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/script?show=&x=1&show=2",
+    "params": [
+      [
+        "a",
+        "1"
+      ],
+      [
+        "b",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/script?show=2&x=1&a=1&b=2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/ok#frag?x=1",
+    "params": [],
+    "expected": {
+      "ok": "koipy:/api/ok"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/ok#frag?x=1",
+    "params": [
+      [
+        "page",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/ok?page=2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/ok#frag?x=1",
+    "params": [
+      [
+        "value",
+        "x y"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/ok?value=x+y"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/ok#frag?x=1",
+    "params": [
+      [
+        "name",
+        "n"
+      ],
+      [
+        "page",
+        "3"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/ok?page=3"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/ok#frag?x=1",
+    "params": [
+      [
+        "a",
+        "1"
+      ],
+      [
+        "b",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/ok?a=1&b=2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/a?=1",
+    "params": [],
+    "expected": {
+      "ok": "koipy:/api/a?=1"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/a?=1",
+    "params": [
+      [
+        "page",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/a?=1&page=2"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/a?=1",
+    "params": [
+      [
+        "value",
+        "x y"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/a?=1&value=x+y"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/a?=1",
+    "params": [
+      [
+        "name",
+        "n"
+      ],
+      [
+        "page",
+        "3"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/a?=1&name=n&page=3"
+    }
+  },
+  {
+    "op": "bot_build_from_api",
+    "input": "/api/a?=1",
+    "params": [
+      [
+        "a",
+        "1"
+      ],
+      [
+        "b",
+        "2"
+      ]
+    ],
+    "expected": {
+      "ok": "koipy:/api/a?=1&a=1&b=2"
+    }
+  },
+  {
+    "op": "bot_parse_callback",
+    "input": "",
+    "expected": {
+      "ok": {
+        "path": null,
+        "params": {}
+      }
+    }
+  },
+  {
+    "op": "bot_strip_scheme",
+    "input": "",
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "bot_parse_callback",
+    "input": "koipy:/api/rule?name=a&name=b&x=",
+    "expected": {
+      "ok": {
+        "path": "/api/rule",
+        "params": {
+          "name": "a"
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_strip_scheme",
+    "input": "koipy:/api/rule?name=a&name=b&x=",
+    "expected": {
+      "ok": "/api/rule?name=a&name=b&x="
+    }
+  },
+  {
+    "op": "bot_parse_callback",
+    "input": "koipy:/api/x#y",
+    "expected": {
+      "ok": {
+        "path": "/api/x",
+        "params": {}
+      }
+    }
+  },
+  {
+    "op": "bot_strip_scheme",
+    "input": "koipy:/api/x#y",
+    "expected": {
+      "ok": "/api/x#y"
+    }
+  },
+  {
+    "op": "bot_parse_callback",
+    "input": "/api/script?show=a:b&x=",
+    "expected": {
+      "ok": {
+        "path": "/api/script",
+        "params": {
+          "action": "a",
+          "show": "b",
+          "x": ""
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_strip_scheme",
+    "input": "/api/script?show=a:b&x=",
+    "expected": {
+      "ok": "/api/script?show=a:b&x="
+    }
+  },
+  {
+    "op": "bot_parse_callback",
+    "input": "/api/x?a=1:2:3",
+    "expected": {
+      "ok": {
+        "path": "/api/x",
+        "params": {
+          "a": "2:3",
+          "action": "1"
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_strip_scheme",
+    "input": "/api/x?a=1:2:3",
+    "expected": {
+      "ok": "/api/x?a=1:2:3"
+    }
+  },
+  {
+    "op": "bot_parse_callback",
+    "input": "act:val:more",
+    "expected": {
+      "ok": {
+        "path": null,
+        "params": {
+          "action": "act",
+          "value": "val:more"
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_strip_scheme",
+    "input": "act:val:more",
+    "expected": {
+      "ok": "act:val:more"
+    }
+  },
+  {
+    "op": "bot_parse_callback",
+    "input": "plain",
+    "expected": {
+      "ok": {
+        "path": null,
+        "params": {
+          "raw": "plain"
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_strip_scheme",
+    "input": "plain",
+    "expected": {
+      "ok": "plain"
+    }
+  },
+  {
+    "op": "bot_parse_callback",
+    "input": "koipy:",
+    "expected": {
+      "ok": {
+        "path": "",
+        "params": {}
+      }
+    }
+  },
+  {
+    "op": "bot_strip_scheme",
+    "input": "koipy:",
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "bot_parse_callback",
+    "input": "/",
+    "expected": {
+      "ok": {
+        "path": "/",
+        "params": {}
+      }
+    }
+  },
+  {
+    "op": "bot_strip_scheme",
+    "input": "/",
+    "expected": {
+      "ok": "/"
+    }
+  },
+  {
+    "op": "bot_parse_callback",
+    "input": "koipy:/p?%E4%B8%AD=%E6%96%87&+=+",
+    "expected": {
+      "ok": {
+        "path": "/p",
+        "params": {
+          " ": " ",
+          "中": "文"
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_strip_scheme",
+    "input": "koipy:/p?%E4%B8%AD=%E6%96%87&+=+",
+    "expected": {
+      "ok": "/p?%E4%B8%AD=%E6%96%87&+=+"
+    }
+  },
+  {
+    "op": "bot_parse_callback",
+    "input": "/api/x?a&b=",
+    "expected": {
+      "ok": {
+        "path": "/api/x",
+        "params": {
+          "a": "",
+          "b": ""
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_strip_scheme",
+    "input": "/api/x?a&b=",
+    "expected": {
+      "ok": "/api/x?a&b="
+    }
+  },
+  {
+    "op": "bot_parse_callback",
+    "input": "koipy:/api/x?a&b=1",
+    "expected": {
+      "ok": {
+        "path": "/api/x",
+        "params": {
+          "b": "1"
+        }
+      }
+    }
+  },
+  {
+    "op": "bot_strip_scheme",
+    "input": "koipy:/api/x?a&b=1",
+    "expected": {
+      "ok": "/api/x?a&b=1"
+    }
+  },
+  {
+    "op": "bot_callback_data",
+    "input": "/api/rule?name=",
+    "split": "",
+    "ct": "x",
+    "expected": {
+      "ok": "/api/rule?name=x"
+    }
+  },
+  {
+    "op": "bot_callback_data",
+    "input": "/api/script/page/",
+    "split": "",
+    "ct": "3",
+    "expected": {
+      "ok": "koipy:/api/script/page/3"
+    }
+  },
+  {
+    "op": "bot_callback_data",
+    "input": "/api/x",
+    "split": "|",
+    "ct": "y",
+    "expected": {
+      "ok": "/api/x|y"
+    }
+  },
+  {
+    "op": "bot_callback_data",
+    "input": "plain",
+    "split": ":",
+    "ct": "v",
+    "expected": {
+      "ok": "plain:v"
+    }
+  },
+  {
+    "op": "bot_callback_data",
+    "input": "/api/a?b&c=1",
+    "split": "",
+    "ct": "z",
+    "expected": {
+      "ok": "koipy:/api/a?b=&c=z"
+    }
+  },
+  {
+    "op": "bot_callback_data",
+    "input": "/api/a?b=&c=1",
+    "split": "",
+    "ct": "z",
+    "expected": {
+      "ok": "koipy:/api/a?b=&c=z"
+    }
+  },
+  {
+    "op": "bot_callback_data",
+    "input": "",
+    "split": "",
+    "ct": "x",
+    "expected": {
+      "ok": "x"
+    }
+  },
+  {
+    "op": "bot_content_keyboard",
+    "input": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": "",
+    "start": 0,
+    "end": 7,
+    "column": 3,
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "/api/gsid?id=节点0",
+            null
+          ],
+          [
+            "节点1",
+            "/api/gsid?id=节点1",
+            null
+          ],
+          [
+            "节点2",
+            "/api/gsid?id=节点2",
+            null
+          ]
+        ],
+        [
+          [
+            "节点3",
+            "/api/gsid?id=节点3",
+            null
+          ],
+          [
+            "节点4",
+            "/api/gsid?id=节点4",
+            null
+          ],
+          [
+            "节点5",
+            "/api/gsid?id=节点5",
+            null
+          ]
+        ],
+        [
+          [
+            "节点6",
+            "/api/gsid?id=节点6",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_content_keyboard",
+    "input": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": "",
+    "start": 20,
+    "end": 30,
+    "column": 0,
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点20",
+            "/api/gsid?id=节点20",
+            null
+          ]
+        ],
+        [
+          [
+            "节点21",
+            "/api/gsid?id=节点21",
+            null
+          ]
+        ],
+        [
+          [
+            "节点22",
+            "/api/gsid?id=节点22",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_content_keyboard",
+    "input": "pre",
+    "content": [
+      "<red>A</red>",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "b"
+    ],
+    "split": ":",
+    "start": 0,
+    "end": 3,
+    "column": 2,
+    "expected": {
+      "ok": [
+        [
+          [
+            "<red>A</red>",
+            "pre:<red>A</red>",
+            null
+          ]
+        ],
+        [
+          [
+            "b",
+            "pre:b",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_content_keyboard",
+    "input": "pre",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "start": 5,
+    "end": 3,
+    "column": 2,
+    "expected": {
+      "ok": [
+        []
+      ]
+    }
+  },
+  {
+    "op": "bot_content_keyboard",
+    "input": "/api/x?k=",
+    "content": [
+      "a",
+      "b",
+      "c"
+    ],
+    "split": "",
+    "start": 1,
+    "end": 3,
+    "column": 2,
+    "call": [
+      "A",
+      "B"
+    ],
+    "expected": {
+      "ok": [
+        [
+          [
+            "b",
+            "/api/x?k=B",
+            null
+          ],
+          [
+            "c",
+            "/api/x?k=c",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": -3,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "/api/gsid?id=:节点0",
+            null
+          ],
+          [
+            "节点1",
+            "/api/gsid?id=:节点1",
+            null
+          ],
+          [
+            "节点2",
+            "/api/gsid?id=:节点2",
+            null
+          ]
+        ],
+        [
+          [
+            "节点3",
+            "/api/gsid?id=:节点3",
+            null
+          ],
+          [
+            "节点4",
+            "/api/gsid?id=:节点4",
+            null
+          ],
+          [
+            "节点5",
+            "/api/gsid?id=:节点5",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/4",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/s/page/2",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": -3,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "/api/gsid?id=:节点0",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/s/page/2",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/s/page/1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/s/page/6",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": -3,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "/api/gsid?id=:节点0",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/s/page/2",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/s/page/1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/s/page/6",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 1,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "/api/gsid?id=:节点0",
+            null
+          ],
+          [
+            "节点1",
+            "/api/gsid?id=:节点1",
+            null
+          ],
+          [
+            "节点2",
+            "/api/gsid?id=:节点2",
+            null
+          ]
+        ],
+        [
+          [
+            "节点3",
+            "/api/gsid?id=:节点3",
+            null
+          ],
+          [
+            "节点4",
+            "/api/gsid?id=:节点4",
+            null
+          ],
+          [
+            "节点5",
+            "/api/gsid?id=:节点5",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/4",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/s/page/2",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 1,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "/api/gsid?id=:节点0",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/s/page/2",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/s/page/1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/s/page/6",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 1,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "/api/gsid?id=:节点0",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/s/page/2",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/s/page/1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/s/page/6",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 2,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点6",
+            "/api/gsid?id=:节点6",
+            null
+          ],
+          [
+            "节点7",
+            "/api/gsid?id=:节点7",
+            null
+          ],
+          [
+            "节点8",
+            "/api/gsid?id=:节点8",
+            null
+          ]
+        ],
+        [
+          [
+            "节点9",
+            "/api/gsid?id=:节点9",
+            null
+          ],
+          [
+            "节点10",
+            "/api/gsid?id=:节点10",
+            null
+          ],
+          [
+            "节点11",
+            "/api/gsid?id=:节点11",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/s/page/1",
+            null
+          ],
+          [
+            "2/4",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/s/page/3",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 2,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点1",
+            "/api/gsid?id=:节点1",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/s/page/1",
+            null
+          ],
+          [
+            "2/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/s/page/3",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/s/page/1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/s/page/7",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 2,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点1",
+            "/api/gsid?id=:节点1",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/s/page/1",
+            null
+          ],
+          [
+            "2/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/s/page/3",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/s/page/1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/s/page/7",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 5,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点18",
+            "/api/gsid?id=:节点18",
+            null
+          ],
+          [
+            "节点19",
+            "/api/gsid?id=:节点19",
+            null
+          ],
+          [
+            "节点20",
+            "/api/gsid?id=:节点20",
+            null
+          ]
+        ],
+        [
+          [
+            "节点21",
+            "/api/gsid?id=:节点21",
+            null
+          ],
+          [
+            "节点22",
+            "/api/gsid?id=:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/s/page/3",
+            null
+          ],
+          [
+            "4/4",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 5,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点4",
+            "/api/gsid?id=:节点4",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/s/page/4",
+            null
+          ],
+          [
+            "5/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/s/page/6",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/s/page/1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/s/page/10",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 5,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点4",
+            "/api/gsid?id=:节点4",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/s/page/4",
+            null
+          ],
+          [
+            "5/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/s/page/6",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/s/page/1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/s/page/10",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 9,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点18",
+            "/api/gsid?id=:节点18",
+            null
+          ],
+          [
+            "节点19",
+            "/api/gsid?id=:节点19",
+            null
+          ],
+          [
+            "节点20",
+            "/api/gsid?id=:节点20",
+            null
+          ]
+        ],
+        [
+          [
+            "节点21",
+            "/api/gsid?id=:节点21",
+            null
+          ],
+          [
+            "节点22",
+            "/api/gsid?id=:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/s/page/3",
+            null
+          ],
+          [
+            "4/4",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 9,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点8",
+            "/api/gsid?id=:节点8",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/s/page/8",
+            null
+          ],
+          [
+            "9/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/s/page/10",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/s/page/4",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/s/page/14",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 9,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点8",
+            "/api/gsid?id=:节点8",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/s/page/8",
+            null
+          ],
+          [
+            "9/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/s/page/10",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/s/page/4",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/s/page/14",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 100,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点18",
+            "/api/gsid?id=:节点18",
+            null
+          ],
+          [
+            "节点19",
+            "/api/gsid?id=:节点19",
+            null
+          ],
+          [
+            "节点20",
+            "/api/gsid?id=:节点20",
+            null
+          ]
+        ],
+        [
+          [
+            "节点21",
+            "/api/gsid?id=:节点21",
+            null
+          ],
+          [
+            "节点22",
+            "/api/gsid?id=:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/s/page/3",
+            null
+          ],
+          [
+            "4/4",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 100,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点22",
+            "/api/gsid?id=:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/s/page/22",
+            null
+          ],
+          [
+            "23/23",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/s/page/18",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/s/page/23",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "/api/gsid?id=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 100,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点22",
+            "/api/gsid?id=:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/s/page/22",
+            null
+          ],
+          [
+            "23/23",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/s/page/18",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/s/page/23",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": -3,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "ct:节点0",
+            null
+          ],
+          [
+            "节点1",
+            "ct:节点1",
+            null
+          ],
+          [
+            "节点2",
+            "ct:节点2",
+            null
+          ]
+        ],
+        [
+          [
+            "节点3",
+            "ct:节点3",
+            null
+          ],
+          [
+            "节点4",
+            "ct:节点4",
+            null
+          ],
+          [
+            "节点5",
+            "ct:节点5",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/4",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "pg:2",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": -3,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "ct:节点0",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "pg:2",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "pg:1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "pg:6",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": -3,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "ct:节点0",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "pg:2",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "pg:1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "pg:6",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 1,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "ct:节点0",
+            null
+          ],
+          [
+            "节点1",
+            "ct:节点1",
+            null
+          ],
+          [
+            "节点2",
+            "ct:节点2",
+            null
+          ]
+        ],
+        [
+          [
+            "节点3",
+            "ct:节点3",
+            null
+          ],
+          [
+            "节点4",
+            "ct:节点4",
+            null
+          ],
+          [
+            "节点5",
+            "ct:节点5",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/4",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "pg:2",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 1,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "ct:节点0",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "pg:2",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "pg:1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "pg:6",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 1,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "ct:节点0",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "pg:2",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "pg:1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "pg:6",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 2,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点6",
+            "ct:节点6",
+            null
+          ],
+          [
+            "节点7",
+            "ct:节点7",
+            null
+          ],
+          [
+            "节点8",
+            "ct:节点8",
+            null
+          ]
+        ],
+        [
+          [
+            "节点9",
+            "ct:节点9",
+            null
+          ],
+          [
+            "节点10",
+            "ct:节点10",
+            null
+          ],
+          [
+            "节点11",
+            "ct:节点11",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "pg:1",
+            null
+          ],
+          [
+            "2/4",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "pg:3",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 2,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点1",
+            "ct:节点1",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "pg:1",
+            null
+          ],
+          [
+            "2/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "pg:3",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "pg:1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "pg:7",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 2,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点1",
+            "ct:节点1",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "pg:1",
+            null
+          ],
+          [
+            "2/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "pg:3",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "pg:1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "pg:7",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 5,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点18",
+            "ct:节点18",
+            null
+          ],
+          [
+            "节点19",
+            "ct:节点19",
+            null
+          ],
+          [
+            "节点20",
+            "ct:节点20",
+            null
+          ]
+        ],
+        [
+          [
+            "节点21",
+            "ct:节点21",
+            null
+          ],
+          [
+            "节点22",
+            "ct:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "pg:3",
+            null
+          ],
+          [
+            "4/4",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 5,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点4",
+            "ct:节点4",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "pg:4",
+            null
+          ],
+          [
+            "5/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "pg:6",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "pg:1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "pg:10",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 5,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点4",
+            "ct:节点4",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "pg:4",
+            null
+          ],
+          [
+            "5/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "pg:6",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "pg:1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "pg:10",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 9,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点18",
+            "ct:节点18",
+            null
+          ],
+          [
+            "节点19",
+            "ct:节点19",
+            null
+          ],
+          [
+            "节点20",
+            "ct:节点20",
+            null
+          ]
+        ],
+        [
+          [
+            "节点21",
+            "ct:节点21",
+            null
+          ],
+          [
+            "节点22",
+            "ct:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "pg:3",
+            null
+          ],
+          [
+            "4/4",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 9,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点8",
+            "ct:节点8",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "pg:8",
+            null
+          ],
+          [
+            "9/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "pg:10",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "pg:4",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "pg:14",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 9,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点8",
+            "ct:节点8",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "pg:8",
+            null
+          ],
+          [
+            "9/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "pg:10",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "pg:4",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "pg:14",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 100,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点18",
+            "ct:节点18",
+            null
+          ],
+          [
+            "节点19",
+            "ct:节点19",
+            null
+          ],
+          [
+            "节点20",
+            "ct:节点20",
+            null
+          ]
+        ],
+        [
+          [
+            "节点21",
+            "ct:节点21",
+            null
+          ],
+          [
+            "节点22",
+            "ct:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "pg:3",
+            null
+          ],
+          [
+            "4/4",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 100,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点22",
+            "ct:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "pg:22",
+            null
+          ],
+          [
+            "23/23",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "pg:18",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "pg:23",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "pg:",
+    "contentprefix": "ct",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 100,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点22",
+            "ct:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "pg:22",
+            null
+          ],
+          [
+            "23/23",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "pg:18",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "pg:23",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": -3,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "/api/rule?name=:节点0",
+            null
+          ],
+          [
+            "节点1",
+            "/api/rule?name=:节点1",
+            null
+          ],
+          [
+            "节点2",
+            "/api/rule?name=:节点2",
+            null
+          ]
+        ],
+        [
+          [
+            "节点3",
+            "/api/rule?name=:节点3",
+            null
+          ],
+          [
+            "节点4",
+            "/api/rule?name=:节点4",
+            null
+          ],
+          [
+            "节点5",
+            "/api/rule?name=:节点5",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/4",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/rule?page=2",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": -3,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "/api/rule?name=:节点0",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/rule?page=2",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/rule?page=1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/rule?page=6",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": -3,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "/api/rule?name=:节点0",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/rule?page=2",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/rule?page=1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/rule?page=6",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 1,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "/api/rule?name=:节点0",
+            null
+          ],
+          [
+            "节点1",
+            "/api/rule?name=:节点1",
+            null
+          ],
+          [
+            "节点2",
+            "/api/rule?name=:节点2",
+            null
+          ]
+        ],
+        [
+          [
+            "节点3",
+            "/api/rule?name=:节点3",
+            null
+          ],
+          [
+            "节点4",
+            "/api/rule?name=:节点4",
+            null
+          ],
+          [
+            "节点5",
+            "/api/rule?name=:节点5",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/4",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/rule?page=2",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 1,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "/api/rule?name=:节点0",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/rule?page=2",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/rule?page=1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/rule?page=6",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 1,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点0",
+            "/api/rule?name=:节点0",
+            null
+          ]
+        ],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/rule?page=2",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/rule?page=1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/rule?page=6",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 2,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点6",
+            "/api/rule?name=:节点6",
+            null
+          ],
+          [
+            "节点7",
+            "/api/rule?name=:节点7",
+            null
+          ],
+          [
+            "节点8",
+            "/api/rule?name=:节点8",
+            null
+          ]
+        ],
+        [
+          [
+            "节点9",
+            "/api/rule?name=:节点9",
+            null
+          ],
+          [
+            "节点10",
+            "/api/rule?name=:节点10",
+            null
+          ],
+          [
+            "节点11",
+            "/api/rule?name=:节点11",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/rule?page=1",
+            null
+          ],
+          [
+            "2/4",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/rule?page=3",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 2,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点1",
+            "/api/rule?name=:节点1",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/rule?page=1",
+            null
+          ],
+          [
+            "2/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/rule?page=3",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/rule?page=1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/rule?page=7",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 2,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点1",
+            "/api/rule?name=:节点1",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/rule?page=1",
+            null
+          ],
+          [
+            "2/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/rule?page=3",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/rule?page=1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/rule?page=7",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 5,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点18",
+            "/api/rule?name=:节点18",
+            null
+          ],
+          [
+            "节点19",
+            "/api/rule?name=:节点19",
+            null
+          ],
+          [
+            "节点20",
+            "/api/rule?name=:节点20",
+            null
+          ]
+        ],
+        [
+          [
+            "节点21",
+            "/api/rule?name=:节点21",
+            null
+          ],
+          [
+            "节点22",
+            "/api/rule?name=:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/rule?page=3",
+            null
+          ],
+          [
+            "4/4",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 5,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点4",
+            "/api/rule?name=:节点4",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/rule?page=4",
+            null
+          ],
+          [
+            "5/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/rule?page=6",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/rule?page=1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/rule?page=10",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 5,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点4",
+            "/api/rule?name=:节点4",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/rule?page=4",
+            null
+          ],
+          [
+            "5/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/rule?page=6",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/rule?page=1",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/rule?page=10",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 9,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点18",
+            "/api/rule?name=:节点18",
+            null
+          ],
+          [
+            "节点19",
+            "/api/rule?name=:节点19",
+            null
+          ],
+          [
+            "节点20",
+            "/api/rule?name=:节点20",
+            null
+          ]
+        ],
+        [
+          [
+            "节点21",
+            "/api/rule?name=:节点21",
+            null
+          ],
+          [
+            "节点22",
+            "/api/rule?name=:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/rule?page=3",
+            null
+          ],
+          [
+            "4/4",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 9,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点8",
+            "/api/rule?name=:节点8",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/rule?page=8",
+            null
+          ],
+          [
+            "9/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/rule?page=10",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/rule?page=4",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/rule?page=14",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 9,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点8",
+            "/api/rule?name=:节点8",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/rule?page=8",
+            null
+          ],
+          [
+            "9/23",
+            "blank",
+            null
+          ],
+          [
+            "下一页",
+            "koipy:/api/rule?page=10",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/rule?page=4",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/rule?page=14",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 100,
+    "row": 2,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点18",
+            "/api/rule?name=:节点18",
+            null
+          ],
+          [
+            "节点19",
+            "/api/rule?name=:节点19",
+            null
+          ],
+          [
+            "节点20",
+            "/api/rule?name=:节点20",
+            null
+          ]
+        ],
+        [
+          [
+            "节点21",
+            "/api/rule?name=:节点21",
+            null
+          ],
+          [
+            "节点22",
+            "/api/rule?name=:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/rule?page=3",
+            null
+          ],
+          [
+            "4/4",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 100,
+    "row": 1,
+    "column": 1,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点22",
+            "/api/rule?name=:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/rule?page=22",
+            null
+          ],
+          [
+            "23/23",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/rule?page=18",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/rule?page=23",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/rule?page=",
+    "contentprefix": "/api/rule?name=",
+    "content": [
+      "节点0",
+      "节点1",
+      "节点2",
+      "节点3",
+      "节点4",
+      "节点5",
+      "节点6",
+      "节点7",
+      "节点8",
+      "节点9",
+      "节点10",
+      "节点11",
+      "节点12",
+      "节点13",
+      "节点14",
+      "节点15",
+      "节点16",
+      "节点17",
+      "节点18",
+      "节点19",
+      "节点20",
+      "节点21",
+      "节点22"
+    ],
+    "split": ":",
+    "page": 100,
+    "row": 0,
+    "column": 0,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [
+          [
+            "节点22",
+            "/api/rule?name=:节点22",
+            null
+          ]
+        ],
+        [
+          [
+            "上一页",
+            "koipy:/api/rule?page=22",
+            null
+          ],
+          [
+            "23/23",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ],
+        [
+          [
+            "←前5页",
+            "koipy:/api/rule?page=18",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "后5页→",
+            "koipy:/api/rule?page=23",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "c",
+    "content": [],
+    "split": "",
+    "page": 1,
+    "row": 3,
+    "column": 3,
+    "lang": {
+      "page": "页",
+      "page1": "上一页",
+      "page2": "下一页",
+      "page3": "后",
+      "page4": "前",
+      "page5": "→",
+      "page6": "←"
+    },
+    "expected": {
+      "ok": [
+        [],
+        [
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "1/1",
+            "blank",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_page_frame",
+    "input": "/api/s/page/",
+    "contentprefix": "c",
+    "content": [
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x"
+    ],
+    "split": "",
+    "page": 17,
+    "row": 2,
+    "column": 2,
+    "lang": {
+      "page": "<b>页</b>",
+      "page1": "[x]p",
+      "page2": "n",
+      "page3": "",
+      "page4": "",
+      "page5": "",
+      "page6": ""
+    },
+    "call": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "58",
+      "59",
+      "60",
+      "61",
+      "62",
+      "63",
+      "64",
+      "65",
+      "66",
+      "67",
+      "68",
+      "69",
+      "70",
+      "71",
+      "72",
+      "73",
+      "74",
+      "75",
+      "76",
+      "77",
+      "78",
+      "79",
+      "80",
+      "81",
+      "82",
+      "83",
+      "84",
+      "85",
+      "86",
+      "87",
+      "88",
+      "89",
+      "90",
+      "91",
+      "92",
+      "93",
+      "94",
+      "95",
+      "96",
+      "97",
+      "98",
+      "99",
+      "100",
+      "101",
+      "102",
+      "103",
+      "104",
+      "105",
+      "106",
+      "107",
+      "108",
+      "109",
+      "110",
+      "111",
+      "112",
+      "113",
+      "114",
+      "115",
+      "116",
+      "117",
+      "118",
+      "119",
+      "120",
+      "121",
+      "122",
+      "123",
+      "124",
+      "125",
+      "126",
+      "127",
+      "128",
+      "129",
+      "130",
+      "131",
+      "132",
+      "133",
+      "134",
+      "135",
+      "136",
+      "137",
+      "138",
+      "139",
+      "140",
+      "141",
+      "142",
+      "143",
+      "144",
+      "145",
+      "146",
+      "147",
+      "148",
+      "149"
+    ],
+    "expected": {
+      "ok": [
+        [
+          [
+            "x",
+            "c64",
+            null
+          ],
+          [
+            "x",
+            "c65",
+            null
+          ]
+        ],
+        [
+          [
+            "x",
+            "c66",
+            null
+          ],
+          [
+            "x",
+            "c67",
+            null
+          ]
+        ],
+        [
+          [
+            "[x]p",
+            "koipy:/api/s/page/16",
+            null
+          ],
+          [
+            "17/50",
+            "blank",
+            null
+          ],
+          [
+            "n",
+            "koipy:/api/s/page/18",
+            null
+          ]
+        ],
+        [
+          [
+            "11<b>页</b>",
+            "koipy:/api/s/page/6",
+            null
+          ],
+          [
+            "        ",
+            "blank",
+            null
+          ],
+          [
+            "11<b>页</b>",
+            "koipy:/api/s/page/28",
+            null
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 0,
+    "item": {
+      "name": "abc",
+      "id": 5
+    },
+    "expected": {
+      "ok": "abc · 5"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 1,
+    "item": {
+      "name": "abcdefghijklmn",
+      "id": 5
+    },
+    "expected": {
+      "ok": "abcdefghijklmn"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 2,
+    "item": {
+      "title": "T",
+      "address": "1.2.3.4"
+    },
+    "expected": {
+      "ok": "T · 1.2.3.4"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 3,
+    "item": {
+      "id": "x",
+      "address": "y"
+    },
+    "expected": {
+      "ok": "x · y"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 4,
+    "item": {
+      "name": true,
+      "comment": "c"
+    },
+    "expected": {
+      "ok": "true"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 5,
+    "item": {
+      "name": "None",
+      "id": null
+    },
+    "expected": {
+      "ok": "#5"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 6,
+    "item": {
+      "address": "only"
+    },
+    "expected": {
+      "ok": "only"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 7,
+    "item": {},
+    "expected": {
+      "ok": "#7"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 8,
+    "item": "plain  text\n x",
+    "expected": {
+      "ok": "plain text x"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 9,
+    "item": 12,
+    "expected": {
+      "ok": "12"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 10,
+    "item": 1.5,
+    "expected": {
+      "ok": "1.5"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 11,
+    "item": null,
+    "expected": {
+      "ok": "#11"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 12,
+    "item": true,
+    "expected": {
+      "ok": "true"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 13,
+    "item": [
+      "a",
+      "b"
+    ],
+    "expected": {
+      "ok": "- a - b"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 14,
+    "item": {
+      "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "expected": {
+      "ok": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 15,
+    "item": {
+      "name": "汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉"
+    },
+    "expected": {
+      "ok": "汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉…汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 16,
+    "item": {
+      "name": {
+        "nested": "v"
+      }
+    },
+    "expected": {
+      "ok": "nested: v"
+    }
+  },
+  {
+    "op": "bot_config_label",
+    "index": 17,
+    "item": {
+      "id": 7,
+      "address": 3
+    },
+    "expected": {
+      "ok": "7 · 3"
+    }
+  },
+  {
+    "op": "bot_api_check",
+    "expected": {
+      "ok": null
+    }
+  }
+]

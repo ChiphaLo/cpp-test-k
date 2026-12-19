@@ -1,0 +1,110 @@
+// The Telegram client seen by the bot. Upstream talks to grammers (MTProto)
+// directly; here everything the bot needs from Telegram goes through this
+// interface so the update handling can be tested with a fake client.
+// The production implementation is koipy::telegram::TdClient (TDLib JSON).
+#pragma once
+
+#include <chrono>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <variant>
+#include <vector>
+
+#include "koipy/bot/context.hpp"
+#include "koipy/bot/keyboard.hpp"
+#include "koipy/localization/markdown.hpp"
+
+namespace koipy::telegram {
+
+using localization::TextEntity;
+
+// Text plus formatting entities (offsets in UTF-16 code units).
+struct FormattedText {
+    std::string text;
+    std::vector<TextEntity> entities;
+    bool operator==(const FormattedText&) const = default;
+};
+
+// A document attached to an incoming message.
+struct IncomingDocument {
+    std::string file_id;  // transport-specific handle for download()
+    std::optional<std::string> name;
+    std::optional<std::int64_t> size;
+    bool operator==(const IncomingDocument&) const = default;
+};
+
+struct IncomingMessage {
+    bot::MessageContext ctx;  // reply_to_sender_id / replies_to_bot / reply_text left empty
+    bool outgoing = false;
+    std::optional<IncomingDocument> document;
+    std::optional<std::int32_t> topic_id;
+    bool operator==(const IncomingMessage&) const = default;
+};
+
+struct CallbackQuery {
+    std::string query_id;
+    std::int64_t chat_id = 0;
+    std::int32_t message_id = 0;  // the bot message that carries the keyboard
+    std::int64_t sender_id = 0;
+    std::optional<std::string> sender_username;
+    std::string data;
+    bool operator==(const CallbackQuery&) const = default;
+};
+
+using Update = std::variant<IncomingMessage, CallbackQuery>;
+
+struct SentMessage {
+    std::int64_t chat_id = 0;
+    std::int32_t message_id = 0;
+    bool operator==(const SentMessage&) const = default;
+};
+
+// The message a command replied to.
+struct ReplyInfo {
+    std::optional<std::int64_t> sender_id;
+    std::string text;
+};
+
+struct BotIdentity {
+    std::int64_t id = 0;
+    std::optional<std::string> username;   // main username
+    std::vector<std::string> active_usernames;  // every active alias, main one included
+    std::string full_name;
+};
+
+// Every call throws koipy::Error (Kind::Transport) on failure.
+class Transport {
+public:
+    virtual ~Transport() = default;
+
+    // Waits up to `timeout` for the next update.
+    virtual std::optional<Update> poll(std::chrono::milliseconds timeout) = 0;
+    virtual BotIdentity me() = 0;
+
+    virtual SentMessage send_text(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
+                                  const FormattedText& text, const bot::Keyboard* buttons) = 0;
+    virtual void edit_text(std::int64_t chat_id, std::int32_t msg_id, const FormattedText& text,
+                           const bot::Keyboard* buttons) = 0;
+    // A photo, or a document when as_document is set. Either `path` or `data`+`name` is used.
+    virtual SentMessage send_file(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
+                                  const std::optional<std::string>& path, const std::string& data,
+                                  const std::string& name, const std::optional<FormattedText>& caption,
+                                  bool as_document) = 0;
+    virtual void delete_message(std::int64_t chat_id, std::int32_t msg_id, bool revoke) = 0;
+    // Unix seconds; nullopt when the message is unknown or deleted.
+    virtual std::optional<std::int64_t> message_date(std::int64_t chat_id, std::int32_t msg_id) = 0;
+    virtual void send_chat_action(std::int64_t chat_id, bool uploading_document) = 0;
+    virtual void answer_callback(const std::string& query_id, const std::string& text, bool alert) = 0;
+    virtual void leave_chat(std::int64_t chat_id) = 0;
+    virtual std::optional<ReplyInfo> get_reply(std::int64_t chat_id, std::int32_t msg_id) = 0;
+    virtual std::string download(const IncomingDocument& document) = 0;
+
+    // Telegram's own HTML and Markdown parsers (Format::Html / Format::Markdown).
+    virtual FormattedText parse_html(std::string_view text) = 0;
+    virtual FormattedText parse_markdown(std::string_view text) = 0;
+
+};
+
+}  // namespace koipy::telegram
