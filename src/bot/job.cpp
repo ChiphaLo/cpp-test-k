@@ -228,11 +228,8 @@ PublishOutcome publish_result(const TaskJobEnv& env, const TaskRequest& request,
             force_document = video.force_document;
             caption = result_delivery_caption(lang, config, request, result, true);
         } else {
-            auto image = render_result_image(request, result, config, lang, resources, VERSION);
-            log::debug("结果图已渲染 width=" + std::to_string(image.size.first) +
-                       " height=" + std::to_string(image.size.second) +
-                       " nodes=" + std::to_string(result_node_count(lang, result)) +
-                       " bytes=" + std::to_string(image.bytes.size()));
+            auto image =
+                render_result_image_with_perf(request, result, config, lang, resources, VERSION, RenderSource::Task);
             bytes = std::move(image.bytes);
             name = result_media_filename(request, "png");
             force_document = image.force_document;

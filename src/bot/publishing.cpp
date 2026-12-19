@@ -421,9 +421,20 @@ RenderedImage render_result_image(const TaskRequest& request, const TaskResult& 
     }
 }
 
+RenderedImage render_result_image_with_perf(const TaskRequest& request, const TaskResult& result,
+                                            const config::KoiConfig& config, const localization::LanguagePack& lang,
+                                            const std::filesystem::path& resources_dir, std::string_view app_version,
+                                            RenderSource source) {
+    auto timer = RenderTimer::start(source, config.image.memoryMonitor);
+    auto image = render_result_image(request, result, config, lang, resources_dir, app_version);
+    timer.finish(image.size, result_node_count(lang, result), image.bytes.size());
+    return image;
+}
+
 RenderedImage render_result_video(const TaskRequest& request, const TaskResult& result,
                                   const config::KoiConfig& config, const localization::LanguagePack& lang,
                                   const std::filesystem::path& resources_dir, std::string_view app_version) {
+    auto timer = RenderTimer::start(RenderSource::Video, config.image.memoryMonitor);
     require_data(lang, result);
     auto cfg = build_draw_config(request, result, config, lang, resources_dir, app_version);
     auto export_lang = exporter::ExportLang::from_pack(lang);
@@ -450,6 +461,7 @@ RenderedImage render_result_video(const TaskRequest& request, const TaskResult& 
     std::error_code ec;
     std::filesystem::remove(path, ec);
     out.force_document = true;
+    timer.finish(out.size, result_node_count(lang, result), out.bytes.size());
     return out;
 }
 

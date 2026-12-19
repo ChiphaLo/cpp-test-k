@@ -16,6 +16,7 @@
 #include "koipy/bot/filters.hpp"
 #include "koipy/bot/queue.hpp"
 #include "koipy/bot/state.hpp"
+#include "koipy/bot/webapi_server.hpp"
 #include "koipy/config/loader.hpp"
 #include "koipy/export/emoji.hpp"
 #include "koipy/log.hpp"
@@ -149,6 +150,9 @@ int cmd_run(const std::vector<std::string>& args) {
         return 0;
     }
 
+    // The Web config API runs on its own thread until shutdown; null when disabled or refused.
+    auto webapi = koipy::bot::webapi::WebApiServer::start(state);
+
     // Reverse backends dial into listeners that follow the configuration.
     koipy::miaospeed::install_reverse_pool();
     koipy::bot::set_reverse_pool_probe(
@@ -179,6 +183,7 @@ int cmd_run(const std::vector<std::string>& args) {
     runner.start_background();
     const auto outcome = runner.run(g_stop);
     if (outcome.restart) koipy::log::info("收到重启指令，退出后由进程管理器重新拉起");
+    if (webapi) webapi->stop();
     runner.background().cancel_all();
     client.close();
     // Stop the reverse listeners last, then close the pooled backend connections.
