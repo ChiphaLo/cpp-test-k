@@ -31,8 +31,12 @@ jobs:
         run: |
           git init -q --object-format=sha256 .
           git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}"
-          git fetch -q --no-tags --depth=1 origin "${GITHUB_REF}"
+          # Fetch the commit this run was started for, not the branch: a branch
+          # can move on before the run starts, and the run would then build a
+          # newer commit against this commit's workflow.
+          git fetch -q --no-tags --depth=1 origin "${GITHUB_SHA}"
           git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
           git log --oneline -1
       - name: Install dependencies
         run: |
@@ -66,8 +70,12 @@ jobs:
         run: |
           git init -q --object-format=sha256 .
           git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}"
-          git fetch -q --no-tags --depth=1 origin "${GITHUB_REF}"
+          # Fetch the commit this run was started for, not the branch: a branch
+          # can move on before the run starts, and the run would then build a
+          # newer commit against this commit's workflow.
+          git fetch -q --no-tags --depth=1 origin "${GITHUB_SHA}"
           git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
           git log --oneline -1
       - uses: dtolnay/rust-toolchain@stable
       - name: Regenerate expected results with upstream koipy-core
