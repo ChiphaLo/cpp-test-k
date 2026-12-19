@@ -1,0 +1,4509 @@
+[
+  {
+    "op": "route",
+    "data": "/api/g/",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Ok"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Ok"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/g/",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/g/"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/g/",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/g/"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Ok"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Ok"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/1",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Ok"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/abc",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Ok"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed/stop",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed/stop"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/speed/stop",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed/stop"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/speed/stop",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/speed/stop"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/speed/stop",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/speed/stop"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed/stop0",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed/stop0"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed/stop中文",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed/stop中文"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed/stop",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed/stop"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed/stop&a=b",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed/stop&a=b"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/s/page/",
+    "expected": {
+      "ok": {
+        "kind": "SlavePage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/s/page/",
+    "expected": {
+      "ok": {
+        "kind": "SlavePage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/s/page/",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/s/page/"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/s/page/",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/s/page/"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/s/page/1",
+    "expected": {
+      "ok": {
+        "kind": "SlavePage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/s/page/99",
+    "expected": {
+      "ok": {
+        "kind": "SlavePage",
+        "page": 99
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/s/page/-3",
+    "expected": {
+      "ok": {
+        "kind": "SlavePage",
+        "page": -3
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/s/page/0",
+    "expected": {
+      "ok": {
+        "kind": "SlavePage",
+        "page": 0
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/gsid",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/gsid"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/gsid",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/gsid"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/gsid",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/gsid"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/gsid",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/gsid"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/gsid0",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/gsid0"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/gsid%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/gsid%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/gsid",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/gsid"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/gsid中文",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/gsid中文"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/page/",
+    "expected": {
+      "ok": {
+        "kind": "SlaveMultiPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/sm/page/",
+    "expected": {
+      "ok": {
+        "kind": "SlaveMultiPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/sm/page/",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/sm/page/"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/sm/page/",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/sm/page/"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/page/0",
+    "expected": {
+      "ok": {
+        "kind": "SlaveMultiPage",
+        "page": 0
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/page/-3",
+    "expected": {
+      "ok": {
+        "kind": "SlaveMultiPage",
+        "page": -3
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/page/99",
+    "expected": {
+      "ok": {
+        "kind": "SlaveMultiPage",
+        "page": 99
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/page/12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "SlaveMultiPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/gsid",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/sm/gsid"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/sm/gsid",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/sm/gsid"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/sm/gsid",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/sm/gsid"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/sm/gsid",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/sm/gsid"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/gsid99",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/sm/gsid99"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/gsidabc",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/sm/gsidabc"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/gsid-3",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/sm/gsid-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/gsidx y",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/sm/gsidx y"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/ok",
+    "expected": {
+      "ok": {
+        "kind": "SlaveMultiOk"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/sm/ok",
+    "expected": {
+      "ok": {
+        "kind": "SlaveMultiOk"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/sm/ok",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/sm/ok"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/sm/ok",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/sm/ok"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/ok1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/sm/ok1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/ok&a=b",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/sm/ok&a=b"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/ok",
+    "expected": {
+      "ok": {
+        "kind": "SlaveMultiOk"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sm/okabc",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/sm/okabc"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/close",
+    "expected": {
+      "ok": {
+        "kind": "KeyboardClose"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/close",
+    "expected": {
+      "ok": {
+        "kind": "KeyboardClose"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/close",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/close"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/close",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/close"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/close+-1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/close+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/close-3",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/close-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/close%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/close%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/close&a=b",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/close&a=b"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": ""
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/sort/",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": ""
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/sort/",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/sort/"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/sort/",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/sort/"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/abc",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "abc"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/+-1",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/x y",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "x y"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/-3",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?show=",
+    "expected": {
+      "ok": {
+        "kind": "ScriptToggle",
+        "text": ""
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/script?show=",
+    "expected": {
+      "ok": {
+        "kind": "ScriptToggle",
+        "text": ""
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/script?show=",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/script?show="
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/script?show=",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/script?show="
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?show=-3",
+    "expected": {
+      "ok": {
+        "kind": "ScriptToggle",
+        "text": "-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?show=%20",
+    "expected": {
+      "ok": {
+        "kind": "ScriptToggle",
+        "text": "%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?show=&a=b",
+    "expected": {
+      "ok": {
+        "kind": "ScriptToggle",
+        "text": "&a=b"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?show=abc",
+    "expected": {
+      "ok": {
+        "kind": "ScriptToggle",
+        "text": "abc"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script/page/",
+    "expected": {
+      "ok": {
+        "kind": "ScriptPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/script/page/",
+    "expected": {
+      "ok": {
+        "kind": "ScriptPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/script/page/",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/script/page/"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/script/page/",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/script/page/"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script/page/x y",
+    "expected": {
+      "ok": {
+        "kind": "ScriptPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script/page/中文",
+    "expected": {
+      "ok": {
+        "kind": "ScriptPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script/page/99",
+    "expected": {
+      "ok": {
+        "kind": "ScriptPage",
+        "page": 99
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script/page/",
+    "expected": {
+      "ok": {
+        "kind": "ScriptPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=ok",
+    "expected": {
+      "ok": {
+        "kind": "ScriptOk"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/script?action=ok",
+    "expected": {
+      "ok": {
+        "kind": "ScriptOk"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/script?action=ok",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/script?action=ok"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/script?action=ok",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/script?action=ok"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=ok",
+    "expected": {
+      "ok": {
+        "kind": "ScriptOk"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=ok0",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=ok0"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=ok+-1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=ok+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=ok%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=ok%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/ok",
+    "expected": {
+      "ok": {
+        "kind": "SelectOk"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/ok",
+    "expected": {
+      "ok": {
+        "kind": "SelectOk"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/ok",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/ok"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/ok",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/ok"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/ok-3",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/ok-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/ok0",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/ok0"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/okabc",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/okabc"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/ok",
+    "expected": {
+      "ok": {
+        "kind": "SelectOk"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/button/reverse",
+    "expected": {
+      "ok": {
+        "kind": "Reverse"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/button/reverse",
+    "expected": {
+      "ok": {
+        "kind": "Reverse"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/button/reverse",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/button/reverse"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/button/reverse",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/button/reverse"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/button/reverse1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/button/reverse1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/button/reverse%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/button/reverse%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/button/reverse99",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/button/reverse99"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/button/reverse12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/button/reverse12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/button/nyd",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/button/nyd"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/button/nyd",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/button/nyd"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/button/nyd",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/button/nyd"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/button/nyd",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/button/nyd"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/button/nyd中文",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/button/nyd中文"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/button/nyd-3",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/button/nyd-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/button/nyd%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/button/nyd%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/button/nydabc",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/button/nydabc"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/cancel",
+    "expected": {
+      "ok": {
+        "kind": "Cancel"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/cancel",
+    "expected": {
+      "ok": {
+        "kind": "Cancel"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/cancel",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/cancel"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/cancel",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/cancel"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/cancel%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/cancel%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/cancel+-1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/cancel+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/cancel-3",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/cancel-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/cancel&a=b",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/cancel&a=b"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/alive",
+    "expected": {
+      "ok": {
+        "kind": "Alive"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/alive",
+    "expected": {
+      "ok": {
+        "kind": "Alive"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/alive",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/alive"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/alive",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/alive"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/alive中文",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/alive中文"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/alive-3",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/alive-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/alive12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/alive12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/alive",
+    "expected": {
+      "ok": {
+        "kind": "Alive"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=topo",
+    "expected": {
+      "ok": {
+        "kind": "OnlyTopo"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/script?action=topo",
+    "expected": {
+      "ok": {
+        "kind": "OnlyTopo"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/script?action=topo",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/script?action=topo"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/script?action=topo",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/script?action=topo"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=topo+7",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=topo+7"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=topo+-1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=topo+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=topo&a=b",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=topo&a=b"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=topo%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=topo%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/udptype",
+    "expected": {
+      "ok": {
+        "kind": "UdpType"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/udptype",
+    "expected": {
+      "ok": {
+        "kind": "UdpType"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/udptype",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/udptype"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/udptype",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/udptype"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/udptypex y",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/udptypex y"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/udptypeabc",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/udptypeabc"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/udptype12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/udptype12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/udptype+-1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/udptype+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/hijackdetect",
+    "expected": {
+      "ok": {
+        "kind": "Hijack"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/hijackdetect",
+    "expected": {
+      "ok": {
+        "kind": "Hijack"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/hijackdetect",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/hijackdetect"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/hijackdetect",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/hijackdetect"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/hijackdetect-3",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/hijackdetect-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/hijackdetect%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/hijackdetect%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/hijackdetect1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/hijackdetect1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/hijackdetect+7",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/hijackdetect+7"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed",
+    "expected": {
+      "ok": {
+        "kind": "OnlySpeed"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/speed",
+    "expected": {
+      "ok": {
+        "kind": "OnlySpeed"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/speed",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/speed"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/speed",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/speed"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed0",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed0"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed99",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed99"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speedx y",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speedx y"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/uspeed",
+    "expected": {
+      "ok": {
+        "kind": "OnlyUSpeed"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/uspeed",
+    "expected": {
+      "ok": {
+        "kind": "OnlyUSpeed"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/uspeed",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/uspeed"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/uspeed",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/uspeed"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/uspeed中文",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/uspeed中文"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/uspeed+7",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/uspeed+7"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/uspeed1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/uspeed1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/uspeed0",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/uspeed0"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=okpage",
+    "expected": {
+      "ok": {
+        "kind": "ScriptOkPage"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/script?action=okpage",
+    "expected": {
+      "ok": {
+        "kind": "ScriptOkPage"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/script?action=okpage",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/script?action=okpage"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/script?action=okpage",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/script?action=okpage"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=okpage-3",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=okpage-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=okpage",
+    "expected": {
+      "ok": {
+        "kind": "ScriptOkPage"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=okpagex y",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=okpagex y"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=okpage+-1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=okpage+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=fulltest",
+    "expected": {
+      "ok": {
+        "kind": "TestAll"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/script?action=fulltest",
+    "expected": {
+      "ok": {
+        "kind": "TestAll"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/script?action=fulltest",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/script?action=fulltest"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/script?action=fulltest",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/script?action=fulltest"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=fulltest%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=fulltest%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=fulltest1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=fulltest1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=fulltest中文",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=fulltest中文"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script?action=fulltestabc",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script?action=fulltestabc"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/origin",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "origin"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/sort/origin",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "origin"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/sort/origin",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/sort/origin"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/sort/origin",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/sort/origin"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/origin+7",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "origin+7"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/origin&a=b",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "origin&a=b"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/origin中文",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "origin中文"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/origin-3",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "origin-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/rtt",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "rtt"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/sort/rtt",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "rtt"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/sort/rtt",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/sort/rtt"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/sort/rtt",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/sort/rtt"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/rtt1",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "rtt1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/rtt12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "rtt12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/rtt-3",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "rtt-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/rtt+-1",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": "rtt+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/back",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/back"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/back",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/back"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/back",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/back"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/back",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/back"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/back12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/back12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/backabc",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/backabc"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/back",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/back"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/back99",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/back99"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/config",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/config",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/config"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/config",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/config"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config+7",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config+7"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config&a=b",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config&a=b"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config?c=",
+    "expected": {
+      "ok": {
+        "kind": "CfgContent",
+        "index": 0
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/config?c=",
+    "expected": {
+      "ok": {
+        "kind": "CfgContent",
+        "index": 0
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/config?c=",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/config?c="
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/config?c=",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/config?c="
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config?c=中文",
+    "expected": {
+      "ok": {
+        "kind": "CfgContent",
+        "index": 0
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config?c=1",
+    "expected": {
+      "ok": {
+        "kind": "CfgContent",
+        "index": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config?c=-3",
+    "expected": {
+      "ok": {
+        "kind": "CfgContent",
+        "index": 0
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config?c=&a=b",
+    "expected": {
+      "ok": {
+        "kind": "CfgContent",
+        "index": 0
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/del",
+    "expected": {
+      "ok": {
+        "kind": "CfgDel"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/config/del",
+    "expected": {
+      "ok": {
+        "kind": "CfgDel"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/config/del",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/config/del"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/config/del",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/config/del"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/del+-1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/del+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/del0",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/del0"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/del%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/del%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/del12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/del12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/new",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/new"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/config/new",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/new"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/config/new",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/config/new"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/config/new",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/config/new"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/new",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/new"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/new12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/new12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/newx y",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/newx y"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/new99",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/new99"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/edit",
+    "expected": {
+      "ok": {
+        "kind": "CfgEdit"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/config/edit",
+    "expected": {
+      "ok": {
+        "kind": "CfgEdit"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/config/edit",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/config/edit"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/config/edit",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/config/edit"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/edit+7",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/edit+7"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/edit+-1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/edit+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/editx y",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/editx y"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/edit12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/edit12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/page/",
+    "expected": {
+      "ok": {
+        "kind": "CfgPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/config/page/",
+    "expected": {
+      "ok": {
+        "kind": "CfgPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/config/page/",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/config/page/"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/config/page/",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/config/page/"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/page/中文",
+    "expected": {
+      "ok": {
+        "kind": "CfgPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/page/x y",
+    "expected": {
+      "ok": {
+        "kind": "CfgPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/page/",
+    "expected": {
+      "ok": {
+        "kind": "CfgPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/page/1",
+    "expected": {
+      "ok": {
+        "kind": "CfgPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/reload",
+    "expected": {
+      "ok": {
+        "kind": "CfgReload"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/config/reload",
+    "expected": {
+      "ok": {
+        "kind": "CfgReload"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/config/reload",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/config/reload"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/config/reload",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/config/reload"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/reload12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/reload12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/reload0",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/reload0"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/reloadx y",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/reloadx y"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/reload&a=b",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/reload&a=b"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/reloadPage",
+    "expected": {
+      "ok": {
+        "kind": "CfgReloadPage"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/config/reloadPage",
+    "expected": {
+      "ok": {
+        "kind": "CfgReloadPage"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/config/reloadPage",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/config/reloadPage"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/config/reloadPage",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/config/reloadPage"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/reloadPage&a=b",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/reloadPage&a=b"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/reloadPage",
+    "expected": {
+      "ok": {
+        "kind": "CfgReloadPage"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/reloadPage+7",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/reloadPage+7"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/reloadPage12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/reloadPage12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/saveAndReload",
+    "expected": {
+      "ok": {
+        "kind": "CfgSaveAndReload"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/config/saveAndReload",
+    "expected": {
+      "ok": {
+        "kind": "CfgSaveAndReload"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/config/saveAndReload",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/config/saveAndReload"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/config/saveAndReload",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/config/saveAndReload"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/saveAndReload&a=b",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/saveAndReload&a=b"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/saveAndReload12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/saveAndReload12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/saveAndReload+-1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/saveAndReload+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/saveAndReload-3",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/saveAndReload-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/changeStatus",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/changeStatus"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/changeStatus",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/changeStatus"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/changeStatus",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/changeStatus"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/changeStatus",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/changeStatus"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/changeStatus",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/changeStatus"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/changeStatus1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/changeStatus1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/changeStatusabc",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/changeStatusabc"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/changeStatusx y",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/changeStatusx y"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=stop",
+    "expected": {
+      "ok": {
+        "kind": "SpeedStop"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/speed?action=stop",
+    "expected": {
+      "ok": {
+        "kind": "SpeedStop"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/speed?action=stop",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/speed?action=stop"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/speed?action=stop",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/speed?action=stop"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=stop+7",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed?action=stop+7"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=stop12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed?action=stop12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=stop0",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed?action=stop0"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=stop",
+    "expected": {
+      "ok": {
+        "kind": "SpeedStop"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=realtime",
+    "expected": {
+      "ok": {
+        "kind": "SpeedRealtimeToggle"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/speed?action=realtime",
+    "expected": {
+      "ok": {
+        "kind": "SpeedRealtimeToggle"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/speed?action=realtime",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/speed?action=realtime"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/speed?action=realtime",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/speed?action=realtime"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=realtime0",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed?action=realtime0"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=realtime1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed?action=realtime1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=realtimex y",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed?action=realtimex y"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=realtime中文",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed?action=realtime中文"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=normal",
+    "expected": {
+      "ok": {
+        "kind": "SpeedRealtimeToggle"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/speed?action=normal",
+    "expected": {
+      "ok": {
+        "kind": "SpeedRealtimeToggle"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/speed?action=normal",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/speed?action=normal"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/speed?action=normal",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/speed?action=normal"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=normal",
+    "expected": {
+      "ok": {
+        "kind": "SpeedRealtimeToggle"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=normalx y",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed?action=normalx y"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=normal-3",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed?action=normal-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/speed?action=normal中文",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/speed?action=normal中文"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/comeback",
+    "expected": {
+      "ok": {
+        "kind": "CfgComeback"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/config/comeback",
+    "expected": {
+      "ok": {
+        "kind": "CfgComeback"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/config/comeback",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/config/comeback"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/config/comeback",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/config/comeback"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/comeback+7",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/comeback+7"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/comeback%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/comeback%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/comeback0",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/comeback0"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config/comeback99",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/config/comeback99"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/demo/image",
+    "expected": {
+      "ok": {
+        "kind": "DemoImage"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/demo/image",
+    "expected": {
+      "ok": {
+        "kind": "DemoImage"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/demo/image",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/demo/image"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/demo/image",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/demo/image"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/demo/image12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/demo/image12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/demo/image99",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/demo/image99"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/demo/image%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/demo/image%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/demo/image中文",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/demo/image中文"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?name=",
+    "expected": {
+      "ok": {
+        "kind": "RuleSetting",
+        "action": null,
+        "name": ""
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/rule?name=",
+    "expected": {
+      "ok": {
+        "kind": "RuleSetting",
+        "action": null,
+        "name": ""
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/rule?name=",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/rule?name="
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/rule?name=",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/rule?name="
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?name=%20",
+    "expected": {
+      "ok": {
+        "kind": "RuleSetting",
+        "action": null,
+        "name": " "
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?name=99",
+    "expected": {
+      "ok": {
+        "kind": "RuleSetting",
+        "action": null,
+        "name": "99"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?name=abc",
+    "expected": {
+      "ok": {
+        "kind": "RuleSetting",
+        "action": null,
+        "name": "abc"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?name=-3",
+    "expected": {
+      "ok": {
+        "kind": "RuleSetting",
+        "action": null,
+        "name": "-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?page=",
+    "expected": {
+      "ok": {
+        "kind": "RuleSettingPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/rule?page=",
+    "expected": {
+      "ok": {
+        "kind": "RuleSettingPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/rule?page=",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/rule?page="
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/rule?page=",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/rule?page="
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?page=99",
+    "expected": {
+      "ok": {
+        "kind": "RuleSettingPage",
+        "page": 99
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?page=-3",
+    "expected": {
+      "ok": {
+        "kind": "RuleSettingPage",
+        "page": -3
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?page=x y",
+    "expected": {
+      "ok": {
+        "kind": "RuleSettingPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?page=12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "RuleSettingPage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule/close",
+    "expected": {
+      "ok": {
+        "kind": "RuleClose"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/rule/close",
+    "expected": {
+      "ok": {
+        "kind": "RuleClose"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/rule/close",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/rule/close"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/rule/close",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/rule/close"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule/close+7",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/rule/close+7"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule/close%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/rule/close%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule/close12345678901234567890",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/rule/close12345678901234567890"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule/close+-1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/rule/close+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule/new",
+    "expected": {
+      "ok": {
+        "kind": "RuleNew"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/rule/new",
+    "expected": {
+      "ok": {
+        "kind": "RuleNew"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/rule/new",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/rule/new"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/rule/new",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/rule/new"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule/new0",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/rule/new0"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule/new+-1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/rule/new+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule/new1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/rule/new1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule/new99",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/rule/new99"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/lang?code=",
+    "expected": {
+      "ok": {
+        "kind": "LangSelect",
+        "text": ""
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/lang?code=",
+    "expected": {
+      "ok": {
+        "kind": "LangSelect",
+        "text": ""
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/lang?code=",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/lang?code="
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/lang?code=",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/lang?code="
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/lang?code=&a=b",
+    "expected": {
+      "ok": {
+        "kind": "LangSelect",
+        "text": "&a=b"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/lang?code=+-1",
+    "expected": {
+      "ok": {
+        "kind": "LangSelect",
+        "text": "+-1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/lang?code=-3",
+    "expected": {
+      "ok": {
+        "kind": "LangSelect",
+        "text": "-3"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/lang?code=+7",
+    "expected": {
+      "ok": {
+        "kind": "LangSelect",
+        "text": "+7"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/license/about",
+    "expected": {
+      "ok": {
+        "kind": "LicenseAbout"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/license/about",
+    "expected": {
+      "ok": {
+        "kind": "LicenseAbout"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:///api/license/about",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "///api/license/about"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "KOIPY:/api/license/about",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "KOIPY:/api/license/about"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/license/about%20",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/license/about%20"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/license/aboutabc",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/license/aboutabc"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/license/aboutx y",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/license/aboutx y"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/license/about0",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/license/about0"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/x",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Cancel"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/x",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Cancel"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/ok",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Ok"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/ok",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Ok"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/s:3",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "SlaveToggle",
+          "index": 3
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/s:3",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "SlaveToggle",
+          "index": 3
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/s:-1",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "SlaveToggle",
+          "index": 18446744073709551615
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/s:-1",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "SlaveToggle",
+          "index": 18446744073709551615
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/s:+2",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "SlaveToggle",
+          "index": 2
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/s:+2",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "SlaveToggle",
+          "index": 2
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/s:",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "SlaveToggle",
+          "index": 18446744073709551615
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/s:",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "SlaveToggle",
+          "index": 18446744073709551615
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/p/4",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "SlavePage",
+          "page": 4
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/p/4",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "SlavePage",
+          "page": 4
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/p/x",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "SlavePage",
+          "page": 1
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/p/x",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "SlavePage",
+          "page": 1
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/p:2",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "ScriptPage",
+          "page": 2
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/p:2",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "ScriptPage",
+          "page": 2
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/p:+-2",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "ScriptPage",
+          "page": 1
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/p:+-2",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "ScriptPage",
+          "page": 1
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/i:0",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "ScriptToggle",
+          "index": 0
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/i:0",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "ScriptToggle",
+          "index": 0
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/i:999999999999999999999",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "ScriptToggle",
+          "index": 18446744073709551615
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/i:999999999999999999999",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "ScriptToggle",
+          "index": 18446744073709551615
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/o:rtt",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Sort",
+          "text": "rtt"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/o:rtt",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Sort",
+          "text": "rtt"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/q:topo",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Quick",
+          "text": "topo"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/q:topo",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Quick",
+          "text": "topo"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/zzz",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Ok"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/zzz",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Ok"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/g/",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Ok"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/g/",
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Ok"
+        }
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/gsid?c=bj",
+    "expected": {
+      "ok": {
+        "kind": "SlaveSelect",
+        "text": "bj"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/gsid?c=",
+    "expected": {
+      "ok": {
+        "kind": "SlaveSelect",
+        "text": ""
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/gsid",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/gsid"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/sm/gsid?c=a%20b",
+    "expected": {
+      "ok": {
+        "kind": "SlaveMultiToggle",
+        "text": "a b"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/config?c=3",
+    "expected": {
+      "ok": {
+        "kind": "CfgContent",
+        "index": 3
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/config?c=x",
+    "expected": {
+      "ok": {
+        "kind": "CfgContent",
+        "index": 0
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/config?c=-1",
+    "expected": {
+      "ok": {
+        "kind": "CfgContent",
+        "index": 0
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/config?c=+5",
+    "expected": {
+      "ok": {
+        "kind": "CfgContent",
+        "index": 0
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/gsid?c=1&c=2",
+    "expected": {
+      "ok": {
+        "kind": "SlaveSelect",
+        "text": "2"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/lang?code=zh-CN",
+    "expected": {
+      "ok": {
+        "kind": "LangSelect",
+        "text": "zh-CN"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?name=foo&action=del",
+    "expected": {
+      "ok": {
+        "kind": "RuleSetting",
+        "action": "del",
+        "name": "foo"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?value=v",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/rule?value=v"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?raw=r&action=show",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/rule?raw=r&action=show"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?action=new",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/rule?action=new"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/rule"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/rule?name=a+b&name=c",
+    "expected": {
+      "ok": {
+        "kind": "RuleSetting",
+        "action": null,
+        "name": "c"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:/api/unknown?c=1",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/unknown?c=1"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": ""
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "koipy:",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": ""
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "random text",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "random text"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/scriptNetflix",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/scriptNetflix"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/script",
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/sort/",
+    "expected": {
+      "ok": {
+        "kind": "Sort",
+        "text": ""
+      }
+    }
+  },
+  {
+    "op": "route",
+    "data": "/api/s/page/",
+    "expected": {
+      "ok": {
+        "kind": "SlavePage",
+        "page": 1
+      }
+    }
+  },
+  {
+    "op": "route",
+    "bytes": [
+      255,
+      254
+    ],
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "��"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "bytes": [
+      47,
+      97,
+      112,
+      105,
+      47,
+      115,
+      99,
+      114,
+      105,
+      112,
+      116,
+      195
+    ],
+    "expected": {
+      "ok": {
+        "kind": "Unknown",
+        "text": "/api/script�"
+      }
+    }
+  },
+  {
+    "op": "route",
+    "bytes": [
+      47,
+      97,
+      112,
+      105,
+      47,
+      103,
+      47,
+      113,
+      58,
+      228,
+      184
+    ],
+    "expected": {
+      "ok": {
+        "kind": "Guest",
+        "guest": {
+          "kind": "Quick",
+          "text": "�"
+        }
+      }
+    }
+  }
+]

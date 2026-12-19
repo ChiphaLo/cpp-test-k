@@ -264,6 +264,6 @@ pub fn run(op: &str, case: &J) -> Result<J, String> {
                 "after": config_summary(&state.config()),
             })
         }
-        other => return Err(format!("unknown op {other}")),
+        other => return crate::rest_ops::run(other, case),
     })
 }

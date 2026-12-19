@@ -1,0 +1,6723 @@
+[
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 0,
+    "expected": {
+      "ok": "0B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 1,
+    "expected": {
+      "ok": "1.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 999,
+    "expected": {
+      "ok": "999.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 1000,
+    "expected": {
+      "ok": "1.00KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 1023,
+    "expected": {
+      "ok": "1.02KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 1024,
+    "expected": {
+      "ok": "1.02KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 1500,
+    "expected": {
+      "ok": "1.50KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 1048576,
+    "expected": {
+      "ok": "1.05MB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 2500000.0,
+    "expected": {
+      "ok": "2.50MB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 3000000000.0,
+    "expected": {
+      "ok": "3.00GB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 1000000000000000.0,
+    "expected": {
+      "ok": "1.00PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 1e+18,
+    "expected": {
+      "ok": "1000.00PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 1e+21,
+    "expected": {
+      "ok": "1000000.00PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": -5,
+    "expected": {
+      "ok": "-5.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 0.004,
+    "expected": {
+      "ok": "0.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 0.005,
+    "expected": {
+      "ok": "0.01B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 0.015,
+    "expected": {
+      "ok": "0.01B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 1.005,
+    "expected": {
+      "ok": "1.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/decimal",
+    "size": 123.456,
+    "expected": {
+      "ok": "123.46B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 0,
+    "expected": {
+      "ok": "0B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 1,
+    "expected": {
+      "ok": "1.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 999,
+    "expected": {
+      "ok": "999.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 1000,
+    "expected": {
+      "ok": "1000.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 1023,
+    "expected": {
+      "ok": "1023.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 1024,
+    "expected": {
+      "ok": "1.00KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 1500,
+    "expected": {
+      "ok": "1.46KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 1048576,
+    "expected": {
+      "ok": "1.00MB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 2500000.0,
+    "expected": {
+      "ok": "2.38MB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 3000000000.0,
+    "expected": {
+      "ok": "2.79GB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 1000000000000000.0,
+    "expected": {
+      "ok": "909.49TB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 1e+18,
+    "expected": {
+      "ok": "888.18PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 1e+21,
+    "expected": {
+      "ok": "888178.42PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": -5,
+    "expected": {
+      "ok": "-5.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 0.004,
+    "expected": {
+      "ok": "0.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 0.005,
+    "expected": {
+      "ok": "0.01B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 0.015,
+    "expected": {
+      "ok": "0.01B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 1.005,
+    "expected": {
+      "ok": "1.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "byte/binary",
+    "size": 123.456,
+    "expected": {
+      "ok": "123.46B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 0,
+    "expected": {
+      "ok": "0bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 1,
+    "expected": {
+      "ok": "8.00bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 999,
+    "expected": {
+      "ok": "7.99Kbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 1000,
+    "expected": {
+      "ok": "8.00Kbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 1023,
+    "expected": {
+      "ok": "8.18Kbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 1024,
+    "expected": {
+      "ok": "8.19Kbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 1500,
+    "expected": {
+      "ok": "12.00Kbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 1048576,
+    "expected": {
+      "ok": "8.39Mbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 2500000.0,
+    "expected": {
+      "ok": "20.00Mbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 3000000000.0,
+    "expected": {
+      "ok": "24.00Gbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 1000000000000000.0,
+    "expected": {
+      "ok": "8.00Pbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 1e+18,
+    "expected": {
+      "ok": "8000.00Pbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 1e+21,
+    "expected": {
+      "ok": "8000000.00Pbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": -5,
+    "expected": {
+      "ok": "-40.00bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 0.004,
+    "expected": {
+      "ok": "0.03bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 0.005,
+    "expected": {
+      "ok": "0.04bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 0.015,
+    "expected": {
+      "ok": "0.12bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 1.005,
+    "expected": {
+      "ok": "8.04bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/decimal",
+    "size": 123.456,
+    "expected": {
+      "ok": "987.65bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 0,
+    "expected": {
+      "ok": "0bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 1,
+    "expected": {
+      "ok": "8.00bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 999,
+    "expected": {
+      "ok": "7.80Kbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 1000,
+    "expected": {
+      "ok": "7.81Kbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 1023,
+    "expected": {
+      "ok": "7.99Kbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 1024,
+    "expected": {
+      "ok": "8.00Kbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 1500,
+    "expected": {
+      "ok": "11.72Kbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 1048576,
+    "expected": {
+      "ok": "8.00Mbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 2500000.0,
+    "expected": {
+      "ok": "19.07Mbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 3000000000.0,
+    "expected": {
+      "ok": "22.35Gbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 1000000000000000.0,
+    "expected": {
+      "ok": "7.11Pbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 1e+18,
+    "expected": {
+      "ok": "7105.43Pbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 1e+21,
+    "expected": {
+      "ok": "7105427.36Pbps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": -5,
+    "expected": {
+      "ok": "-40.00bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 0.004,
+    "expected": {
+      "ok": "0.03bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 0.005,
+    "expected": {
+      "ok": "0.04bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 0.015,
+    "expected": {
+      "ok": "0.12bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 1.005,
+    "expected": {
+      "ok": "8.04bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "bit/binary",
+    "size": 123.456,
+    "expected": {
+      "ok": "987.65bps"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 0,
+    "expected": {
+      "ok": "0B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 1,
+    "expected": {
+      "ok": "1.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 999,
+    "expected": {
+      "ok": "999.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 1000,
+    "expected": {
+      "ok": "1.00KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 1023,
+    "expected": {
+      "ok": "1.02KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 1024,
+    "expected": {
+      "ok": "1.02KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 1500,
+    "expected": {
+      "ok": "1.50KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 1048576,
+    "expected": {
+      "ok": "1.05MB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 2500000.0,
+    "expected": {
+      "ok": "2.50MB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 3000000000.0,
+    "expected": {
+      "ok": "3.00GB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 1000000000000000.0,
+    "expected": {
+      "ok": "1.00PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 1e+18,
+    "expected": {
+      "ok": "1000.00PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 1e+21,
+    "expected": {
+      "ok": "1000000.00PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": -5,
+    "expected": {
+      "ok": "-5.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 0.004,
+    "expected": {
+      "ok": "0.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 0.005,
+    "expected": {
+      "ok": "0.01B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 0.015,
+    "expected": {
+      "ok": "0.01B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 1.005,
+    "expected": {
+      "ok": "1.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "",
+    "size": 123.456,
+    "expected": {
+      "ok": "123.46B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 0,
+    "expected": {
+      "ok": "0B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 1,
+    "expected": {
+      "ok": "1.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 999,
+    "expected": {
+      "ok": "999.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 1000,
+    "expected": {
+      "ok": "1.00KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 1023,
+    "expected": {
+      "ok": "1.02KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 1024,
+    "expected": {
+      "ok": "1.02KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 1500,
+    "expected": {
+      "ok": "1.50KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 1048576,
+    "expected": {
+      "ok": "1.05MB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 2500000.0,
+    "expected": {
+      "ok": "2.50MB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 3000000000.0,
+    "expected": {
+      "ok": "3.00GB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 1000000000000000.0,
+    "expected": {
+      "ok": "1.00PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 1e+18,
+    "expected": {
+      "ok": "1000.00PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 1e+21,
+    "expected": {
+      "ok": "1000000.00PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": -5,
+    "expected": {
+      "ok": "-5.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 0.004,
+    "expected": {
+      "ok": "0.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 0.005,
+    "expected": {
+      "ok": "0.01B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 0.015,
+    "expected": {
+      "ok": "0.01B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 1.005,
+    "expected": {
+      "ok": "1.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "nonsense",
+    "size": 123.456,
+    "expected": {
+      "ok": "123.46B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 0,
+    "expected": {
+      "ok": "0B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 1,
+    "expected": {
+      "ok": "1.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 999,
+    "expected": {
+      "ok": "999.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 1000,
+    "expected": {
+      "ok": "1.00KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 1023,
+    "expected": {
+      "ok": "1.02KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 1024,
+    "expected": {
+      "ok": "1.02KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 1500,
+    "expected": {
+      "ok": "1.50KB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 1048576,
+    "expected": {
+      "ok": "1.05MB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 2500000.0,
+    "expected": {
+      "ok": "2.50MB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 3000000000.0,
+    "expected": {
+      "ok": "3.00GB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 1000000000000000.0,
+    "expected": {
+      "ok": "1.00PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 1e+18,
+    "expected": {
+      "ok": "1000.00PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 1e+21,
+    "expected": {
+      "ok": "1000000.00PB"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": -5,
+    "expected": {
+      "ok": "-5.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 0.004,
+    "expected": {
+      "ok": "0.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 0.005,
+    "expected": {
+      "ok": "0.01B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 0.015,
+    "expected": {
+      "ok": "0.01B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 1.005,
+    "expected": {
+      "ok": "1.00B"
+    }
+  },
+  {
+    "op": "result_format_size",
+    "speed_format": "BIT/BINARY",
+    "size": 123.456,
+    "expected": {
+      "ok": "123.46B"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "ss",
+    "expected": {
+      "ok": "Shadowsocks"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "SS",
+    "expected": {
+      "ok": "Shadowsocks"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "ssr",
+    "expected": {
+      "ok": "ShadowsocksR"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "ShadowsocksR",
+    "expected": {
+      "ok": "ShadowsocksR"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "tuic",
+    "expected": {
+      "ok": "TUIC"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "vless",
+    "expected": {
+      "ok": "VLESS"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "anytls",
+    "expected": {
+      "ok": "AnyTLS"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "http",
+    "expected": {
+      "ok": "HTTP"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "https",
+    "expected": {
+      "ok": "HTTPS"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "socks5",
+    "expected": {
+      "ok": "SOCKS5"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "Socks5h",
+    "expected": {
+      "ok": "SOCKS5H"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "vmess",
+    "expected": {
+      "ok": "Vmess"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "trojan",
+    "expected": {
+      "ok": "Trojan"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "hysteria2",
+    "expected": {
+      "ok": "Hysteria2"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "",
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "ẞeta",
+    "expected": {
+      "ok": "ẞeta"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "ﬁx",
+    "expected": {
+      "ok": "FIx"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "straße",
+    "expected": {
+      "ok": "Straße"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "İstanbul",
+    "expected": {
+      "ok": "İstanbul"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": null,
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": 0,
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": 1,
+    "expected": {
+      "ok": "1"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": true,
+    "expected": {
+      "ok": "True"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": false,
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": 3.5,
+    "expected": {
+      "ok": "3.5"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": [
+      1,
+      "a"
+    ],
+    "expected": {
+      "ok": "[1, 'a']"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": {
+      "a": 1
+    },
+    "expected": {
+      "ok": "{'a': 1}"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "wireGuard",
+    "expected": {
+      "ok": "Wireguard"
+    }
+  },
+  {
+    "op": "result_normalize_type",
+    "value": "éclair",
+    "expected": {
+      "ok": "Éclair"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": null,
+    "expected": {
+      "ok": "None"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": true,
+    "expected": {
+      "ok": "True"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": false,
+    "expected": {
+      "ok": "False"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": "x",
+    "expected": {
+      "ok": "x"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": 1,
+    "expected": {
+      "ok": "1"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": -2,
+    "expected": {
+      "ok": "-2"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": 1.0,
+    "expected": {
+      "ok": "1.0"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": 1.5,
+    "expected": {
+      "ok": "1.5"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": 1e+21,
+    "expected": {
+      "ok": "1e+21"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": 1e-7,
+    "expected": {
+      "ok": "1e-7"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": 0.1,
+    "expected": {
+      "ok": "0.1"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": 123456789012345678,
+    "expected": {
+      "ok": "123456789012345678"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": [
+      "a",
+      1,
+      null,
+      [
+        2,
+        "b"
+      ]
+    ],
+    "expected": {
+      "ok": "['a', 1, None, [2, 'b']]"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": {
+      "k": "v",
+      "n": {
+        "x": 1
+      }
+    },
+    "expected": {
+      "ok": "{'k': v, 'n': {'x': 1}}"
+    }
+  },
+  {
+    "op": "result_py_str",
+    "value": [],
+    "expected": {
+      "ok": "[]"
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "rtt",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "c",
+          "e",
+          "a",
+          "b",
+          "d"
+        ],
+        "类型": [
+          "Sudoku",
+          "trojan",
+          "ss",
+          "vmess",
+          "http"
+        ],
+        "HTTP延迟": [
+          50,
+          "超时",
+          100,
+          0,
+          100
+        ],
+        "延迟RTT": [
+          30,
+          30,
+          300,
+          0,
+          "不支持"
+        ],
+        "平均速度": [
+          0,
+          2000000.0,
+          1000000.0,
+          2000000.0,
+          500000.0
+        ],
+        "最大速度": [
+          1,
+          3000000.0,
+          3000000.0,
+          0,
+          2000000.0
+        ],
+        "UDP类型": [
+          "FullCone",
+          "None",
+          "FullCone",
+          "NAT",
+          "Unknown"
+        ],
+        "丢包率": [
+          100,
+          "x",
+          0,
+          12.7,
+          "3"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "c",
+            "e",
+            "a",
+            "b",
+            "d"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "rtt",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "c",
+          "e",
+          "a",
+          "b",
+          "d"
+        ],
+        "类型": [
+          "Sudoku",
+          "Trojan",
+          "Shadowsocks",
+          "Vmess",
+          "HTTP"
+        ],
+        "HTTP延迟": [
+          "50ms",
+          "超时",
+          "100ms",
+          "0ms",
+          "100ms"
+        ],
+        "延迟RTT": [
+          "30ms",
+          "30ms",
+          "300ms",
+          "0ms",
+          "不支持"
+        ],
+        "平均速度": [
+          "0B",
+          "2.00MB",
+          "1.00MB",
+          "2.00MB",
+          "500.00KB"
+        ],
+        "最大速度": [
+          "1.00B",
+          "3.00MB",
+          "3.00MB",
+          "0B",
+          "2.00MB"
+        ],
+        "UDP类型": [
+          "协议不支持",
+          "None",
+          "FullCone",
+          "NAT",
+          "Unknown"
+        ],
+        "丢包率": [
+          "100%",
+          "0%",
+          "0%",
+          "12%",
+          "3%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "c",
+            "e",
+            "a",
+            "b",
+            "d"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "RTT降序",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "d",
+          "a",
+          "c",
+          "e",
+          "b"
+        ],
+        "类型": [
+          "http",
+          "ss",
+          "Sudoku",
+          "trojan",
+          "vmess"
+        ],
+        "HTTP延迟": [
+          100,
+          100,
+          50,
+          "超时",
+          0
+        ],
+        "延迟RTT": [
+          "不支持",
+          300,
+          30,
+          30,
+          0
+        ],
+        "平均速度": [
+          500000.0,
+          1000000.0,
+          0,
+          2000000.0,
+          2000000.0
+        ],
+        "最大速度": [
+          2000000.0,
+          3000000.0,
+          1,
+          3000000.0,
+          0
+        ],
+        "UDP类型": [
+          "Unknown",
+          "FullCone",
+          "FullCone",
+          "None",
+          "NAT"
+        ],
+        "丢包率": [
+          "3",
+          0,
+          100,
+          "x",
+          12.7
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "d",
+            "a",
+            "c",
+            "e",
+            "b"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "RTT降序",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "d",
+          "a",
+          "c",
+          "e",
+          "b"
+        ],
+        "类型": [
+          "HTTP",
+          "Shadowsocks",
+          "Sudoku",
+          "Trojan",
+          "Vmess"
+        ],
+        "HTTP延迟": [
+          "100ms",
+          "100ms",
+          "50ms",
+          "超时",
+          "0ms"
+        ],
+        "延迟RTT": [
+          "不支持",
+          "300ms",
+          "30ms",
+          "30ms",
+          "0ms"
+        ],
+        "平均速度": [
+          "500.00KB",
+          "1.00MB",
+          "0B",
+          "2.00MB",
+          "2.00MB"
+        ],
+        "最大速度": [
+          "2.00MB",
+          "3.00MB",
+          "1.00B",
+          "3.00MB",
+          "0B"
+        ],
+        "UDP类型": [
+          "Unknown",
+          "FullCone",
+          "协议不支持",
+          "None",
+          "NAT"
+        ],
+        "丢包率": [
+          "3%",
+          "0%",
+          "100%",
+          "0%",
+          "12%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "d",
+            "a",
+            "c",
+            "e",
+            "b"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "rttr",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "ss",
+          "vmess",
+          "Sudoku",
+          "http",
+          "trojan"
+        ],
+        "HTTP延迟": [
+          100,
+          0,
+          50,
+          100,
+          "超时"
+        ],
+        "延迟RTT": [
+          300,
+          0,
+          30,
+          "不支持",
+          30
+        ],
+        "平均速度": [
+          1000000.0,
+          2000000.0,
+          0,
+          500000.0,
+          2000000.0
+        ],
+        "最大速度": [
+          3000000.0,
+          0,
+          1,
+          2000000.0,
+          3000000.0
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "FullCone",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          0,
+          12.7,
+          100,
+          "3",
+          "x"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "rttr",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "Shadowsocks",
+          "Vmess",
+          "Sudoku",
+          "HTTP",
+          "Trojan"
+        ],
+        "HTTP延迟": [
+          "100ms",
+          "0ms",
+          "50ms",
+          "100ms",
+          "超时"
+        ],
+        "延迟RTT": [
+          "300ms",
+          "0ms",
+          "30ms",
+          "不支持",
+          "30ms"
+        ],
+        "平均速度": [
+          "1.00MB",
+          "2.00MB",
+          "0B",
+          "500.00KB",
+          "2.00MB"
+        ],
+        "最大速度": [
+          "3.00MB",
+          "0B",
+          "1.00B",
+          "2.00MB",
+          "3.00MB"
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "协议不支持",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          "0%",
+          "12%",
+          "100%",
+          "3%",
+          "0%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "http",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "c",
+          "a",
+          "d",
+          "b",
+          "e"
+        ],
+        "类型": [
+          "Sudoku",
+          "ss",
+          "http",
+          "vmess",
+          "trojan"
+        ],
+        "HTTP延迟": [
+          50,
+          100,
+          100,
+          0,
+          "超时"
+        ],
+        "延迟RTT": [
+          30,
+          300,
+          "不支持",
+          0,
+          30
+        ],
+        "平均速度": [
+          0,
+          1000000.0,
+          500000.0,
+          2000000.0,
+          2000000.0
+        ],
+        "最大速度": [
+          1,
+          3000000.0,
+          2000000.0,
+          0,
+          3000000.0
+        ],
+        "UDP类型": [
+          "FullCone",
+          "FullCone",
+          "Unknown",
+          "NAT",
+          "None"
+        ],
+        "丢包率": [
+          100,
+          0,
+          "3",
+          12.7,
+          "x"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "c",
+            "a",
+            "d",
+            "b",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "http",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "c",
+          "a",
+          "d",
+          "b",
+          "e"
+        ],
+        "类型": [
+          "Sudoku",
+          "Shadowsocks",
+          "HTTP",
+          "Vmess",
+          "Trojan"
+        ],
+        "HTTP延迟": [
+          "50ms",
+          "100ms",
+          "100ms",
+          "0ms",
+          "超时"
+        ],
+        "延迟RTT": [
+          "30ms",
+          "300ms",
+          "不支持",
+          "0ms",
+          "30ms"
+        ],
+        "平均速度": [
+          "0B",
+          "1.00MB",
+          "500.00KB",
+          "2.00MB",
+          "2.00MB"
+        ],
+        "最大速度": [
+          "1.00B",
+          "3.00MB",
+          "2.00MB",
+          "0B",
+          "3.00MB"
+        ],
+        "UDP类型": [
+          "协议不支持",
+          "FullCone",
+          "Unknown",
+          "NAT",
+          "None"
+        ],
+        "丢包率": [
+          "100%",
+          "0%",
+          "3%",
+          "12%",
+          "0%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "c",
+            "a",
+            "d",
+            "b",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "httpr",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "ss",
+          "vmess",
+          "Sudoku",
+          "http",
+          "trojan"
+        ],
+        "HTTP延迟": [
+          100,
+          0,
+          50,
+          100,
+          "超时"
+        ],
+        "延迟RTT": [
+          300,
+          0,
+          30,
+          "不支持",
+          30
+        ],
+        "平均速度": [
+          1000000.0,
+          2000000.0,
+          0,
+          500000.0,
+          2000000.0
+        ],
+        "最大速度": [
+          3000000.0,
+          0,
+          1,
+          2000000.0,
+          3000000.0
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "FullCone",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          0,
+          12.7,
+          100,
+          "3",
+          "x"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "httpr",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "Shadowsocks",
+          "Vmess",
+          "Sudoku",
+          "HTTP",
+          "Trojan"
+        ],
+        "HTTP延迟": [
+          "100ms",
+          "0ms",
+          "50ms",
+          "100ms",
+          "超时"
+        ],
+        "延迟RTT": [
+          "300ms",
+          "0ms",
+          "30ms",
+          "不支持",
+          "30ms"
+        ],
+        "平均速度": [
+          "1.00MB",
+          "2.00MB",
+          "0B",
+          "500.00KB",
+          "2.00MB"
+        ],
+        "最大速度": [
+          "3.00MB",
+          "0B",
+          "1.00B",
+          "2.00MB",
+          "3.00MB"
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "协议不支持",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          "0%",
+          "12%",
+          "100%",
+          "3%",
+          "0%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "HTTP降序",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "e",
+          "a",
+          "d",
+          "c",
+          "b"
+        ],
+        "类型": [
+          "trojan",
+          "ss",
+          "http",
+          "Sudoku",
+          "vmess"
+        ],
+        "HTTP延迟": [
+          "超时",
+          100,
+          100,
+          50,
+          0
+        ],
+        "延迟RTT": [
+          30,
+          300,
+          "不支持",
+          30,
+          0
+        ],
+        "平均速度": [
+          2000000.0,
+          1000000.0,
+          500000.0,
+          0,
+          2000000.0
+        ],
+        "最大速度": [
+          3000000.0,
+          3000000.0,
+          2000000.0,
+          1,
+          0
+        ],
+        "UDP类型": [
+          "None",
+          "FullCone",
+          "Unknown",
+          "FullCone",
+          "NAT"
+        ],
+        "丢包率": [
+          "x",
+          0,
+          "3",
+          100,
+          12.7
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "e",
+            "a",
+            "d",
+            "c",
+            "b"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "HTTP降序",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "e",
+          "a",
+          "d",
+          "c",
+          "b"
+        ],
+        "类型": [
+          "Trojan",
+          "Shadowsocks",
+          "HTTP",
+          "Sudoku",
+          "Vmess"
+        ],
+        "HTTP延迟": [
+          "超时",
+          "100ms",
+          "100ms",
+          "50ms",
+          "0ms"
+        ],
+        "延迟RTT": [
+          "30ms",
+          "300ms",
+          "不支持",
+          "30ms",
+          "0ms"
+        ],
+        "平均速度": [
+          "2.00MB",
+          "1.00MB",
+          "500.00KB",
+          "0B",
+          "2.00MB"
+        ],
+        "最大速度": [
+          "3.00MB",
+          "3.00MB",
+          "2.00MB",
+          "1.00B",
+          "0B"
+        ],
+        "UDP类型": [
+          "None",
+          "FullCone",
+          "Unknown",
+          "协议不支持",
+          "NAT"
+        ],
+        "丢包率": [
+          "0%",
+          "0%",
+          "3%",
+          "100%",
+          "12%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "e",
+            "a",
+            "d",
+            "c",
+            "b"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "aspeed",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "c",
+          "d",
+          "a",
+          "b",
+          "e"
+        ],
+        "类型": [
+          "Sudoku",
+          "http",
+          "ss",
+          "vmess",
+          "trojan"
+        ],
+        "HTTP延迟": [
+          50,
+          100,
+          100,
+          0,
+          "超时"
+        ],
+        "延迟RTT": [
+          30,
+          "不支持",
+          300,
+          0,
+          30
+        ],
+        "平均速度": [
+          0,
+          500000.0,
+          1000000.0,
+          2000000.0,
+          2000000.0
+        ],
+        "最大速度": [
+          1,
+          2000000.0,
+          3000000.0,
+          0,
+          3000000.0
+        ],
+        "UDP类型": [
+          "FullCone",
+          "Unknown",
+          "FullCone",
+          "NAT",
+          "None"
+        ],
+        "丢包率": [
+          100,
+          "3",
+          0,
+          12.7,
+          "x"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "c",
+            "d",
+            "a",
+            "b",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "aspeed",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "c",
+          "d",
+          "a",
+          "b",
+          "e"
+        ],
+        "类型": [
+          "Sudoku",
+          "HTTP",
+          "Shadowsocks",
+          "Vmess",
+          "Trojan"
+        ],
+        "HTTP延迟": [
+          "50ms",
+          "100ms",
+          "100ms",
+          "0ms",
+          "超时"
+        ],
+        "延迟RTT": [
+          "30ms",
+          "不支持",
+          "300ms",
+          "0ms",
+          "30ms"
+        ],
+        "平均速度": [
+          "0B",
+          "500.00KB",
+          "1.00MB",
+          "2.00MB",
+          "2.00MB"
+        ],
+        "最大速度": [
+          "1.00B",
+          "2.00MB",
+          "3.00MB",
+          "0B",
+          "3.00MB"
+        ],
+        "UDP类型": [
+          "协议不支持",
+          "Unknown",
+          "FullCone",
+          "NAT",
+          "None"
+        ],
+        "丢包率": [
+          "100%",
+          "3%",
+          "0%",
+          "12%",
+          "0%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "c",
+            "d",
+            "a",
+            "b",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "aspeedr",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "ss",
+          "vmess",
+          "Sudoku",
+          "http",
+          "trojan"
+        ],
+        "HTTP延迟": [
+          100,
+          0,
+          50,
+          100,
+          "超时"
+        ],
+        "延迟RTT": [
+          300,
+          0,
+          30,
+          "不支持",
+          30
+        ],
+        "平均速度": [
+          1000000.0,
+          2000000.0,
+          0,
+          500000.0,
+          2000000.0
+        ],
+        "最大速度": [
+          3000000.0,
+          0,
+          1,
+          2000000.0,
+          3000000.0
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "FullCone",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          0,
+          12.7,
+          100,
+          "3",
+          "x"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "aspeedr",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "Shadowsocks",
+          "Vmess",
+          "Sudoku",
+          "HTTP",
+          "Trojan"
+        ],
+        "HTTP延迟": [
+          "100ms",
+          "0ms",
+          "50ms",
+          "100ms",
+          "超时"
+        ],
+        "延迟RTT": [
+          "300ms",
+          "0ms",
+          "30ms",
+          "不支持",
+          "30ms"
+        ],
+        "平均速度": [
+          "1.00MB",
+          "2.00MB",
+          "0B",
+          "500.00KB",
+          "2.00MB"
+        ],
+        "最大速度": [
+          "3.00MB",
+          "0B",
+          "1.00B",
+          "2.00MB",
+          "3.00MB"
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "协议不支持",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          "0%",
+          "12%",
+          "100%",
+          "3%",
+          "0%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "mspeed",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "b",
+          "c",
+          "d",
+          "a",
+          "e"
+        ],
+        "类型": [
+          "vmess",
+          "Sudoku",
+          "http",
+          "ss",
+          "trojan"
+        ],
+        "HTTP延迟": [
+          0,
+          50,
+          100,
+          100,
+          "超时"
+        ],
+        "延迟RTT": [
+          0,
+          30,
+          "不支持",
+          300,
+          30
+        ],
+        "平均速度": [
+          2000000.0,
+          0,
+          500000.0,
+          1000000.0,
+          2000000.0
+        ],
+        "最大速度": [
+          0,
+          1,
+          2000000.0,
+          3000000.0,
+          3000000.0
+        ],
+        "UDP类型": [
+          "NAT",
+          "FullCone",
+          "Unknown",
+          "FullCone",
+          "None"
+        ],
+        "丢包率": [
+          12.7,
+          100,
+          "3",
+          0,
+          "x"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "b",
+            "c",
+            "d",
+            "a",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "mspeed",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "b",
+          "c",
+          "d",
+          "a",
+          "e"
+        ],
+        "类型": [
+          "Vmess",
+          "Sudoku",
+          "HTTP",
+          "Shadowsocks",
+          "Trojan"
+        ],
+        "HTTP延迟": [
+          "0ms",
+          "50ms",
+          "100ms",
+          "100ms",
+          "超时"
+        ],
+        "延迟RTT": [
+          "0ms",
+          "30ms",
+          "不支持",
+          "300ms",
+          "30ms"
+        ],
+        "平均速度": [
+          "2.00MB",
+          "0B",
+          "500.00KB",
+          "1.00MB",
+          "2.00MB"
+        ],
+        "最大速度": [
+          "0B",
+          "1.00B",
+          "2.00MB",
+          "3.00MB",
+          "3.00MB"
+        ],
+        "UDP类型": [
+          "NAT",
+          "协议不支持",
+          "Unknown",
+          "FullCone",
+          "None"
+        ],
+        "丢包率": [
+          "12%",
+          "100%",
+          "3%",
+          "0%",
+          "0%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "b",
+            "c",
+            "d",
+            "a",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "mspeedr",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "ss",
+          "vmess",
+          "Sudoku",
+          "http",
+          "trojan"
+        ],
+        "HTTP延迟": [
+          100,
+          0,
+          50,
+          100,
+          "超时"
+        ],
+        "延迟RTT": [
+          300,
+          0,
+          30,
+          "不支持",
+          30
+        ],
+        "平均速度": [
+          1000000.0,
+          2000000.0,
+          0,
+          500000.0,
+          2000000.0
+        ],
+        "最大速度": [
+          3000000.0,
+          0,
+          1,
+          2000000.0,
+          3000000.0
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "FullCone",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          0,
+          12.7,
+          100,
+          "3",
+          "x"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "mspeedr",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "Shadowsocks",
+          "Vmess",
+          "Sudoku",
+          "HTTP",
+          "Trojan"
+        ],
+        "HTTP延迟": [
+          "100ms",
+          "0ms",
+          "50ms",
+          "100ms",
+          "超时"
+        ],
+        "延迟RTT": [
+          "300ms",
+          "0ms",
+          "30ms",
+          "不支持",
+          "30ms"
+        ],
+        "平均速度": [
+          "1.00MB",
+          "2.00MB",
+          "0B",
+          "500.00KB",
+          "2.00MB"
+        ],
+        "最大速度": [
+          "3.00MB",
+          "0B",
+          "1.00B",
+          "2.00MB",
+          "3.00MB"
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "协议不支持",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          "0%",
+          "12%",
+          "100%",
+          "3%",
+          "0%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "平均速度降序",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "b",
+          "e",
+          "a",
+          "d",
+          "c"
+        ],
+        "类型": [
+          "vmess",
+          "trojan",
+          "ss",
+          "http",
+          "Sudoku"
+        ],
+        "HTTP延迟": [
+          0,
+          "超时",
+          100,
+          100,
+          50
+        ],
+        "延迟RTT": [
+          0,
+          30,
+          300,
+          "不支持",
+          30
+        ],
+        "平均速度": [
+          2000000.0,
+          2000000.0,
+          1000000.0,
+          500000.0,
+          0
+        ],
+        "最大速度": [
+          0,
+          3000000.0,
+          3000000.0,
+          2000000.0,
+          1
+        ],
+        "UDP类型": [
+          "NAT",
+          "None",
+          "FullCone",
+          "Unknown",
+          "FullCone"
+        ],
+        "丢包率": [
+          12.7,
+          "x",
+          0,
+          "3",
+          100
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "b",
+            "e",
+            "a",
+            "d",
+            "c"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "平均速度降序",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "b",
+          "e",
+          "a",
+          "d",
+          "c"
+        ],
+        "类型": [
+          "Vmess",
+          "Trojan",
+          "Shadowsocks",
+          "HTTP",
+          "Sudoku"
+        ],
+        "HTTP延迟": [
+          "0ms",
+          "超时",
+          "100ms",
+          "100ms",
+          "50ms"
+        ],
+        "延迟RTT": [
+          "0ms",
+          "30ms",
+          "300ms",
+          "不支持",
+          "30ms"
+        ],
+        "平均速度": [
+          "2.00MB",
+          "2.00MB",
+          "1.00MB",
+          "500.00KB",
+          "0B"
+        ],
+        "最大速度": [
+          "0B",
+          "3.00MB",
+          "3.00MB",
+          "2.00MB",
+          "1.00B"
+        ],
+        "UDP类型": [
+          "NAT",
+          "None",
+          "FullCone",
+          "Unknown",
+          "协议不支持"
+        ],
+        "丢包率": [
+          "12%",
+          "0%",
+          "0%",
+          "3%",
+          "100%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "b",
+            "e",
+            "a",
+            "d",
+            "c"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "最大速度升序",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "b",
+          "c",
+          "d",
+          "a",
+          "e"
+        ],
+        "类型": [
+          "vmess",
+          "Sudoku",
+          "http",
+          "ss",
+          "trojan"
+        ],
+        "HTTP延迟": [
+          0,
+          50,
+          100,
+          100,
+          "超时"
+        ],
+        "延迟RTT": [
+          0,
+          30,
+          "不支持",
+          300,
+          30
+        ],
+        "平均速度": [
+          2000000.0,
+          0,
+          500000.0,
+          1000000.0,
+          2000000.0
+        ],
+        "最大速度": [
+          0,
+          1,
+          2000000.0,
+          3000000.0,
+          3000000.0
+        ],
+        "UDP类型": [
+          "NAT",
+          "FullCone",
+          "Unknown",
+          "FullCone",
+          "None"
+        ],
+        "丢包率": [
+          12.7,
+          100,
+          "3",
+          0,
+          "x"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "b",
+            "c",
+            "d",
+            "a",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "最大速度升序",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "b",
+          "c",
+          "d",
+          "a",
+          "e"
+        ],
+        "类型": [
+          "Vmess",
+          "Sudoku",
+          "HTTP",
+          "Shadowsocks",
+          "Trojan"
+        ],
+        "HTTP延迟": [
+          "0ms",
+          "50ms",
+          "100ms",
+          "100ms",
+          "超时"
+        ],
+        "延迟RTT": [
+          "0ms",
+          "30ms",
+          "不支持",
+          "300ms",
+          "30ms"
+        ],
+        "平均速度": [
+          "2.00MB",
+          "0B",
+          "500.00KB",
+          "1.00MB",
+          "2.00MB"
+        ],
+        "最大速度": [
+          "0B",
+          "1.00B",
+          "2.00MB",
+          "3.00MB",
+          "3.00MB"
+        ],
+        "UDP类型": [
+          "NAT",
+          "协议不支持",
+          "Unknown",
+          "FullCone",
+          "None"
+        ],
+        "丢包率": [
+          "12%",
+          "100%",
+          "3%",
+          "0%",
+          "0%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "b",
+            "c",
+            "d",
+            "a",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "订阅原序",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "ss",
+          "vmess",
+          "Sudoku",
+          "http",
+          "trojan"
+        ],
+        "HTTP延迟": [
+          100,
+          0,
+          50,
+          100,
+          "超时"
+        ],
+        "延迟RTT": [
+          300,
+          0,
+          30,
+          "不支持",
+          30
+        ],
+        "平均速度": [
+          1000000.0,
+          2000000.0,
+          0,
+          500000.0,
+          2000000.0
+        ],
+        "最大速度": [
+          3000000.0,
+          0,
+          1,
+          2000000.0,
+          3000000.0
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "FullCone",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          0,
+          12.7,
+          100,
+          "3",
+          "x"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "订阅原序",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "Shadowsocks",
+          "Vmess",
+          "Sudoku",
+          "HTTP",
+          "Trojan"
+        ],
+        "HTTP延迟": [
+          "100ms",
+          "0ms",
+          "50ms",
+          "100ms",
+          "超时"
+        ],
+        "延迟RTT": [
+          "300ms",
+          "0ms",
+          "30ms",
+          "不支持",
+          "30ms"
+        ],
+        "平均速度": [
+          "1.00MB",
+          "2.00MB",
+          "0B",
+          "500.00KB",
+          "2.00MB"
+        ],
+        "最大速度": [
+          "3.00MB",
+          "0B",
+          "1.00B",
+          "2.00MB",
+          "3.00MB"
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "协议不支持",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          "0%",
+          "12%",
+          "100%",
+          "3%",
+          "0%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "nonsense",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "ss",
+          "vmess",
+          "Sudoku",
+          "http",
+          "trojan"
+        ],
+        "HTTP延迟": [
+          100,
+          0,
+          50,
+          100,
+          "超时"
+        ],
+        "延迟RTT": [
+          300,
+          0,
+          30,
+          "不支持",
+          30
+        ],
+        "平均速度": [
+          1000000.0,
+          2000000.0,
+          0,
+          500000.0,
+          2000000.0
+        ],
+        "最大速度": [
+          3000000.0,
+          0,
+          1,
+          2000000.0,
+          3000000.0
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "FullCone",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          0,
+          12.7,
+          100,
+          "3",
+          "x"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "nonsense",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "Shadowsocks",
+          "Vmess",
+          "Sudoku",
+          "HTTP",
+          "Trojan"
+        ],
+        "HTTP延迟": [
+          "100ms",
+          "0ms",
+          "50ms",
+          "100ms",
+          "超时"
+        ],
+        "延迟RTT": [
+          "300ms",
+          "0ms",
+          "30ms",
+          "不支持",
+          "30ms"
+        ],
+        "平均速度": [
+          "1.00MB",
+          "2.00MB",
+          "0B",
+          "500.00KB",
+          "2.00MB"
+        ],
+        "最大速度": [
+          "3.00MB",
+          "0B",
+          "1.00B",
+          "2.00MB",
+          "3.00MB"
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "协议不支持",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          "0%",
+          "12%",
+          "100%",
+          "3%",
+          "0%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "speed_format": "byte/decimal",
+    "sort": "",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "ss",
+          "vmess",
+          "Sudoku",
+          "http",
+          "trojan"
+        ],
+        "HTTP延迟": [
+          100,
+          0,
+          50,
+          100,
+          "超时"
+        ],
+        "延迟RTT": [
+          300,
+          0,
+          30,
+          "不支持",
+          30
+        ],
+        "平均速度": [
+          1000000.0,
+          2000000.0,
+          0,
+          500000.0,
+          2000000.0
+        ],
+        "最大速度": [
+          3000000.0,
+          0,
+          1,
+          2000000.0,
+          3000000.0
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "FullCone",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          0,
+          12.7,
+          100,
+          "3",
+          "x"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "byte/decimal",
+    "sort": "",
+    "data": {
+      "节点名称": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "类型": [
+        "ss",
+        "vmess",
+        "Sudoku",
+        "http",
+        "trojan"
+      ],
+      "HTTP延迟": [
+        100,
+        0,
+        50,
+        100,
+        "超时"
+      ],
+      "延迟RTT": [
+        300,
+        0,
+        30,
+        "不支持",
+        30
+      ],
+      "平均速度": [
+        1000000.0,
+        2000000.0,
+        0,
+        500000.0,
+        2000000.0
+      ],
+      "最大速度": [
+        3000000.0,
+        0,
+        1,
+        2000000.0,
+        3000000.0
+      ],
+      "UDP类型": [
+        "FullCone",
+        "NAT",
+        "FullCone",
+        "Unknown",
+        "None"
+      ],
+      "丢包率": [
+        0,
+        12.7,
+        100,
+        "3",
+        "x"
+      ],
+      "标题": "测试",
+      "消耗流量": 10,
+      "_cell_styles": {
+        "延迟RTT": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "short": [
+          "x"
+        ]
+      }
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "类型": [
+          "Shadowsocks",
+          "Vmess",
+          "Sudoku",
+          "HTTP",
+          "Trojan"
+        ],
+        "HTTP延迟": [
+          "100ms",
+          "0ms",
+          "50ms",
+          "100ms",
+          "超时"
+        ],
+        "延迟RTT": [
+          "300ms",
+          "0ms",
+          "30ms",
+          "不支持",
+          "30ms"
+        ],
+        "平均速度": [
+          "1.00MB",
+          "2.00MB",
+          "0B",
+          "500.00KB",
+          "2.00MB"
+        ],
+        "最大速度": [
+          "3.00MB",
+          "0B",
+          "1.00B",
+          "2.00MB",
+          "3.00MB"
+        ],
+        "UDP类型": [
+          "FullCone",
+          "NAT",
+          "协议不支持",
+          "Unknown",
+          "None"
+        ],
+        "丢包率": [
+          "0%",
+          "12%",
+          "100%",
+          "3%",
+          "0%"
+        ],
+        "标题": "测试",
+        "消耗流量": 10,
+        "_cell_styles": {
+          "延迟RTT": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "short": [
+            "x"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "sort": "rtt",
+    "speed_format": "",
+    "data": {
+      "节点名称": [
+        "x"
+      ],
+      "TLS RTT": [
+        5
+      ],
+      "extra": [
+        1,
+        2
+      ]
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "x"
+        ],
+        "TLS RTT": [
+          5
+        ],
+        "extra": [
+          1,
+          2
+        ]
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "sort": "rtt",
+    "speed_format": "",
+    "data": {
+      "a": 1,
+      "TLS RTT": [],
+      "b": [
+        1
+      ],
+      "c": "s",
+      "d": []
+    },
+    "expected": {
+      "ok": {
+        "d": [],
+        "TLS RTT": [],
+        "a": 1,
+        "b": [
+          1
+        ],
+        "c": "s"
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "sort": "httpr",
+    "speed_format": "",
+    "data": {
+      "HTTPS延迟": [
+        1,
+        3,
+        2
+      ],
+      "n": [
+        "a",
+        "b",
+        "c"
+      ],
+      "z": {
+        "q": 1
+      }
+    },
+    "expected": {
+      "ok": {
+        "HTTPS延迟": [
+          1,
+          3,
+          2
+        ],
+        "n": [
+          "a",
+          "b",
+          "c"
+        ],
+        "z": {
+          "q": 1
+        }
+      }
+    }
+  },
+  {
+    "op": "result_sort",
+    "sort": "aspeed",
+    "speed_format": "",
+    "data": {
+      "平均速度": [
+        "10",
+        "9",
+        "x",
+        1
+      ],
+      "n": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "expected": {
+      "ok": {
+        "平均速度": [
+          1,
+          "10",
+          "9",
+          "x"
+        ],
+        "n": [
+          4,
+          1,
+          2,
+          3
+        ]
+      }
+    }
+  },
+  {
+    "op": "result_padding",
+    "speed_format": "byte/decimal",
+    "data": {
+      "延迟RTT": [
+        613,
+        "不支持",
+        "700MS",
+        0,
+        " 12.5 ",
+        "1.2.3",
+        true,
+        null,
+        1.5
+      ],
+      "HTTPS延迟": [
+        "12",
+        "12ms"
+      ],
+      "MAX RTT": [
+        1
+      ],
+      "TLS RTT": [
+        2.0
+      ],
+      "平均速度": [
+        0,
+        999,
+        1500,
+        2500000,
+        3000000000.0,
+        "7",
+        null
+      ],
+      "平均上行速度": [
+        1
+      ],
+      "最大上行速度": [
+        1000000000000.0
+      ],
+      "最大速度": [
+        1024
+      ],
+      "每秒速度": [
+        [
+          1000000.0,
+          2000000.0
+        ],
+        [
+          500000.0
+        ],
+        7,
+        "x"
+      ],
+      "每秒上行速度": [
+        [
+          1000000.0,
+          "3"
+        ]
+      ],
+      "消耗流量": "10",
+      "丢包率": [
+        0.0,
+        12.7,
+        100.0,
+        "5",
+        " 6 ",
+        true,
+        -1.9
+      ]
+    },
+    "expected": {
+      "ok": {
+        "延迟RTT": [
+          "613ms",
+          "不支持",
+          "700ms",
+          "0ms",
+          " 12.5 ms",
+          "1.2.3",
+          "truems",
+          "nonems",
+          "1.5ms"
+        ],
+        "HTTPS延迟": [
+          "12ms",
+          "12ms"
+        ],
+        "MAX RTT": [
+          "1ms"
+        ],
+        "TLS RTT": [
+          "2.0ms"
+        ],
+        "平均速度": [
+          "0B",
+          "999.00B",
+          "1.50KB",
+          "2.50MB",
+          "3.00GB",
+          "0B",
+          "0B"
+        ],
+        "平均上行速度": [
+          "1.00B"
+        ],
+        "最大上行速度": [
+          "1.00TB"
+        ],
+        "最大速度": [
+          "1.02KB"
+        ],
+        "每秒速度": [
+          [
+            1.0,
+            2.0
+          ],
+          [
+            0.5
+          ],
+          7,
+          "x"
+        ],
+        "每秒上行速度": [
+          [
+            1.0,
+            "3"
+          ]
+        ],
+        "消耗流量": 4500020.0,
+        "丢包率": [
+          "0%",
+          "12%",
+          "100%",
+          "5%",
+          "6%",
+          "1%",
+          "-1%"
+        ]
+      }
+    }
+  },
+  {
+    "op": "result_padding",
+    "speed_format": "bit/binary",
+    "data": {
+      "延迟RTT": [
+        613,
+        "不支持",
+        "700MS",
+        0,
+        " 12.5 ",
+        "1.2.3",
+        true,
+        null,
+        1.5
+      ],
+      "HTTPS延迟": [
+        "12",
+        "12ms"
+      ],
+      "MAX RTT": [
+        1
+      ],
+      "TLS RTT": [
+        2.0
+      ],
+      "平均速度": [
+        0,
+        999,
+        1500,
+        2500000,
+        3000000000.0,
+        "7",
+        null
+      ],
+      "平均上行速度": [
+        1
+      ],
+      "最大上行速度": [
+        1000000000000.0
+      ],
+      "最大速度": [
+        1024
+      ],
+      "每秒速度": [
+        [
+          1000000.0,
+          2000000.0
+        ],
+        [
+          500000.0
+        ],
+        7,
+        "x"
+      ],
+      "每秒上行速度": [
+        [
+          1000000.0,
+          "3"
+        ]
+      ],
+      "消耗流量": "10",
+      "丢包率": [
+        0.0,
+        12.7,
+        100.0,
+        "5",
+        " 6 ",
+        true,
+        -1.9
+      ]
+    },
+    "expected": {
+      "ok": {
+        "延迟RTT": [
+          "613ms",
+          "不支持",
+          "700ms",
+          "0ms",
+          " 12.5 ms",
+          "1.2.3",
+          "truems",
+          "nonems",
+          "1.5ms"
+        ],
+        "HTTPS延迟": [
+          "12ms",
+          "12ms"
+        ],
+        "MAX RTT": [
+          "1ms"
+        ],
+        "TLS RTT": [
+          "2.0ms"
+        ],
+        "平均速度": [
+          "0bps",
+          "7.80Kbps",
+          "11.72Kbps",
+          "19.07Mbps",
+          "22.35Gbps",
+          "0bps",
+          "0bps"
+        ],
+        "平均上行速度": [
+          "8.00bps"
+        ],
+        "最大上行速度": [
+          "7.28Tbps"
+        ],
+        "最大速度": [
+          "8.00Kbps"
+        ],
+        "每秒速度": [
+          [
+            7.62939453125,
+            15.2587890625
+          ],
+          [
+            3.814697265625
+          ],
+          7,
+          "x"
+        ],
+        "每秒上行速度": [
+          [
+            7.62939453125,
+            "3"
+          ]
+        ],
+        "消耗流量": 4500020.0,
+        "丢包率": [
+          "0%",
+          "12%",
+          "100%",
+          "5%",
+          "6%",
+          "1%",
+          "-1%"
+        ]
+      }
+    }
+  },
+  {
+    "op": "result_padding",
+    "speed_format": "bit/decimal",
+    "data": {
+      "延迟RTT": [
+        613,
+        "不支持",
+        "700MS",
+        0,
+        " 12.5 ",
+        "1.2.3",
+        true,
+        null,
+        1.5
+      ],
+      "HTTPS延迟": [
+        "12",
+        "12ms"
+      ],
+      "MAX RTT": [
+        1
+      ],
+      "TLS RTT": [
+        2.0
+      ],
+      "平均速度": [
+        0,
+        999,
+        1500,
+        2500000,
+        3000000000.0,
+        "7",
+        null
+      ],
+      "平均上行速度": [
+        1
+      ],
+      "最大上行速度": [
+        1000000000000.0
+      ],
+      "最大速度": [
+        1024
+      ],
+      "每秒速度": [
+        [
+          1000000.0,
+          2000000.0
+        ],
+        [
+          500000.0
+        ],
+        7,
+        "x"
+      ],
+      "每秒上行速度": [
+        [
+          1000000.0,
+          "3"
+        ]
+      ],
+      "消耗流量": "10",
+      "丢包率": [
+        0.0,
+        12.7,
+        100.0,
+        "5",
+        " 6 ",
+        true,
+        -1.9
+      ]
+    },
+    "expected": {
+      "ok": {
+        "延迟RTT": [
+          "613ms",
+          "不支持",
+          "700ms",
+          "0ms",
+          " 12.5 ms",
+          "1.2.3",
+          "truems",
+          "nonems",
+          "1.5ms"
+        ],
+        "HTTPS延迟": [
+          "12ms",
+          "12ms"
+        ],
+        "MAX RTT": [
+          "1ms"
+        ],
+        "TLS RTT": [
+          "2.0ms"
+        ],
+        "平均速度": [
+          "0bps",
+          "7.99Kbps",
+          "12.00Kbps",
+          "20.00Mbps",
+          "24.00Gbps",
+          "0bps",
+          "0bps"
+        ],
+        "平均上行速度": [
+          "8.00bps"
+        ],
+        "最大上行速度": [
+          "8.00Tbps"
+        ],
+        "最大速度": [
+          "8.19Kbps"
+        ],
+        "每秒速度": [
+          [
+            8.0,
+            16.0
+          ],
+          [
+            4.0
+          ],
+          7,
+          "x"
+        ],
+        "每秒上行速度": [
+          [
+            8.0,
+            "3"
+          ]
+        ],
+        "消耗流量": 4500020.0,
+        "丢包率": [
+          "0%",
+          "12%",
+          "100%",
+          "5%",
+          "6%",
+          "1%",
+          "-1%"
+        ]
+      }
+    }
+  },
+  {
+    "op": "result_padding",
+    "speed_format": "byte/binary",
+    "data": {
+      "延迟RTT": [
+        613,
+        "不支持",
+        "700MS",
+        0,
+        " 12.5 ",
+        "1.2.3",
+        true,
+        null,
+        1.5
+      ],
+      "HTTPS延迟": [
+        "12",
+        "12ms"
+      ],
+      "MAX RTT": [
+        1
+      ],
+      "TLS RTT": [
+        2.0
+      ],
+      "平均速度": [
+        0,
+        999,
+        1500,
+        2500000,
+        3000000000.0,
+        "7",
+        null
+      ],
+      "平均上行速度": [
+        1
+      ],
+      "最大上行速度": [
+        1000000000000.0
+      ],
+      "最大速度": [
+        1024
+      ],
+      "每秒速度": [
+        [
+          1000000.0,
+          2000000.0
+        ],
+        [
+          500000.0
+        ],
+        7,
+        "x"
+      ],
+      "每秒上行速度": [
+        [
+          1000000.0,
+          "3"
+        ]
+      ],
+      "消耗流量": "10",
+      "丢包率": [
+        0.0,
+        12.7,
+        100.0,
+        "5",
+        " 6 ",
+        true,
+        -1.9
+      ]
+    },
+    "expected": {
+      "ok": {
+        "延迟RTT": [
+          "613ms",
+          "不支持",
+          "700ms",
+          "0ms",
+          " 12.5 ms",
+          "1.2.3",
+          "truems",
+          "nonems",
+          "1.5ms"
+        ],
+        "HTTPS延迟": [
+          "12ms",
+          "12ms"
+        ],
+        "MAX RTT": [
+          "1ms"
+        ],
+        "TLS RTT": [
+          "2.0ms"
+        ],
+        "平均速度": [
+          "0B",
+          "999.00B",
+          "1.46KB",
+          "2.38MB",
+          "2.79GB",
+          "0B",
+          "0B"
+        ],
+        "平均上行速度": [
+          "1.00B"
+        ],
+        "最大上行速度": [
+          "931.32GB"
+        ],
+        "最大速度": [
+          "1.00KB"
+        ],
+        "每秒速度": [
+          [
+            0.95367431640625,
+            1.9073486328125
+          ],
+          [
+            0.476837158203125
+          ],
+          7,
+          "x"
+        ],
+        "每秒上行速度": [
+          [
+            0.95367431640625,
+            "3"
+          ]
+        ],
+        "消耗流量": 4500020.0,
+        "丢包率": [
+          "0%",
+          "12%",
+          "100%",
+          "5%",
+          "6%",
+          "1%",
+          "-1%"
+        ]
+      }
+    }
+  },
+  {
+    "op": "result_padding",
+    "speed_format": "",
+    "data": {
+      "每秒上行速度": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    "expected": {
+      "ok": {
+        "每秒上行速度": [
+          [
+            1e-6,
+            2e-6
+          ]
+        ],
+        "消耗流量": 3.0
+      }
+    }
+  },
+  {
+    "op": "result_padding",
+    "speed_format": "",
+    "data": {
+      "每秒速度": []
+    },
+    "expected": {
+      "ok": {
+        "每秒速度": [],
+        "消耗流量": 0.0
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "",
+    "sort": "rtt",
+    "data": {
+      "节点名称": [
+        "n1",
+        "n2"
+      ],
+      "类型": [
+        "SUDOKU",
+        "ss"
+      ],
+      "UDP类型": [
+        "FullCone",
+        "FullCone",
+        "extra"
+      ]
+    },
+    "expected": {
+      "ok": {
+        "节点名称": [
+          "n1",
+          "n2"
+        ],
+        "类型": [
+          "Sudoku",
+          "Shadowsocks"
+        ],
+        "UDP类型": [
+          "协议不支持",
+          "FullCone",
+          "extra"
+        ]
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "",
+    "sort": "",
+    "data": {
+      "类型": [
+        "sudoku"
+      ],
+      "UDP类型": [
+        "FullCone"
+      ]
+    },
+    "expected": {
+      "ok": {
+        "类型": [
+          "Sudoku"
+        ],
+        "UDP类型": [
+          "FullCone"
+        ]
+      }
+    }
+  },
+  {
+    "op": "result_start",
+    "speed_format": "",
+    "sort": "",
+    "data": {},
+    "expected": {
+      "ok": {}
+    }
+  }
+]

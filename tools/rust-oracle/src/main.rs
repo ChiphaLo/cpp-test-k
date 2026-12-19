@@ -4,6 +4,9 @@
 
 mod bot_cmd_ops;
 mod bot_ops;
+mod pipeline_ops;
+mod views_ops;
+mod rest_ops;
 
 use koipy_core::cleaner::{self, ArgCleaner};
 use koipy_core::config::{KoiConfig, ParsedSlave, SubConverterCfg};

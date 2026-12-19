@@ -14,6 +14,9 @@ std::string ascii_upper(std::string_view text);
 // Rust str::to_lowercase: Unicode simple case mapping (C.UTF-8 towlower) plus
 // the two special cases Rust applies (U+0130 and word-final sigma).
 std::string unicode_lowercase(std::string_view text);
+// Rust str::to_uppercase: simple mapping (C.UTF-8 towupper) plus the common
+// one-to-many cases (ß, ﬀ-ﬆ ligatures, ŉ).
+std::string unicode_uppercase(std::string_view text);
 
 // Unicode White_Space aware trimming, like Rust str::trim.
 std::string_view trim(std::string_view text);

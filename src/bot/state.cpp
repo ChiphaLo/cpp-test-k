@@ -140,4 +140,14 @@ localization::LanguagePack load_language(const config::KoiConfig& config, const 
     return pack;
 }
 
+void AppState::set_task_executor(std::shared_ptr<const TaskExecutor> executor) {
+    std::lock_guard lock(mu_);
+    task_executor_ = std::move(executor);
+}
+
+std::shared_ptr<const TaskExecutor> AppState::task_executor() const {
+    std::lock_guard lock(mu_);
+    return task_executor_;
+}
+
 }  // namespace koipy::bot

@@ -10,10 +10,28 @@ add_executable(koipy_tests
     golden_test.cpp
     golden_bot_cases.cpp
     golden_bot_cmd_cases.cpp
+    golden_rest_cases.cpp
+    golden_pipeline_cases.cpp
+    golden_view_cases.cpp
     bot_command_test.cpp
     telegram_runner_test.cpp
     tdlib_test.cpp
     unit_test.cpp
+    pipeline_test.cpp
+    connections_test.cpp
+    views_test.cpp
+    client_progress_test.cpp
+    cron_test.cpp
+    service_test.cpp
+    submit_test.cpp
+    netmetrics_test.cpp
+    health_test.cpp
+    cache_test.cpp
+    executor_test.cpp
+    sub_collector_test.cpp
+    publishing_test.cpp
+    job_test.cpp
+    task_command_test.cpp
 )
 target_link_libraries(koipy_tests PRIVATE koipy::core GTest::gtest GTest::gtest_main)
 target_compile_definitions(koipy_tests PRIVATE KOIPY_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"

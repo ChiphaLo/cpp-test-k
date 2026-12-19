@@ -88,6 +88,7 @@ public:
                           const bot::Keyboard* buttons) override;
     void edit_text(std::int64_t chat_id, std::int32_t msg_id, const FormattedText& text,
                    const bot::Keyboard* buttons) override;
+    void edit_reply_markup(std::int64_t chat_id, std::int32_t msg_id, const bot::Keyboard* buttons) override;
     SentMessage send_file(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
                           const std::optional<std::string>& path, const std::string& data, const std::string& name,
                           const std::optional<FormattedText>& caption, bool as_document) override;

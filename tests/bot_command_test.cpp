@@ -195,7 +195,7 @@ TEST(BotCommand, LanguagesAndRefresh) {
 TEST(BotCommand, RegistryNamesAndTaskHandler) {
     auto registry = bot::Registry::with_all();
     EXPECT_FALSE(registry.is_task_handler("test"));
-    EXPECT_FALSE(registry.get("re").has_value());  // not ported yet
+    EXPECT_TRUE(registry.get("re").has_value());
     EXPECT_EQ(bot::Registry::with_builtins().len(), 4u);
     bot::AppState state(koipy::config::KoiConfig{}, bot::builtin_language());
     auto actions = bot::handlers::task_stub(ctx("/test x"), state);

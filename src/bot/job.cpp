@@ -1,0 +1,311 @@
+#include "koipy/bot/job.hpp"
+
+#include <cerrno>
+#include <cstring>
+#include <fstream>
+#include <sstream>
+
+#include <filesystem>
+
+#include "koipy/bot/cache.hpp"
+#include "koipy/bot/ops.hpp"
+#include "koipy/bot/service.hpp"
+#include "koipy/bot/speed_controls.hpp"
+#include "koipy/bot/submit.hpp"
+#include "koipy/bot/error.hpp"
+#include "koipy/version.hpp"
+#include "koipy/bot/publishing.hpp"
+#include "koipy/collector/sub.hpp"
+#include "koipy/log.hpp"
+#include "koipy/strutil.hpp"
+#include "koipy/subconvert/producers.hpp"
+
+namespace koipy::bot {
+
+namespace {
+
+// std::fs::read_to_string, with io::Error's display text.
+std::string read_text_file(const std::string& path) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) {
+        const int err = errno;
+        throw JobError("读取 " + path + " 失败: " + std::strerror(err) + " (os error " + std::to_string(err) + ")");
+    }
+    std::ostringstream buf;
+    buf << in.rdbuf();
+    std::string text = buf.str();
+    if (!is_valid_utf8(text)) throw JobError("读取 " + path + " 失败: stream did not contain valid UTF-8");
+    return text;
+}
+
+}  // namespace
+
+std::optional<std::string> pre_render_fallback_text(const localization::LanguagePack& lang,
+                                                    const TaskRequest& request, const TaskResult& result) {
+    if (auto error = result_error_text(lang, result)) return error;
+    if (!has_required_result_columns(request, lang, result)) return invalid_result_text(lang);
+    return std::nullopt;
+}
+
+cleaner::ClashCleaner load_cleaner(const config::KoiConfig& config, const std::string& url) {
+    if (trim(url).empty()) throw JobError("缺少订阅地址");
+    std::string raw;
+    if (url.starts_with("http://") || url.starts_with("https://")) {
+        if (auto cached = cached_sub_raw(url, config.bot.cacheTime, now_secs())) {
+            log::info("订阅命中缓存（bot.cacheTime） url=" + url);
+            raw = std::move(*cached);
+        } else {
+            collector::SubCollector collector(url, &config);
+            collector::SubConfigResult fetched;
+            try {
+                fetched = collector.get_sub_config();
+            } catch (const std::exception& e) {
+                throw JobError(e.what());
+            }
+            if (fetched.kind != collector::SubConfigResult::Kind::Data) throw JobError("订阅获取失败");
+            raw = utf8_lossy(fetched.data);
+            if (config.bot.cacheTime > 0) store_sub_raw(url, raw, now_secs());
+        }
+    } else {
+        raw = read_text_file(url);
+    }
+    return cleaner_from_raw(raw);
+}
+
+cleaner::ClashCleaner load_task_cleaner(const config::KoiConfig& config, const localization::LanguagePack& lang,
+                                        const TaskRequest& request) {
+    const auto& url = request.task.url;
+    if (!url.starts_with("tg://") && !url.starts_with("invite://")) return load_cleaner(config, url);
+    if (auto raw = cached_document_subscription(url)) return cleaner_from_raw(*raw);
+    log::warn("内存订阅正文缓存未命中 url=" + url);
+    throw JobError(lang.get_or("subget_err", "❌获取订阅失败，出错域名:"));
+}
+
+cleaner::ClashCleaner cleaner_from_raw(std::string_view raw) {
+    cleaner::ClashCleaner cleaner(std::nullopt, false);
+    cleaner.load(raw);
+    cleaner.check();
+    const auto proxies = cleaner.get_proxies();
+    if (proxies.is_array() && !proxies.empty()) return cleaner;
+
+    // Converter output puts #! comments before structured documents; the
+    // line path does not, so carry pass-info over.
+    const auto pass_info = cleaner.pass_info;
+    try {
+        const auto text = subconvert::convert(raw, "clashmeta", false);
+        if (!trim(text).empty()) {
+            cleaner::ClashCleaner converted(std::nullopt, false);
+            converted.load(text);
+            converted.check();
+            converted.pass_info = pass_info;
+            return converted;
+        }
+    } catch (const std::exception&) {
+    }
+    return cleaner;
+}
+
+Value load_proxies(const config::KoiConfig& config, const std::string& url) {
+    auto proxies = load_cleaner(config, url).get_proxies();
+    return proxies.is_array() ? proxies : Value::array();
+}
+
+namespace {
+
+void edit_or_warn(MessageOps& ops, std::int64_t chat_id, std::int32_t msg_id, const std::string& text) {
+    try {
+        ops.edit_message_text(chat_id, msg_id, text, nullptr);
+    } catch (const std::exception& e) {
+        log::warn(std::string("编辑任务消息失败: ") + e.what());
+    }
+}
+
+void maybe_save_output(const TaskJobEnv& env, const std::string& name, const std::vector<std::uint8_t>& bytes) {
+    if (!env.config->image.save || !env.data_dir) return;
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::path(*env.data_dir) / "results";
+    std::error_code ec;
+    fs::create_directories(dir, ec);
+    if (ec) {
+        log::warn("创建 results 目录失败: " + ec.message());
+        return;
+    }
+    const fs::path path = dir / name;
+    std::ofstream out(path, std::ios::binary);
+    out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+    if (out) {
+        log::info("Image output: " + path.string());
+    } else {
+        log::warn("保存渲染结果失败: " + path.string());
+    }
+}
+
+void post_fallback(const TaskJobEnv& env, std::int64_t chat_id, std::int32_t msg_id, std::string text) {
+    env.post([hub = env.hub, chat_id, msg_id, text = std::move(text)](TaskJobOps& ops) {
+        submit_fallback(*hub, ops, chat_id, msg_id, text);
+    });
+}
+
+void post_edit(const TaskJobEnv& env, std::int64_t chat_id, std::int32_t msg_id, std::string text) {
+    env.post([chat_id, msg_id, text = std::move(text)](TaskJobOps& ops) { edit_or_warn(ops, chat_id, msg_id, text); });
+}
+
+}  // namespace
+
+void submit_fallback(CronHub& hub, TaskJobOps& ops, std::int64_t chat_id, std::int32_t msg_id,
+                     const std::string& text) {
+    auto& queue = hub.edit_queue;
+    if (queue.must_wait(chat_id, msg_id)) {
+        if (queue.put_terminal(chat_id, msg_id, text)) return;
+    } else {
+        try {
+            ops.edit_message_text(chat_id, msg_id, text, nullptr);
+            return;
+        } catch (const BotError& e) {
+            if (e.kind() == BotError::Kind::TelegramWait) {
+                queue.retry_at(chat_id, msg_id, e.wait_kind(), e.wait_seconds());
+                if (queue.put_terminal(chat_id, msg_id, text)) return;
+            } else {
+                log::warn(std::string("Task result edit failed: ") + e.what());
+            }
+        } catch (const std::exception& e) {
+            log::warn(std::string("Task result edit failed: ") + e.what());
+        }
+    }
+    log::warn("编辑任务消息失败，改为补发结果文本");
+    try {
+        ops.send_plain_text(chat_id, text);
+    } catch (const std::exception& e) {
+        log::warn(std::string("补发任务结果文本失败: ") + e.what());
+    }
+}
+
+void delete_task_messages(MessageOps& ops, std::int64_t chat_id, std::int32_t bot_msg_id,
+                          std::optional<std::int64_t> user_msg_id) {
+    clear_realtime_state(chat_id, bot_msg_id);
+    try {
+        ops.delete_message(chat_id, bot_msg_id, true);
+    } catch (const std::exception&) {
+    }
+    // Bot API ids: users are positive, groups and channels negative.
+    if (chat_id < 0 && user_msg_id) {
+        try {
+            ops.delete_message(chat_id, static_cast<std::int32_t>(*user_msg_id), true);
+        } catch (const std::exception&) {
+        }
+    }
+}
+
+PublishOutcome publish_result(const TaskJobEnv& env, const TaskRequest& request, const TaskResult& result,
+                              std::int64_t chat_id, std::int32_t bot_msg_id) {
+    const auto& config = *env.config;
+    const auto& lang = *env.lang;
+    const auto output = effective_output(request);
+
+    if (output != OUTPUT_JSON) {
+        if (auto text = pre_render_fallback_text(lang, request, result)) {
+            post_fallback(env, chat_id, bot_msg_id, std::move(*text));
+            return PublishOutcome::TextFallback;
+        }
+        // Image and video rendering (utils/src/export) are not ported yet.
+        log::warn("结果渲染失败，退化为文本: 结果图片渲染尚未移植");
+        post_fallback(env, chat_id, bot_msg_id,
+                      render_result_fallback_text(lang, "结果图片渲染尚未移植到 C++ 版", result));
+        return PublishOutcome::TextFallback;
+    }
+
+    const auto name = result_json_filename(request);
+    const auto json = render_result_json(result);
+    std::vector<std::uint8_t> bytes(json.begin(), json.end());
+    maybe_save_output(env, name, bytes);
+    ImageSendItem item;
+    item.chat_id = chat_id;
+    item.caption = result_delivery_caption(lang, config, request, result, false);
+    // Reply to the command because the receipt is deleted before delivery.
+    item.reply_to_msg_id = request.task.messageID ? static_cast<std::int32_t>(*request.task.messageID) : bot_msg_id;
+    item.image_name = name;
+    item.image_data = std::move(bytes);
+    item.force_document = true;
+    item.protect_content = config.runtime.protectContent.value_or(false);
+    item.priority = ImageSendPriority::High;
+    if (const auto it = request.task.addons.find("topic_id"); it != request.task.addons.end() && it->is_number_integer())
+        item.message_thread_id = static_cast<std::int32_t>(it->get<std::int64_t>());
+    item.timestamp = static_cast<std::int64_t>(now_secs());
+    env.hub->image_queue->put_nowait(std::move(item));
+    return PublishOutcome::MediaQueued;
+}
+
+namespace {
+
+void run_request_job(const TaskJobEnv& env, std::int64_t chat_id, std::int32_t bot_msg_id, TaskRequest request,
+                     bool is_invite) {
+    if (!env.executor) {
+        post_edit(env, chat_id, bot_msg_id, "❌任务执行链路尚未接入");
+        return;
+    }
+    ActiveWorkGuard active(ActiveWork::Chat);
+    request.task.botMsgID = bot_msg_id;
+    request.task.botMsgChatID = chat_id;
+    auto session = register_task_session(request.task.taskID, chat_id, bot_msg_id);
+
+    const auto& config = *env.config;
+    const auto& lang = *env.lang;
+
+    std::optional<cleaner::ClashCleaner> cleaner;
+    try {
+        cleaner.emplace(load_task_cleaner(config, lang, request));
+    } catch (const std::exception& e) {
+        post_edit(env, chat_id, bot_msg_id, std::string("❌订阅获取失败：") + e.what());
+        return;
+    }
+    // Apply node filters and limits before resolving DNS and the task name.
+    const TaskSubmissionService submission(config, lang);
+    if (auto err = submission.prepare_for_execution(request, *cleaner, is_invite)) {
+        post_edit(env, chat_id, bot_msg_id, *err);
+        return;
+    }
+    if (!config.callbacks.onPreSend.empty() || !config.callbacks.onMessage.empty() ||
+        !config.callbacks.onResult.empty())
+        log::warn("回调钩子（callbacks）尚未移植，本次任务不调用");
+
+    if (request.task.creator) store_slave_request(*request.task.creator, request);
+    std::optional<TaskResult> result;
+    std::string error;
+    try {
+        result = env.executor->execute(request, VERSION, env.invoker);
+    } catch (const std::exception& e) {
+        error = e.what();
+    }
+    if (!env.hub->edit_queue.finish_message(chat_id, bot_msg_id)) return;
+    if (!result) {
+        log::warn("任务执行失败: " + error);
+        post_fallback(env, chat_id, bot_msg_id, "❌任务执行失败：" + error);
+        return;
+    }
+
+    const auto outcome = publish_result(env, request, *result, chat_id, bot_msg_id);
+    if (should_delete_task_messages(outcome)) {
+        env.post([chat_id, bot_msg_id, user_msg = request.task.messageID](TaskJobOps& ops) {
+            delete_task_messages(ops, chat_id, bot_msg_id, user_msg);
+        });
+    } else {
+        clear_realtime_state(chat_id, bot_msg_id);
+    }
+}
+
+}  // namespace
+
+void run_task_job(const TaskJobEnv& env, const MessageContext& ctx, std::int64_t chat_id, std::int32_t bot_msg_id,
+                  TaskPlan plan) {
+    (void)ctx;  // used by the callback hooks upstream, which are not ported
+    run_request_job(env, chat_id, bot_msg_id, std::move(plan.request), false);
+}
+
+void run_selected_task_job(const TaskJobEnv& env, std::int64_t chat_id, std::int32_t bot_msg_id,
+                           TaskRequest request) {
+    const auto it = request.task.addons.find("is_invite");
+    const bool is_invite = it != request.task.addons.end() && it->is_boolean() && it->get<bool>();
+    run_request_job(env, chat_id, bot_msg_id, std::move(request), is_invite);
+}
+
+}  // namespace koipy::bot

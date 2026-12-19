@@ -73,6 +73,7 @@ Registry Registry::with_all() {
     r.register_command("del", del_cfg, Access::admin());
     r.register_command("lang", lang, Access::admin());
     // User
+    r.register_command("re", repeat_task, Access::user());
     r.register_command("license", license, Access::user());
     r.register_command("rule", rule_new, Access::user());
     r.register_command("new", rule_new, Access::user());
@@ -80,7 +81,7 @@ Registry Registry::with_all() {
     r.register_command("demo", demo, Access::user());
     // Tourist
     r.register_command("about", about, Access::tourist());
-    // Not ported yet (see README): /re, /checkslave(s), /subinfo, /traffic, /流量查询.
+    // Not ported yet (see README): /checkslave(s), /subinfo, /traffic, /流量查询.
     return r;
 }
 

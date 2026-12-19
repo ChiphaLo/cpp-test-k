@@ -65,6 +65,7 @@ struct SentMessage {
 struct ReplyInfo {
     std::optional<std::int64_t> sender_id;
     std::string text;
+    std::int32_t message_id = 0;
 };
 
 struct BotIdentity {
@@ -87,6 +88,8 @@ public:
                                   const FormattedText& text, const bot::Keyboard* buttons) = 0;
     virtual void edit_text(std::int64_t chat_id, std::int32_t msg_id, const FormattedText& text,
                            const bot::Keyboard* buttons) = 0;
+    // Replaces only the keyboard; null or empty removes it.
+    virtual void edit_reply_markup(std::int64_t chat_id, std::int32_t msg_id, const bot::Keyboard* buttons) = 0;
     // A photo, or a document when as_document is set. Either `path` or `data`+`name` is used.
     virtual SentMessage send_file(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
                                   const std::optional<std::string>& path, const std::string& data,

@@ -1,0 +1,265 @@
+// Port of utils/src/cleaner/clash.rs.
+
+#include "koipy/cleaner/clash.hpp"
+
+#include <algorithm>
+#include <fstream>
+#include <memory>
+#include <sstream>
+
+#include "koipy/cleaner/cleaner.hpp"
+#include "koipy/log.hpp"
+#include "koipy/regex.hpp"
+#include "koipy/strutil.hpp"
+#include "koipy/subconvert/producers.hpp"
+#include "koipy/subconvert/yaml_dump.hpp"
+
+namespace koipy::cleaner {
+
+const std::vector<std::string_view> SUPPORT_PROXY_TYPE = {
+    "http",   "socks5",    "ss",        "vmess",    "trojan",      "ssr",     "vless",     "snell",      "hysteria",
+    "hysteria2", "wireguard", "tuic",   "direct",   "ssh",         "mieru",   "anytls",    "sudoku",     "masque",
+    "trusttunnel", "openvpn", "tailscale", "shadowquic", "x365",   "miu",     "ninja",
+};
+
+namespace {
+
+constexpr std::size_t MAX_NODE_NAME_LEN = 128;
+
+std::string strip_bom(std::string_view text) {
+    if (text.starts_with("\xEF\xBB\xBF")) text.remove_prefix(3);
+    return std::string(text);
+}
+
+std::optional<std::string> read_file(std::string_view path) {
+    std::ifstream in{std::string(path), std::ios::binary};
+    if (!in) return std::nullopt;
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
+// compile_pattern: empty -> no filter; throws on an invalid pattern.
+std::unique_ptr<Regex> compile_pattern(std::string_view pattern) {
+    if (pattern.empty()) return nullptr;
+    return std::make_unique<Regex>(pattern);
+}
+
+std::optional<std::string> node_name_for_regex(const Value& node) {
+    if (!node.is_object()) return std::nullopt;
+    auto it = node.find("name");
+    if (it == node.end()) return std::string();
+    if (it->is_string()) return it->get<std::string>();
+    return std::nullopt;
+}
+
+}  // namespace
+
+ClashCleaner::ClashCleaner(std::optional<std::string_view> config, bool strict_mode) {
+    if (strict_mode) ignore_unsupport_proxy_type = false;
+    if (config) load(*config);
+    if (!yaml.is_object()) yaml = Value::object();
+    if (!yaml.empty()) check();
+}
+
+std::string ClashCleaner::notag(std::string_view config) { return replace_all(config, "\t", "  "); }
+
+std::string ClashCleaner::read_raw_text(std::string_view data) {
+    if (is_valid_path(data)) {
+        auto text = read_file(data);
+        return strip_bom(text && is_valid_utf8(*text) ? *text : std::string());
+    }
+    return strip_bom(data);
+}
+
+std::string ClashCleaner::read_raw_bytes(std::string_view data) { return strip_bom(utf8_lossy(data)); }
+
+std::optional<std::string> ClashCleaner::extract_pass_info(std::string_view text) {
+    static const Regex pattern(R"((?m)^[ \t]*#!PASS-INFO[ \t]+\S+[ \t]*$)");
+    auto m = pattern.find(text);
+    if (!m) return std::nullopt;
+    return std::string(trim(m->text));
+}
+
+Value ClashCleaner::extras() const {
+    Value extra = Value::object();
+    if (pass_info) extra["ninja"] = Value{{"passInfo", *pass_info}};
+    return extra;
+}
+
+void ClashCleaner::load(std::string_view data) {
+    std::string raw = read_raw_text(data);
+    pass_info = extract_pass_info(raw);
+    std::optional<Value> parsed;
+    if (is_valid_path(data)) {
+        auto text = read_file(data);
+        if (!text || !is_valid_utf8(*text)) {
+            log::error("无法读取文件: " + std::string(data));
+        } else {
+            try {
+                parsed = load_yaml(strip_bom(*text));
+            } catch (const std::exception&) {
+            }
+        }
+    } else {
+        try {
+            parsed = load_yaml(raw);
+        } catch (const std::exception&) {
+            try {
+                parsed = load_yaml(notag(raw));
+            } catch (const std::exception& e) {
+                log::error(e.what());
+            }
+        }
+    }
+    if (parsed) yaml = std::move(*parsed);
+}
+
+void ClashCleaner::check() {
+    if (yaml.is_null()) {
+        yaml = Value::object();
+        return;
+    }
+    check_proxy();
+}
+
+void ClashCleaner::set_proxies(Value proxyinfo) {
+    if (yaml.is_object()) yaml["proxies"] = std::move(proxyinfo);
+}
+
+void ClashCleaner::check_proxy() {
+    if (!yaml.is_object()) return;
+    auto entry = yaml.find("proxies");
+    Value items = Value::array();
+    if (entry == yaml.end()) {
+        log::warn("Cannot read proxy information!");
+        return;
+    }
+    if (entry->is_array()) {
+        items = *entry;
+    } else if (entry->is_object()) {
+        for (auto it = entry->begin(); it != entry->end(); ++it) items.push_back(it.key());
+    } else if (entry->is_string()) {
+        std::u32string cps = utf8_decode(entry->get_ref<const std::string&>());
+        for (char32_t cp : cps) {
+            std::string ch;
+            utf8_append(ch, cp);
+            items.push_back(ch);
+        }
+    } else {
+        log::warn("Cannot read proxy information!");
+        return;
+    }
+
+    Value newproxies = Value::array();
+    for (auto& proxy : items) {
+        if (!proxy.is_object()) continue;
+        auto name_it = proxy.find("name");
+        auto type_it = proxy.find("type");
+        if (name_it == proxy.end() || type_it == proxy.end()) {
+            log::warn("Cannot read proxy information!");
+            return;
+        }
+        std::string ptype = unicode_lowercase(subconvert::py_str(*type_it));
+        bool supported = std::find(SUPPORT_PROXY_TYPE.begin(), SUPPORT_PROXY_TYPE.end(), ptype) !=
+                         SUPPORT_PROXY_TYPE.end();
+        if (!supported && !ignore_unsupport_proxy_type) continue;
+
+        std::string name;
+        if (name_it->is_string()) {
+            name = name_it->get<std::string>();
+        } else {
+            name = subconvert::py_str(*name_it);
+            proxy["name"] = name;
+        }
+        if (char_count(name) > MAX_NODE_NAME_LEN) {
+            name = take_chars(name, MAX_NODE_NAME_LEN - 4) + "...";
+            log::warn("The node name is too long, it will be truncated to 128.");
+            proxy["name"] = name;
+        }
+        newproxies.push_back(proxy);
+    }
+    yaml["proxies"] = std::move(newproxies);
+}
+
+Value ClashCleaner::dns() const {
+    if (yaml.is_object())
+        if (auto it = yaml.find("dns"); it != yaml.end()) return *it;
+    return Value::object();
+}
+
+Value ClashCleaner::hosts() const {
+    if (yaml.is_object())
+        if (auto it = yaml.find("hosts"); it != yaml.end()) return *it;
+    return Value::object();
+}
+
+Value ClashCleaner::get_proxies() const {
+    if (yaml.is_object()) {
+        auto it = yaml.find("proxies");
+        if (it == yaml.end()) {
+            log::warn("读取节点信息失败！");
+            return Value::array();
+        }
+        if (it->is_array()) return *it;
+    }
+    return Value::array();
+}
+
+std::optional<std::vector<std::string>> ClashCleaner::nodes_name() const {
+    if (!yaml.is_object()) return std::nullopt;
+    auto it = yaml.find("proxies");
+    if (it == yaml.end() || !it->is_array()) return std::nullopt;
+    std::vector<std::string> names;
+    for (const auto& item : *it) {
+        if (!item.is_object()) return std::nullopt;
+        auto n = item.find("name");
+        if (n == item.end()) return std::nullopt;
+        names.push_back(subconvert::py_str(*n));
+    }
+    return names;
+}
+
+std::optional<std::vector<std::string>> ClashCleaner::node_filter(std::string_view include, std::string_view exclude,
+                                                                   bool issave) {
+    log::debug("Node filter text>> included: " + std::string(include) + ", excluded: " + std::string(exclude));
+    Value nodelist = get_proxies();
+    std::unique_ptr<Regex> p1, p2;
+    try {
+        p1 = compile_pattern(include);
+        p2 = compile_pattern(exclude);
+    } catch (const std::exception&) {
+        log::error("Regular Error. Please check the regular expression!");
+        return nodes_name();
+    }
+    Value result = Value::array();
+    if (!p1) {
+        result = nodelist;
+    } else {
+        for (const auto& node : nodelist) {
+            auto name = node_name_for_regex(node);
+            if (!name || p1->is_match(*name)) result.push_back(node);
+        }
+    }
+    Value result2 = Value::array();
+    if (!p2) {
+        result2 = result;
+    } else {
+        for (const auto& node : result) {
+            auto name = node_name_for_regex(node);
+            if (name && !p2->is_match(*name)) result2.push_back(node);
+        }
+    }
+    if (yaml.is_object()) yaml["proxies"] = std::move(result2);
+    if (issave) save("./sub.yaml");
+    return std::nullopt;
+}
+
+bool ClashCleaner::save(const std::string& save_path) const {
+    std::string content = subconvert::yaml_dump(yaml, {.allow_unicode = false, .sort_keys = true});
+    std::ofstream out(save_path, std::ios::binary);
+    out << content;
+    return static_cast<bool>(out);
+}
+
+}  // namespace koipy::cleaner
