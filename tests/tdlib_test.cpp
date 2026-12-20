@@ -4,6 +4,7 @@
 #include <deque>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <unistd.h>
 
 #include "koipy/bot/command.hpp"
@@ -30,10 +31,16 @@ struct FakeTd {
     std::int64_t next_temp = 1;
     std::int32_t next_server = 7;
     std::string download_path;
+    // Late delivery: the answer to the next request, or the next send result, is
+    // held back and only delivered when a later request comes in.
+    bool hold_next_answer = false;
+    bool hold_send_results = false;
+    std::deque<std::string> held;
+    bool holding = false;
 
     void push(Value v) {
         v["@client_id"] = 1;
-        outbox.push_back(v.dump());
+        (holding ? held : outbox).push_back(v.dump());
     }
     void answer(const Value& q, Value v) {
         if (q.contains("@extra")) v["@extra"] = q.at("@extra");
@@ -46,6 +53,16 @@ struct FakeTd {
 
     void on_send(const Value& q) {
         sent.push_back(q);
+        outbox.insert(outbox.end(), held.begin(), held.end());
+        held.clear();
+        const bool hold_answer = hold_next_answer;
+        hold_next_answer = false;
+        holding = hold_answer;
+        on_request(q);
+        holding = false;
+    }
+
+    void on_request(const Value& q) {
         const std::string t = q.at("@type");
         if (t == "getAuthorizationState") {
             auth("authorizationStateWaitTdlibParameters");
@@ -77,6 +94,7 @@ struct FakeTd {
                        {"chat_id", chat},
                        {"date", 0},
                        {"sending_state", {{"@type", "messageSendingStatePending"}}}});
+            holding = holding || hold_send_results;
             if (chat == 666) {
                 push({{"@type", "updateMessageSendFailed"},
                       {"old_message_id", temp},
@@ -161,6 +179,13 @@ tg::TdOptions options(std::string token = "123:abc") {
     o.credentials = koipy::config::BotCredentials{42, "hash", std::move(token)};
     o.database_dir = temp_dir();
     o.request_timeout = std::chrono::milliseconds(2000);
+    return o;
+}
+
+// options() with a clock the test moves by hand.
+tg::TdOptions options_at(const std::shared_ptr<std::int64_t>& clock) {
+    tg::TdOptions o = options();
+    o.now = [clock] { return *clock; };
     return o;
 }
 
@@ -426,6 +451,58 @@ TEST(TdLib, EditPhotoTurnsLaterTextEditsIntoCaptionEdits) {
     client.delete_message(42, 9, true);
     client.edit_text(42, 9, tg::FormattedText{"again", {}}, nullptr);
     EXPECT_EQ(td.of("editMessageText").size(), 3u);
+}
+
+TEST(TdLib, RememberedMessagesAreForgottenAfterTwoIdleDays) {
+    FakeTd td;
+    auto clock = std::make_shared<std::int64_t>(1'000'000);
+    tg::TdClient client(td.api(), options_at(clock));
+    client.authorize();
+    const tg::FormattedText text{"hi", {}};
+    for (int i = 0; i < 3000; ++i) client.send_text(42, std::nullopt, text, nullptr);
+    client.edit_photo(42, 7, std::string("\x89PNG", 4), "a.png", text);
+    // Still fresh: nothing is swept, and lookups need no request.
+    EXPECT_EQ(client.remembered_messages(), 3000u);
+    EXPECT_EQ(client.message_date(42, 8), 1234);
+    EXPECT_TRUE(td.of("getMessage").empty());
+
+    // A live image keeps its photo flag while it is edited.
+    *clock += tg::TdClient::kMessageMemoSeconds - 10;
+    client.edit_text(42, 7, text, nullptr);
+    *clock += 20;
+    client.send_text(42, std::nullopt, text, nullptr);  // the hourly sweep runs here
+    EXPECT_EQ(client.remembered_messages(), 2u);  // message 7 and the new one
+    client.edit_text(42, 7, text, nullptr);
+    EXPECT_EQ(td.of("editMessageCaption").size(), 2u);
+
+    // A forgotten date is asked for again.
+    EXPECT_EQ(client.message_date(42, 50), 99);
+    EXPECT_EQ(td.of("getMessage").size(), 1u);
+}
+
+TEST(TdLib, LateAnswersOfTimedOutRequestsAreDropped) {
+    FakeTd td;
+    auto o = options();
+    o.request_timeout = std::chrono::milliseconds(200);  // held answers time out; prompt ones do not
+    tg::TdClient client(td.api(), o);
+    client.authorize();
+    const tg::FormattedText text{"hi", {}};
+    for (int i = 0; i < 5; ++i) {
+        td.hold_next_answer = true;
+        EXPECT_THROW(client.edit_text(42, 9, text, nullptr), koipy::Error);
+    }
+    // A timed-out sendMessage: its late answer and its send result both arrive later.
+    td.hold_next_answer = true;
+    EXPECT_THROW(client.send_text(42, std::nullopt, text, nullptr), koipy::Error);
+    // A sendMessage whose send result is late.
+    td.hold_send_results = true;
+    EXPECT_THROW(client.send_text(42, std::nullopt, text, nullptr), koipy::Error);
+    td.hold_send_results = false;
+    // Delivers everything held back; none of it has a caller any more.
+    client.edit_text(42, 9, text, nullptr);
+    EXPECT_EQ(client.unclaimed_answers(), 0u);
+    EXPECT_EQ(client.send_text(42, std::nullopt, text, nullptr).chat_id, 42);
+    EXPECT_EQ(client.unclaimed_answers(), 0u);
 }
 
 TEST(TdLib, DownloadReadsTheLocalFile) {

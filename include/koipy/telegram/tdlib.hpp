@@ -43,6 +43,8 @@ struct TdOptions {
     bool ipv6 = false;                   // bot.ipv6
     std::chrono::milliseconds request_timeout{60000};
     std::string application_version = "3.0.0";
+    // Unix time in seconds; empty means the system clock. Tests substitute a fake.
+    std::function<std::int64_t()> now;
 };
 
 // TDLib message ids are server message ids shifted left by 20 bits.
@@ -121,6 +123,17 @@ public:
 
     const std::string& authorization_state() const { return auth_state_; }
 
+    // Messages whose date or photo flag is remembered, and answers held for a
+    // caller that has not claimed them yet. For tests and diagnostics: a bot
+    // that runs for weeks must keep both bounded.
+    std::size_t remembered_messages() const { return memos_.size(); }
+    std::size_t unclaimed_answers() const { return responses_.size() + send_results_.size(); }
+
+    // A remembered message is forgotten after this long without use. Bots can
+    // only delete messages younger than 48 hours, and the cron queues ask for
+    // dates of recent messages; an older one is looked up again with getMessage.
+    static constexpr std::int64_t kMessageMemoSeconds = 48 * 3600;
+
 private:
     // Sends `query` and waits for its answer; throws koipy::Error on a TDLib error.
     Value request(Value query);
@@ -146,10 +159,25 @@ private:
     std::map<std::int64_t, Value> send_results_;  // old (temporary) message id -> final message or error
     std::deque<Update> updates_;
     TdUserCache users_;
-    std::map<std::pair<std::int64_t, std::int32_t>, std::int64_t> dates_;
     std::set<std::string> temp_files_;
-    // Messages whose text was replaced by a photo: their text edits go to the caption.
-    std::set<std::pair<std::int64_t, std::int32_t>> photo_messages_;
+
+    using MessageKey = std::pair<std::int64_t, std::int32_t>;
+    struct MessageMemo {
+        std::optional<std::int64_t> date;  // from sendMessage or getMessage
+        bool photo = false;  // text replaced by a photo: later text edits go to the caption
+        std::int64_t touched = 0;  // last use, unix seconds
+    };
+    std::int64_t now_secs() const;
+    // Finds or adds the memo of a message and marks it used; may first drop stale memos.
+    MessageMemo& memo(const MessageKey& key);
+    void prune_memos(std::int64_t now);
+    std::map<MessageKey, MessageMemo> memos_;
+    std::size_t memo_prune_size_ = 1024;
+    std::int64_t memo_pruned_at_ = 0;
+    // Requests and sends whose caller timed out: their answers are dropped on arrival.
+    std::set<std::string> abandoned_requests_;
+    std::set<std::int64_t> abandoned_sends_;
+    void abandon_send(std::int64_t temp_id);
     bool closed_ = false;
 };
 

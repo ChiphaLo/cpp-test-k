@@ -4,7 +4,9 @@
 
 #include <dlfcn.h>
 
+#include <algorithm>
 #include <cstdlib>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -335,6 +337,29 @@ TdClient::~TdClient() {
     }
 }
 
+std::int64_t TdClient::now_secs() const {
+    return options_.now ? options_.now() : static_cast<std::int64_t>(std::time(nullptr));
+}
+
+TdClient::MessageMemo& TdClient::memo(const MessageKey& key) {
+    const std::int64_t now = now_secs();
+    // Amortised: a full sweep only when the map has doubled or an hour has passed.
+    if (memos_.size() >= memo_prune_size_ || now - memo_pruned_at_ >= 3600) prune_memos(now);
+    MessageMemo& m = memos_[key];
+    m.touched = now;
+    return m;
+}
+
+void TdClient::prune_memos(std::int64_t now) {
+    std::erase_if(memos_, [&](const auto& entry) { return now - entry.second.touched > kMessageMemoSeconds; });
+    memo_prune_size_ = std::max<std::size_t>(1024, memos_.size() * 2);
+    memo_pruned_at_ = now;
+}
+
+void TdClient::abandon_send(std::int64_t temp_id) {
+    if (send_results_.erase(temp_id) == 0) abandoned_sends_.insert(temp_id);
+}
+
 void TdClient::send_raw(Value query) {
     const std::string text = query.dump();
     api_.send(client_id_, text.c_str());
@@ -363,6 +388,12 @@ void TdClient::dispatch(const Value& object) {
             if (type_of(object) == "error") auth_error_ = get_str(object, "message");
             return;
         }
+        if (abandoned_requests_.erase(extra) > 0) {
+            // The caller timed out. A late sendMessage answer still has a send result coming.
+            if (type_of(object) == "message" && child(object, "sending_state").is_object())
+                abandon_send(get_i64(object, "id"));
+            return;
+        }
         responses_[extra] = object;
         return;
     }
@@ -382,7 +413,8 @@ void TdClient::dispatch(const Value& object) {
         const Value& user = child(object, "user");
         users_[get_i64(user, "id")] = td_primary_username(user);
     } else if (type == "updateMessageSendSucceeded" || type == "updateMessageSendFailed") {
-        send_results_[get_i64(object, "old_message_id")] = object;
+        const std::int64_t temp_id = get_i64(object, "old_message_id");
+        if (abandoned_sends_.erase(temp_id) == 0) send_results_[temp_id] = object;
     }
 }
 
@@ -466,7 +498,10 @@ Value TdClient::request(Value query) {
             return answer;
         }
         const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now());
-        if (left.count() <= 0) throw Error::transport(method + ": 等待 TDLib 响应超时");
+        if (left.count() <= 0) {
+            abandoned_requests_.insert(extra);
+            throw Error::transport(method + ": 等待 TDLib 响应超时");
+        }
         pump(std::min(left, std::chrono::milliseconds(1000)));
     }
 }
@@ -491,12 +526,15 @@ SentMessage TdClient::await_sent(const Value& message) {
             }
             const auto left =
                 std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now());
-            if (left.count() <= 0) throw Error::transport("等待消息发送结果超时");
+            if (left.count() <= 0) {
+                abandoned_sends_.insert(temp_id);
+                throw Error::transport("等待消息发送结果超时");
+            }
             pump(std::min(left, std::chrono::milliseconds(1000)));
         }
     }
     SentMessage sent{chat_id, server_message_id(get_i64(final_message, "id"))};
-    dates_[{sent.chat_id, sent.message_id}] = get_i64(final_message, "date");
+    memo({sent.chat_id, sent.message_id}).date = get_i64(final_message, "date");
     return sent;
 }
 
@@ -543,7 +581,9 @@ SentMessage TdClient::send_text(std::int64_t chat_id, std::optional<std::int32_t
 
 void TdClient::edit_text(std::int64_t chat_id, std::int32_t msg_id, const FormattedText& text,
                          const bot::Keyboard* buttons) {
-    if (photo_messages_.count({chat_id, msg_id})) {
+    const auto known = memos_.find({chat_id, msg_id});
+    if (known != memos_.end() && known->second.photo) {
+        known->second.touched = now_secs();
         // MTProto's editMessage edits a media message's caption; TDLib needs the caption call.
         request({{"@type", "editMessageCaption"},
                  {"chat_id", chat_id},
@@ -630,7 +670,7 @@ void TdClient::edit_photo(std::int64_t chat_id, std::int32_t msg_id, const std::
         throw;
     }
     drop_upload(temp);
-    photo_messages_.insert({chat_id, msg_id});
+    memo({chat_id, msg_id}).photo = true;
 }
 
 namespace {
@@ -695,8 +735,7 @@ void TdClient::edit_inline_media(const std::string& inline_message_id, const std
 }
 
 void TdClient::delete_message(std::int64_t chat_id, std::int32_t msg_id, bool revoke) {
-    dates_.erase({chat_id, msg_id});
-    photo_messages_.erase({chat_id, msg_id});
+    memos_.erase({chat_id, msg_id});
     request({{"@type", "deleteMessages"},
              {"chat_id", chat_id},
              {"message_ids", Value::array({td_message_id(msg_id)})},
@@ -711,11 +750,14 @@ void TdClient::edit_reply_markup(std::int64_t chat_id, std::int32_t msg_id, cons
 }
 
 std::optional<std::int64_t> TdClient::message_date(std::int64_t chat_id, std::int32_t msg_id) {
-    if (auto it = dates_.find({chat_id, msg_id}); it != dates_.end()) return it->second;
+    if (auto it = memos_.find({chat_id, msg_id}); it != memos_.end() && it->second.date) {
+        it->second.touched = now_secs();
+        return it->second.date;
+    }
     try {
         const Value m = request({{"@type", "getMessage"}, {"chat_id", chat_id}, {"message_id", td_message_id(msg_id)}});
         const std::int64_t date = get_i64(m, "date");
-        dates_[{chat_id, msg_id}] = date;
+        memo({chat_id, msg_id}).date = date;
         return date;
     } catch (const std::exception&) {
         return std::nullopt;

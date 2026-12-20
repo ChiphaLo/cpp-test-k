@@ -10,6 +10,7 @@
 #include <unistd.h>
 
 #include "koipy/bot/command.hpp"
+#include "koipy/bot/filters.hpp"
 #include "koipy/bot/languages.hpp"
 #include "koipy/bot/ops.hpp"
 #include "koipy/bot/state.hpp"
@@ -200,4 +201,18 @@ TEST(BotCommand, RegistryNamesAndTaskHandler) {
     bot::AppState state(koipy::config::KoiConfig{}, bot::builtin_language());
     auto actions = bot::handlers::task_stub(ctx("/test x"), state);
     EXPECT_EQ(only_text(actions), bot::TASK_NOT_INTEGRATED);
+}
+
+TEST(BotCommand, FloodLimiterForgetsChatsPastTheLimit) {
+    bot::FloodLimiter limiter;
+    auto now = bot::FloodLimiter::Clock::now();
+    // One message each from 100000 private chats, 10 ms apart, with a 1 s limit.
+    for (std::int64_t chat = 1; chat <= 100000; ++chat) {
+        now += std::chrono::milliseconds(10);
+        EXPECT_FALSE(limiter.check_at(chat, 1.0, now));
+    }
+    EXPECT_LT(limiter.tracked_chats(), 2048u);
+    // A chat seen within the limit is still remembered and flooded.
+    EXPECT_TRUE(limiter.check_at(100000, 1.0, now + std::chrono::milliseconds(500)));
+    EXPECT_FALSE(limiter.check_at(1, 1.0, now + std::chrono::milliseconds(500)));
 }

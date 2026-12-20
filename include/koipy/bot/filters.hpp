@@ -82,6 +82,10 @@ public:
 
 private:
     std::unordered_map<std::int64_t, Clock::time_point> last_;
+    // Chats last seen at least limit_secs ago can no longer be flooded and are
+    // swept once the map doubles, so it stays near the number of recent chats.
+    // (Upstream keeps every private chat it has seen.)
+    std::size_t sweep_at_ = 1024;
 };
 
 // --- gate.rs ---
