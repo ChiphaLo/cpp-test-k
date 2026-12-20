@@ -162,6 +162,11 @@ bool FloodLimiter::check_at(std::int64_t chat_id, double limit_secs, Clock::time
         flooded = 0.0 < delta && delta < limit_secs;
     }
     last_[chat_id] = now;
+    if (last_.size() >= sweep_at_) {
+        const auto limit = std::chrono::duration<double>(limit_secs);
+        std::erase_if(last_, [&](const auto& entry) { return now - entry.second >= limit; });
+        sweep_at_ = std::max<std::size_t>(1024, last_.size() * 2);
+    }
     return flooded;
 }
 
