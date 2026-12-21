@@ -763,16 +763,27 @@ std::optional<Proxy> parse_structured_line(std::string_view line) {
 }
 
 std::string maybe_decode_subscription_base64(const std::string& text) {
+    // `compact` is the text without Unicode whitespace. Any other character
+    // outside the base64 alphabets returns the text unchanged (as the "://"
+    // check would too), so the scan stops at the first one.
     std::string compact;
-    for (char32_t c : utf8_decode(text)) {
-        if (!is_unicode_whitespace(c)) utf8_append(compact, c);
-    }
-    if (compact.empty() || compact.find("://") != std::string::npos || compact.size() < 12) return text;
-    for (char c : compact) {
+    std::size_t i = 0;
+    while (i < text.size()) {
+        auto b = static_cast<unsigned char>(text[i]);
+        char32_t c = b;
+        std::size_t n = 1;
+        if (b >= 0x80) {
+            n = utf8_decode_at(text, i, c);
+            if (n == 0) return text;  // U+FFFD is not base64 either
+        }
+        i += n;
+        if (is_unicode_whitespace(c)) continue;
         bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' ||
                   c == '-' || c == '+' || c == '/' || c == '=';
         if (!ok) return text;
+        compact.push_back(static_cast<char>(c));
     }
+    if (compact.empty() || compact.size() < 12) return text;
     std::string decoded = b64decode_text(compact);
     if (decoded.empty() || decoded == text) return text;
     if (decoded.find("://") != std::string::npos || decoded.find("proxies:") != std::string::npos ||

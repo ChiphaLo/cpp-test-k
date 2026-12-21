@@ -111,6 +111,12 @@ std::size_t utf8_decode_at(std::string_view text, std::size_t i, char32_t& cp) {
 
 std::u32string utf8_decode(std::string_view text) {
     std::u32string out;
+    utf8_decode_into(out, text);
+    return out;
+}
+
+void utf8_decode_into(std::u32string& out, std::string_view text) {
+    out.reserve(out.size() + text.size());
     std::size_t i = 0;
     while (i < text.size()) {
         char32_t cp = 0;
@@ -123,7 +129,6 @@ std::u32string utf8_decode(std::string_view text) {
             i += n;
         }
     }
-    return out;
 }
 
 void utf8_append(std::string& out, char32_t cp) {
@@ -150,7 +155,10 @@ std::string utf8_encode(std::u32string_view text) {
     return out;
 }
 
-std::string utf8_lossy(std::string_view bytes) { return utf8_encode(utf8_decode(bytes)); }
+std::string utf8_lossy(std::string_view bytes) {
+    if (is_valid_utf8(bytes)) return std::string(bytes);
+    return utf8_encode(utf8_decode(bytes));
+}
 
 std::string rust_debug_str(std::string_view text) {
     std::string out = "\"";

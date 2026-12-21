@@ -106,9 +106,17 @@ std::string rust_exp_float(double value) {
     return out;
 }
 
-std::string json_quote(const std::string& text) {
-    std::string out = "\"";
-    for (unsigned char c : text) {
+namespace {
+
+// Appends `text` as a JSON string literal, copying runs that need no escape.
+void append_json_quoted(std::string& out, std::string_view text) {
+    out.push_back('"');
+    std::size_t run = 0;
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        auto c = static_cast<unsigned char>(text[i]);
+        if (c >= 0x20 && c != '"' && c != '\\') continue;
+        out.append(text.data() + run, i - run);
+        run = i + 1;
         switch (c) {
             case '"': out += "\\\""; break;
             case '\\': out += "\\\\"; break;
@@ -117,17 +125,30 @@ std::string json_quote(const std::string& text) {
             case '\n': out += "\\n"; break;
             case '\r': out += "\\r"; break;
             case '\t': out += "\\t"; break;
-            default:
-                if (c < 0x20) {
-                    char buf[8];
-                    std::snprintf(buf, sizeof(buf), "\\u%04x", c);
-                    out += buf;
-                } else {
-                    out.push_back(static_cast<char>(c));
-                }
+            default: {
+                char buf[8];
+                std::snprintf(buf, sizeof(buf), "\\u%04x", c);
+                out += buf;
+            }
         }
     }
-    out += "\"";
+    out.append(text.data() + run, text.size() - run);
+    out.push_back('"');
+}
+
+template <class Int>
+void append_int(std::string& out, Int v) {
+    char buf[24];
+    auto r = std::to_chars(buf, buf + sizeof buf, v);
+    out.append(buf, std::size_t(r.ptr - buf));
+}
+
+}  // namespace
+
+std::string json_quote(const std::string& text) {
+    std::string out;
+    out.reserve(text.size() + 2);
+    append_json_quoted(out, text);
     return out;
 }
 
@@ -146,10 +167,10 @@ void write(const Value& value, bool pretty, int depth, std::string& out, int wid
             out += value.get<bool>() ? "true" : "false";
             return;
         case Value::value_t::number_integer:
-            out += std::to_string(value.get<std::int64_t>());
+            append_int(out, value.get<std::int64_t>());
             return;
         case Value::value_t::number_unsigned:
-            out += std::to_string(value.get<std::uint64_t>());
+            append_int(out, value.get<std::uint64_t>());
             return;
         case Value::value_t::number_float: {
             double f = value.get<double>();
@@ -157,7 +178,7 @@ void write(const Value& value, bool pretty, int depth, std::string& out, int wid
             return;
         }
         case Value::value_t::string:
-            out += json_quote(value.get_ref<const std::string&>());
+            append_json_quoted(out, value.get_ref<const std::string&>());
             return;
         case Value::value_t::binary:
             out += "null";
@@ -193,7 +214,7 @@ void write(const Value& value, bool pretty, int depth, std::string& out, int wid
                 first = false;
                 if (pretty) out += "\n";
                 indent(depth + 1);
-                out += json_quote(it.key());
+                append_json_quoted(out, it.key());
                 out += pretty ? ": " : ":";
                 write(it.value(), pretty, depth + 1, out, width);
             }

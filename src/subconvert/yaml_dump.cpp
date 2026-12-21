@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <initializer_list>
+#include <string_view>
 #include <vector>
 
 #include "koipy/json_writer.hpp"
@@ -24,6 +26,44 @@ bool is_ws_like(char32_t c) {
            c == 0x2029;
 }
 
+// The code points of a scalar without allocating for the common case: ASCII
+// text is indexed byte by byte, other text is decoded (lossily, as before)
+// into a buffer that is reused from scalar to scalar.
+class Chars {
+public:
+    void assign(std::string_view text) {
+        text_ = text;
+        ascii_ = true;
+        for (char c : text) {
+            if (static_cast<unsigned char>(c) >= 0x80) {
+                ascii_ = false;
+                break;
+            }
+        }
+        if (!ascii_) {
+            wide_.clear();
+            utf8_decode_into(wide_, text);
+        }
+    }
+    std::size_t size() const { return ascii_ ? text_.size() : wide_.size(); }
+    char32_t operator[](std::size_t i) const {
+        return ascii_ ? char32_t(static_cast<unsigned char>(text_[i])) : wide_[i];
+    }
+    // Appends code points [start, end) as UTF-8.
+    void append(std::string& out, std::size_t start, std::size_t end) const {
+        if (ascii_) {
+            out.append(text_.data() + start, end - start);
+        } else {
+            for (std::size_t i = start; i < end; ++i) utf8_append(out, wide_[i]);
+        }
+    }
+
+private:
+    std::string_view text_;
+    bool ascii_ = true;
+    std::u32string wide_;
+};
+
 struct ScalarAnalysis {
     bool empty = false;
     bool multiline = false;
@@ -32,9 +72,8 @@ struct ScalarAnalysis {
     bool allow_single_quoted = false;
 };
 
-ScalarAnalysis analyze_scalar(const std::string& scalar, bool allow_unicode) {
+ScalarAnalysis analyze_scalar(std::string_view scalar, const Chars& chars, bool allow_unicode) {
     if (scalar.empty()) return {true, false, false, true, true};
-    std::u32string chars = utf8_decode(scalar);
     bool block_indicators = false, flow_indicators = false, line_breaks = false, special_characters = false;
     bool leading_space = false, leading_break = false, trailing_space = false, trailing_break = false;
     bool break_space = false, space_break = false;
@@ -126,9 +165,11 @@ ScalarAnalysis analyze_scalar(const std::string& scalar, bool allow_unicode) {
     return a;
 }
 
-char choose_scalar_style(const std::string& text, const ScalarAnalysis& analysis, bool simple_key_context,
+std::string_view implicit_tag(std::string_view text);
+
+char choose_scalar_style(std::string_view text, const ScalarAnalysis& analysis, bool simple_key_context,
                          bool is_str) {
-    bool implicit0 = !is_str || resolve_implicit_tag(text) == "str";
+    bool implicit0 = !is_str || implicit_tag(text) == "str";
     if (implicit0 && !(simple_key_context && (analysis.empty || analysis.multiline)) && analysis.allow_block_plain) {
         return ' ';
     }
@@ -188,14 +229,17 @@ private:
     bool indention_ = true;
     bool allow_unicode_;
     bool sort_keys_;
+    Chars chars_;  // the scalar being written
 
-    void write_indicator(const std::string& indicator, bool need_whitespace, bool whitespace, bool indention) {
+    // Indicators are ASCII, so their length is their width.
+    void write_indicator(std::string_view indicator, bool need_whitespace, bool whitespace, bool indention) {
         if (whitespace_ || !need_whitespace) {
             out_ += indicator;
-            column_ += char_count(indicator);
+            column_ += indicator.size();
         } else {
-            out_ += " " + indicator;
-            column_ += char_count(indicator) + 1;
+            out_.push_back(' ');
+            out_ += indicator;
+            column_ += indicator.size() + 1;
         }
         whitespace_ = whitespace;
         indention_ = indention_ && indention;
@@ -255,22 +299,23 @@ private:
 
     void emit_block_mapping(const Value& map) {
         increase_indent(false, false);
-        std::vector<std::pair<std::string, const Value*>> items;
-        for (auto it = map.begin(); it != map.end(); ++it) items.emplace_back(it.key(), &it.value());
+        std::vector<std::pair<const std::string*, const Value*>> items;
+        items.reserve(map.size());
+        for (auto it = map.begin(); it != map.end(); ++it) items.emplace_back(&it.key(), &it.value());
         if (sort_keys_) {
-            std::stable_sort(items.begin(), items.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+            std::stable_sort(items.begin(), items.end(), [](const auto& a, const auto& b) { return *a.first < *b.first; });
         }
         for (const auto& [key, value] : items) {
             write_indent();
-            Value key_value(key);
-            ScalarAnalysis analysis = analyze_scalar(key, allow_unicode_);
-            bool simple = char_count(key) < 128 && !analysis.empty && !analysis.multiline;
+            chars_.assign(*key);
+            ScalarAnalysis analysis = analyze_scalar(*key, chars_, allow_unicode_);
+            bool simple = chars_.size() < 128 && !analysis.empty && !analysis.multiline;
             if (simple) {
-                emit_scalar(key_value, true, false);
+                emit_scalar_text(*key, true, true, false);
                 write_indicator(":", false, false, false);
             } else {
                 write_indicator("?", true, false, true);
-                emit_scalar(key_value, false, false);
+                emit_scalar_text(*key, true, false, false);
                 write_indent();
                 write_indicator(":", true, false, true);
             }
@@ -290,10 +335,19 @@ private:
     }
 
     void emit_scalar(const Value& value, bool simple_key, bool root) {
+        if (value.is_string()) {
+            emit_scalar_text(value.get_ref<const std::string&>(), true, simple_key, root);
+        } else {
+            std::string text = scalar_text(value);
+            emit_scalar_text(text, false, simple_key, root);
+        }
+    }
+
+    void emit_scalar_text(std::string_view text, bool is_str, bool simple_key, bool root) {
         increase_indent(true, false);
-        std::string text = scalar_text(value);
-        ScalarAnalysis analysis = analyze_scalar(text, allow_unicode_);
-        char style = choose_scalar_style(text, analysis, simple_key, value.is_string());
+        chars_.assign(text);
+        ScalarAnalysis analysis = analyze_scalar(text, chars_, allow_unicode_);
+        char style = choose_scalar_style(text, analysis, simple_key, is_str);
         bool split_lines = !simple_key;
         if (style == '\'') {
             write_single_quoted(text, split_lines);
@@ -305,13 +359,12 @@ private:
         pop_indent();
     }
 
-    void write_run(const std::u32string& chars, std::size_t start, std::size_t end) {
-        std::u32string run = chars.substr(start, end - start);
-        column_ += run.size();
-        out_ += utf8_encode(run);
+    void write_run(const Chars& chars, std::size_t start, std::size_t end) {
+        column_ += end - start;
+        chars.append(out_, start, end);
     }
 
-    void write_breaks(const std::u32string& chars, std::size_t start, std::size_t end) {
+    void write_breaks(const Chars& chars, std::size_t start, std::size_t end) {
         if (chars[start] == U'\n') write_line_break();
         for (std::size_t i = start; i < end; ++i) {
             if (chars[i] == U'\n') {
@@ -326,7 +379,7 @@ private:
         write_indent();
     }
 
-    void write_plain(const std::string& text, bool split_lines, bool /*root*/) {
+    void write_plain(std::string_view text, bool split_lines, bool /*root*/) {
         if (text.empty()) return;
         if (!whitespace_) {
             out_.push_back(' ');
@@ -334,7 +387,7 @@ private:
         }
         whitespace_ = false;
         indention_ = false;
-        std::u32string chars = utf8_decode(text);
+        const Chars& chars = chars_;
         std::size_t start = 0, end = 0;
         bool spaces = false, breaks = false;
         while (end <= chars.size()) {
@@ -370,9 +423,9 @@ private:
         }
     }
 
-    void write_single_quoted(const std::string& text, bool split_lines) {
+    void write_single_quoted(std::string_view /*text*/, bool split_lines) {
         write_indicator("'", true, false, false);
-        std::u32string chars = utf8_decode(text);
+        const Chars& chars = chars_;
         std::size_t start = 0, end = 0;
         bool spaces = false, breaks = false;
         while (end <= chars.size()) {
@@ -410,9 +463,9 @@ private:
         write_indicator("'", false, false, false);
     }
 
-    void write_double_quoted(const std::string& text, bool split_lines) {
+    void write_double_quoted(std::string_view /*text*/, bool split_lines) {
         write_indicator("\"", true, false, false);
-        std::u32string chars = utf8_decode(text);
+        const Chars& chars = chars_;
         std::size_t start = 0, end = 0;
         while (end <= chars.size()) {
             std::optional<char32_t> ch;
@@ -432,7 +485,7 @@ private:
                 }
                 if (ch) {
                     std::string data = escape_double_quoted(*ch);
-                    column_ += char_count(data);
+                    column_ += data.size();  // escapes are ASCII
                     out_ += data;
                     start = end + 1;
                 }
@@ -440,10 +493,10 @@ private:
             if (0 < end && end < chars.size() - 1 && (ch == U' ' || start >= end)) {
                 std::size_t run_len = end > start ? end - start : 0;
                 if (column_ + run_len > kBestWidth && split_lines) {
-                    std::u32string data = start < end ? chars.substr(start, end - start) : std::u32string();
-                    out_ += utf8_encode(data);
+                    std::size_t data_len = start < end ? end - start : 0;
+                    if (data_len) chars.append(out_, start, end);
                     out_.push_back('\\');
-                    column_ += data.size() + 1;
+                    column_ += data_len + 1;
                     if (start < end) start = end;
                     write_indent();
                     whitespace_ = false;
@@ -498,26 +551,43 @@ std::string scalar_text(const Value& value) {
     }
 }
 
-std::string resolve_implicit_tag(const std::string& text) {
-    static const Regex bool_re(
-        R"(^(?:yes|Yes|YES|no|No|NO|true|True|TRUE|false|False|FALSE|on|On|ON|off|Off|OFF)$)");
+namespace {
+
+bool one_of(std::string_view text, std::initializer_list<std::string_view> words) {
+    for (auto w : words)
+        if (text == w) return true;
+    return false;
+}
+
+// The patterns are anchored at both ends (the regexes use DOLLAR_ENDONLY),
+// so bool, null, merge and value are exact word lists, and float, int and
+// timestamp all start with a sign, a dot or a digit.
+std::string_view implicit_tag(std::string_view text) {
     static const Regex float_re(
         R"(^(?:[-+]?(?:[0-9][0-9_]*)\.[0-9_]*(?:[eE][-+][0-9]+)?|\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\.[0-9_]*|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$)");
     static const Regex int_re(
         R"(^(?:[-+]?0b[0-1_]+|[-+]?0[0-7_]+|[-+]?(?:0|[1-9][0-9_]*)|[-+]?0x[0-9a-fA-F_]+|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9])+)$)");
-    static const Regex null_re(R"(^(?:~|null|Null|NULL| )$)");
     static const Regex ts_re(
         R"(^(?:[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]|[0-9][0-9][0-9][0-9]-[0-9][0-9]?-[0-9][0-9]?(?:[Tt]|[ \t]+)[0-9][0-9]?:[0-9][0-9]:[0-9][0-9](?:\.[0-9]*)?(?:[ \t]*(?:Z|[-+][0-9][0-9]?(?::[0-9][0-9])?))?)$)");
     if (text.empty()) return "null";
-    if (bool_re.is_match(text)) return "bool";
-    if (float_re.is_match(text)) return "float";
-    if (int_re.is_match(text)) return "int";
+    if (one_of(text, {"yes", "Yes", "YES", "no", "No", "NO", "true", "True", "TRUE", "false", "False", "FALSE", "on",
+                      "On", "ON", "off", "Off", "OFF"})) {
+        return "bool";
+    }
+    char c = text[0];
+    bool numeric_start = c == '-' || c == '+' || c == '.' || (c >= '0' && c <= '9');
+    if (numeric_start && float_re.is_match(text)) return "float";
+    if (numeric_start && int_re.is_match(text)) return "int";
     if (text == "<<") return "merge";
-    if (null_re.is_match(text)) return "null";
-    if (ts_re.is_match(text)) return "timestamp";
+    if (one_of(text, {"~", "null", "Null", "NULL", " "})) return "null";
+    if (c >= '0' && c <= '9' && ts_re.is_match(text)) return "timestamp";
     if (text == "=") return "value";
     return "str";
 }
+
+}  // namespace
+
+std::string resolve_implicit_tag(const std::string& text) { return std::string(implicit_tag(text)); }
 
 std::string yaml_dump(const Value& value, YamlDumpOptions options) {
     Emitter emitter(options);
