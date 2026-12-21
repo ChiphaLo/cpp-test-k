@@ -5,6 +5,7 @@
 
 #include <pcre2.h>
 
+#include <optional>
 #include <stdexcept>
 
 namespace koipy {
@@ -61,6 +62,25 @@ std::optional<RegexMatch> run(pcre2_code* code, std::string_view subject, std::s
     return m;
 }
 
+// Start of the first match, for callers that need nothing else: no capture
+// groups, no copies. One reusable one-pair match block per thread; with a
+// too-small ovector pcre2_match returns 0 but still fills the whole match.
+std::optional<std::size_t> match_start(pcre2_code* code, std::string_view subject) {
+    struct Block {
+        pcre2_match_data* md = pcre2_match_data_create(1, nullptr);
+        ~Block() { pcre2_match_data_free(md); }
+    };
+    thread_local Block block;
+    if (!block.md) {
+        auto m = run(code, subject, 0);
+        if (!m) return std::nullopt;
+        return m->start;
+    }
+    int rc = pcre2_match(code, reinterpret_cast<PCRE2_SPTR>(subject.data()), subject.size(), 0, 0, block.md, nullptr);
+    if (rc < 0) return std::nullopt;
+    return pcre2_get_ovector_pointer(block.md)[0];
+}
+
 }  // namespace
 
 Regex::Regex(std::string_view pattern, bool case_insensitive) : impl_(std::make_unique<Impl>()) {
@@ -72,11 +92,11 @@ Regex::~Regex() = default;
 Regex::Regex(Regex&&) noexcept = default;
 Regex& Regex::operator=(Regex&&) noexcept = default;
 
-bool Regex::is_match(std::string_view subject) const { return run(impl_->code, subject, 0).has_value(); }
+bool Regex::is_match(std::string_view subject) const { return match_start(impl_->code, subject).has_value(); }
 
 bool Regex::full_match(std::string_view subject) const {
-    auto m = run(impl_->anchored, subject, 0);
-    return m && m->start == 0;
+    auto start = match_start(impl_->anchored, subject);
+    return start && *start == 0;
 }
 
 std::optional<RegexMatch> Regex::find(std::string_view subject, std::size_t offset) const {
