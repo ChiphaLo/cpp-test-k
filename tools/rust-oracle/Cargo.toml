@@ -12,5 +12,9 @@ serde_json = { version = "1", features = ["preserve_order"] }
 serde_yaml = "0.9"
 ab_glyph = "0.2"
 image = { version = "0.25", default-features = false }
+# The draw goldens compare encoded PNG files byte for byte, so the encoder
+# crates stay at the versions in upstream's Cargo.lock at the rev above.
+png = "=0.18.1"
+fdeflate = "=0.3.7"
 
 [workspace]

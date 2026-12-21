@@ -26,6 +26,8 @@ struct ParsedCommand {
 
 // Throws std::invalid_argument with the upstream message on bad input.
 ParsedCommand parse_command(std::string_view command);
+// As parse_command, but returns nullopt on bad input instead of throwing.
+std::optional<ParsedCommand> try_parse_command(std::string_view command);
 std::string normalize_path(std::string_view path);
 
 struct CommandResult {

@@ -77,9 +77,22 @@ bool parse_with(std::string_view text, char sep) {
     return valid_date(*year, *month, *day);
 }
 
+bool is_ascii(std::string_view text) {
+    for (char c : text)
+        if (static_cast<unsigned char>(c) >= 0x80) return false;
+    return true;
+}
+
 bool is_operation_name(std::string_view op) {
+    if (op.empty()) return false;
+    // In ASCII the class below is exactly [A-Za-z0-9_].
+    if (is_ascii(op)) {
+        for (char c : op)
+            if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_')) return false;
+        return true;
+    }
     static const Regex re(R"(^[\p{Alphabetic}\p{Nd}\p{Nl}\p{No}_]+$)");
-    return !op.empty() && re.is_match(op);
+    return re.is_match(op);
 }
 
 const char* kInvalid = "Invalid command format. Expected: /command path <value>";
@@ -87,6 +100,17 @@ const char* kInvalid = "Invalid command format. Expected: /command path <value>"
 // str::splitn(3, char::is_whitespace)
 std::vector<std::string> splitn3_ws(std::string_view text) {
     std::vector<std::string> parts;
+    if (is_ascii(text)) {
+        std::size_t start = 0;
+        for (std::size_t i = 0; i < text.size() && parts.size() < 2; ++i) {
+            if (is_unicode_whitespace(static_cast<unsigned char>(text[i]))) {
+                parts.emplace_back(text.substr(start, i - start));
+                start = i + 1;
+            }
+        }
+        parts.emplace_back(text.substr(start));
+        return parts;
+    }
     std::u32string cps = utf8_decode(text);
     std::u32string cur;
     std::size_t i = 0;
@@ -100,6 +124,15 @@ std::vector<std::string> splitn3_ws(std::string_view text) {
     }
     parts.push_back(utf8_encode(cur));
     return parts;
+}
+
+// The first byte of every JSON text that nlohmann (like serde_json) accepts,
+// once the leading whitespace that trim() already removed is gone.
+bool may_start_json_value(std::string_view text) {
+    if (text.empty()) return false;
+    char c = text.front();
+    return c == '{' || c == '[' || c == '"' || c == '-' || (c >= '0' && c <= '9') || c == 't' || c == 'f' ||
+           c == 'n';
 }
 
 }  // namespace
@@ -141,10 +174,12 @@ Value infer_and_parse_value(std::string_view raw) {
     if (lower == "true") return Value(true);
     if (lower == "false") return Value(false);
     if (text == "None") return Value(nullptr);
-    try {
-        Value v = Value::parse(text);
+    // serde_json::from_str. Only text that can open a JSON value is parsed, and
+    // without exceptions: plain words such as `x` are the common case, and a
+    // thrown parse_error costs far more than the parse.
+    if (may_start_json_value(text)) {
+        Value v = Value::parse(text, nullptr, /*allow_exceptions=*/false);
         if (!v.is_discarded()) return v;
-    } catch (const std::exception&) {
     }
     bool all_digits = !text.empty();
     for (char c : text) {
@@ -157,18 +192,23 @@ Value infer_and_parse_value(std::string_view raw) {
     return Value(text);
 }
 
-ParsedCommand parse_command(std::string_view command) {
+std::optional<ParsedCommand> try_parse_command(std::string_view command) {
     std::string_view text = trim(command);
-    if (text.empty() || text[0] != '/') throw std::invalid_argument(kInvalid);
+    if (text.empty() || text[0] != '/') return std::nullopt;
     auto parts = splitn3_ws(text.substr(1));
-    const std::string& operation = parts[0];
-    if (!is_operation_name(operation)) throw std::invalid_argument(kInvalid);
-    if (parts.size() < 2 || parts[1].empty()) throw std::invalid_argument(kInvalid);
+    if (!is_operation_name(parts[0])) return std::nullopt;
+    if (parts.size() < 2 || parts[1].empty()) return std::nullopt;
     ParsedCommand out;
-    out.operation = operation;
-    out.path = parts[1];
     out.value = parts.size() >= 3 ? infer_and_parse_value(parts[2]) : Value(nullptr);
+    out.operation = std::move(parts[0]);
+    out.path = std::move(parts[1]);
     return out;
+}
+
+ParsedCommand parse_command(std::string_view command) {
+    auto parsed = try_parse_command(command);
+    if (!parsed) throw std::invalid_argument(kInvalid);
+    return std::move(*parsed);
 }
 
 std::string normalize_path(std::string_view path) {
@@ -177,17 +217,13 @@ std::string normalize_path(std::string_view path) {
 }
 
 CommandResult YamlCommandExecutor::execute(std::string_view command) {
-    ParsedCommand parsed;
-    try {
-        parsed = parse_command(command);
-    } catch (const std::exception& e) {
-        return {false, std::string("Error executing command: ") + e.what(), std::nullopt};
-    }
-    std::string path = normalize_path(parsed.path);
-    std::string op = ascii_lower(parsed.operation);
+    std::optional<ParsedCommand> parsed = try_parse_command(command);
+    if (!parsed) return {false, std::string("Error executing command: ") + kInvalid, std::nullopt};
+    std::string path = normalize_path(parsed->path);
+    std::string op = ascii_lower(parsed->operation);
     try {
         if (op == "set") {
-            handler_.set_value(path, parsed.value);
+            handler_.set_value(path, parsed->value);
             return {true, "Successfully set value", std::nullopt};
         }
         if (op == "get") return {true, "Successfully got value", handler_.get_value(path)};

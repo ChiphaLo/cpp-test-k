@@ -275,6 +275,211 @@
     }
   },
   {
+    "op": "infer_value",
+    "input": "tru",
+    "expected": {
+      "ok": {
+        "value": "tru",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "nul",
+    "expected": {
+      "ok": {
+        "value": "nul",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "fals",
+    "expected": {
+      "ok": {
+        "value": "fals",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "nullx",
+    "expected": {
+      "ok": {
+        "value": "nullx",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "t",
+    "expected": {
+      "ok": {
+        "value": "t",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "f",
+    "expected": {
+      "ok": {
+        "value": "f",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "n",
+    "expected": {
+      "ok": {
+        "value": "n",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "-",
+    "expected": {
+      "ok": {
+        "value": "-",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "-x",
+    "expected": {
+      "ok": {
+        "value": "-x",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "[1,",
+    "expected": {
+      "ok": {
+        "value": "[1,",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "{\"a\":1} x",
+    "expected": {
+      "ok": {
+        "value": "{\"a\":1} x",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "[ ]",
+    "expected": {
+      "ok": {
+        "value": [],
+        "type": "list"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "{ \"a\" : [ 1 , 2 ] }",
+    "expected": {
+      "ok": {
+        "value": {
+          "a": [
+            1,
+            2
+          ]
+        },
+        "type": "dict"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "\"unterminated",
+    "expected": {
+      "ok": {
+        "value": "\"unterminated",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "1 2",
+    "expected": {
+      "ok": {
+        "value": "1 2",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "1.",
+    "expected": {
+      "ok": {
+        "value": 1.0,
+        "type": "float"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": ".5",
+    "expected": {
+      "ok": {
+        "value": 0.5,
+        "type": "float"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "[1e400]",
+    "expected": {
+      "ok": {
+        "value": "[1e400]",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "x",
+    "expected": {
+      "ok": {
+        "value": "x",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
+    "op": "infer_value",
+    "input": "hello",
+    "expected": {
+      "ok": {
+        "value": "hello",
+        "type": "string (str)"
+      }
+    }
+  },
+  {
     "op": "parse_command",
     "input": "/set a.b 1",
     "expected": {
@@ -368,6 +573,166 @@
         "operation": "SeT",
         "path": "a",
         "value": true
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set\ta\tb c",
+    "expected": {
+      "ok": {
+        "operation": "set",
+        "path": "a",
+        "value": "b c"
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set\u000ba 1",
+    "expected": {
+      "ok": {
+        "operation": "set",
+        "path": "a",
+        "value": 1
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set\u001fa 1",
+    "expected": {
+      "err": "Invalid command format. Expected: /command path <value>"
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/sét a 1",
+    "expected": {
+      "ok": {
+        "operation": "sét",
+        "path": "a",
+        "value": 1
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set² a 1",
+    "expected": {
+      "ok": {
+        "operation": "set²",
+        "path": "a",
+        "value": 1
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set_1 a 1",
+    "expected": {
+      "ok": {
+        "operation": "set_1",
+        "path": "a",
+        "value": 1
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set a　b 1",
+    "expected": {
+      "ok": {
+        "operation": "set",
+        "path": "a",
+        "value": "b 1"
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set a.b    ",
+    "expected": {
+      "ok": {
+        "operation": "set",
+        "path": "a.b",
+        "value": null
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set a {\"k\": [1, {\"z\": null}]}",
+    "expected": {
+      "ok": {
+        "operation": "set",
+        "path": "a",
+        "value": {
+          "k": [
+            1,
+            {
+              "z": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set a -",
+    "expected": {
+      "ok": {
+        "operation": "set",
+        "path": "a",
+        "value": "-"
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set a nope",
+    "expected": {
+      "ok": {
+        "operation": "set",
+        "path": "a",
+        "value": "nope"
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set a [1, 2",
+    "expected": {
+      "ok": {
+        "operation": "set",
+        "path": "a",
+        "value": "[1, 2"
+      }
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/",
+    "expected": {
+      "err": "Invalid command format. Expected: /command path <value>"
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/ a 1",
+    "expected": {
+      "err": "Invalid command format. Expected: /command path <value>"
+    }
+  },
+  {
+    "op": "parse_command",
+    "input": "/set a.b \"x y\"",
+    "expected": {
+      "ok": {
+        "operation": "set",
+        "path": "a.b",
+        "value": "x y"
       }
     }
   },
