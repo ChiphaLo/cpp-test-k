@@ -1,6 +1,9 @@
 // Port of utils/src/subconvet/util.rs.
 #include "koipy/subconvert/util.hpp"
 
+#include <type_traits>
+#include <utility>
+
 #include "koipy/strutil.hpp"
 
 namespace koipy::subconvert {
@@ -201,31 +204,56 @@ std::string name(std::string_view fragment, std::string_view ptype, std::string_
     return std::string(fragment);
 }
 
-Proxy normalize_proxy(const Proxy& proxy) {
+namespace {
+
+// Source keys are unique, so entries are appended without the ordered_map
+// lookup that operator[] does for every key. With an rvalue source the
+// values are moved instead of copied.
+template <class Source>
+Proxy normalize_proxy_impl(Source&& proxy) {
+    constexpr bool kMove =
+        !std::is_lvalue_reference_v<Source> && !std::is_const_v<std::remove_reference_t<Source>>;
     Value normalized = Value::object();
     if (!proxy.is_object()) return normalized;
+    auto& out = normalized.get_ref<Value::object_t&>();
+    out.reserve(proxy.size());
     for (auto it = proxy.begin(); it != proxy.end(); ++it) {
-        const Value& v = it.value();
+        auto& v = it.value();
         if (v.is_null()) continue;
-        if (v.is_string() && v.get_ref<const std::string&>().empty()) continue;
+        if (v.is_string() && v.template get_ref<const std::string&>().empty()) continue;
         if (v.is_array() && v.empty()) continue;
         if (v.is_object()) {
             if (v.empty()) continue;
-            Value inner = normalize_proxy(v);
+            Value inner;
+            if constexpr (kMove) {
+                inner = normalize_proxy_impl(std::move(v));
+            } else {
+                inner = normalize_proxy_impl(std::as_const(v));
+            }
             if (inner.empty()) continue;
-            normalized[it.key()] = std::move(inner);
+            out.emplace_back(it.key(), std::move(inner));
             continue;
         }
-        normalized[it.key()] = v;
+        if constexpr (kMove) {
+            out.emplace_back(it.key(), std::move(v));
+        } else {
+            out.emplace_back(it.key(), v);
+        }
     }
-    if (const Value* t = get(normalized, "type"); t && t->is_string()) {
-        std::string lowered = ascii_lower(t->get<std::string>());
-        if (lowered != t->get<std::string>()) normalized["type"] = lowered;
+    if (Value* t = get_mut(normalized, "type"); t && t->is_string()) {
+        auto& text = t->get_ref<std::string&>();
+        for (char& c : text)
+            if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a');
     }
-    if (const Value* p = get(normalized, "port")) {
-        if (auto parsed = int_or_none(*p)) normalized["port"] = *parsed;
+    if (Value* p = get_mut(normalized, "port")) {
+        if (auto parsed = int_or_none(*p)) *p = *parsed;
     }
     return normalized;
 }
+
+}  // namespace
+
+Proxy normalize_proxy(const Proxy& proxy) { return normalize_proxy_impl(proxy); }
+Proxy normalize_proxy(Proxy&& proxy) { return normalize_proxy_impl(std::move(proxy)); }
 
 }  // namespace koipy::subconvert

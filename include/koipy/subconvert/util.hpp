@@ -45,5 +45,6 @@ std::string default_name(std::string_view ptype, std::string_view server, std::o
 std::string name(std::string_view fragment, std::string_view ptype, std::string_view server,
                  std::optional<std::uint16_t> port);
 Proxy normalize_proxy(const Proxy& proxy);
+Proxy normalize_proxy(Proxy&& proxy);
 
 }  // namespace koipy::subconvert

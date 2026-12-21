@@ -1,6 +1,7 @@
 // Port of utils/src/subconvet/parsers.rs.
 #include "koipy/subconvert/parsers.hpp"
 
+#include <utility>
 #include <algorithm>
 #include <functional>
 #include <optional>
@@ -699,19 +700,21 @@ bool looks_like_proxy_dict(const Value& value) {
     return value.contains("server") || ascii_lower(t->get<std::string>()) == "direct";
 }
 
-std::vector<Proxy> extract_structured_proxies(const Value& data) {
+// Proxy entries are moved out of `data`; the rest of it is left as it was.
+std::vector<Proxy> extract_structured_proxies(Value& data) {
     std::vector<Proxy> out;
-    auto collect = [&](const Value& items) {
-        for (const auto& p : items) {
-            if (looks_like_proxy_dict(p)) out.push_back(normalize_proxy(p));
+    auto collect = [&](Value& items) {
+        out.reserve(items.size());
+        for (auto& p : items) {
+            if (looks_like_proxy_dict(p)) out.push_back(normalize_proxy(std::move(p)));
         }
     };
     if (data.is_object()) {
-        if (const Value* proxies = get(data, "proxies"); proxies && proxies->is_array()) {
+        if (Value* proxies = get_mut(data, "proxies"); proxies && proxies->is_array()) {
             collect(*proxies);
             return out;
         }
-        if (looks_like_proxy_dict(data)) out.push_back(normalize_proxy(data));
+        if (looks_like_proxy_dict(data)) out.push_back(normalize_proxy(std::as_const(data)));
         return out;
     }
     if (data.is_array()) collect(data);
@@ -738,7 +741,9 @@ std::optional<SubscriptionDocument> parse_structured_document(std::string_view t
     if (proxies.empty()) return std::nullopt;
     SubscriptionDocument doc;
     doc.proxies = std::move(proxies);
-    if (const Value* dns = get(data, "dns"); dns && dns->is_object() && !dns->empty()) doc.metadata["dns"] = *dns;
+    if (Value* dns = get_mut(data, "dns"); dns && dns->is_object() && !dns->empty()) {
+        doc.metadata["dns"] = std::move(*dns);
+    }
     doc.comments = extract_comments(text);
     return doc;
 }
@@ -879,10 +884,10 @@ std::vector<Proxy> SubscriptionParser::parse(std::string_view raw) const { retur
 SubscriptionDocument SubscriptionParser::parse_document(std::string_view raw) const {
     std::string text(raw);
     if (text.rfind("\xEF\xBB\xBF", 0) == 0) text.erase(0, 3);
-    if (auto doc = parse_structured_document(text); doc && !doc->proxies.empty()) return *doc;
+    if (auto doc = parse_structured_document(text); doc && !doc->proxies.empty()) return std::move(*doc);
     std::string decoded = maybe_decode_subscription_base64(text);
     if (decoded != text) {
-        if (auto doc = parse_structured_document(decoded); doc && !doc->proxies.empty()) return *doc;
+        if (auto doc = parse_structured_document(decoded); doc && !doc->proxies.empty()) return std::move(*doc);
         text = decoded;
     }
     SubscriptionDocument out;
