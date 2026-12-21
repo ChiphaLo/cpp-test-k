@@ -92,6 +92,9 @@ TDLib 适配器只在单元测试里对着假的传输层验证过，还没有�
 依赖：CMake ≥ 3.20、C++20 编译器（GCC 13 / Clang 18 已验证）、libyaml、nlohmann/json、OpenSSL 3、PCRE2、
 Boost（头文件，Beast/Asio）、libcurl（可用 `-DKOIPY_WITH_CURL=OFF` 关闭）、GoogleTest（测试用）。
 
+在 Linux 上，libcurl 和 FreeType 默认在第一次用到时才加载（`dlopen` libcurl.so.4 / libfreetype.so.6），
+启动时不再载入它们和它们依赖的约 30 个库；运行环境仍需装有这两个库。`-DKOIPY_LAZY_LIBS=OFF` 改回直接链接。
+
 ```bash
 sudo apt-get install cmake ninja-build libyaml-dev nlohmann-json3-dev libssl-dev \
   libpcre2-dev libcurl4-openssl-dev libboost-dev libgtest-dev libgmock-dev \

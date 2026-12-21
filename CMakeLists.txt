@@ -8,6 +8,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(KOIPY_BUILD_TESTS "Build unit tests" ON)
 option(KOIPY_WITH_CURL "Build the HTTP subscription fetcher (libcurl)" ON)
+# Open libcurl and FreeType on first use rather than linking them, so that
+# starting the program does not load them and their ~30 dependencies (see
+# src/core/curl_dlopen.cpp and src/core/freetype_dlopen.cpp).
+include(CMakeDependentOption)
+cmake_dependent_option(KOIPY_LAZY_LIBS "Load libcurl and FreeType at first use instead of linking them" ON
+                       "UNIX;NOT APPLE" OFF)
 
 find_package(PkgConfig REQUIRED)
 find_package(nlohmann_json 3.10 REQUIRED)
@@ -74,9 +80,20 @@ target_include_directories(koipy_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
 target_link_libraries(koipy_core
   PUBLIC nlohmann_json::nlohmann_json
   PRIVATE PkgConfig::LIBYAML OpenSSL::SSL OpenSSL::Crypto PkgConfig::PCRE2 Boost::headers Threads::Threads
-          Freetype::Freetype PNG::PNG ZLIB::ZLIB ${CMAKE_DL_LIBS})
+          PNG::PNG ZLIB::ZLIB ${CMAKE_DL_LIBS})
+if(KOIPY_LAZY_LIBS)
+  target_include_directories(koipy_core PRIVATE ${FREETYPE_INCLUDE_DIRS})
+  target_compile_definitions(koipy_core PRIVATE KOIPY_FREETYPE_DLOPEN=1)
+else()
+  target_link_libraries(koipy_core PRIVATE Freetype::Freetype)
+endif()
 if(KOIPY_WITH_CURL)
-  target_link_libraries(koipy_core PRIVATE CURL::libcurl)
+  if(KOIPY_LAZY_LIBS)
+    target_include_directories(koipy_core PRIVATE ${CURL_INCLUDE_DIRS})
+    target_compile_definitions(koipy_core PRIVATE KOIPY_CURL_DLOPEN=1)
+  else()
+    target_link_libraries(koipy_core PRIVATE CURL::libcurl)
+  endif()
   target_compile_definitions(koipy_core PUBLIC KOIPY_WITH_CURL=1)
 endif()
 if(MSVC)
