@@ -173,9 +173,23 @@ namespace {
 
 // Resolves `v`, or returns nullopt when it stays a string.
 std::optional<Value> resolve_plain_non_string(const std::string& v) {
-    if (v.empty() || v == "null" || v == "Null" || v == "NULL" || v == "~") return Value(nullptr);
-    if (v == "true" || v == "True" || v == "TRUE") return Value(true);
-    if (v == "false" || v == "False" || v == "FALSE") return Value(false);
+    // The word forms, checked by length first: most scalars are none of them.
+    switch (v.size()) {
+        case 0:
+            return Value(nullptr);
+        case 1:
+            if (v[0] == '~') return Value(nullptr);
+            break;
+        case 4:
+            if (v == "null" || v == "Null" || v == "NULL") return Value(nullptr);
+            if (v == "true" || v == "True" || v == "TRUE") return Value(true);
+            break;
+        case 5:
+            if (v == "false" || v == "False" || v == "FALSE") return Value(false);
+            break;
+        default:
+            break;
+    }
     // Every number form below (decimal, 0x/0o/0b, floats, .inf/.nan) starts
     // with a digit, a sign or a dot; inf and nan spelled out are not finite
     // and stay strings.
