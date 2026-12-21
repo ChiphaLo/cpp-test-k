@@ -14,7 +14,7 @@ use koipy_core::export::{
 };
 use serde_json::{Value as J, json};
 
-use crate::export_ops::{font, summary};
+use crate::export_ops::{fnv1a, font, summary};
 
 /// Emoji the fake Twemoji set provides, each backed by a bundled PNG.
 pub const FAKE_EMOJI: [(&str, &str); 7] = [
@@ -183,9 +183,14 @@ fn lang(case: &J) -> ExportLang {
     l
 }
 
+/// Decoded pixels plus the encoded file itself, so the encoder's output is
+/// compared byte for byte too.
 fn png_summary(png: &[u8]) -> Result<J, String> {
     let img = image::load_from_memory(png).map_err(|e| e.to_string())?.to_rgba8();
-    Ok(summary(img.width(), img.height(), img.as_raw()))
+    let mut out = summary(img.width(), img.height(), img.as_raw());
+    out["file_len"] = json!(png.len());
+    out["file_fnv"] = json!(fnv1a(png));
+    Ok(out)
 }
 
 fn layout(d: &KoiDraw) -> J {

@@ -265,6 +265,50 @@ TEST(Image, PngRoundTrip) {
     EXPECT_THROW(ex::encode_png(ex::RgbaImage(0, 0)), koipy::Error);
 }
 
+// The encoder (png 0.18 adaptive filter + fdeflate) is checked byte for byte
+// against upstream by the export_draw goldens; these cover the shapes the
+// goldens do not: RGB, widths that are not a multiple of 8, and noise that
+// takes the stored-block fallback across several 64 KiB blocks.
+TEST(Image, PngRoundTripShapes) {
+    std::uint32_t seed = 12345;
+    auto next = [&seed] {
+        seed = seed * 1664525u + 1013904223u;
+        return std::uint8_t(seed >> 24);
+    };
+    for (auto [w, h] : {std::pair{1u, 1u}, {7u, 3u}, {13u, 9u}, {257u, 33u}}) {
+        for (int kind = 0; kind < 3; ++kind) {
+            ex::RgbaImage img(w, h);
+            for (std::size_t i = 0; i < img.data.size(); ++i)
+                img.data[i] = kind == 0 ? 0 : kind == 1 ? std::uint8_t((i * 7) / 5) : next();
+            auto back = ex::decode_png(ex::encode_png(img));
+            ASSERT_TRUE(back) << w << "x" << h << " kind " << kind;
+            EXPECT_EQ(*back, img) << w << "x" << h << " kind " << kind;
+
+            std::vector<std::uint8_t> rgb(std::size_t(w) * h * 3);
+            for (auto& b : rgb) b = kind == 2 ? next() : std::uint8_t(kind);
+            auto rgb_back = ex::decode_png(ex::encode_png_rgb(rgb, w, h));
+            ASSERT_TRUE(rgb_back);
+            for (std::size_t p = 0; p < std::size_t(w) * h; ++p) {
+                ASSERT_EQ(rgb_back->data[p * 4], rgb[p * 3]);
+                ASSERT_EQ(rgb_back->data[p * 4 + 1], rgb[p * 3 + 1]);
+                ASSERT_EQ(rgb_back->data[p * 4 + 2], rgb[p * 3 + 2]);
+                ASSERT_EQ(rgb_back->data[p * 4 + 3], 255);
+            }
+        }
+    }
+    // Noise does not compress, so the encoder falls back to stored blocks:
+    // the file is a little larger than the raw rows.
+    ex::RgbaImage noise(300, 200);
+    for (auto& b : noise.data) b = next();
+    auto png = ex::encode_png(noise);
+    EXPECT_GT(png.size(), noise.data.size());
+    EXPECT_LT(png.size(), noise.data.size() + noise.height + 200);
+    auto back = ex::decode_png(png);
+    ASSERT_TRUE(back);
+    EXPECT_EQ(*back, noise);
+    EXPECT_THROW(ex::encode_png_rgb({}, 0, 1), koipy::Error);
+}
+
 TEST(Image, ResizeSameSizeCopiesAndScalesSolidColor) {
     ex::RgbaImage img(4, 4, ex::Rgba{9, 8, 7, 255});
     EXPECT_EQ(ex::resize_catmull_rom(img, 4, 4), img);
