@@ -513,10 +513,41 @@ Composed compose_images(Canvas img1, Canvas img2, std::int64_t linespace) {
     const std::uint32_t out_w = std::max(w1, w2);
     const std::uint32_t out_h = h1 + h2 - static_cast<std::uint32_t>(linespace) * 2;
     const std::uint32_t h = std::max<std::uint32_t>(out_h, 1);
-    Canvas out(out_w, h, Rgba{255, 255, 255, 255});
-    out.paste(img1.image(), 0, 0);
-    out.paste(img2.image(), 0, static_cast<std::int64_t>(h1) - linespace * 2);
-    return {std::move(out), {out_w, h}};
+    const std::int64_t y2 = static_cast<std::int64_t>(h1) - linespace * 2;
+    if (y2 < 0 || h != out_h) {
+        Canvas out(out_w, h, Rgba{255, 255, 255, 255});
+        out.paste(img1.image(), 0, 0);
+        out.paste(img2.image(), 0, y2);
+        return {std::move(out), {out_w, h}};
+    }
+    // The white canvas with img1 pasted at the top and img2 over it from row
+    // y2, built row by row so that no pixel is written twice: both images
+    // start at x = 0, so a row is img2's (if in range), then the rest of
+    // img1's (if in range), then white.
+    RgbaImage out;
+    out.width = out_w;
+    out.height = h;
+    out.data.reserve(std::size_t(out_w) * h * 4);
+    const std::vector<std::uint8_t> white(std::size_t(out_w) * 4, 255);
+    const RgbaImage& a = img1.image();
+    const RgbaImage& b = img2.image();
+    for (std::uint32_t y = 0; y < h; ++y) {
+        std::size_t done = 0;  // pixels of this row written so far
+        if (std::int64_t(y) >= y2 && std::int64_t(y) < y2 + std::int64_t(h2)) {
+            std::size_t n = std::min<std::size_t>(w2, out_w);
+            const auto* row = b.at(0, std::uint32_t(std::int64_t(y) - y2));
+            out.data.insert(out.data.end(), row, row + n * 4);
+            done = n;
+        }
+        if (y < h1 && done < w1) {
+            std::size_t n = std::min<std::size_t>(w1, out_w);
+            const auto* row = a.at(0, y);
+            out.data.insert(out.data.end(), row + done * 4, row + n * 4);
+            done = n;
+        }
+        out.data.insert(out.data.end(), white.begin(), white.begin() + std::ptrdiff_t((out_w - done) * 4));
+    }
+    return {Canvas(std::move(out)), {out_w, h}};
 }
 
 }  // namespace

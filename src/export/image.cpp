@@ -27,14 +27,14 @@ RgbaImage::RgbaImage(std::uint32_t w, std::uint32_t h, Rgba px) : width(w), heig
         data.assign(n, px[0]);
         return;
     }
-    // Fill one pixel, then keep doubling the filled prefix.
-    data.resize(n);
-    if (n == 0) return;
-    std::memcpy(data.data(), px.data(), 4);
-    for (std::size_t filled = 4; filled < n;) {
-        std::size_t take = std::min(filled, n - filled);
-        std::memcpy(data.data() + filled, data.data(), take);
-        filled += take;
+    // Append a block of the pattern until full: one pass over the buffer,
+    // where resize() would zero it first. n and the block are multiples of 4.
+    data.reserve(n);
+    std::array<std::uint8_t, 16384> block;
+    for (std::size_t i = 0; i < block.size(); i += 4) std::memcpy(block.data() + i, px.data(), 4);
+    while (data.size() < n) {
+        std::size_t take = std::min(block.size(), n - data.size());
+        data.insert(data.end(), block.data(), block.data() + take);
     }
 }
 
