@@ -61,6 +61,13 @@ using AnyFunction = void (*)();
 
 }  // namespace
 
+// The signatures below are curl.h's, whose last named parameter is an enum;
+// clang warns that va_start after an enum may see a promoted value. CURLoption
+// and CURLINFO are int-sized, and libcurl itself reads them the same way.
+#if defined(__clang__)
+#pragma clang diagnostic ignored "-Wvarargs"
+#endif
+
 extern "C" {
 
 CURLcode curl_global_init(long flags) {
