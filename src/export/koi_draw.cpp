@@ -674,11 +674,10 @@ void KoiDraw::draw_speed_block(Canvas& img, std::int64_t start_x, std::int64_t s
 }
 
 void KoiDraw::draw_block(Canvas& img, std::int64_t t, const std::vector<std::string>& key_list,
-                         const std::vector<std::int64_t>& wl) const {
+                         const std::vector<std::int64_t>& wl, const Value& style_map) const {
     const std::int64_t ls = cfg.linespace;
     if (key_list.size() < 3) return;
     std::int64_t x = wl[0] + wl[1];
-    Value style_map = style_map_of(allinfo);
     for (std::size_t i = 2; i < key_list.size(); ++i) {
         const std::string& key = key_list[i];
         CellValue content = CellValue::make_scalar("");
@@ -871,8 +870,10 @@ Canvas KoiDraw::render_koi(std::int64_t frame_index) const {
     draw_info(img, std::nullopt);
     draw_label(img);
 
+    // Parsed once per image, not once per row (upstream f968e88 does the same).
+    const Value style_map = cfg.contain_geo() ? Value() : style_map_of(allinfo);
     for (std::int64_t t = 0; t < static_cast<std::int64_t>(cfg.basedata_num); ++t) {
-        if (!cfg.contain_geo()) draw_block(img, t, key_list, wl);
+        if (!cfg.contain_geo()) draw_block(img, t, key_list, wl, style_map);
         std::string idx_str = std::to_string(t + 1);
         std::int64_t x = get_mid(0, wl.at(0), idx_str);
         draw_content_plain(img, x, ls * (t + 2) + ctofs, idx_str);

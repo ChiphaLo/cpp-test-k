@@ -179,12 +179,11 @@ void ProDraw::draw_line_topo_pro(Canvas& img, bool outbound) const {
 }
 
 void ProDraw::draw_block_koi_pro(Canvas& img, std::size_t t, const std::vector<std::string>& key_list,
-                                 const std::vector<std::int64_t>& wl) const {
+                                 const std::vector<std::int64_t>& wl, const Value& style_map) const {
     const std::int64_t ls = inner.cfg.linespace;
     if (key_list.size() < 3) return;
     std::int64_t x = wl[0] + wl[1];
     const auto& lang = inner.lang;
-    Value style_map = style_map_of(inner.allinfo);
     const std::int64_t base_y = ls * (static_cast<std::int64_t>(t * slave_count) + 2);
     for (std::size_t i = 2; i < key_list.size(); ++i) {
         const std::string& key = key_list[i];
@@ -230,7 +229,9 @@ Canvas ProDraw::render_koi_pro() const {
     inner.draw_label(img);
 
     // Draw color blocks first so they don't cover the text.
-    for (std::size_t t = 0; t < inner.cfg.basedata_num; ++t) draw_block_koi_pro(img, t, key_list, wl);
+    // Parsed once per image, not once per row (upstream f968e88 does the same).
+    const Value style_map = style_map_of(inner.allinfo);
+    for (std::size_t t = 0; t < inner.cfg.basedata_num; ++t) draw_block_koi_pro(img, t, key_list, wl, style_map);
 
     Rgb xline = getrgb(inner.cfg.xline_c);
     for (std::size_t t = 0; t < inner.cfg.basedata_num; ++t) {
