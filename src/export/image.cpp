@@ -6,6 +6,10 @@
 #include <png.h>
 #include <zlib.h>
 
+#if defined(__x86_64__)
+#include <immintrin.h>
+#endif
+
 #include <algorithm>
 #include <bit>
 #include <cerrno>
@@ -495,12 +499,95 @@ void put_be32(std::vector<std::uint8_t>& out, std::uint32_t v) {
     out.push_back(std::uint8_t(v));
 }
 
+// The encoder's hot loops are also compiled for AVX2 and picked at load time
+// where the CPU has it (as the Rust encoder's simd-adler32 does); results are
+// the same integers either way.
+#if defined(__x86_64__) && defined(__ELF__) && (defined(__clang__) ? __clang_major__ >= 14 : defined(__GNUC__))
+#define KOIPY_SIMD_CLONES __attribute__((target_clones("avx2", "default")))
+#define KOIPY_AVX2 1
+#else
+#define KOIPY_SIMD_CLONES
+#define KOIPY_AVX2 0
+#endif
+
+#if KOIPY_AVX2
+bool cpu_has_avx2() {
+    static const bool has = __builtin_cpu_supports("avx2");
+    return has;
+}
+
+__attribute__((target("avx2"))) std::uint32_t hsum_epi32(__m256i v) {
+    __m128i s = _mm_add_epi32(_mm256_castsi256_si128(v), _mm256_extracti128_si256(v, 1));
+    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0x4E));
+    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0xB1));
+    return std::uint32_t(_mm_cvtsi128_si32(s));
+}
+
+// Adler-32 over 32-byte blocks: psadbw gives the byte sums, maddubs with
+// weights 32..1 the position-weighted sums (as zlib-ng and simd-adler32 do).
+// Chunks of at most 5536 bytes keep every lane below 2^32.
+__attribute__((target("avx2"))) void adler32_avx2(std::uint32_t& a, std::uint32_t& b, const std::uint8_t* p,
+                                                  std::size_t n) {
+    constexpr std::uint32_t kMod = 65521;
+    constexpr std::size_t kNmax = 5536;
+    const __m256i zero = _mm256_setzero_si256();
+    const __m256i ones = _mm256_set1_epi16(1);
+    const __m256i tap = _mm256_set_epi8(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+                                        23, 24, 25, 26, 27, 28, 29, 30, 31, 32);
+    std::uint32_t s1 = a, s2 = b;
+    while (n >= 32) {
+        std::size_t blocks = std::min(n, kNmax) / 32;
+        n -= blocks * 32;
+        __m256i v_ps = _mm256_set_epi32(0, 0, 0, 0, 0, 0, 0, int(s1 * std::uint32_t(blocks)));
+        __m256i v_s2 = _mm256_set_epi32(0, 0, 0, 0, 0, 0, 0, int(s2));
+        __m256i v_s1 = zero;
+        do {
+            const __m256i bytes = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(p));
+            v_ps = _mm256_add_epi32(v_ps, v_s1);
+            v_s1 = _mm256_add_epi32(v_s1, _mm256_sad_epu8(bytes, zero));
+            v_s2 = _mm256_add_epi32(v_s2, _mm256_madd_epi16(_mm256_maddubs_epi16(bytes, tap), ones));
+            p += 32;
+        } while (--blocks);
+        v_s2 = _mm256_add_epi32(v_s2, _mm256_slli_epi32(v_ps, 5));
+        s1 = (s1 + hsum_epi32(v_s1)) % kMod;
+        s2 = hsum_epi32(v_s2) % kMod;
+    }
+    for (; n > 0; --n) {
+        s1 += *p++;
+        s2 += s1;
+    }
+    a = s1 % kMod;
+    b = s2 % kMod;
+}
+
+// Sum of min(x, -x) over bytes: psadbw against zero adds them up 8 at a time.
+__attribute__((target("avx2"))) std::uint64_t filter_cost_avx2(const std::uint8_t* p, std::size_t n) {
+    const __m256i zero = _mm256_setzero_si256();
+    __m256i acc = zero;
+    std::size_t i = 0;
+    for (; i + 32 <= n; i += 32) {
+        const __m256i v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(p + i));
+        const __m256i m = _mm256_min_epu8(v, _mm256_sub_epi8(zero, v));
+        acc = _mm256_add_epi64(acc, _mm256_sad_epu8(m, zero));
+    }
+    alignas(32) std::uint64_t lanes[4];
+    _mm256_store_si256(reinterpret_cast<__m256i*>(lanes), acc);
+    std::uint64_t sum = lanes[0] + lanes[1] + lanes[2] + lanes[3];
+    for (; i < n; ++i) {
+        std::uint8_t v = p[i], neg = std::uint8_t(0u - v);
+        sum += v < neg ? v : neg;
+    }
+    return sum;
+}
+#endif
+
 // Adler-32 (RFC 1950), written so the compiler can vectorise it: within each
 // run of up to kNmax bytes, per-position column sums over 32-byte blocks give
 // both sums in one pass. zlib's adler32 is byte at a time.
-class Adler32 {
-public:
-    void update(const std::uint8_t* p, std::size_t n) {
+void adler32_update(std::uint32_t& a_, std::uint32_t& b_, const std::uint8_t* p, std::size_t n) {
+#if KOIPY_AVX2
+    if (cpu_has_avx2()) return adler32_avx2(a_, b_, p, n);
+#endif
         constexpr std::uint32_t kMod = 65521;
         constexpr std::size_t kBlock = 32;
         constexpr std::size_t kNmax = 5536;  // multiple of 32; zlib's NMAX is 5552
@@ -535,7 +622,11 @@ public:
             a_ %= kMod;
             b_ %= kMod;
         }
-    }
+}
+
+class Adler32 {
+public:
+    void update(const std::uint8_t* p, std::size_t n) { adler32_update(a_, b_, p, n); }
     std::uint32_t value() const { return (b_ << 16) | a_; }
 
 private:
@@ -716,6 +807,9 @@ std::vector<std::uint8_t> stored_zlib(const std::uint8_t* px, std::size_t row_le
 // Sum of |byte as i8|. |x as i8| as an unsigned byte is min(x, -x), and 32 of
 // them fit in 16 bits, which keeps the loop vectorisable.
 std::uint64_t filter_cost(const std::uint8_t* p, std::size_t n) {
+#if KOIPY_AVX2
+    if (cpu_has_avx2()) return filter_cost_avx2(p, n);
+#endif
     std::uint64_t sum = 0;
     std::size_t i = 0;
     for (; i + 32 <= n; i += 32) {
@@ -744,6 +838,7 @@ inline std::uint8_t paeth(std::uint8_t a, std::uint8_t b, std::uint8_t c) {
 
 enum RowFilter : std::uint8_t { kSub = 1, kUp = 2, kAvg = 3, kPaeth = 4 };
 
+KOIPY_SIMD_CLONES
 void apply_filter(RowFilter f, std::size_t bpp, std::size_t n, const std::uint8_t* prev, const std::uint8_t* cur, std::uint8_t* out) {
     switch (f) {
         case kUp:
