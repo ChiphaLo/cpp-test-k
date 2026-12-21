@@ -37,6 +37,7 @@ std::string to_yaml_string(const Value& value);
 
 // Resolves an untagged plain YAML scalar like serde_yaml (null/bool/int/float/string).
 Value yaml_resolve_plain_scalar(const std::string& text);
+Value yaml_resolve_plain_scalar(std::string&& text);
 
 // Leading zeros followed by digits stay strings (YAML 1.2), e.g. "007".
 bool yaml_digits_but_not_number(std::string_view scalar);
