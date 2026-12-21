@@ -17,8 +17,21 @@
 
 namespace koipy::exporter {
 
-RgbaImage::RgbaImage(std::uint32_t w, std::uint32_t h, Rgba px) : width(w), height(h), data(std::size_t(w) * h * 4) {
-    for (std::size_t i = 0; i < std::size_t(w) * h; ++i) std::memcpy(&data[i * 4], px.data(), 4);
+RgbaImage::RgbaImage(std::uint32_t w, std::uint32_t h, Rgba px) : width(w), height(h) {
+    const std::size_t n = std::size_t(w) * h * 4;
+    if (px[0] == px[1] && px[1] == px[2] && px[2] == px[3]) {
+        data.assign(n, px[0]);
+        return;
+    }
+    // Fill one pixel, then keep doubling the filled prefix.
+    data.resize(n);
+    if (n == 0) return;
+    std::memcpy(data.data(), px.data(), 4);
+    for (std::size_t filled = 4; filled < n;) {
+        std::size_t take = std::min(filled, n - filled);
+        std::memcpy(data.data() + filled, data.data(), take);
+        filled += take;
+    }
 }
 
 namespace {

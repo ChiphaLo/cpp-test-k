@@ -271,6 +271,13 @@ void Canvas::draw_str(std::int64_t x, std::int64_t y, std::string_view text, Rgb
                     const float c = crow[col];
                     if (c <= 0.0f) continue;
                     if (d[0] == fill[0] && d[1] == fill[1] && d[2] == fill[2]) continue;
+                    if (c == 1.0f) {
+                        // blend_channel(d, fill, 1.0) is fill; skips three roundf calls.
+                        d[0] = fill[0];
+                        d[1] = fill[1];
+                        d[2] = fill[2];
+                        continue;
+                    }
                     for (int k = 0; k < 3; ++k) d[k] = blend_channel(d[k], fill[k], c);
                 }
             }

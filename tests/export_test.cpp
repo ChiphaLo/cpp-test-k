@@ -274,6 +274,16 @@ TEST(Image, ResizeSameSizeCopiesAndScalesSolidColor) {
     EXPECT_EQ(up.get(9, 2), (ex::Rgba{9, 8, 7, 255}));
 }
 
+TEST(Image, ConstructorFillsEveryPixel) {
+    for (auto px : {ex::Rgba{0, 0, 0, 0}, ex::Rgba{7, 7, 7, 7}, ex::Rgba{1, 2, 3, 4}, ex::Rgba{255, 0, 255, 128}}) {
+        for (auto [w, h] : {std::pair{0u, 0u}, {1u, 1u}, {3u, 1u}, {5u, 7u}, {33u, 17u}}) {
+            ex::RgbaImage img(w, h, px);
+            ASSERT_EQ(img.data.size(), std::size_t(w) * h * 4);
+            for (std::size_t i = 0; i < img.data.size(); ++i) ASSERT_EQ(img.data[i], px[i % 4]) << w << "x" << h;
+        }
+    }
+}
+
 TEST(Image, OverlayBlendsAndClips) {
     ex::RgbaImage dst(4, 4, ex::Rgba{0, 0, 0, 255});
     ex::RgbaImage top(2, 2, ex::Rgba{255, 255, 255, 128});
