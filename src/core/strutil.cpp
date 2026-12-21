@@ -107,6 +107,8 @@ std::size_t invalid_len(std::string_view s, std::size_t i) {
 
 }  // namespace
 
+std::size_t utf8_decode_at(std::string_view text, std::size_t i, char32_t& cp) { return decode_one(text, i, cp); }
+
 std::u32string utf8_decode(std::string_view text) {
     std::u32string out;
     std::size_t i = 0;
@@ -189,6 +191,12 @@ bool is_valid_utf8(std::string_view bytes) {
 std::string_view trim_start(std::string_view text) {
     std::size_t i = 0;
     while (i < text.size()) {
+        auto first = static_cast<unsigned char>(text[i]);
+        if (first < 0x80) {
+            if (!is_unicode_whitespace(first)) break;
+            ++i;
+            continue;
+        }
         char32_t cp = 0;
         std::size_t n = decode_one(text, i, cp);
         if (n == 0 || !is_unicode_whitespace(cp)) break;
@@ -200,6 +208,12 @@ std::string_view trim_start(std::string_view text) {
 std::string_view trim_end(std::string_view text) {
     std::size_t end = text.size();
     while (end > 0) {
+        auto last = static_cast<unsigned char>(text[end - 1]);
+        if (last < 0x80) {
+            if (!is_unicode_whitespace(last)) break;
+            --end;
+            continue;
+        }
         std::size_t start = end - 1;
         while (start > 0 && (static_cast<unsigned char>(text[start]) & 0xC0) == 0x80 && end - start < 4) --start;
         char32_t cp = 0;
@@ -271,31 +285,29 @@ constexpr const char* kStd = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwx
 constexpr const char* kUrl = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
 std::string encode_with(std::string_view bytes, const char* table, bool pad) {
-    std::string out;
-    std::size_t i = 0;
-    while (i + 3 <= bytes.size()) {
-        std::uint32_t n = (static_cast<unsigned char>(bytes[i]) << 16) |
-                          (static_cast<unsigned char>(bytes[i + 1]) << 8) |
-                          static_cast<unsigned char>(bytes[i + 2]);
-        out.push_back(table[(n >> 18) & 63]);
-        out.push_back(table[(n >> 12) & 63]);
-        out.push_back(table[(n >> 6) & 63]);
-        out.push_back(table[n & 63]);
-        i += 3;
+    const std::size_t full = bytes.size() / 3, rem = bytes.size() % 3;
+    const std::size_t len = full * 4 + (rem == 0 ? 0 : pad ? 4 : rem + 1);
+    std::string out(len, '\0');
+    const auto* in = reinterpret_cast<const unsigned char*>(bytes.data());
+    char* o = out.data();
+    for (std::size_t g = 0; g < full; ++g, in += 3, o += 4) {
+        std::uint32_t n = (std::uint32_t(in[0]) << 16) | (std::uint32_t(in[1]) << 8) | in[2];
+        o[0] = table[(n >> 18) & 63];
+        o[1] = table[(n >> 12) & 63];
+        o[2] = table[(n >> 6) & 63];
+        o[3] = table[n & 63];
     }
-    std::size_t rem = bytes.size() - i;
     if (rem == 1) {
-        std::uint32_t n = static_cast<unsigned char>(bytes[i]) << 16;
-        out.push_back(table[(n >> 18) & 63]);
-        out.push_back(table[(n >> 12) & 63]);
-        if (pad) out += "==";
+        std::uint32_t n = std::uint32_t(in[0]) << 16;
+        o[0] = table[(n >> 18) & 63];
+        o[1] = table[(n >> 12) & 63];
+        if (pad) o[2] = o[3] = '=';
     } else if (rem == 2) {
-        std::uint32_t n = (static_cast<unsigned char>(bytes[i]) << 16) |
-                          (static_cast<unsigned char>(bytes[i + 1]) << 8);
-        out.push_back(table[(n >> 18) & 63]);
-        out.push_back(table[(n >> 12) & 63]);
-        out.push_back(table[(n >> 6) & 63]);
-        if (pad) out.push_back('=');
+        std::uint32_t n = (std::uint32_t(in[0]) << 16) | (std::uint32_t(in[1]) << 8);
+        o[0] = table[(n >> 18) & 63];
+        o[1] = table[(n >> 12) & 63];
+        o[2] = table[(n >> 6) & 63];
+        if (pad) o[3] = '=';
     }
     return out;
 }

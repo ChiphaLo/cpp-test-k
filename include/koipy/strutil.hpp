@@ -28,6 +28,9 @@ bool is_unicode_whitespace(char32_t cp);
 std::u32string utf8_decode(std::string_view text);
 std::string utf8_encode(std::u32string_view text);
 void utf8_append(std::string& out, char32_t cp);
+// Decodes the well-formed code point at byte `i` into `cp` and returns its
+// length, or returns 0 when the bytes there are not well-formed UTF-8.
+std::size_t utf8_decode_at(std::string_view text, std::size_t i, char32_t& cp);
 
 // String::from_utf8_lossy.
 std::string utf8_lossy(std::string_view bytes);
