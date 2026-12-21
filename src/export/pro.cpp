@@ -527,7 +527,7 @@ Composed compose_images(Canvas img1, Canvas img2, std::int64_t linespace) {
     RgbaImage out;
     out.width = out_w;
     out.height = h;
-    out.data.reserve(std::size_t(out_w) * h * 4);
+    reserve_pixels(out.data, std::size_t(out_w) * h * 4);
     const std::vector<std::uint8_t> white(std::size_t(out_w) * 4, 255);
     const RgbaImage& a = img1.image();
     const RgbaImage& b = img2.image();

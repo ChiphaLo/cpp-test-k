@@ -6,6 +6,10 @@
 #include <png.h>
 #include <zlib.h>
 
+#if defined(__linux__)
+#include <sys/mman.h>
+#endif
+
 #if defined(__x86_64__)
 #include <immintrin.h>
 #endif
@@ -15,6 +19,7 @@
 #include <cerrno>
 #include <cmath>
 #include <csetjmp>
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -25,15 +30,35 @@
 
 namespace koipy::exporter {
 
+void reserve_pixels(std::vector<std::uint8_t>& buffer, std::size_t bytes) {
+    buffer.reserve(bytes);
+#if defined(__linux__) && defined(MADV_HUGEPAGE)
+    constexpr std::uintptr_t kHuge = std::uintptr_t(1) << 21;
+    if (bytes < 2 * kHuge) return;
+    // Only the 2 MiB-aligned part inside the allocation, and only memory not
+    // yet written (reserve() above wrote nothing).
+    const auto begin = reinterpret_cast<std::uintptr_t>(buffer.data()) + buffer.size();
+    const auto end = reinterpret_cast<std::uintptr_t>(buffer.data()) + buffer.capacity();
+    const std::uintptr_t lo = (begin + kHuge - 1) & ~(kHuge - 1), hi = end & ~(kHuge - 1);
+    if (hi > lo) madvise(reinterpret_cast<void*>(lo), hi - lo, MADV_HUGEPAGE);
+#endif
+}
+
+RgbaImage::RgbaImage(std::uint32_t w, std::uint32_t h) : width(w), height(h) {
+    const std::size_t n = std::size_t(w) * h * 4;
+    reserve_pixels(data, n);
+    data.resize(n);
+}
+
 RgbaImage::RgbaImage(std::uint32_t w, std::uint32_t h, Rgba px) : width(w), height(h) {
     const std::size_t n = std::size_t(w) * h * 4;
+    reserve_pixels(data, n);
     if (px[0] == px[1] && px[1] == px[2] && px[2] == px[3]) {
         data.assign(n, px[0]);
         return;
     }
     // Append a block of the pattern until full: one pass over the buffer,
     // where resize() would zero it first. n and the block are multiples of 4.
-    data.reserve(n);
     std::array<std::uint8_t, 16384> block;
     for (std::size_t i = 0; i < block.size(); i += 4) std::memcpy(block.data() + i, px.data(), 4);
     while (data.size() < n) {
