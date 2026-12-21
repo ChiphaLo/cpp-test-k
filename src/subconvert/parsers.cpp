@@ -794,13 +794,21 @@ std::string maybe_decode_subscription_base64(const std::string& text) {
 }
 
 std::vector<std::string> iter_subscription_lines(const std::string& text) {
-    std::string normalized = replace_all(replace_all(text, "\r\n", "\n"), "\r", "\n");
+    // Lines end at \r\n, \r or \n (the text normalized to \n, then split).
     std::vector<std::string> out;
-    for (const auto& raw : split(normalized, "\n")) {
-        std::string line(trim(raw));
-        if (line.empty() || line[0] == '#' || line[0] == ';') continue;
-        if (line.rfind("- ", 0) == 0) line = std::string(trim(std::string_view(line).substr(2)));
-        out.push_back(line);
+    std::string_view rest = text;
+    while (true) {
+        std::size_t idx = rest.find_first_of("\r\n");
+        std::string_view raw = rest.substr(0, idx);
+        std::string_view line = trim(raw);
+        if (!line.empty() && line[0] != '#' && line[0] != ';') {
+            if (line.substr(0, 2) == "- ") line = trim(line.substr(2));
+            out.emplace_back(line);
+        }
+        if (idx == std::string_view::npos) break;
+        std::size_t next = idx + 1;
+        if (rest[idx] == '\r' && next < rest.size() && rest[next] == '\n') ++next;
+        rest.remove_prefix(next);
     }
     return out;
 }
@@ -873,14 +881,22 @@ std::vector<std::string> split_csv(std::string_view value) {
 Proxy SubscriptionParser::parse_line(std::string_view raw_line) const {
     std::string_view line = trim(raw_line);
     if (line.empty()) not_matched("empty line");
-    std::string lower = ascii_lower(line);
+    auto starts_with_ci = [&](std::string_view prefix) {
+        if (line.size() < prefix.size()) return false;
+        for (std::size_t i = 0; i < prefix.size(); ++i) {
+            char c = line[i];
+            if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a');
+            if (c != prefix[i]) return false;
+        }
+        return true;
+    };
     if (line.rfind("{", 0) == 0 || line.rfind("- {", 0) == 0) {
         auto p = parse_structured_line(line);
         if (!p) not_matched("not a structured proxy line");
         return *p;
     }
     for (const auto& [prefix, parser] : prefix_parsers()) {
-        if (lower.rfind(prefix, 0) == 0) return parser(line);
+        if (starts_with_ci(prefix)) return parser(line);
     }
     if (line.find('=') != std::string_view::npos) {
         auto p = parse_platform_line(line);

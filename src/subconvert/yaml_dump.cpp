@@ -72,8 +72,37 @@ struct ScalarAnalysis {
     bool allow_single_quoted = false;
 };
 
+// ASCII characters that set no flag below anywhere but at index 0: printable,
+// not a space, and none of , ? [ ] { } : #.
+constexpr bool plain_interior(unsigned char c) {
+    if (c < 0x21 || c > 0x7E) return false;
+    switch (c) {
+        case ',': case '?': case '[': case ']': case '{': case '}': case ':': case '#':
+            return false;
+        default:
+            return true;
+    }
+}
+
+constexpr bool ascii_alnum(unsigned char c) {
+    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+}
+
 ScalarAnalysis analyze_scalar(std::string_view scalar, const Chars& chars, bool allow_unicode) {
     if (scalar.empty()) return {true, false, false, true, true};
+    // Common case: a word, host name or similar that starts with a letter or
+    // digit and contains nothing the loop below would flag; it allows every
+    // style.
+    if (ascii_alnum(static_cast<unsigned char>(scalar[0]))) {
+        bool simple = true;
+        for (std::size_t i = 1; i < scalar.size(); ++i) {
+            if (!plain_interior(static_cast<unsigned char>(scalar[i]))) {
+                simple = false;
+                break;
+            }
+        }
+        if (simple) return {false, false, true, true, true};
+    }
     bool block_indicators = false, flow_indicators = false, line_breaks = false, special_characters = false;
     bool leading_space = false, leading_break = false, trailing_space = false, trailing_break = false;
     bool break_space = false, space_break = false;
@@ -388,6 +417,18 @@ private:
         whitespace_ = false;
         indention_ = false;
         const Chars& chars = chars_;
+        // Without spaces or line breaks the loop below writes one run.
+        bool one_run = true;
+        for (std::size_t i = 0; i < chars.size(); ++i) {
+            if (chars[i] == U' ' || is_break(chars[i])) {
+                one_run = false;
+                break;
+            }
+        }
+        if (one_run) {
+            write_run(chars, 0, chars.size());
+            return;
+        }
         std::size_t start = 0, end = 0;
         bool spaces = false, breaks = false;
         while (end <= chars.size()) {
@@ -570,16 +611,20 @@ std::string_view implicit_tag(std::string_view text) {
     static const Regex ts_re(
         R"(^(?:[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]|[0-9][0-9][0-9][0-9]-[0-9][0-9]?-[0-9][0-9]?(?:[Tt]|[ \t]+)[0-9][0-9]?:[0-9][0-9]:[0-9][0-9](?:\.[0-9]*)?(?:[ \t]*(?:Z|[-+][0-9][0-9]?(?::[0-9][0-9])?))?)$)");
     if (text.empty()) return "null";
-    if (one_of(text, {"yes", "Yes", "YES", "no", "No", "NO", "true", "True", "TRUE", "false", "False", "FALSE", "on",
+    char c = text[0];
+    bool word_start = c == 'y' || c == 'Y' || c == 'n' || c == 'N' || c == 't' || c == 'T' || c == 'f' || c == 'F' ||
+                      c == 'o' || c == 'O';
+    if (word_start && text.size() <= 5 && one_of(text, {"yes", "Yes", "YES", "no", "No", "NO", "true", "True", "TRUE", "false", "False", "FALSE", "on",
                       "On", "ON", "off", "Off", "OFF"})) {
         return "bool";
     }
-    char c = text[0];
     bool numeric_start = c == '-' || c == '+' || c == '.' || (c >= '0' && c <= '9');
     if (numeric_start && float_re.is_match(text)) return "float";
     if (numeric_start && int_re.is_match(text)) return "int";
     if (text == "<<") return "merge";
-    if (one_of(text, {"~", "null", "Null", "NULL", " "})) return "null";
+    if ((c == '~' || c == 'n' || c == 'N' || c == ' ') && one_of(text, {"~", "null", "Null", "NULL", " "})) {
+        return "null";
+    }
     if (c >= '0' && c <= '9' && ts_re.is_match(text)) return "timestamp";
     if (text == "=") return "value";
     return "str";

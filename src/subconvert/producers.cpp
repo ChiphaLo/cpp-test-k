@@ -1,4 +1,5 @@
 // Port of utils/src/subconvet/producers.rs and converter.rs.
+#include <type_traits>
 #include "koipy/subconvert/producers.hpp"
 
 #include <algorithm>
@@ -107,8 +108,10 @@ std::string py_str(const Value& value) {
     }
 }
 
-Proxy producer_normalize_proxy(const Proxy& proxy) {
-    Value item = proxy;
+Proxy producer_normalize_proxy(const Proxy& proxy) { return producer_normalize_proxy(Proxy(proxy)); }
+
+Proxy producer_normalize_proxy(Proxy&& proxy) {
+    Value item = std::move(proxy);
     if (Value* t = get_mut(item, "type"); t && t->is_string()) {
         auto& text = t->get_ref<std::string&>();
         for (char& c : text)
@@ -130,12 +133,26 @@ Proxy producer_normalize_proxy(const Proxy& proxy) {
     return compact(std::move(item));
 }
 
-std::string produce_clashmeta(const std::vector<Proxy>& proxies, const Value* metadata) {
+namespace {
+
+template <class Proxies>
+Value normalized_list(Proxies&& proxies) {
+    Value list = Value::array();
+    auto& items = list.get_ref<Value::array_t&>();
+    items.reserve(proxies.size());
+    for (auto& p : proxies) {
+        if constexpr (std::is_const_v<std::remove_reference_t<decltype(p)>>) {
+            items.push_back(producer_normalize_proxy(p));
+        } else {
+            items.push_back(producer_normalize_proxy(std::move(p)));
+        }
+    }
+    return list;
+}
+
+std::string clashmeta_from(Value list, const Value* metadata) {
     Value payload = metadata && metadata->is_object() ? *metadata : Value::object();
     std::optional<Value> comments = swap_remove_key(payload, "_comments");
-    Value list = Value::array();
-    list.get_ref<Value::array_t&>().reserve(proxies.size());
-    for (const auto& p : proxies) list.push_back(producer_normalize_proxy(p));
     payload["proxies"] = std::move(list);
     std::string text = yaml_dump(payload, {true, false});
     std::vector<std::string> lines = comments ? comment_lines(*comments) : std::vector<std::string>{};
@@ -143,12 +160,19 @@ std::string produce_clashmeta(const std::vector<Proxy>& proxies, const Value* me
     return join(lines, "\n") + "\n" + text;
 }
 
-std::string produce_json(const std::vector<Proxy>& proxies) {
-    Value arr = Value::array();
-    arr.get_ref<Value::array_t&>().reserve(proxies.size());
-    for (const auto& p : proxies) arr.push_back(producer_normalize_proxy(p));
-    return to_json_string(arr, true);
+}  // namespace
+
+std::string produce_clashmeta(const std::vector<Proxy>& proxies, const Value* metadata) {
+    return clashmeta_from(normalized_list(proxies), metadata);
 }
+
+std::string produce_clashmeta(std::vector<Proxy>&& proxies, const Value* metadata) {
+    return clashmeta_from(normalized_list(proxies), metadata);
+}
+
+std::string produce_json(const std::vector<Proxy>& proxies) { return to_json_string(normalized_list(proxies), true); }
+
+std::string produce_json(std::vector<Proxy>&& proxies) { return to_json_string(normalized_list(proxies), true); }
 
 std::string produce(const std::vector<Proxy>& proxies, const std::optional<std::string>& target,
                     const Value* metadata) {
@@ -173,6 +197,9 @@ std::string SubscriptionConverter::convert(std::string_view raw) const {
         for (const auto& c : document.comments) list.push_back(c);
         metadata["_comments"] = list;
     }
+    // The document is not used again, so its proxies are consumed.
+    if (target_matches(CLASHMETA_TARGETS, target_)) return produce_clashmeta(std::move(document.proxies), &metadata);
+    if (target_matches(JSON_TARGETS, target_)) return produce_json(std::move(document.proxies));
     return produce(document.proxies, &metadata);
 }
 

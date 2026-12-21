@@ -258,14 +258,14 @@ bool is_integer(const Value& value) { return value.is_number_integer() || value.
 
 const Value* get(const Value& object, std::string_view key) {
     if (!object.is_object()) return nullptr;
-    auto it = object.find(std::string(key));
+    auto it = object.find(key);
     if (it == object.end()) return nullptr;
     return &*it;
 }
 
 Value* get_mut(Value& object, std::string_view key) {
     if (!object.is_object()) return nullptr;
-    auto it = object.find(std::string(key));
+    auto it = object.find(key);
     if (it == object.end()) return nullptr;
     return &*it;
 }
