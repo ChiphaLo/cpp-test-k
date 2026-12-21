@@ -207,6 +207,8 @@ public:
                                               std::int64_t logosize) const;
     void draw_watermark(Canvas& img) const;
     std::tuple<double, bool, bool> merge_info(const std::vector<CellValue>& value_list, std::size_t idx) const;
+    // As above, from the column's display() texts.
+    std::tuple<double, bool, bool> merge_info(const std::vector<std::string>& displays, std::size_t idx) const;
 
     Canvas render() const { return render_frame(-1); }
     // frame_index >= 0 colors the body text per character (animation frames).
@@ -261,6 +263,9 @@ public:
     std::string backend_key() const { return inner.lang.Export_Backend; }
     std::tuple<double, bool, bool> merge_pos(const std::vector<CellValue>& value_list, std::size_t idx) const;
     std::tuple<double, bool, bool> merge_pos_pro(const std::vector<CellValue>& value_list, std::size_t idx) const;
+    // As above, from the column's display() / pick_compare() texts.
+    std::tuple<double, bool, bool> merge_pos(const std::vector<std::string>& displays, std::size_t idx) const;
+    std::tuple<double, bool, bool> merge_pos_pro(const std::vector<std::string>& compares, std::size_t idx) const;
     Canvas render() const;
     Canvas render_koi_pro() const;
     Canvas render_topo_pro(bool outbound) const;
