@@ -7,6 +7,8 @@
 #include "koipy/error.hpp"
 #include "koipy/export/draw.hpp"
 
+#include "column_texts.hpp"
+
 namespace koipy::exporter {
 
 namespace {
@@ -94,6 +96,10 @@ void ProDraw::draw_content_plain(Canvas& img, std::int64_t x, std::int64_t y, st
 std::tuple<double, bool, bool> ProDraw::merge_pos(const std::vector<CellValue>& value_list, std::size_t idx) const {
     std::vector<std::string> display;
     for (const auto& c : value_list) display.push_back(c.display());
+    return merge_pos(display, idx);
+}
+
+std::tuple<double, bool, bool> ProDraw::merge_pos(const std::vector<std::string>& display, std::size_t idx) const {
     auto [left, right] = count_continuous_elements(display, idx);
     if (left == 0 && right == 0) return {0.0, true, true};
     bool is_draw_line = right == 0;
@@ -112,6 +118,10 @@ std::tuple<double, bool, bool> ProDraw::merge_pos_pro(const std::vector<CellValu
                                                       std::size_t idx) const {
     std::vector<std::string> compare;
     for (const auto& c : value_list) compare.push_back(c.pick_compare());
+    return merge_pos_pro(compare, idx);
+}
+
+std::tuple<double, bool, bool> ProDraw::merge_pos_pro(const std::vector<std::string>& compare, std::size_t idx) const {
     auto [left, right] = count_continuous_elements(compare, idx);
     std::size_t total_nodes = left + right + 1;
     bool is_draw_text = false;
@@ -179,12 +189,11 @@ void ProDraw::draw_line_topo_pro(Canvas& img, bool outbound) const {
 }
 
 void ProDraw::draw_block_koi_pro(Canvas& img, std::size_t t, const std::vector<std::string>& key_list,
-                                 const std::vector<std::int64_t>& wl) const {
+                                 const std::vector<std::int64_t>& wl, const Value& style_map) const {
     const std::int64_t ls = inner.cfg.linespace;
     if (key_list.size() < 3) return;
     std::int64_t x = wl[0] + wl[1];
     const auto& lang = inner.lang;
-    Value style_map = style_map_of(inner.allinfo);
     const std::int64_t base_y = ls * (static_cast<std::int64_t>(t * slave_count) + 2);
     for (std::size_t i = 2; i < key_list.size(); ++i) {
         const std::string& key = key_list[i];
@@ -230,9 +239,12 @@ Canvas ProDraw::render_koi_pro() const {
     inner.draw_label(img);
 
     // Draw color blocks first so they don't cover the text.
-    for (std::size_t t = 0; t < inner.cfg.basedata_num; ++t) draw_block_koi_pro(img, t, key_list, wl);
+    // Parsed once per image, not once per row (upstream f968e88 does the same).
+    const Value style_map = style_map_of(inner.allinfo);
+    for (std::size_t t = 0; t < inner.cfg.basedata_num; ++t) draw_block_koi_pro(img, t, key_list, wl, style_map);
 
     Rgb xline = getrgb(inner.cfg.xline_c);
+    ColumnTexts texts;
     for (std::size_t t = 0; t < inner.cfg.basedata_num; ++t) {
         const auto ti = static_cast<std::int64_t>(t);
         const std::int64_t base_y_idx = ti * sc + 2;
@@ -245,7 +257,7 @@ Canvas ProDraw::render_koi_pro() const {
 
         std::string node_name = inner.basedata.at(t).display();
         if (inner.cfg.contain_geo()) {
-            auto [ofs_y, is_draw_text, is_draw_line] = merge_pos(inner.basedata, t);
+            auto [ofs_y, is_draw_text, is_draw_line] = merge_pos(texts.displays(inner.basedata), t);
             std::int64_t geo_x = inner.get_mid(wl[0] + 100, wl.at(1), node_name) + 20;
             if (is_draw_text) draw_content(img, geo_x, ls * base_y_idx + ctofs + as_i64(ofs_y), node_name);
             if (is_draw_line) img.line(wl[0], line_y, wl[0] + wl[1], line_y, 2, xline);
@@ -309,6 +321,7 @@ Canvas ProDraw::render_topo_pro(bool outbound) const {
     RgbaImage stack6 = inner.load_stack_image("6.png");
     RgbaImage stack_no = inner.load_stack_image("no.png");
 
+    ColumnTexts texts;
     Canvas img = inner.draw_background_canvas();
     if (outbound)
         inner.draw_info(img, std::string_view("出口分析"));
@@ -333,7 +346,7 @@ Canvas ProDraw::render_topo_pro(bool outbound) const {
 
         // Primary key column (merged).
         const CellValue& basedata_val = inner.basedata.at(t);
-        auto [ofs_y, is_draw_text, is_draw_line] = merge_pos_pro(inner.basedata, t);
+        auto [ofs_y, is_draw_text, is_draw_line] = merge_pos_pro(texts.compares(inner.basedata), t);
         std::string display_val = pick_representative(basedata_val, "-");
         std::int64_t anchor = outbound ? 140 : 135;
         std::int64_t geo_x = inner.get_mid(wl[0] + anchor, wl.at(1), display_val);
@@ -390,10 +403,9 @@ Canvas ProDraw::render_topo_pro(bool outbound) const {
                     }
                 } else {
                     const auto& col = column_or_empty(inner.info, col_key);
-                    auto [c_ofs, c_text, c_line] = merge_pos_pro(col, t);
+                    const auto& raw = texts.compares(col);
+                    auto [c_ofs, c_text, c_line] = merge_pos_pro(raw, t);
                     if (c_text) {
-                        std::vector<std::string> raw;
-                        for (const auto& c : col) raw.push_back(c.pick_compare());
                         auto [left, right] = count_continuous_elements(raw, t);
                         std::string count_val = std::to_string(left + right + 1);
                         std::int64_t cx = inner.get_mid(w, w + col_width, count_val);
@@ -437,7 +449,7 @@ Canvas ProDraw::render_topo_pro(bool outbound) const {
                 }
             } else if (should_merge) {
                 std::string merged_val = pick_representative(content, "-");
-                auto [m_ofs, m_text, m_line] = merge_pos_pro(column_or_empty(inner.info, col_key), t);
+                auto [m_ofs, m_text, m_line] = merge_pos_pro(texts.compares(column_or_empty(inner.info, col_key)), t);
                 if (m_text) {
                     if (col_key == lang.Export_Type) {
                         double y_idx = double(base_y_idx) + m_ofs / double(ls);
@@ -501,10 +513,41 @@ Composed compose_images(Canvas img1, Canvas img2, std::int64_t linespace) {
     const std::uint32_t out_w = std::max(w1, w2);
     const std::uint32_t out_h = h1 + h2 - static_cast<std::uint32_t>(linespace) * 2;
     const std::uint32_t h = std::max<std::uint32_t>(out_h, 1);
-    Canvas out(out_w, h, Rgba{255, 255, 255, 255});
-    out.paste(img1.image(), 0, 0);
-    out.paste(img2.image(), 0, static_cast<std::int64_t>(h1) - linespace * 2);
-    return {std::move(out), {out_w, h}};
+    const std::int64_t y2 = static_cast<std::int64_t>(h1) - linespace * 2;
+    if (y2 < 0 || h != out_h) {
+        Canvas out(out_w, h, Rgba{255, 255, 255, 255});
+        out.paste(img1.image(), 0, 0);
+        out.paste(img2.image(), 0, y2);
+        return {std::move(out), {out_w, h}};
+    }
+    // The white canvas with img1 pasted at the top and img2 over it from row
+    // y2, built row by row so that no pixel is written twice: both images
+    // start at x = 0, so a row is img2's (if in range), then the rest of
+    // img1's (if in range), then white.
+    RgbaImage out;
+    out.width = out_w;
+    out.height = h;
+    reserve_pixels(out.data, std::size_t(out_w) * h * 4);
+    const std::vector<std::uint8_t> white(std::size_t(out_w) * 4, 255);
+    const RgbaImage& a = img1.image();
+    const RgbaImage& b = img2.image();
+    for (std::uint32_t y = 0; y < h; ++y) {
+        std::size_t done = 0;  // pixels of this row written so far
+        if (std::int64_t(y) >= y2 && std::int64_t(y) < y2 + std::int64_t(h2)) {
+            std::size_t n = std::min<std::size_t>(w2, out_w);
+            const auto* row = b.at(0, std::uint32_t(std::int64_t(y) - y2));
+            out.data.insert(out.data.end(), row, row + n * 4);
+            done = n;
+        }
+        if (y < h1 && done < w1) {
+            std::size_t n = std::min<std::size_t>(w1, out_w);
+            const auto* row = a.at(0, y);
+            out.data.insert(out.data.end(), row + done * 4, row + n * 4);
+            done = n;
+        }
+        out.data.insert(out.data.end(), white.begin(), white.begin() + std::ptrdiff_t((out_w - done) * 4));
+    }
+    return {Canvas(std::move(out)), {out_w, h}};
 }
 
 }  // namespace

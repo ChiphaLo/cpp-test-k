@@ -207,6 +207,8 @@ public:
                                               std::int64_t logosize) const;
     void draw_watermark(Canvas& img) const;
     std::tuple<double, bool, bool> merge_info(const std::vector<CellValue>& value_list, std::size_t idx) const;
+    // As above, from the column's display() texts.
+    std::tuple<double, bool, bool> merge_info(const std::vector<std::string>& displays, std::size_t idx) const;
 
     Canvas render() const { return render_frame(-1); }
     // frame_index >= 0 colors the body text per character (animation frames).
@@ -230,7 +232,7 @@ private:
     void draw_content_plain(Canvas& img, std::int64_t x, std::int64_t y, std::string_view content) const;
     void draw_line_koi(Canvas& img) const;
     void draw_block(Canvas& img, std::int64_t t, const std::vector<std::string>& key_list,
-                    const std::vector<std::int64_t>& width_list) const;
+                    const std::vector<std::int64_t>& width_list, const Value& style_map) const;
     void draw_percent(Canvas& img) const;
     void draw_stack(Canvas& img, std::int64_t width, std::int64_t t, const std::string& key) const;
     void draw_type(Canvas& img, std::int64_t width, std::size_t i2, double y_idx, const std::string& content,
@@ -261,6 +263,9 @@ public:
     std::string backend_key() const { return inner.lang.Export_Backend; }
     std::tuple<double, bool, bool> merge_pos(const std::vector<CellValue>& value_list, std::size_t idx) const;
     std::tuple<double, bool, bool> merge_pos_pro(const std::vector<CellValue>& value_list, std::size_t idx) const;
+    // As above, from the column's display() / pick_compare() texts.
+    std::tuple<double, bool, bool> merge_pos(const std::vector<std::string>& displays, std::size_t idx) const;
+    std::tuple<double, bool, bool> merge_pos_pro(const std::vector<std::string>& compares, std::size_t idx) const;
     Canvas render() const;
     Canvas render_koi_pro() const;
     Canvas render_topo_pro(bool outbound) const;
@@ -276,7 +281,7 @@ private:
     void draw_line_koi_pro(Canvas& img) const;
     void draw_line_topo_pro(Canvas& img, bool outbound) const;
     void draw_block_koi_pro(Canvas& img, std::size_t t, const std::vector<std::string>& key_list,
-                            const std::vector<std::int64_t>& width_list) const;
+                            const std::vector<std::int64_t>& width_list, const Value& style_map) const;
 };
 
 struct Composed {

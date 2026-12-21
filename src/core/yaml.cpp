@@ -67,12 +67,14 @@ struct Ev {
     std::string tag;     // empty when absent
     bool plain = false;  // scalar style is plain
     std::size_t alias = 0;
+    std::size_t children = 0;  // direct child nodes of a SeqStart / MapStart
     Mark mark;
 };
 
 struct Document {
     std::vector<Ev> events;
     std::map<std::size_t, std::size_t> aliases;  // anchor id -> event index
+    bool has_alias = false;  // some node is read twice, so event text must stay
     std::unique_ptr<YamlError> error;
 };
 
@@ -92,6 +94,11 @@ public:
         bool first = document_count_ == 0;
         ++document_count_;
         std::map<std::string, std::size_t> anchors;
+        // Open collections, as event indexes, to count their children.
+        std::vector<std::size_t> open;
+        auto opens_node = [&]() {
+            if (!open.empty()) ++doc.events[open.back()].children;
+        };
         while (true) {
             yaml_event_t event;
             if (parser_.error != YAML_NO_ERROR || !yaml_parser_parse(&parser_, &event)) {
@@ -142,6 +149,8 @@ public:
                     }
                     ev.kind = Kind::Alias;
                     ev.alias = it->second;
+                    doc.has_alias = true;
+                    opens_node();
                     break;
                 }
                 case YAML_SCALAR_EVENT:
@@ -150,6 +159,7 @@ public:
                     ev.value.assign(reinterpret_cast<const char*>(event.data.scalar.value), event.data.scalar.length);
                     if (event.data.scalar.tag) ev.tag = reinterpret_cast<const char*>(event.data.scalar.tag);
                     ev.plain = event.data.scalar.style == YAML_PLAIN_SCALAR_STYLE;
+                    opens_node();
                     break;
                 case YAML_SEQUENCE_START_EVENT:
                     take_anchor(event.data.sequence_start.anchor);
@@ -157,9 +167,12 @@ public:
                     if (event.data.sequence_start.tag) {
                         ev.tag = reinterpret_cast<const char*>(event.data.sequence_start.tag);
                     }
+                    opens_node();
+                    open.push_back(doc.events.size());
                     break;
                 case YAML_SEQUENCE_END_EVENT:
                     ev.kind = Kind::SeqEnd;
+                    if (!open.empty()) open.pop_back();
                     break;
                 case YAML_MAPPING_START_EVENT:
                     take_anchor(event.data.mapping_start.anchor);
@@ -167,9 +180,12 @@ public:
                     if (event.data.mapping_start.tag) {
                         ev.tag = reinterpret_cast<const char*>(event.data.mapping_start.tag);
                     }
+                    opens_node();
+                    open.push_back(doc.events.size());
                     break;
                 case YAML_MAPPING_END_EVENT:
                     ev.kind = Kind::MapEnd;
+                    if (!open.empty()) open.pop_back();
                     break;
                 default:
                     push = false;
@@ -192,7 +208,7 @@ struct PathSeg {
     enum Type { Root, Seq, Map, Alias, Unknown } type = Root;
     const PathSeg* parent = nullptr;
     std::size_t index = 0;
-    std::string key;
+    std::string_view key;
 };
 
 std::string path_text(const PathSeg& p);
@@ -209,7 +225,7 @@ std::string path_text(const PathSeg& p) {
         case PathSeg::Seq:
             return path_text(*p.parent) + "[" + std::to_string(p.index) + "]";
         case PathSeg::Map:
-            return parent_text(*p.parent) + p.key;
+            return parent_text(*p.parent) + std::string(p.key);
         case PathSeg::Alias:
             return path_text(*p.parent);
         case PathSeg::Unknown:
@@ -246,9 +262,64 @@ std::string duplicate_message(const Value& key) {
     return out + "in YAML map";
 }
 
+// Positions of a map's keys, hashed, so that duplicate checks stay O(1) in
+// large maps. Slots hold key indexes into the map, plus one for the probe.
+class KeyIndex {
+public:
+    explicit KeyIndex(const Value::object_t& obj) : obj_(obj) {}
+
+    using Entries = std::vector<Value::object_t::value_type>;
+
+    // True when `key` is already in the map; otherwise remembers that it
+    // will be at index obj.size() once appended.
+    bool seen_or_add(const std::string& key) {
+        if (obj_.size() < kLinearLimit) {
+            for (const auto& entry : obj_)
+                if (entry.first == key) return true;
+            return false;
+        }
+        if (slots_.empty()) rebuild(obj_.size() * 4);
+        if ((obj_.size() + 1) * 2 > slots_.size()) rebuild(slots_.size() * 2);
+        std::size_t mask = slots_.size() - 1;
+        for (std::size_t i = hash(key) & mask;; i = (i + 1) & mask) {
+            std::uint32_t slot = slots_[i];
+            if (slot == 0) {
+                slots_[i] = std::uint32_t(obj_.size() + 1);
+                return false;
+            }
+            if (entries()[slot - 1].first == key) return true;
+        }
+    }
+
+private:
+    static constexpr std::size_t kLinearLimit = 12;
+
+    // ordered_map is a vector of pairs; index it as one.
+    const Entries& entries() const { return obj_; }
+
+    static std::size_t hash(const std::string& key) { return std::hash<std::string_view>{}(key); }
+
+    void rebuild(std::size_t size) {
+        std::size_t n = 16;
+        while (n < size) n *= 2;
+        slots_.assign(n, 0);
+        std::size_t mask = n - 1;
+        for (std::size_t k = 0; k < obj_.size(); ++k) {
+            std::size_t i = hash(entries()[k].first) & mask;
+            while (slots_[i] != 0) i = (i + 1) & mask;
+            slots_[i] = std::uint32_t(k + 1);
+        }
+    }
+
+    const Value::object_t& obj_;
+    std::vector<std::uint32_t> slots_;
+};
+
 class Builder {
 public:
-    explicit Builder(const Document& doc) : doc_(doc) {}
+    // When no alias reads a node twice, scalar text is moved out of the
+    // events instead of copied.
+    explicit Builder(Document& doc) : doc_(doc), take_text_(!doc.has_alias) {}
 
     Value build() {
         PathSeg root;
@@ -257,28 +328,29 @@ public:
     }
 
 private:
-    Value scalar_value(const Ev& ev) {
+    Value scalar_value(Ev& ev, bool take) {
         const std::string& tag = ev.tag;
+        auto text = [&]() -> Value { return take ? Value(std::move(ev.value)) : Value(ev.value); };
+        auto plain = [&]() -> Value {
+            return take ? yaml_resolve_plain_scalar(std::move(ev.value)) : yaml_resolve_plain_scalar(ev.value);
+        };
         if (!tag.empty()) {
-            if (is_std_tag(tag, "str")) return Value(ev.value);
+            if (is_std_tag(tag, "str")) return text();
             if (is_std_tag(tag, "bool") || is_std_tag(tag, "int") || is_std_tag(tag, "float") ||
                 is_std_tag(tag, "null")) {
-                return yaml_resolve_plain_scalar(ev.value);
+                return plain();
             }
             // Custom tags become serde_yaml::Value::Tagged upstream; the C++
             // Value has no tag slot, so the payload is kept as if untagged.
-            if (ev.plain) return yaml_resolve_plain_scalar(ev.value);
-            return Value(ev.value);
+            if (ev.plain) return plain();
+            return text();
         }
-        if (ev.plain) return yaml_resolve_plain_scalar(ev.value);
-        return Value(ev.value);
+        if (ev.plain) return plain();
+        return text();
     }
 
-    // Scalar key text used for serde_yaml's error paths.
-    static std::string key_path_text(const Ev& ev) { return ev.value; }
-
     Value value_at(std::size_t& pos, const PathSeg& path, int depth) {
-        const Ev& ev = doc_.events.at(pos++);
+        Ev& ev = doc_.events.at(pos++);
         switch (ev.kind) {
             case Kind::Void:
                 return Value(nullptr);
@@ -290,17 +362,19 @@ private:
                 return value_at(target, alias_path, depth);
             }
             case Kind::Scalar:
-                return scalar_value(ev);
+                return scalar_value(ev, take_text_);
             case Kind::SeqStart: {
                 if (depth <= 0) throw located("recursion limit exceeded", ev.mark, path);
                 Value out = Value::array();
+                auto& arr = out.get_ref<Value::array_t&>();
+                arr.reserve(ev.children);
                 std::size_t index = 0;
                 while (doc_.events.at(pos).kind != Kind::SeqEnd) {
                     PathSeg item;
                     item.type = PathSeg::Seq;
                     item.parent = &path;
                     item.index = index++;
-                    out.push_back(value_at(pos, item, depth - 1));
+                    arr.push_back(value_at(pos, item, depth - 1));
                 }
                 ++pos;
                 return out;
@@ -308,15 +382,25 @@ private:
             case Kind::MapStart: {
                 if (depth <= 0) throw located("recursion limit exceeded", ev.mark, path);
                 Value out = Value::object();
+                auto& obj = out.get_ref<Value::object_t&>();
+                obj.reserve(ev.children / 2);
+                KeyIndex keys(obj);
                 while (doc_.events.at(pos).kind != Kind::MapEnd) {
-                    const Ev& key_ev = doc_.events.at(pos);
-                    PathSeg key_path;
-                    key_path.type = PathSeg::Unknown;
-                    key_path.parent = &path;
-                    Value key = value_at(pos, key_path, depth - 1);
+                    Ev& key_ev = doc_.events.at(pos);
+                    Value key;
+                    if (key_ev.kind == Kind::Scalar) {
+                        // The key text stays in the event for the value's path.
+                        ++pos;
+                        key = scalar_value(key_ev, false);
+                    } else {
+                        PathSeg key_path;
+                        key_path.type = PathSeg::Unknown;
+                        key_path.parent = &path;
+                        key = value_at(pos, key_path, depth - 1);
+                    }
                     std::string key_str;
                     if (key.is_string()) {
-                        key_str = key.get<std::string>();
+                        key_str = std::move(key.get_ref<std::string&>());
                     } else if (key.is_null()) {
                         key_str = "null";
                     } else if (key.is_boolean()) {
@@ -326,16 +410,20 @@ private:
                     } else {
                         key_str = to_json_string(key, false);
                     }
-                    if (out.contains(key_str)) throw located(duplicate_message(key), ev.mark, path);
+                    if (keys.seen_or_add(key_str)) {
+                        if (key.is_string()) key = Value(key_str);
+                        throw located(duplicate_message(key), ev.mark, path);
+                    }
                     PathSeg value_path;
                     if (key_ev.kind == Kind::Scalar) {
                         value_path.type = PathSeg::Map;
-                        value_path.key = key_path_text(key_ev);
+                        value_path.key = key_ev.value;
                     } else {
                         value_path.type = PathSeg::Unknown;
                     }
                     value_path.parent = &path;
-                    out[key_str] = value_at(pos, value_path, depth - 1);
+                    Value item = value_at(pos, value_path, depth - 1);
+                    obj.emplace_back(std::move(key_str), std::move(item));
                 }
                 ++pos;
                 return out;
@@ -347,7 +435,8 @@ private:
         throw YamlError("unexpected end of collection", std::nullopt, std::nullopt);
     }
 
-    const Document& doc_;
+    Document& doc_;
+    bool take_text_;
 };
 
 // ---- emitter ------------------------------------------------------------

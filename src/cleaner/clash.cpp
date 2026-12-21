@@ -45,12 +45,22 @@ std::unique_ptr<Regex> compile_pattern(std::string_view pattern) {
     return std::make_unique<Regex>(pattern);
 }
 
-std::optional<std::string> node_name_for_regex(const Value& node) {
+std::optional<std::string_view> node_name_for_regex(const Value& node) {
     if (!node.is_object()) return std::nullopt;
     auto it = node.find("name");
-    if (it == node.end()) return std::string();
-    if (it->is_string()) return it->get<std::string>();
+    if (it == node.end()) return std::string_view();
+    if (it->is_string()) return std::string_view(it->get_ref<const std::string&>());
     return std::nullopt;
+}
+
+// check_proxy stops without changing anything at the first proxy map that
+// lacks a name or a type.
+bool has_incomplete_proxy(const Value& items) {
+    for (const auto& proxy : items) {
+        if (!proxy.is_object()) continue;
+        if (!proxy.contains("name") || !proxy.contains("type")) return true;
+    }
+    return false;
 }
 
 }  // namespace
@@ -136,7 +146,13 @@ void ClashCleaner::check_proxy() {
         return;
     }
     if (entry->is_array()) {
-        items = *entry;
+        // The list is replaced below, so its entries are moved rather than
+        // copied, unless check_proxy is going to stop and leave it as it is.
+        if (has_incomplete_proxy(*entry)) {
+            items = *entry;
+        } else {
+            items = std::move(*entry);
+        }
     } else if (entry->is_object()) {
         for (auto it = entry->begin(); it != entry->end(); ++it) items.push_back(it.key());
     } else if (entry->is_string()) {
@@ -167,7 +183,7 @@ void ClashCleaner::check_proxy() {
 
         std::string name;
         if (name_it->is_string()) {
-            name = name_it->get<std::string>();
+            name = name_it->get_ref<const std::string&>();
         } else {
             name = subconvert::py_str(*name_it);
             proxy["name"] = name;
@@ -177,7 +193,7 @@ void ClashCleaner::check_proxy() {
             log::warn("The node name is too long, it will be truncated to 128.");
             proxy["name"] = name;
         }
-        newproxies.push_back(proxy);
+        newproxies.push_back(std::move(proxy));
     }
     yaml["proxies"] = std::move(newproxies);
 }
@@ -223,7 +239,17 @@ std::optional<std::vector<std::string>> ClashCleaner::nodes_name() const {
 std::optional<std::vector<std::string>> ClashCleaner::node_filter(std::string_view include, std::string_view exclude,
                                                                    bool issave) {
     log::debug("Node filter text>> included: " + std::string(include) + ", excluded: " + std::string(exclude));
-    Value nodelist = get_proxies();
+    // As get_proxies(), but the list is moved out once the patterns compile:
+    // yaml["proxies"] is replaced by the filtered list anyway.
+    Value* source = nullptr;
+    if (yaml.is_object()) {
+        auto it = yaml.find("proxies");
+        if (it == yaml.end()) {
+            log::warn("读取节点信息失败！");
+        } else if (it->is_array()) {
+            source = &*it;
+        }
+    }
     std::unique_ptr<Regex> p1, p2;
     try {
         p1 = compile_pattern(include);
@@ -232,22 +258,23 @@ std::optional<std::vector<std::string>> ClashCleaner::node_filter(std::string_vi
         log::error("Regular Error. Please check the regular expression!");
         return nodes_name();
     }
+    Value nodelist = source ? std::move(*source) : Value::array();
     Value result = Value::array();
     if (!p1) {
-        result = nodelist;
+        result = std::move(nodelist);
     } else {
-        for (const auto& node : nodelist) {
+        for (auto& node : nodelist) {
             auto name = node_name_for_regex(node);
-            if (!name || p1->is_match(*name)) result.push_back(node);
+            if (!name || p1->is_match(*name)) result.push_back(std::move(node));
         }
     }
     Value result2 = Value::array();
     if (!p2) {
-        result2 = result;
+        result2 = std::move(result);
     } else {
-        for (const auto& node : result) {
+        for (auto& node : result) {
             auto name = node_name_for_regex(node);
-            if (name && !p2->is_match(*name)) result2.push_back(node);
+            if (name && !p2->is_match(*name)) result2.push_back(std::move(node));
         }
     }
     if (yaml.is_object()) yaml["proxies"] = std::move(result2);

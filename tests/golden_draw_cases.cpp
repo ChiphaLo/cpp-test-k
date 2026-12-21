@@ -176,10 +176,15 @@ ex::ExportLang lang_of(const Value& c) {
     return l;
 }
 
+// Decoded pixels plus the encoded file itself, so the encoder's output is
+// compared byte for byte too.
 Value png_summary(const std::vector<std::uint8_t>& png) {
     auto img = ex::decode_png(png);
     if (!img) return "undecodable";
-    return summary(*img);
+    Value out = summary(*img);
+    out["file_len"] = png.size();
+    out["file_fnv"] = fnv1a(png);
+    return out;
 }
 
 Value layout(const ex::KoiDraw& d) {

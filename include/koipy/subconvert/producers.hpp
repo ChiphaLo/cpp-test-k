@@ -27,9 +27,13 @@ extern const std::vector<std::string> JSON_TARGETS;
 
 std::string normalize_target(const std::optional<std::string>& target);
 Proxy producer_normalize_proxy(const Proxy& proxy);
+Proxy producer_normalize_proxy(Proxy&& proxy);
 std::string py_str(const Value& value);
 std::string produce_clashmeta(const std::vector<Proxy>& proxies, const Value* metadata);
 std::string produce_json(const std::vector<Proxy>& proxies);
+// As above, consuming the proxies instead of copying each one.
+std::string produce_clashmeta(std::vector<Proxy>&& proxies, const Value* metadata);
+std::string produce_json(std::vector<Proxy>&& proxies);
 std::string produce(const std::vector<Proxy>& proxies, const std::optional<std::string>& target,
                     const Value* metadata);
 

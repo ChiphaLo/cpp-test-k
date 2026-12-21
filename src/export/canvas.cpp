@@ -55,9 +55,25 @@ std::shared_ptr<const RgbaImage> resized_asset(const std::shared_ptr<ImageAsset>
 
 namespace {
 
+// roundf for the values blending produces, without the libm call: for
+// 0 <= v < 2^23 the fraction v - trunc(v) is exact, so comparing it with 0.5
+// rounds half away from zero exactly as roundf does.
+inline float round_half_away(float v) {
+    if (!(v >= 0.0f && v < 8388608.0f)) return std::round(v);
+    float t = float(std::int32_t(v));
+    return v - t >= 0.5f ? t + 1.0f : t;
+}
+
 std::uint8_t blend_channel(std::uint8_t dst, std::uint8_t src, float cov) {
-    float v = std::round(float(src) * cov + float(dst) * (1.0f - cov));
+    float v = round_half_away(float(src) * cov + float(dst) * (1.0f - cov));
     return std::uint8_t(std::clamp(v, 0.0f, 255.0f));
+}
+
+// Writes `n` copies of `px` from `d`.
+inline void fill_pixels(std::uint8_t* d, std::size_t n, const std::uint8_t px[4]) {
+    std::uint32_t v;
+    std::memcpy(&v, px, 4);
+    for (std::size_t i = 0; i < n; ++i) std::memcpy(d + 4 * i, &v, 4);
 }
 
 struct Clip {
@@ -128,9 +144,9 @@ void Canvas::paste_masked(const RgbaImage& src, std::int64_t x, std::int64_t y) 
 void Canvas::fill_rect(std::int64_t x, std::int64_t y, std::int64_t w, std::int64_t h, Rgb rgb, std::uint8_t alpha) {
     auto c = clip_rect(img_.width, img_.height, w, h, x, y);
     if (!c) return;
+    const std::uint8_t px[4] = {rgb[0], rgb[1], rgb[2], alpha};
     for (std::int64_t dy = c->y0; dy < c->y1; ++dy)
-        for (std::int64_t dx = c->x0; dx < c->x1; ++dx)
-            img_.put(std::uint32_t(dx), std::uint32_t(dy), {rgb[0], rgb[1], rgb[2], alpha});
+        fill_pixels(img_.at(std::uint32_t(c->x0), std::uint32_t(dy)), std::size_t(c->x1 - c->x0), px);
 }
 
 void Canvas::line(std::int64_t x1, std::int64_t y1, std::int64_t x2, std::int64_t y2, std::int64_t width, Rgb rgb) {
@@ -171,10 +187,40 @@ RgbaImage Canvas::c_block_grad(std::int64_t w, std::int64_t h, Rgb start, Rgb en
 
 void Canvas::draw_block(std::int64_t x, std::int64_t y, std::int64_t w, std::int64_t h, Rgb start, Rgb end,
                         std::uint8_t alpha, bool enable_grad) {
-    if (enable_grad)
-        alpha_composite(gradient_block(w, h, start, end, alpha), x, y);
-    else
+    if (!enable_grad) {
         fill_rect(x, y, w, h, start, 255);
+        return;
+    }
+    // alpha_composite(gradient_block(...), x, y) without building the block:
+    // overlay()'s bounds, and each row's pixel computed as gradient_block
+    // does.
+    const std::int64_t tw = std::uint32_t(std::max<std::int64_t>(w, 0));
+    const std::int64_t th = std::uint32_t(std::max<std::int64_t>(h, 0));
+    if (tw == 0 || th == 0) return;
+    const std::int64_t bw = img_.width, bh = img_.height;
+    if (x > bw || y > bh || x + tw <= 0 || y + th <= 0) return;
+    const auto max_x = std::clamp<std::int64_t>(x + tw, 0, bw);
+    const auto max_y = std::clamp<std::int64_t>(y + th, 0, bh);
+    const auto ox = std::clamp<std::int64_t>(x, 0, bw);
+    const auto oy = std::clamp<std::int64_t>(y, 0, bh);
+    const auto ty = std::clamp<std::int64_t>(-y, 0, th);
+    if (alpha == 0 || max_x <= ox) return;
+    auto chan = [](std::uint8_t s, std::uint8_t e, float t) {
+        float v = float(s) + (float(e) - float(s)) * t;
+        return std::uint8_t(std::int64_t(v) & 0xFF);
+    };
+    const std::size_t n = std::size_t(max_x - ox);
+    for (std::int64_t j = 0; j < max_y - oy; ++j) {
+        float t = float(ty + j) / float(th);
+        const std::uint8_t px[4] = {chan(start[0], end[0], t), chan(start[1], end[1], t), chan(start[2], end[2], t),
+                                    alpha};
+        std::uint8_t* d = img_.at(std::uint32_t(ox), std::uint32_t(oy + j));
+        if (alpha == 255) {
+            fill_pixels(d, n, px);
+        } else {
+            for (std::size_t i = 0; i < n; ++i) blend_pixel(d + 4 * i, px);
+        }
+    }
 }
 
 RgbaImage Canvas::gradient_block(std::int64_t w64, std::int64_t h64, Rgb start, Rgb end, std::uint8_t alpha) {
@@ -271,6 +317,13 @@ void Canvas::draw_str(std::int64_t x, std::int64_t y, std::string_view text, Rgb
                     const float c = crow[col];
                     if (c <= 0.0f) continue;
                     if (d[0] == fill[0] && d[1] == fill[1] && d[2] == fill[2]) continue;
+                    if (c == 1.0f) {
+                        // blend_channel(d, fill, 1.0) is fill; skips three roundf calls.
+                        d[0] = fill[0];
+                        d[1] = fill[1];
+                        d[2] = fill[2];
+                        continue;
+                    }
                     for (int k = 0; k < 3; ++k) d[k] = blend_channel(d[k], fill[k], c);
                 }
             }

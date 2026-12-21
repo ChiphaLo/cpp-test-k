@@ -1,4 +1,5 @@
 // Port of utils/src/subconvet/producers.rs and converter.rs.
+#include <type_traits>
 #include "koipy/subconvert/producers.hpp"
 
 #include <algorithm>
@@ -44,24 +45,30 @@ bool is_compact_falsy(const Value& v) {
            ((v.is_array() || v.is_object()) && v.empty());
 }
 
-Value compact(const Value& value) {
+// Moves what it keeps out of `value`. Object keys are already unique, so
+// entries are appended without operator[]'s lookup.
+Value compact(Value&& value) {
     if (value.is_object()) {
         Value out = Value::object();
+        auto& entries = out.get_ref<Value::object_t&>();
+        entries.reserve(value.size());
         for (auto it = value.begin(); it != value.end(); ++it) {
             if (is_compact_falsy(it.value())) continue;
-            out[it.key()] = compact(it.value());
+            entries.emplace_back(it.key(), compact(std::move(it.value())));
         }
         return out;
     }
     if (value.is_array()) {
         Value out = Value::array();
-        for (const auto& v : value) {
+        auto& items = out.get_ref<Value::array_t&>();
+        items.reserve(value.size());
+        for (auto& v : value) {
             if (v.is_null() || (v.is_string() && v.get_ref<const std::string&>().empty())) continue;
-            out.push_back(compact(v));
+            items.push_back(compact(std::move(v)));
         }
         return out;
     }
-    return value;
+    return std::move(value);
 }
 
 std::vector<std::string> comment_lines(const Value& value) {
@@ -101,14 +108,17 @@ std::string py_str(const Value& value) {
     }
 }
 
-Proxy producer_normalize_proxy(const Proxy& proxy) {
-    Value item = proxy;
-    if (const Value* t = get(item, "type"); t && t->is_string()) {
-        std::string lowered = ascii_lower(t->get<std::string>());
-        if (lowered != t->get<std::string>()) item["type"] = lowered;
+Proxy producer_normalize_proxy(const Proxy& proxy) { return producer_normalize_proxy(Proxy(proxy)); }
+
+Proxy producer_normalize_proxy(Proxy&& proxy) {
+    Value item = std::move(proxy);
+    if (Value* t = get_mut(item, "type"); t && t->is_string()) {
+        auto& text = t->get_ref<std::string&>();
+        for (char& c : text)
+            if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a');
     }
-    if (const Value* p = get(item, "port")) {
-        if (auto converted = python_int(*p)) item["port"] = *converted;
+    if (Value* p = get_mut(item, "port")) {
+        if (auto converted = python_int(*p)) *p = *converted;
     }
     const Value* n = get(item, "name");
     bool name_empty = !n || n->is_null() || (n->is_string() && n->get_ref<const std::string&>().empty());
@@ -120,26 +130,49 @@ Proxy producer_normalize_proxy(const Proxy& proxy) {
         while (!text.empty() && text.back() == ':') text.pop_back();
         item["name"] = text;
     }
-    return compact(item);
+    return compact(std::move(item));
 }
 
-std::string produce_clashmeta(const std::vector<Proxy>& proxies, const Value* metadata) {
+namespace {
+
+template <class Proxies>
+Value normalized_list(Proxies&& proxies) {
+    Value list = Value::array();
+    auto& items = list.get_ref<Value::array_t&>();
+    items.reserve(proxies.size());
+    for (auto& p : proxies) {
+        if constexpr (std::is_const_v<std::remove_reference_t<decltype(p)>>) {
+            items.push_back(producer_normalize_proxy(p));
+        } else {
+            items.push_back(producer_normalize_proxy(std::move(p)));
+        }
+    }
+    return list;
+}
+
+std::string clashmeta_from(Value list, const Value* metadata) {
     Value payload = metadata && metadata->is_object() ? *metadata : Value::object();
     std::optional<Value> comments = swap_remove_key(payload, "_comments");
-    Value list = Value::array();
-    for (const auto& p : proxies) list.push_back(producer_normalize_proxy(p));
-    payload["proxies"] = list;
+    payload["proxies"] = std::move(list);
     std::string text = yaml_dump(payload, {true, false});
     std::vector<std::string> lines = comments ? comment_lines(*comments) : std::vector<std::string>{};
     if (lines.empty()) return text;
     return join(lines, "\n") + "\n" + text;
 }
 
-std::string produce_json(const std::vector<Proxy>& proxies) {
-    Value arr = Value::array();
-    for (const auto& p : proxies) arr.push_back(producer_normalize_proxy(p));
-    return to_json_string(arr, true);
+}  // namespace
+
+std::string produce_clashmeta(const std::vector<Proxy>& proxies, const Value* metadata) {
+    return clashmeta_from(normalized_list(proxies), metadata);
 }
+
+std::string produce_clashmeta(std::vector<Proxy>&& proxies, const Value* metadata) {
+    return clashmeta_from(normalized_list(proxies), metadata);
+}
+
+std::string produce_json(const std::vector<Proxy>& proxies) { return to_json_string(normalized_list(proxies), true); }
+
+std::string produce_json(std::vector<Proxy>&& proxies) { return to_json_string(normalized_list(proxies), true); }
 
 std::string produce(const std::vector<Proxy>& proxies, const std::optional<std::string>& target,
                     const Value* metadata) {
@@ -158,12 +191,15 @@ std::string SubscriptionConverter::convert(std::string_view raw) const {
     if (document.proxies.empty()) {
         throw SubConvertError(SubConvertError::Kind::Parse, "No valid proxy found in subscription content");
     }
-    Value metadata = document.metadata;
+    Value metadata = std::move(document.metadata);
     if (!document.comments.empty()) {
         Value list = Value::array();
         for (const auto& c : document.comments) list.push_back(c);
         metadata["_comments"] = list;
     }
+    // The document is not used again, so its proxies are consumed.
+    if (target_matches(CLASHMETA_TARGETS, target_)) return produce_clashmeta(std::move(document.proxies), &metadata);
+    if (target_matches(JSON_TARGETS, target_)) return produce_json(std::move(document.proxies));
     return produce(document.proxies, &metadata);
 }
 

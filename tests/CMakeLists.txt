@@ -8,6 +8,7 @@ add_executable(koipy_tests
     miaospeed_types_test.cpp
     transport_test.cpp
     golden_test.cpp
+    json_reader_test.cpp
     golden_bot_cases.cpp
     golden_bot_cmd_cases.cpp
     golden_rest_cases.cpp

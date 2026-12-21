@@ -10,6 +10,8 @@
 
 #include "koipy/error.hpp"
 #include "koipy/export/draw.hpp"
+
+#include "column_texts.hpp"
 #include "koipy/localization/color.hpp"
 #include "koipy/strutil.hpp"
 
@@ -674,11 +676,10 @@ void KoiDraw::draw_speed_block(Canvas& img, std::int64_t start_x, std::int64_t s
 }
 
 void KoiDraw::draw_block(Canvas& img, std::int64_t t, const std::vector<std::string>& key_list,
-                         const std::vector<std::int64_t>& wl) const {
+                         const std::vector<std::int64_t>& wl, const Value& style_map) const {
     const std::int64_t ls = cfg.linespace;
     if (key_list.size() < 3) return;
     std::int64_t x = wl[0] + wl[1];
-    Value style_map = style_map_of(allinfo);
     for (std::size_t i = 2; i < key_list.size(); ++i) {
         const std::string& key = key_list[i];
         CellValue content = CellValue::make_scalar("");
@@ -871,8 +872,10 @@ Canvas KoiDraw::render_koi(std::int64_t frame_index) const {
     draw_info(img, std::nullopt);
     draw_label(img);
 
+    // Parsed once per image, not once per row (upstream f968e88 does the same).
+    const Value style_map = cfg.contain_geo() ? Value() : style_map_of(allinfo);
     for (std::int64_t t = 0; t < static_cast<std::int64_t>(cfg.basedata_num); ++t) {
-        if (!cfg.contain_geo()) draw_block(img, t, key_list, wl);
+        if (!cfg.contain_geo()) draw_block(img, t, key_list, wl, style_map);
         std::string idx_str = std::to_string(t + 1);
         std::int64_t x = get_mid(0, wl.at(0), idx_str);
         draw_content_plain(img, x, ls * (t + 2) + ctofs, idx_str);
@@ -910,10 +913,14 @@ Canvas KoiDraw::render_koi(std::int64_t frame_index) const {
 }
 
 std::tuple<double, bool, bool> KoiDraw::merge_info(const std::vector<CellValue>& value_list, std::size_t idx) const {
-    auto [left, right] = count_continuous(displays(value_list), idx);
+    return merge_info(displays(value_list), idx);
+}
+
+std::tuple<double, bool, bool> KoiDraw::merge_info(const std::vector<std::string>& shown, std::size_t idx) const {
+    auto [left, right] = count_continuous(shown, idx);
     if (left == 0 && right == 0) {
-        std::string ok = idx < value_list.size() ? value_list[idx].display() : std::string();
-        return {0.0, !ok.empty(), true};
+        bool ok = idx < shown.size() && !shown[idx].empty();
+        return {0.0, ok, true};
     }
     if (left == right) return {0.0, true, false};
     if (left + 1 == right) return {double(cfg.linespace) / 2.0, true, false};
@@ -936,6 +943,7 @@ Canvas KoiDraw::render_topo_outbound() const {
     RgbaImage stack6 = load_stack_image("6.png");
     RgbaImage stack_no = load_stack_image("no.png");
 
+    ColumnTexts texts;
     Canvas img = draw_background_canvas();
     draw_info(img, std::string_view("出口分析"));
     draw_label(img);
@@ -952,7 +960,7 @@ Canvas KoiDraw::render_topo_outbound() const {
         draw_content_plain(img, x, ls * (t + 2) + ctofs, idx_str);
         img.line(0, ls * (t + 3), 140, ls * (t + 3), 3, xline);
         if (cfg.contain_geo()) {
-            auto [ofs_y, ok, is_draw_line] = merge_info(basedata, tu);
+            auto [ofs_y, ok, is_draw_line] = merge_info(texts.displays(basedata), tu);
             std::int64_t geo_x = get_mid(wl[0] + 100, wl.at(1), basedata.at(tu).display()) + 20;
             if (ok) draw_content(img, geo_x, ls * (t + 2) + ctofs + as_i64(ofs_y), basedata[tu].display(), -1);
             if (is_draw_line) img.line(140, ls * (t + 3), wl[0] + 140, ls * (t + 3), 3, xline);
@@ -993,9 +1001,10 @@ Canvas KoiDraw::render_topo_outbound() const {
                 }
                 static const std::vector<CellValue> empty;
                 const auto* colp = info.get(t2);
-                auto [ofs_y, ok, is_draw_line] = merge_info(colp ? *colp : empty, tu);
+                const auto& shown = texts.displays(colp ? *colp : empty);
+                auto [ofs_y, ok, is_draw_line] = merge_info(shown, tu);
                 if (t2 == lang.Export_Cluster) {
-                    auto [left, right] = count_continuous(displays(colp ? *colp : empty), tu);
+                    auto [left, right] = count_continuous(shown, tu);
                     ct = std::to_string(left + right + 1);
                 }
                 if (ok) {

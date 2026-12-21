@@ -107,8 +107,16 @@ std::size_t invalid_len(std::string_view s, std::size_t i) {
 
 }  // namespace
 
+std::size_t utf8_decode_at(std::string_view text, std::size_t i, char32_t& cp) { return decode_one(text, i, cp); }
+
 std::u32string utf8_decode(std::string_view text) {
     std::u32string out;
+    utf8_decode_into(out, text);
+    return out;
+}
+
+void utf8_decode_into(std::u32string& out, std::string_view text) {
+    out.reserve(out.size() + text.size());
     std::size_t i = 0;
     while (i < text.size()) {
         char32_t cp = 0;
@@ -121,7 +129,6 @@ std::u32string utf8_decode(std::string_view text) {
             i += n;
         }
     }
-    return out;
 }
 
 void utf8_append(std::string& out, char32_t cp) {
@@ -148,7 +155,10 @@ std::string utf8_encode(std::u32string_view text) {
     return out;
 }
 
-std::string utf8_lossy(std::string_view bytes) { return utf8_encode(utf8_decode(bytes)); }
+std::string utf8_lossy(std::string_view bytes) {
+    if (is_valid_utf8(bytes)) return std::string(bytes);
+    return utf8_encode(utf8_decode(bytes));
+}
 
 std::string rust_debug_str(std::string_view text) {
     std::string out = "\"";
@@ -189,6 +199,12 @@ bool is_valid_utf8(std::string_view bytes) {
 std::string_view trim_start(std::string_view text) {
     std::size_t i = 0;
     while (i < text.size()) {
+        auto first = static_cast<unsigned char>(text[i]);
+        if (first < 0x80) {
+            if (!is_unicode_whitespace(first)) break;
+            ++i;
+            continue;
+        }
         char32_t cp = 0;
         std::size_t n = decode_one(text, i, cp);
         if (n == 0 || !is_unicode_whitespace(cp)) break;
@@ -200,6 +216,12 @@ std::string_view trim_start(std::string_view text) {
 std::string_view trim_end(std::string_view text) {
     std::size_t end = text.size();
     while (end > 0) {
+        auto last = static_cast<unsigned char>(text[end - 1]);
+        if (last < 0x80) {
+            if (!is_unicode_whitespace(last)) break;
+            --end;
+            continue;
+        }
         std::size_t start = end - 1;
         while (start > 0 && (static_cast<unsigned char>(text[start]) & 0xC0) == 0x80 && end - start < 4) --start;
         char32_t cp = 0;
@@ -218,7 +240,22 @@ std::string take_chars(std::string_view text, std::size_t count) {
     return utf8_encode(cps);
 }
 
-std::size_t char_count(std::string_view text) { return utf8_decode(text).size(); }
+std::size_t char_count(std::string_view text) {
+    // utf8_decode(text).size() without building the code points.
+    std::size_t count = 0;
+    std::size_t i = 0;
+    while (i < text.size()) {
+        if (static_cast<unsigned char>(text[i]) < 0x80) {
+            ++i;
+        } else {
+            char32_t cp = 0;
+            std::size_t n = decode_one(text, i, cp);
+            i += n ? n : invalid_len(text, i);
+        }
+        ++count;
+    }
+    return count;
+}
 
 namespace {
 int hex_val(char c) {
@@ -271,31 +308,29 @@ constexpr const char* kStd = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwx
 constexpr const char* kUrl = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
 std::string encode_with(std::string_view bytes, const char* table, bool pad) {
-    std::string out;
-    std::size_t i = 0;
-    while (i + 3 <= bytes.size()) {
-        std::uint32_t n = (static_cast<unsigned char>(bytes[i]) << 16) |
-                          (static_cast<unsigned char>(bytes[i + 1]) << 8) |
-                          static_cast<unsigned char>(bytes[i + 2]);
-        out.push_back(table[(n >> 18) & 63]);
-        out.push_back(table[(n >> 12) & 63]);
-        out.push_back(table[(n >> 6) & 63]);
-        out.push_back(table[n & 63]);
-        i += 3;
+    const std::size_t full = bytes.size() / 3, rem = bytes.size() % 3;
+    const std::size_t len = full * 4 + (rem == 0 ? 0 : pad ? 4 : rem + 1);
+    std::string out(len, '\0');
+    const auto* in = reinterpret_cast<const unsigned char*>(bytes.data());
+    char* o = out.data();
+    for (std::size_t g = 0; g < full; ++g, in += 3, o += 4) {
+        std::uint32_t n = (std::uint32_t(in[0]) << 16) | (std::uint32_t(in[1]) << 8) | in[2];
+        o[0] = table[(n >> 18) & 63];
+        o[1] = table[(n >> 12) & 63];
+        o[2] = table[(n >> 6) & 63];
+        o[3] = table[n & 63];
     }
-    std::size_t rem = bytes.size() - i;
     if (rem == 1) {
-        std::uint32_t n = static_cast<unsigned char>(bytes[i]) << 16;
-        out.push_back(table[(n >> 18) & 63]);
-        out.push_back(table[(n >> 12) & 63]);
-        if (pad) out += "==";
+        std::uint32_t n = std::uint32_t(in[0]) << 16;
+        o[0] = table[(n >> 18) & 63];
+        o[1] = table[(n >> 12) & 63];
+        if (pad) o[2] = o[3] = '=';
     } else if (rem == 2) {
-        std::uint32_t n = (static_cast<unsigned char>(bytes[i]) << 16) |
-                          (static_cast<unsigned char>(bytes[i + 1]) << 8);
-        out.push_back(table[(n >> 18) & 63]);
-        out.push_back(table[(n >> 12) & 63]);
-        out.push_back(table[(n >> 6) & 63]);
-        if (pad) out.push_back('=');
+        std::uint32_t n = (std::uint32_t(in[0]) << 16) | (std::uint32_t(in[1]) << 8);
+        o[0] = table[(n >> 18) & 63];
+        o[1] = table[(n >> 12) & 63];
+        o[2] = table[(n >> 6) & 63];
+        if (pad) o[3] = '=';
     }
     return out;
 }
@@ -400,6 +435,38 @@ bool contains(std::string_view text, std::string_view needle) {
 
 std::vector<std::string> python_splitlines(std::string_view text) {
     std::vector<std::string> out;
+    if (is_valid_utf8(text)) {
+        // Byte scan: the breaks are \n \r \v \f \x1c-\x1e, U+0085 (C2 85)
+        // and U+2028 / U+2029 (E2 80 A8 / A9); slicing keeps the bytes as
+        // decoding and re-encoding valid UTF-8 would.
+        std::size_t start = 0;
+        std::size_t i = 0;
+        const std::size_t n = text.size();
+        while (i < n) {
+            auto c = static_cast<unsigned char>(text[i]);
+            std::size_t len = 0;
+            if (c == '\n' || c == '\v' || c == '\f' || (c >= 0x1C && c <= 0x1E)) {
+                len = 1;
+            } else if (c == '\r') {
+                len = i + 1 < n && text[i + 1] == '\n' ? 2 : 1;
+            } else if (c == 0xC2 && i + 1 < n && static_cast<unsigned char>(text[i + 1]) == 0x85) {
+                len = 2;
+            } else if (c == 0xE2 && i + 2 < n && static_cast<unsigned char>(text[i + 1]) == 0x80 &&
+                       (static_cast<unsigned char>(text[i + 2]) == 0xA8 ||
+                        static_cast<unsigned char>(text[i + 2]) == 0xA9)) {
+                len = 3;
+            }
+            if (len == 0) {
+                ++i;
+                continue;
+            }
+            out.emplace_back(text.substr(start, i - start));
+            i += len;
+            start = i;
+        }
+        if (start < n) out.emplace_back(text.substr(start));
+        return out;
+    }
     std::u32string cps = utf8_decode(text);
     std::u32string cur;
     for (std::size_t i = 0; i < cps.size(); ++i) {

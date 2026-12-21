@@ -169,10 +169,32 @@ std::optional<double> yaml_parse_f64(std::string_view scalar) {
 
 }  // namespace
 
-Value yaml_resolve_plain_scalar(const std::string& v) {
-    if (v.empty() || v == "null" || v == "Null" || v == "NULL" || v == "~") return Value(nullptr);
-    if (v == "true" || v == "True" || v == "TRUE") return Value(true);
-    if (v == "false" || v == "False" || v == "FALSE") return Value(false);
+namespace {
+
+// Resolves `v`, or returns nullopt when it stays a string.
+std::optional<Value> resolve_plain_non_string(const std::string& v) {
+    // The word forms, checked by length first: most scalars are none of them.
+    switch (v.size()) {
+        case 0:
+            return Value(nullptr);
+        case 1:
+            if (v[0] == '~') return Value(nullptr);
+            break;
+        case 4:
+            if (v == "null" || v == "Null" || v == "NULL") return Value(nullptr);
+            if (v == "true" || v == "True" || v == "TRUE") return Value(true);
+            break;
+        case 5:
+            if (v == "false" || v == "False" || v == "FALSE") return Value(false);
+            break;
+        default:
+            break;
+    }
+    // Every number form below (decimal, 0x/0o/0b, floats, .inf/.nan) starts
+    // with a digit, a sign or a dot; inf and nan spelled out are not finite
+    // and stay strings.
+    char c = v[0];
+    if (!((c >= '0' && c <= '9') || c == '+' || c == '-' || c == '.')) return std::nullopt;
     if (auto u = parse_unsigned_int(v)) {
         if (*u <= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
             return Value(static_cast<std::int64_t>(*u));
@@ -183,7 +205,19 @@ Value yaml_resolve_plain_scalar(const std::string& v) {
     if (!yaml_digits_but_not_number(v)) {
         if (auto f = yaml_parse_f64(v)) return Value(*f);
     }
+    return std::nullopt;
+}
+
+}  // namespace
+
+Value yaml_resolve_plain_scalar(const std::string& v) {
+    if (auto resolved = resolve_plain_non_string(v)) return std::move(*resolved);
     return Value(v);
+}
+
+Value yaml_resolve_plain_scalar(std::string&& v) {
+    if (auto resolved = resolve_plain_non_string(v)) return std::move(*resolved);
+    return Value(std::move(v));
 }
 
 Value load_json(std::string_view text) { return Value::parse(text); }
@@ -238,14 +272,14 @@ bool is_integer(const Value& value) { return value.is_number_integer() || value.
 
 const Value* get(const Value& object, std::string_view key) {
     if (!object.is_object()) return nullptr;
-    auto it = object.find(std::string(key));
+    auto it = object.find(key);
     if (it == object.end()) return nullptr;
     return &*it;
 }
 
 Value* get_mut(Value& object, std::string_view key) {
     if (!object.is_object()) return nullptr;
-    auto it = object.find(std::string(key));
+    auto it = object.find(key);
     if (it == object.end()) return nullptr;
     return &*it;
 }

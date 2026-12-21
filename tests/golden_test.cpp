@@ -439,7 +439,12 @@ Value run_case(const Value& c) {
         return out;
     }
     if (op == "parse_command") {
+        // try_parse_command must agree with parse_command on every case.
+        auto tried = parser::try_parse_command(input);
+        if (!tried) EXPECT_THROW(parser::parse_command(input), std::invalid_argument) << input;
         auto p = parser::parse_command(input);
+        EXPECT_TRUE(tried && tried->operation == p.operation && tried->path == p.path && tried->value == p.value)
+            << input;
         Value out = Value::object();
         out["operation"] = p.operation;
         out["path"] = p.path;

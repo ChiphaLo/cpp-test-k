@@ -1,24 +1,70 @@
 // Ports of image 0.25 (imageops::sample, imageops::overlay, Rgba::blend) and
-// color_quant 1.1 (NeuQuant), plus libpng based PNG I/O.
+// color_quant 1.1 (NeuQuant), png 0.18's PNG encoder (with fdeflate 0.3's fast
+// compressor), and libpng based PNG decoding.
 #include "koipy/export/image.hpp"
 
 #include <png.h>
+#include <zlib.h>
+
+#if defined(__linux__)
+#include <sys/mman.h>
+#endif
+
+#if defined(__x86_64__)
+#include <immintrin.h>
+#endif
 
 #include <algorithm>
+#include <bit>
 #include <cerrno>
 #include <cmath>
 #include <csetjmp>
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <limits>
+#include <new>
 
 #include "koipy/error.hpp"
 
 namespace koipy::exporter {
 
-RgbaImage::RgbaImage(std::uint32_t w, std::uint32_t h, Rgba px) : width(w), height(h), data(std::size_t(w) * h * 4) {
-    for (std::size_t i = 0; i < std::size_t(w) * h; ++i) std::memcpy(&data[i * 4], px.data(), 4);
+void reserve_pixels(std::vector<std::uint8_t>& buffer, std::size_t bytes) {
+    buffer.reserve(bytes);
+#if defined(__linux__) && defined(MADV_HUGEPAGE)
+    constexpr std::uintptr_t kHuge = std::uintptr_t(1) << 21;
+    if (bytes < 2 * kHuge) return;
+    // Only the 2 MiB-aligned part inside the allocation, and only memory not
+    // yet written (reserve() above wrote nothing).
+    const auto begin = reinterpret_cast<std::uintptr_t>(buffer.data()) + buffer.size();
+    const auto end = reinterpret_cast<std::uintptr_t>(buffer.data()) + buffer.capacity();
+    const std::uintptr_t lo = (begin + kHuge - 1) & ~(kHuge - 1), hi = end & ~(kHuge - 1);
+    if (hi > lo) madvise(reinterpret_cast<void*>(lo), hi - lo, MADV_HUGEPAGE);
+#endif
+}
+
+RgbaImage::RgbaImage(std::uint32_t w, std::uint32_t h) : width(w), height(h) {
+    const std::size_t n = std::size_t(w) * h * 4;
+    reserve_pixels(data, n);
+    data.resize(n);
+}
+
+RgbaImage::RgbaImage(std::uint32_t w, std::uint32_t h, Rgba px) : width(w), height(h) {
+    const std::size_t n = std::size_t(w) * h * 4;
+    reserve_pixels(data, n);
+    if (px[0] == px[1] && px[1] == px[2] && px[2] == px[3]) {
+        data.assign(n, px[0]);
+        return;
+    }
+    // Append a block of the pattern until full: one pass over the buffer,
+    // where resize() would zero it first. n and the block are multiples of 4.
+    std::array<std::uint8_t, 16384> block;
+    for (std::size_t i = 0; i < block.size(); i += 4) std::memcpy(block.data() + i, px.data(), 4);
+    while (data.size() < n) {
+        std::size_t take = std::min(block.size(), n - data.size());
+        data.insert(data.end(), block.data(), block.data() + take);
+    }
 }
 
 namespace {
@@ -396,69 +442,520 @@ std::size_t NeuQuant::search_netindex(std::uint8_t b, std::uint8_t g, std::uint8
 }
 
 // ---- PNG ---------------------------------------------------------------------
-// libpng reports errors by longjmp, so the libpng calls live in functions whose
-// locals are all trivially destructible.
 
 namespace {
 
-struct WriteBuf {
-    unsigned char* data;
-    std::size_t len;
-    std::size_t cap;
-    bool oom;
+// ---- PNG encoder ---------------------------------------------------------------
+// image 0.25 encodes PNG with CompressionType::Fast and FilterType::Adaptive,
+// which png 0.18 turns into an adaptive per-row filter plus fdeflate's
+// "ultra fast" compressor: one fixed Huffman table tuned for filtered PNG data
+// and runs of zero bytes as distance-1 matches. Both are ported here, so the
+// encoded bytes match upstream's for the same pixels.
+//
+// fdeflate 0.3.7 and png 0.18.1 are MIT OR Apache-2.0.
+
+// fdeflate's tables::HUFFMAN_LENGTHS (literal/length alphabet, 286 symbols).
+constexpr std::uint8_t kFdeflateLengths[286] = {
+    2, 3, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10,
+    10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
+    12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
+    12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
+    12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
+    12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
+    12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
+    12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 11, 10, 10, 10, 10, 10, 10,
+    10, 10, 10, 9, 9, 9, 9, 9, 8, 9, 8, 8, 8, 8, 8, 7, 7, 7, 6, 6, 6, 5, 4, 3, 12, 12, 12, 9, 9,
+    11, 10, 11, 11, 10, 11, 11, 11, 11, 11, 11, 12, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 9,
 };
 
-void png_write_mem(png_structp png, png_bytep src, png_size_t len) {
-    auto* b = static_cast<WriteBuf*>(png_get_io_ptr(png));
-    if (b->len + len > b->cap) {
-        std::size_t cap = std::max(b->cap * 2, b->len + len + 4096);
-        auto* grown = static_cast<unsigned char*>(std::realloc(b->data, cap));
-        if (!grown) {
-            b->oom = true;
-            png_error(png, "out of memory");
-        }
-        b->data = grown;
-        b->cap = cap;
-    }
-    std::memcpy(b->data + b->len, src, len);
-    b->len += len;
-}
-void png_flush_noop(png_structp) {}
-void png_warn_ignore(png_structp, png_const_charp) {}
+struct FdeflateTables {
+    std::uint16_t codes[286];       // bit-reversed canonical codes
+    std::uint16_t len_symbol[256];  // match length 3..258 -> length symbol
+    std::uint8_t len_extra[256];    // match length 3..258 -> extra bits
+};
 
-// Returns false on a libpng error.
-bool encode_raw(const std::uint8_t* px, std::uint32_t w, std::uint32_t h, int color_type, int bpp, WriteBuf* out) {
-    png_structp png = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, png_warn_ignore);
-    if (!png) return false;
-    png_infop info = png_create_info_struct(png);
-    if (!info) {
-        png_destroy_write_struct(&png, nullptr);
-        return false;
+constexpr FdeflateTables make_fdeflate_tables() {
+    FdeflateTables t{};
+    std::uint32_t code = 0;
+    for (int len = 1; len <= 16; ++len) {
+        for (int i = 0; i < 286; ++i) {
+            if (kFdeflateLengths[i] == len) {
+                std::uint16_t rev = 0;
+                for (int b = 0; b < len; ++b) rev = std::uint16_t(rev | (((code >> b) & 1u) << (len - 1 - b)));
+                t.codes[i] = rev;
+                ++code;
+            }
+        }
+        code <<= 1;
     }
-    if (setjmp(png_jmpbuf(png))) {
-        png_destroy_write_struct(&png, &info);
-        return false;
+    // RFC 1951 3.2.5 length codes 257..285.
+    constexpr int base[29] = {3,  4,  5,  6,  7,  8,  9,  10, 11,  13,  15,  17,  19,  23, 27,
+                              31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258};
+    constexpr int extra[29] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0};
+    for (int len = 3; len <= 258; ++len) {
+        int s = 28;
+        while (base[s] > len) --s;
+        t.len_symbol[len - 3] = std::uint16_t(257 + s);
+        t.len_extra[len - 3] = std::uint8_t(extra[s]);
     }
-    png_set_write_fn(png, out, png_write_mem, png_flush_noop);
-    png_set_IHDR(png, info, w, h, 8, color_type, PNG_INTERLACE_NONE, PNG_COMPRESSION_TYPE_DEFAULT,
-                 PNG_FILTER_TYPE_DEFAULT);
-    png_write_info(png, info);
-    for (std::uint32_t y = 0; y < h; ++y)
-        png_write_row(png, const_cast<png_bytep>(px + std::size_t(y) * w * std::size_t(bpp)));
-    png_write_end(png, nullptr);
-    png_destroy_write_struct(&png, &info);
-    return true;
+    return t;
+}
+
+constexpr FdeflateTables kFdeflate = make_fdeflate_tables();
+
+// The lengths must form a complete prefix code (Kraft sum exactly 1).
+constexpr bool fdeflate_lengths_complete() {
+    std::uint64_t sum = 0;
+    for (std::uint8_t len : kFdeflateLengths) sum += std::uint64_t(1) << (16 - len);
+    return sum == (std::uint64_t(1) << 16);
+}
+static_assert(fdeflate_lengths_complete());
+
+inline std::uint64_t load_le64(const std::uint8_t* p) {
+    std::uint64_t v = 0;
+    for (int i = 7; i >= 0; --i) v = (v << 8) | p[i];
+    return v;
+}
+
+void put_be32(std::vector<std::uint8_t>& out, std::uint32_t v) {
+    out.push_back(std::uint8_t(v >> 24));
+    out.push_back(std::uint8_t(v >> 16));
+    out.push_back(std::uint8_t(v >> 8));
+    out.push_back(std::uint8_t(v));
+}
+
+// The encoder's hot loops are also compiled for AVX2 and picked at load time
+// where the CPU has it (as the Rust encoder's simd-adler32 does); results are
+// the same integers either way.
+#if defined(__x86_64__) && defined(__ELF__) && (defined(__clang__) ? __clang_major__ >= 14 : defined(__GNUC__))
+#define KOIPY_SIMD_CLONES __attribute__((target_clones("avx2", "default")))
+#define KOIPY_AVX2 1
+#else
+#define KOIPY_SIMD_CLONES
+#define KOIPY_AVX2 0
+#endif
+
+#if KOIPY_AVX2
+bool cpu_has_avx2() {
+    static const bool has = __builtin_cpu_supports("avx2");
+    return has;
+}
+
+__attribute__((target("avx2"))) std::uint32_t hsum_epi32(__m256i v) {
+    __m128i s = _mm_add_epi32(_mm256_castsi256_si128(v), _mm256_extracti128_si256(v, 1));
+    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0x4E));
+    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0xB1));
+    return std::uint32_t(_mm_cvtsi128_si32(s));
+}
+
+// Adler-32 over 32-byte blocks: psadbw gives the byte sums, maddubs with
+// weights 32..1 the position-weighted sums (as zlib-ng and simd-adler32 do).
+// Chunks of at most 5536 bytes keep every lane below 2^32.
+__attribute__((target("avx2"))) void adler32_avx2(std::uint32_t& a, std::uint32_t& b, const std::uint8_t* p,
+                                                  std::size_t n) {
+    constexpr std::uint32_t kMod = 65521;
+    constexpr std::size_t kNmax = 5536;
+    const __m256i zero = _mm256_setzero_si256();
+    const __m256i ones = _mm256_set1_epi16(1);
+    const __m256i tap = _mm256_set_epi8(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+                                        23, 24, 25, 26, 27, 28, 29, 30, 31, 32);
+    std::uint32_t s1 = a, s2 = b;
+    while (n >= 32) {
+        std::size_t blocks = std::min(n, kNmax) / 32;
+        n -= blocks * 32;
+        __m256i v_ps = _mm256_set_epi32(0, 0, 0, 0, 0, 0, 0, int(s1 * std::uint32_t(blocks)));
+        __m256i v_s2 = _mm256_set_epi32(0, 0, 0, 0, 0, 0, 0, int(s2));
+        __m256i v_s1 = zero;
+        do {
+            const __m256i bytes = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(p));
+            v_ps = _mm256_add_epi32(v_ps, v_s1);
+            v_s1 = _mm256_add_epi32(v_s1, _mm256_sad_epu8(bytes, zero));
+            v_s2 = _mm256_add_epi32(v_s2, _mm256_madd_epi16(_mm256_maddubs_epi16(bytes, tap), ones));
+            p += 32;
+        } while (--blocks);
+        v_s2 = _mm256_add_epi32(v_s2, _mm256_slli_epi32(v_ps, 5));
+        s1 = (s1 + hsum_epi32(v_s1)) % kMod;
+        s2 = hsum_epi32(v_s2) % kMod;
+    }
+    for (; n > 0; --n) {
+        s1 += *p++;
+        s2 += s1;
+    }
+    a = s1 % kMod;
+    b = s2 % kMod;
+}
+
+// Sum of min(x, -x) over bytes: psadbw against zero adds them up 8 at a time.
+__attribute__((target("avx2"))) std::uint64_t filter_cost_avx2(const std::uint8_t* p, std::size_t n) {
+    const __m256i zero = _mm256_setzero_si256();
+    __m256i acc = zero;
+    std::size_t i = 0;
+    for (; i + 32 <= n; i += 32) {
+        const __m256i v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(p + i));
+        const __m256i m = _mm256_min_epu8(v, _mm256_sub_epi8(zero, v));
+        acc = _mm256_add_epi64(acc, _mm256_sad_epu8(m, zero));
+    }
+    alignas(32) std::uint64_t lanes[4];
+    _mm256_store_si256(reinterpret_cast<__m256i*>(lanes), acc);
+    std::uint64_t sum = lanes[0] + lanes[1] + lanes[2] + lanes[3];
+    for (; i < n; ++i) {
+        std::uint8_t v = p[i], neg = std::uint8_t(0u - v);
+        sum += v < neg ? v : neg;
+    }
+    return sum;
+}
+#endif
+
+// Adler-32 (RFC 1950), written so the compiler can vectorise it: within each
+// run of up to kNmax bytes, per-position column sums over 32-byte blocks give
+// both sums in one pass. zlib's adler32 is byte at a time.
+void adler32_update(std::uint32_t& a_, std::uint32_t& b_, const std::uint8_t* p, std::size_t n) {
+#if KOIPY_AVX2
+    if (cpu_has_avx2()) return adler32_avx2(a_, b_, p, n);
+#endif
+        constexpr std::uint32_t kMod = 65521;
+        constexpr std::size_t kBlock = 32;
+        constexpr std::size_t kNmax = 5536;  // multiple of 32; zlib's NMAX is 5552
+        while (n > 0) {
+            std::size_t take = std::min(n, kNmax);
+            n -= take;
+            std::size_t blocks = take / kBlock;
+            // For block k (0-based) and byte i in it, the byte is followed by
+            // (blocks - k - 1) * 32 + (32 - i) updates of b.
+            std::uint32_t col[kBlock] = {};
+            std::uint32_t prefix = 0;  // sum over blocks of the bytes before them
+            std::uint32_t running = 0;
+            for (std::size_t k = 0; k < blocks; ++k) {
+                prefix += running;
+                std::uint32_t block_sum = 0;
+                for (std::size_t i = 0; i < kBlock; ++i) {
+                    col[i] += p[i];
+                    block_sum += p[i];
+                }
+                running += block_sum;
+                p += kBlock;
+            }
+            std::uint32_t weighted = 0;
+            for (std::size_t i = 0; i < kBlock; ++i) weighted += std::uint32_t(kBlock - i) * col[i];
+            std::uint64_t b = b_ + std::uint64_t(blocks) * kBlock * a_ + std::uint64_t(prefix) * kBlock + weighted;
+            a_ += running;
+            b_ = std::uint32_t(b % kMod);
+            for (std::size_t rest = take - blocks * kBlock; rest > 0; --rest) {
+                a_ += *p++;
+                b_ += a_;
+            }
+            a_ %= kMod;
+            b_ %= kMod;
+        }
+}
+
+class Adler32 {
+public:
+    void update(const std::uint8_t* p, std::size_t n) { adler32_update(a_, b_, p, n); }
+    std::uint32_t value() const { return (b_ << 16) | a_; }
+
+private:
+    std::uint32_t a_ = 1, b_ = 0;
+};
+
+// fdeflate::Compressor. Appends to `out`; callers reserve room per row with
+// reserve_for().
+class FastDeflate {
+public:
+    explicit FastDeflate(std::vector<std::uint8_t>& out) : out_(out) {
+        static constexpr std::uint8_t kHeader[54] = {
+            120, 1,   237, 192, 3,   160, 36,  89,  150, 198, 241, 255, 119, 238, 141, 200, 204, 167,
+            114, 75,  99,  174, 109, 219, 182, 109, 219, 182, 109, 219, 182, 109, 105, 140, 158, 150,
+            74,  175, 158, 50,  51,  34,  238, 249, 118, 183, 106, 122, 166, 135, 59,  107, 213, 15,
+        };
+        reserve_for(64);
+        std::memcpy(cursor(), kHeader, 53);
+        len_ += 53;
+        write_bits(kHeader[53], 5);
+    }
+    ~FastDeflate() { out_.resize(len_); }
+    FastDeflate(const FastDeflate&) = delete;
+    FastDeflate& operator=(const FastDeflate&) = delete;
+
+    // Room for `n` more input bytes: at most 12 bits each, plus a flush.
+    void reserve_for(std::size_t n) {
+        std::size_t need = len_ + n * 12 / 8 + 64;
+        if (out_.size() < need) out_.resize(std::max(need, out_.size() * 2));
+    }
+
+    void write_data(const std::uint8_t* data, std::size_t len) {
+        reserve_for(len);
+        adler_.update(data, len);
+        std::uint32_t run = 0;
+        std::size_t full = len / 8 * 8;
+        for (std::size_t i = 0; i < full; i += 8) {
+            const std::uint8_t* chunk = data + i;
+            std::uint64_t v = load_le64(chunk);
+            if (v == 0) {
+                run += 8;
+                continue;
+            }
+            if (run > 0) {
+                std::uint32_t run_extra = std::uint32_t(std::countr_zero(v)) / 8;
+                write_run(run + run_extra);
+                run = 0;
+                if (run_extra > 0) {
+                    run = std::uint32_t(std::countl_zero(v)) / 8;
+                    for (std::uint32_t k = run_extra; k < 8 - run; ++k) literal(chunk[k]);
+                    continue;
+                }
+            }
+            std::uint32_t run_start = std::uint32_t(std::countl_zero(v)) / 8;
+            if (run_start > 0) {
+                for (std::uint32_t k = 0; k < 8 - run_start; ++k) literal(chunk[k]);
+                run = run_start;
+                continue;
+            }
+            std::uint8_t n0 = kFdeflateLengths[chunk[0]], n1 = kFdeflateLengths[chunk[1]];
+            std::uint8_t n2 = kFdeflateLengths[chunk[2]], n3 = kFdeflateLengths[chunk[3]];
+            write_bits(std::uint64_t(kFdeflate.codes[chunk[0]]) | (std::uint64_t(kFdeflate.codes[chunk[1]]) << n0) |
+                           (std::uint64_t(kFdeflate.codes[chunk[2]]) << (n0 + n1)) |
+                           (std::uint64_t(kFdeflate.codes[chunk[3]]) << (n0 + n1 + n2)),
+                       n0 + n1 + n2 + n3);
+            std::uint8_t n4 = kFdeflateLengths[chunk[4]], n5 = kFdeflateLengths[chunk[5]];
+            std::uint8_t n6 = kFdeflateLengths[chunk[6]], n7 = kFdeflateLengths[chunk[7]];
+            write_bits(std::uint64_t(kFdeflate.codes[chunk[4]]) | (std::uint64_t(kFdeflate.codes[chunk[5]]) << n4) |
+                           (std::uint64_t(kFdeflate.codes[chunk[6]]) << (n4 + n5)) |
+                           (std::uint64_t(kFdeflate.codes[chunk[7]]) << (n4 + n5 + n6)),
+                       n4 + n5 + n6 + n7);
+        }
+        if (run > 0) write_run(run);
+        for (std::size_t i = full; i < len; ++i) literal(data[i]);
+    }
+
+    void finish() {
+        reserve_for(0);
+        literal_symbol(256);
+        if (nbits_ % 8 != 0) write_bits(0, 8 - nbits_ % 8);
+        for (unsigned i = 0; i < nbits_ / 8; ++i) out_[len_++] = std::uint8_t(buffer_ >> (8 * i));
+        buffer_ = 0;
+        nbits_ = 0;
+        std::uint32_t a = adler_.value();
+        for (int shift = 24; shift >= 0; shift -= 8) out_[len_++] = std::uint8_t(a >> shift);
+    }
+
+private:
+    std::uint8_t* cursor() { return out_.data() + len_; }
+
+    void write_bits(std::uint64_t bits, unsigned n) {
+        buffer_ |= bits << nbits_;
+        nbits_ += n;
+        if (nbits_ >= 64) {
+            std::uint8_t* p = cursor();
+            for (int i = 0; i < 8; ++i) p[i] = std::uint8_t(buffer_ >> (8 * i));
+            len_ += 8;
+            nbits_ -= 64;
+            unsigned shift = n - nbits_;
+            buffer_ = shift >= 64 ? 0 : bits >> shift;
+        }
+    }
+    void literal_symbol(unsigned sym) { write_bits(kFdeflate.codes[sym], kFdeflateLengths[sym]); }
+    void literal(std::uint8_t b) { literal_symbol(b); }
+
+    void write_run(std::uint32_t run) {
+        literal(0);
+        run -= 1;
+        while (run >= 258) {
+            write_bits(kFdeflate.codes[285], kFdeflateLengths[285] + 1u);
+            run -= 258;
+        }
+        if (run > 4) {
+            unsigned sym = kFdeflate.len_symbol[run - 3];
+            write_bits(kFdeflate.codes[sym], kFdeflateLengths[sym]);
+            unsigned len_extra = kFdeflate.len_extra[run - 3];
+            std::uint64_t extra = (run - 3) & ((1u << len_extra) - 1u);
+            write_bits(extra, len_extra + 1);
+        } else {
+            write_bits(0, run * kFdeflateLengths[0]);
+        }
+    }
+
+    std::vector<std::uint8_t>& out_;
+    std::size_t len_ = 0;
+    std::uint64_t buffer_ = 0;
+    unsigned nbits_ = 0;
+    Adler32 adler_;
+};
+
+// fdeflate::StoredOnlyCompressor::compressed_size.
+std::size_t stored_size(std::size_t raw) {
+    constexpr std::size_t kMax = 65535;
+    return ((raw == 0 ? 0 : raw - 1) / kMax) * (kMax + 5) + (raw % kMax + 5) + 6;
+}
+
+// fdeflate::StoredOnlyCompressor, fed the unfiltered rows.
+std::vector<std::uint8_t> stored_zlib(const std::uint8_t* px, std::size_t row_len, std::uint32_t h) {
+    constexpr std::size_t kMax = 65535;
+    std::vector<std::uint8_t> out{0x78, 0x01};
+    std::size_t header_at = out.size();
+    out.resize(out.size() + 5);
+    std::size_t block = 0;
+    Adler32 adler;
+    auto set_header = [&](std::size_t at, std::size_t size, bool last) {
+        out[at] = last ? 1 : 0;
+        out[at + 1] = std::uint8_t(size & 0xFF);
+        out[at + 2] = std::uint8_t((size >> 8) & 0xFF);
+        out[at + 3] = std::uint8_t(~size & 0xFF);
+        out[at + 4] = std::uint8_t((~size >> 8) & 0xFF);
+    };
+    auto write = [&](const std::uint8_t* d, std::size_t n) {
+        adler.update(d, n);
+        while (n > 0) {
+            if (block == kMax) {
+                set_header(header_at, kMax, false);
+                header_at = out.size();
+                out.resize(out.size() + 5);
+                block = 0;
+            }
+            std::size_t take = std::min(n, kMax - block);
+            out.insert(out.end(), d, d + take);
+            block += take;
+            d += take;
+            n -= take;
+        }
+    };
+    const std::uint8_t zero = 0;
+    for (std::uint32_t y = 0; y < h; ++y) {
+        write(&zero, 1);
+        write(px + std::size_t(y) * row_len, row_len);
+    }
+    set_header(header_at, block, true);
+    put_be32(out, adler.value());
+    return out;
+}
+
+// Sum of |byte as i8|. |x as i8| as an unsigned byte is min(x, -x), and 32 of
+// them fit in 16 bits, which keeps the loop vectorisable.
+std::uint64_t filter_cost(const std::uint8_t* p, std::size_t n) {
+#if KOIPY_AVX2
+    if (cpu_has_avx2()) return filter_cost_avx2(p, n);
+#endif
+    std::uint64_t sum = 0;
+    std::size_t i = 0;
+    for (; i + 32 <= n; i += 32) {
+        std::uint16_t acc = 0;
+        for (std::size_t k = 0; k < 32; ++k) {
+            std::uint8_t v = p[i + k], neg = std::uint8_t(0u - v);
+            acc = std::uint16_t(acc + (v < neg ? v : neg));
+        }
+        sum += acc;
+    }
+    for (; i < n; ++i) {
+        std::uint8_t v = p[i], neg = std::uint8_t(0u - v);
+        sum += v < neg ? v : neg;
+    }
+    return sum;
+}
+
+// The PNG Paeth predictor in 16-bit arithmetic with selects, which vectorises.
+inline std::uint8_t paeth(std::uint8_t a, std::uint8_t b, std::uint8_t c) {
+    std::int16_t pa = std::int16_t(std::abs(std::int16_t(b) - std::int16_t(c)));
+    std::int16_t pb = std::int16_t(std::abs(std::int16_t(a) - std::int16_t(c)));
+    std::int16_t pc = std::int16_t(std::abs(std::int16_t(a) + std::int16_t(b) - 2 * std::int16_t(c)));
+    std::uint8_t b_or_c = pb <= pc ? b : c;
+    return pa <= pb && pa <= pc ? a : b_or_c;
+}
+
+enum RowFilter : std::uint8_t { kSub = 1, kUp = 2, kAvg = 3, kPaeth = 4 };
+
+KOIPY_SIMD_CLONES
+void apply_filter(RowFilter f, std::size_t bpp, std::size_t n, const std::uint8_t* prev, const std::uint8_t* cur, std::uint8_t* out) {
+    switch (f) {
+        case kUp:
+            for (std::size_t i = 0; i < n; ++i) out[i] = std::uint8_t(cur[i] - prev[i]);
+            break;
+        case kSub:
+            for (std::size_t i = 0; i < bpp; ++i) out[i] = cur[i];
+            for (std::size_t i = bpp; i < n; ++i) out[i] = std::uint8_t(cur[i] - cur[i - bpp]);
+            break;
+        case kAvg:
+            for (std::size_t i = 0; i < bpp; ++i) out[i] = std::uint8_t(cur[i] - (prev[i] >> 1));
+            for (std::size_t i = bpp; i < n; ++i)
+                out[i] = std::uint8_t(cur[i] - ((unsigned(cur[i - bpp]) + unsigned(prev[i])) >> 1));
+            break;
+        case kPaeth:
+            for (std::size_t i = 0; i < bpp; ++i) out[i] = std::uint8_t(cur[i] - prev[i]);
+            for (std::size_t i = bpp; i < n; ++i)
+                out[i] = std::uint8_t(cur[i] - paeth(cur[i - bpp], prev[i], prev[i - bpp]));
+            break;
+    }
+}
+
+// png 0.18 filter::adaptive_filter: Up, Sub, Avg, Paeth in that order, the
+// lowest sum of |byte as i8| wins (a later filter wins ties), zero cost stops.
+// Fills both buffers' byte 0 with their filter; returns the one that won.
+std::uint8_t* adaptive_filter(std::size_t bpp, std::size_t n, const std::uint8_t* prev, const std::uint8_t* cur,
+                              std::uint8_t* best_row, std::uint8_t* scratch_row) {
+    std::uint64_t best = std::numeric_limits<std::uint64_t>::max();
+    for (RowFilter f : {kUp, kSub, kAvg, kPaeth}) {
+        scratch_row[0] = f;
+        apply_filter(f, bpp, n, prev, cur, scratch_row + 1);
+        std::uint64_t cost = filter_cost(scratch_row + 1, n);
+        if (cost <= best) {
+            best = cost;
+            std::swap(best_row, scratch_row);
+            if (cost == 0) break;
+        }
+    }
+    return best_row;
+}
+
+std::vector<std::uint8_t> zlib_image_data(const std::uint8_t* px, std::uint32_t w, std::uint32_t h, std::size_t bpp) {
+    const std::size_t n = std::size_t(w) * bpp;
+    std::vector<std::uint8_t> zeros(n, 0), row_a(n + 1), row_b(n + 1);
+    std::vector<std::uint8_t> out;
+    {
+        FastDeflate deflate(out);
+        const std::uint8_t* prev = zeros.data();
+        for (std::uint32_t y = 0; y < h; ++y) {
+            const std::uint8_t* cur = px + std::size_t(y) * n;
+            const std::uint8_t* row = adaptive_filter(bpp, n, prev, cur, row_a.data(), row_b.data());
+            deflate.write_data(row, n + 1);
+            prev = cur;
+        }
+        deflate.finish();
+    }
+    if (out.size() > stored_size((n + 1) * std::size_t(h))) return stored_zlib(px, n, h);
+    return out;
+}
+
+void put_chunk(std::vector<std::uint8_t>& png, const char type[4], const std::uint8_t* data, std::size_t len) {
+    put_be32(png, std::uint32_t(len));
+    std::size_t type_at = png.size();
+    png.insert(png.end(), type, type + 4);
+    if (len) png.insert(png.end(), data, data + len);
+    put_be32(png, std::uint32_t(crc32_z(0L, png.data() + type_at, len + 4)));
 }
 
 std::vector<std::uint8_t> encode(const std::uint8_t* px, std::uint32_t w, std::uint32_t h, int color_type, int bpp) {
-    WriteBuf buf{nullptr, 0, 0, false};
-    bool ok = encode_raw(px, w, h, color_type, bpp, &buf);
-    std::vector<std::uint8_t> out;
-    if (ok) out.assign(buf.data, buf.data + buf.len);
-    std::free(buf.data);
-    if (!ok) throw Error::draw(buf.oom ? "PNG 编码失败: out of memory" : "PNG 编码失败");
-    return out;
+    try {
+        std::vector<std::uint8_t> idat = zlib_image_data(px, w, h, std::size_t(bpp));
+        std::vector<std::uint8_t> png{0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
+        png.reserve(idat.size() + 64);
+        std::uint8_t ihdr[13] = {std::uint8_t(w >> 24), std::uint8_t(w >> 16), std::uint8_t(w >> 8), std::uint8_t(w),
+                                 std::uint8_t(h >> 24), std::uint8_t(h >> 16), std::uint8_t(h >> 8), std::uint8_t(h),
+                                 8, std::uint8_t(color_type), 0, 0, 0};
+        put_chunk(png, "IHDR", ihdr, sizeof ihdr);
+        constexpr std::size_t kMaxIdat = 0x7FFFFFFF;
+        for (std::size_t at = 0; at < idat.size(); at += kMaxIdat)
+            put_chunk(png, "IDAT", idat.data() + at, std::min(kMaxIdat, idat.size() - at));
+        put_chunk(png, "IEND", nullptr, 0);
+        return png;
+    } catch (const std::bad_alloc&) {
+        throw Error::draw("PNG 编码失败: out of memory");
+    }
 }
+
+// ---- PNG decoder ---------------------------------------------------------------
+// libpng reports errors by longjmp, so the libpng calls live in functions whose
+// locals are all trivially destructible.
+
+void png_warn_ignore(png_structp, png_const_charp) {}
 
 struct ReadCursor {
     const std::uint8_t* data;

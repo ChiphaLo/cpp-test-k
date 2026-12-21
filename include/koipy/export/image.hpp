@@ -14,6 +14,12 @@
 namespace koipy::exporter {
 
 using Rgba = std::array<std::uint8_t, 4>;
+
+// Reserves `bytes` in `buffer` for pixel data. On Linux a buffer of a few
+// megabytes or more is also marked for transparent huge pages before it is
+// first written, which cuts the page faults of a large report image by about
+// 500 times; elsewhere, or where the kernel declines, it is a plain reserve.
+void reserve_pixels(std::vector<std::uint8_t>& buffer, std::size_t bytes);
 using Rgb = std::array<std::uint8_t, 3>;
 
 struct RgbaImage {
@@ -23,7 +29,7 @@ struct RgbaImage {
 
     RgbaImage() = default;
     // RgbaImage::new: transparent black.
-    RgbaImage(std::uint32_t w, std::uint32_t h) : width(w), height(h), data(std::size_t(w) * h * 4, 0) {}
+    RgbaImage(std::uint32_t w, std::uint32_t h);
     // RgbaImage::from_pixel.
     RgbaImage(std::uint32_t w, std::uint32_t h, Rgba px);
 

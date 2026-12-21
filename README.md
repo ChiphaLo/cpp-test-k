@@ -35,7 +35,7 @@ TDLib 适配器只在单元测试里对着假的传输层验证过，还没有�
 | `bot/src/cache.rs` | `src/bot/cache.cpp` | 选择缓存、历史任务、订阅缓存 |
 | `utils/src/cleaner/clash.rs`、`result.rs` | `src/cleaner/` | Clash 配置清洗、结果整理 |
 | `utils/src/collector` 的 sub 与 netmetrics | `src/collector/` | 订阅收集、代理与站点探测 |
-| `utils/src/export/`（canvas、font、koi_draw、pro、anime、metrics_draw、emoji、delivery 等） | `src/export/` | 结果图、多后端图、拓扑图、网络指标图、动画结果（FFmpeg 管道）、emoji 本地源、文件命名；用 FreeType 光栅化、libpng 编码 |
+| `utils/src/export/`（canvas、font、koi_draw、pro、anime、metrics_draw、emoji、delivery 等） | `src/export/` | 结果图、多后端图、拓扑图、网络指标图、动画结果（FFmpeg 管道）、emoji 本地源、文件命名；用 FreeType 光栅化；PNG 编码移植自上游 png 0.18 与 fdeflate（输出与上游逐字节一致），解码用 libpng |
 | `utils/src/logo/` | `src/export/logo*.cpp` | 各协议的后端图标与光栅化 |
 | `utils/src/miaospeed/reverse_pool.rs` | `src/miaospeed/reverse_pool.cpp` | 反向连接池：TLS 监听、握手校验、连接池、控制链路扩容、按配置刷新端点 |
 | `bot/src/miaospeed/realtime.rs`、`publishing.rs` 的出图 | `src/bot/realtime.cpp`、`publishing.cpp` | 任务结果发图片或视频、出图失败退回文字、测速中实时编辑进度图 |
@@ -91,6 +91,9 @@ TDLib 适配器只在单元测试里对着假的传输层验证过，还没有�
 
 依赖：CMake ≥ 3.20、C++20 编译器（GCC 13 / Clang 18 已验证）、libyaml、nlohmann/json、OpenSSL 3、PCRE2、
 Boost（头文件，Beast/Asio）、libcurl（可用 `-DKOIPY_WITH_CURL=OFF` 关闭）、GoogleTest（测试用）。
+
+在 Linux 上，libcurl 和 FreeType 默认在第一次用到时才加载（`dlopen` libcurl.so.4 / libfreetype.so.6），
+启动时不再载入它们和它们依赖的约 30 个库；运行环境仍需装有这两个库。`-DKOIPY_LAZY_LIBS=OFF` 改回直接链接。
 
 ```bash
 sudo apt-get install cmake ninja-build libyaml-dev nlohmann-json3-dev libssl-dev \
