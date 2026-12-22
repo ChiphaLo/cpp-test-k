@@ -149,6 +149,68 @@ void Canvas::fill_rect(std::int64_t x, std::int64_t y, std::int64_t w, std::int6
         fill_pixels(img_.at(std::uint32_t(c->x0), std::uint32_t(dy)), std::size_t(c->x1 - c->x0), px);
 }
 
+bool Canvas::is_health_status(std::string_view text) {
+    return text == "🟩" || text == "🟨" || text == "🟧" || text == "🧊" || text == "❌" || text == "🔴" ||
+           text == "⚠️" || text == "⚠" || text == "⏳";
+}
+
+bool Canvas::draw_health_status(std::int64_t x, std::int64_t y, std::string_view status, std::int64_t size) {
+    if (!is_health_status(status)) return false;
+    size = std::clamp<std::int64_t>(size, 12, 96);
+    const std::int64_t glyph = std::max<std::int64_t>(size * 2 / 3, 8);
+    const std::int64_t left = x + (size - glyph) / 2;
+    const std::int64_t top = y + 6 + (size - glyph) / 2;
+    const std::int64_t center = left + glyph / 2;
+    const bool warn = status == "⚠️" || status == "⚠";
+    Rgb color = {224, 139, 43};
+    if (status == "🟩") color = {83, 173, 85};
+    else if (status == "🟨") color = {245, 190, 45};
+    else if (status == "🟧") color = {244, 145, 52};
+    else if (status == "🧊") color = {71, 171, 212};
+    else if (status == "❌") color = {232, 55, 69};
+    else if (status == "🔴") color = {225, 48, 65};
+    else if (warn) color = {244, 174, 35};
+    const std::int64_t thickness = std::max<std::int64_t>(glyph / 7, 2);
+    if (status == "🟩" || status == "🟨" || status == "🟧") {
+        fill_rect(left, top, glyph, glyph, color, 255);
+    } else if (status == "🔴") {
+        const std::int64_t radius = glyph / 2;
+        for (std::int64_t dy = -radius; dy <= radius; ++dy) {
+            const auto dx = static_cast<std::int64_t>(
+                std::sqrt(static_cast<double>(std::max<std::int64_t>(radius * radius - dy * dy, 0))));
+            fill_rect(center - dx, top + radius + dy, dx * 2 + 1, 1, color, 255);
+        }
+    } else if (status == "❌") {
+        const std::int64_t inset = glyph / 5;
+        line(left + inset, top + inset, left + glyph - 1 - inset, top + glyph - 1 - inset, thickness, color);
+        line(left + glyph - 1 - inset, top + inset, left + inset, top + glyph - 1 - inset, thickness, color);
+    } else if (warn) {
+        for (std::int64_t row = 0; row < glyph; ++row) {
+            const std::int64_t half = (row * glyph / 2) / glyph;
+            fill_rect(center - half, top + glyph - 1 - row, half * 2 + 1, 1, color, 255);
+        }
+        const Rgb mark = {105, 75, 28};
+        fill_rect(center - thickness / 2, top + glyph / 3, thickness, glyph / 4, mark, 255);
+        fill_rect(center - thickness / 2, top + glyph * 2 / 3, thickness, thickness, mark, 255);
+    } else if (status == "🧊") {
+        const std::int64_t mid_y = top + glyph / 2;
+        const std::int64_t inset = glyph / 7;
+        line(center, top + inset, center, top + glyph - 1 - inset, thickness, color);
+        line(left + inset, mid_y, left + glyph - 1 - inset, mid_y, thickness, color);
+        line(left + inset + 1, top + inset, left + glyph - 2, top + glyph - 1 - inset, thickness, color);
+        line(left + glyph - 2, top + inset, left + inset + 1, top + glyph - 1 - inset, thickness, color);
+    } else {
+        const std::int64_t inset = glyph / 5;
+        line(left + inset, top + inset, center, top + glyph / 2, thickness, color);
+        line(left + glyph - 1 - inset, top + inset, center, top + glyph / 2, thickness, color);
+        line(center, top + glyph / 2, left + inset, top + glyph - 1 - inset, thickness, color);
+        line(center, top + glyph / 2, left + glyph - 1 - inset, top + glyph - 1 - inset, thickness, color);
+        line(left + inset, top + inset, left + glyph - 1 - inset, top + inset, thickness, color);
+        line(left + inset, top + glyph - 1 - inset, left + glyph - 1 - inset, top + glyph - 1 - inset, thickness, color);
+    }
+    return true;
+}
+
 void Canvas::line(std::int64_t x1, std::int64_t y1, std::int64_t x2, std::int64_t y2, std::int64_t width, Rgb rgb) {
     width = std::max<std::int64_t>(width, 1);
     if (y1 == y2) {

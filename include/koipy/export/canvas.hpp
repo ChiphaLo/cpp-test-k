@@ -50,6 +50,10 @@ public:
     void fill_rect(std::int64_t x, std::int64_t y, std::int64_t w, std::int64_t h, Rgb rgb, std::uint8_t alpha);
     void line(std::int64_t x1, std::int64_t y1, std::int64_t x2, std::int64_t y2, std::int64_t width, Rgb rgb);
 
+    // Health report status markers drawn without emoji assets.
+    static bool is_health_status(std::string_view text);
+    bool draw_health_status(std::int64_t x, std::int64_t y, std::string_view status, std::int64_t size);
+
     static RgbaImage color_block(std::int64_t w, std::int64_t h, Rgb rgb);
     static RgbaImage c_block_grad(std::int64_t w, std::int64_t h, Rgb start, Rgb end, std::uint8_t alpha,
                                   bool enable_grad);

@@ -529,10 +529,50 @@ TEST(Emoji, TwemojiLookupWithFallbackAndAssetIndex) {
     fs::remove_all(res);
 }
 
+namespace {
+
+// Files that make a Twemoji tree count as complete.
+std::vector<std::pair<std::string, std::string>> complete_twemoji_entries(const std::string& prefix) {
+    std::vector<std::pair<std::string, std::string>> entries;
+    for (const char* name : {"1f600.png", "2705.png", "274c.png", "26a0.png"})
+        entries.emplace_back(prefix + "assets/72x72/" + name, std::string(300, 'P'));
+    for (std::size_t i = 0; i < ex::MIN_TWEMOJI_ASSETS; ++i)
+        entries.emplace_back(prefix + "assets/72x72/" + std::to_string(i) + ".png", "a");
+    return entries;
+}
+
+void write_complete_twemoji(const fs::path& emoji_dir) {
+    for (const auto& [name, body] : complete_twemoji_entries("twemoji/")) {
+        fs::create_directories((emoji_dir / name).parent_path());
+        write_file(emoji_dir / name, std::vector<std::uint8_t>(body.begin(), body.end()));
+    }
+}
+
+}  // namespace
+
 TEST(Emoji, EnsureTwemojiShortCircuitsWhenPresent) {
     auto dir = temp_dir("present");
-    fs::create_directories(dir / "emoji" / "twemoji");
+    write_complete_twemoji(dir / "emoji");
+    EXPECT_TRUE(ex::twemoji_is_complete(dir / "emoji"));
     EXPECT_TRUE(ex::ensure_twemoji(dir, std::nullopt));
+    fs::remove_all(dir);
+}
+
+TEST(Emoji, IncompleteTwemojiDirectoryIsRejected) {
+    auto dir = temp_dir("incomplete");
+    fs::create_directories(dir / "emoji" / "twemoji");
+    EXPECT_FALSE(ex::twemoji_is_complete(dir / "emoji"));
+    fs::remove_all(dir);
+}
+
+TEST(Emoji, EnsureTwemojiInstallsLocalArchive) {
+    auto dir = temp_dir("local");
+    auto entries = complete_twemoji_entries("twemoji-14.0.2/");
+    fs::create_directories(dir / "emoji");
+    write_file(dir / "emoji" / "twemoji-14.0.2.zip", make_zip(entries, true));
+    EXPECT_TRUE(ex::ensure_twemoji(dir, std::nullopt));
+    EXPECT_TRUE(ex::twemoji_is_complete(dir / "emoji"));
+    EXPECT_TRUE(fs::exists(dir / "emoji" / "twemoji-14.0.2.zip"));
     fs::remove_all(dir);
 }
 
@@ -540,10 +580,11 @@ TEST(Emoji, ExtractStripsTopLevelDir) {
     for (bool deflate : {false, true}) {
         auto dir = temp_dir("zip");
         auto zip_path = dir / "twemoji.zip";
-        write_file(zip_path, make_zip({{"twemoji-14.0.2/", ""},
-                                       {"twemoji-14.0.2/assets/72x72/1f600.png", std::string(300, 'P')},
-                                       {"twemoji-14.0.2/../evil.png", "x"}},
-                                      deflate));
+        auto entries = complete_twemoji_entries("twemoji-14.0.2/");
+        entries.emplace_back("twemoji-14.0.2/", "");
+        entries.emplace_back("twemoji-14.0.2/../evil.png", "x");
+        entries.emplace_back("twemoji-14.0.2/a:b.png", "x");
+        write_file(zip_path, make_zip(entries, deflate));
         auto emoji_dir = dir / "emoji";
         fs::create_directories(emoji_dir);
         auto err = ex::extract_twemoji_zip(zip_path, emoji_dir);
@@ -553,8 +594,18 @@ TEST(Emoji, ExtractStripsTopLevelDir) {
         EXPECT_EQ(fs::file_size(out), 300u);
         EXPECT_FALSE(fs::exists(emoji_dir / "evil.png"));
         EXPECT_FALSE(fs::exists(dir / "evil.png"));
+        EXPECT_FALSE(fs::exists(emoji_dir / "twemoji" / "a:b.png"));
         fs::remove_all(dir);
     }
+}
+
+TEST(Emoji, ExtractRejectsIncompleteArchive) {
+    auto dir = temp_dir("partial");
+    write_file(dir / "t.zip", make_zip({{"twemoji-14.0.2/assets/72x72/1f600.png", "x"}}, false));
+    auto err = ex::extract_twemoji_zip(dir / "t.zip", dir / "emoji");
+    ASSERT_TRUE(err);
+    EXPECT_EQ(*err, "解压后的 Twemoji 资源不完整");
+    fs::remove_all(dir);
 }
 
 TEST(Emoji, ExtractRejectsGarbage) {
@@ -562,4 +613,26 @@ TEST(Emoji, ExtractRejectsGarbage) {
     write_file(dir / "bad.zip", {1, 2, 3, 4, 5});
     EXPECT_TRUE(ex::extract_twemoji_zip(dir / "bad.zip", dir / "emoji"));
     fs::remove_all(dir);
+}
+
+// Port of health_status_markers_draw_without_emoji_assets (upstream 5db69cc).
+TEST(Canvas, HealthStatusMarkersDrawWithoutEmojiAssets) {
+    const char* statuses[] = {"🟩", "🟨", "🟧", "🧊", "❌", "🔴", "⚠️", "⏳"};
+    ex::Canvas canvas(320, 64, ex::Rgba{255, 255, 255, 255});
+    for (std::size_t i = 0; i < std::size(statuses); ++i) {
+        EXPECT_TRUE(ex::Canvas::is_health_status(statuses[i]));
+        EXPECT_TRUE(canvas.draw_health_status(static_cast<std::int64_t>(i) * 40, 0, statuses[i], 32));
+    }
+    EXPECT_FALSE(canvas.draw_health_status(0, 0, "✅", 32));
+    const ex::Rgb colors[] = {{83, 173, 85},  {245, 190, 45}, {244, 145, 52}, {71, 171, 212},
+                              {232, 55, 69},  {225, 48, 65},  {244, 174, 35}, {224, 139, 43}};
+    for (const auto& color : colors) {
+        bool found = false;
+        for (std::uint32_t y = 0; y < canvas.height() && !found; ++y)
+            for (std::uint32_t x = 0; x < canvas.width() && !found; ++x) {
+                const auto p = canvas.get_pixel(x, y);
+                found = p[0] == color[0] && p[1] == color[1] && p[2] == color[2];
+            }
+        EXPECT_TRUE(found) << int(color[0]) << "," << int(color[1]) << "," << int(color[2]);
+    }
 }

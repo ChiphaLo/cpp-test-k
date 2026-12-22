@@ -439,7 +439,8 @@ std::int64_t KoiDraw::get_mid(std::int64_t start_x, std::int64_t end_x, std::str
     double mid = double(end_x + start_x) / 2.0;
     // A standalone emoji bitmap occupies one font size, including variation sequences.
     double w;
-    if (!is_ascii(text) && is_emoji(text) && emoji_source.get_file_path(text).has_value())
+    if (Canvas::is_health_status(text) ||
+        (!is_ascii(text) && is_emoji(text) && emoji_source.get_file_path(text).has_value()))
         w = double(font.size());
     else
         w = double(text_width(text));
@@ -623,6 +624,7 @@ void KoiDraw::draw_label(Canvas& img) const {
 
 void KoiDraw::draw_content(Canvas& img, std::int64_t x, std::int64_t y, std::string_view content,
                            std::int64_t frame_index) const {
+    if (img.draw_health_status(x, y, content, font.size())) return;
     Rgb fill = font_color();
     TextOpts opts;
     opts.emoji_source = &emoji_source;
