@@ -294,14 +294,19 @@ TaskResult koi_result() {
 TEST(PublishingDraw, TableSkipsUnderscoreKeysAndNestsLists) {
     auto data = data_koi();
     data["_slave_names"] = Value::array({"A", "B"});
+    const Value styles = Value::parse(R"({"IP类型3":[{"bg":"#ee6b73"},{"bg":"#bae67e"}]})");
+    data[std::string(STYLE_KEY)] = styles;
     data["非列表"] = "x";
     const auto table = info_table_from_data(data);
-    EXPECT_EQ(table.get("_slave_names"), nullptr) << "keys starting with '_' stay out";
+    EXPECT_EQ(table.get("_slave_names"), nullptr) << "other keys starting with '_' stay out";
+    ASSERT_NE(table.get(STYLE_KEY), nullptr) << "script styles are kept (upstream 94f0efa)";
+    EXPECT_EQ(Value::parse((*table.get(STYLE_KEY))[0].display()), styles);
     EXPECT_EQ(table.get("非列表"), nullptr);
     ASSERT_NE(table.get("节点名称"), nullptr);
     EXPECT_EQ((*table.get("节点名称"))[0], exporter::CellValue::make_scalar("香港01"));
     EXPECT_EQ((*table.get("地区解锁"))[0], exporter::CellValue::make_nested({"解锁", "N/A"}));
-    EXPECT_EQ(table.keys(), (std::vector<std::string>{"节点名称", "类型", "HTTP(S)延迟", "地区解锁"}));
+    EXPECT_EQ(table.keys(),
+              (std::vector<std::string>{"节点名称", "类型", "HTTP(S)延迟", "地区解锁", std::string(STYLE_KEY)}));
 }
 
 TEST(PublishingDraw, CellTextMatchesPythonStr) {

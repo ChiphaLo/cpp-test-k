@@ -245,6 +245,11 @@ exporter::InfoTable info_table_from_data(const Value& data) {
     exporter::InfoTable table;
     if (!data.is_object()) return table;
     for (auto it = data.begin(); it != data.end(); ++it) {
+        // Script cell styles reach the renderer as one JSON scalar.
+        if (it.key() == STYLE_KEY) {
+            table.insert(it.key(), {exporter::CellValue::make_scalar(to_json_string(*it, false))});
+            continue;
+        }
         if (it.key().starts_with('_') || !it->is_array()) continue;
         std::vector<exporter::CellValue> cells;
         for (const auto& item : *it) {
