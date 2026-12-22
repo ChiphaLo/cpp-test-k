@@ -25,8 +25,12 @@
 #include <cstdlib>
 #include <cstring>
 #include <mutex>
+#include <array>
+#include <thread>
+#include <random>
 
 #include "koipy/error.hpp"
+#include "koipy/log.hpp"
 #include "koipy/strutil.hpp"
 
 namespace koipy::miaospeed {
@@ -462,11 +466,14 @@ struct ProxyUrl {
     std::optional<std::pair<std::string, std::string>> auth;
 };
 
-ProxyUrl parse_proxy_url(const std::string& proxy) {
+// Only `http://[user:pass@]host[:port]` proxies; the port defaults to 80.
+ProxyUrl parse_proxy_url(const std::string& raw) {
+    const auto invalid = [] { return Error::transport("invalid HTTP proxy URL"); };
+    const std::string proxy(trim(raw));
     const auto scheme_end = proxy.find("://");
-    if (scheme_end == std::string::npos) throw Error::transport("invalid proxy url: relative URL without a base");
+    if (scheme_end == std::string::npos || ascii_lower(proxy.substr(0, scheme_end)) != "http") throw invalid();
     std::string_view rest = std::string_view(proxy).substr(scheme_end + 3);
-    rest = rest.substr(0, rest.find('/'));
+    rest = rest.substr(0, rest.find_first_of("/?#"));
     ProxyUrl out;
     if (const auto at = rest.rfind('@'); at != std::string_view::npos) {
         const auto userinfo = rest.substr(0, at);
@@ -477,19 +484,33 @@ ProxyUrl parse_proxy_url(const std::string& proxy) {
         if (!user.empty()) out.auth = std::make_pair(percent_decode(user), percent_decode(pass));
     }
     std::string_view port;
+    bool has_port = false;
     if (rest.starts_with('[')) {
         const auto close = rest.find(']');
-        if (close == std::string_view::npos) throw Error::transport("invalid proxy url: invalid IPv6 address");
+        if (close == std::string_view::npos) throw invalid();
         out.host = std::string(rest.substr(1, close - 1));
-        if (rest.substr(close + 1).starts_with(':')) port = rest.substr(close + 2);
+        if (rest.substr(close + 1).starts_with(':')) {
+            port = rest.substr(close + 2);
+            has_port = true;
+        } else if (close + 1 != rest.size()) {
+            throw invalid();
+        }
     } else {
         const auto colon = rest.rfind(':');
         out.host = std::string(rest.substr(0, colon));
-        if (colon != std::string_view::npos) port = rest.substr(colon + 1);
+        if (colon != std::string_view::npos) {
+            port = rest.substr(colon + 1);
+            has_port = true;
+        }
     }
-    if (out.host.empty()) throw Error::transport("missing host in proxy url");
-    if (port.empty()) throw Error::transport("missing port in proxy url");
-    out.port = std::string(port);
+    if (out.host.empty()) throw invalid();
+    if (!has_port || port.empty()) {
+        out.port = "80";
+    } else {
+        const auto n = parse_u64(port);
+        if (!n || port[0] == '+' || *n > 65535) throw invalid();
+        out.port = std::to_string(*n);
+    }
     return out;
 }
 
@@ -521,6 +542,21 @@ void run_with_deadline(asio::io_context& ioc, std::chrono::milliseconds timeout,
     }
 }
 
+// One failed dial attempt; transient failures are retried once by open().
+struct DialFailure {
+    Error error;
+    bool transient = false;
+};
+
+// The I/O failures that upstream retries: timeouts, resets, aborts, broken
+// pipes and connections that end early (including a cut WebSocket upgrade).
+bool is_transient(const boost::system::error_code& ec) {
+    return ec == asio::error::timed_out || ec == asio::error::connection_reset ||
+           ec == asio::error::connection_aborted || ec == asio::error::broken_pipe || ec == asio::error::eof ||
+           ec == beast::error::timeout || ec == beast::http::error::end_of_stream ||
+           ec == beast::http::error::partial_message || ec == asio::ssl::error::stream_truncated;
+}
+
 class DialedSocket final : public TaskSocket {
 public:
     using Plain = websocket::stream<beast::tcp_stream>;
@@ -532,20 +568,35 @@ public:
                  const std::vector<std::pair<std::string, std::string>>& headers,
                  const std::optional<std::string>& proxy_url, std::chrono::milliseconds timeout) {
         const ParsedUrl u = parse_ws_url(url);
+        for (const auto& [name, value] : headers) {
+            if (name.empty() || name.find_first_of(" \t\r\n:") != std::string::npos)
+                throw Error::transport("invalid header name: invalid HTTP header name");
+            if (value.find_first_of("\r\n") != std::string::npos)
+                throw Error::transport("invalid header value: failed to parse header value");
+        }
+        if (parse_u64(u.port).value_or(0) == 0 || parse_u64(u.port).value_or(0) > 65535)
+            throw Error::transport("invalid backend port");
+        const std::optional<ProxyUrl> proxy =
+            proxy_url ? std::optional<ProxyUrl>(parse_proxy_url(*proxy_url)) : std::nullopt;
         const auto deadline = std::chrono::steady_clock::now() + timeout;
         const auto remaining = [&] {
             return std::max(std::chrono::milliseconds(1), std::chrono::duration_cast<std::chrono::milliseconds>(
                                                               deadline - std::chrono::steady_clock::now()));
         };
-        const auto timed_out = [&] {
-            return Error::transport("WebSocket connection timed out after " + rust_duration_debug(timeout));
+        // One budget covers every stage; the error names the stage that ran out.
+        const auto timed_out = [&](const char* stage) {
+            return DialFailure{Error::transport(std::string(stage) + " timed out after " +
+                                                rust_duration_debug(timeout) + " (total connection budget)"),
+                               true};
+        };
+        const auto failed = [&](const char* stage, const boost::system::error_code& ec) {
+            return DialFailure{Error::transport(std::string(stage) + " failed: " + ec.message()), is_transient(ec)};
         };
 
         beast::tcp_stream tcp(ioc_);
-        tcp.expires_after(timeout);
         tcp::resolver resolver(ioc_);
-        const std::string connect_host = proxy_url ? parse_proxy_url(*proxy_url).host : u.host;
-        const std::string connect_port = proxy_url ? parse_proxy_url(*proxy_url).port : u.port;
+        const std::string connect_host = proxy ? proxy->host : u.host;
+        const std::string connect_port = proxy ? proxy->port : u.port;
         boost::system::error_code ec;
         bool done = false;
         tcp::resolver::results_type endpoints;
@@ -555,18 +606,20 @@ public:
             done = true;
         });
         run_with_deadline(ioc_, remaining(), [&] { resolver.cancel(); }, done);
-        if (!done) throw timed_out();
-        if (ec) throw Error::transport((proxy_url ? "proxy connect failed: " : "ws connect failed: ") + ec.message());
+        if (!done) throw timed_out("DNS lookup");
+        if (ec) throw DialFailure{Error::transport("DNS lookup failed: " + ec.message()), false};
         done = false;
+        tcp.expires_after(remaining());
         tcp.async_connect(endpoints, [&](auto e, auto) {
             ec = e;
             done = true;
         });
         run_with_deadline(ioc_, remaining(), [&] { tcp.cancel(); }, done);
-        if (!done || ec == beast::error::timeout) throw timed_out();
-        if (ec) throw Error::transport((proxy_url ? "proxy connect failed: " : "ws connect failed: ") + ec.message());
+        if (!done || ec == beast::error::timeout) throw timed_out("TCP connect");
+        if (ec) throw failed("TCP connect", ec);
+        tcp.expires_never();
 
-        if (proxy_url) http_connect_tunnel(tcp, *proxy_url, u, remaining());
+        if (proxy) http_connect_tunnel(tcp, *proxy, u, remaining(), timed_out);
 
         if (u.secure) {
             const SslContextSpec spec = ssl_param ? *ssl_param : SslContextSpec{false, true, false, {}, {}, {}};
@@ -585,18 +638,19 @@ public:
                     SSL_set1_host(ssl, u.host.c_str());
             }
             done = false;
+            beast::get_lowest_layer(*ws).expires_after(remaining());
             ws->next_layer().async_handshake(asio::ssl::stream_base::client, [&](auto e) {
                 ec = e;
                 done = true;
             });
             run_with_deadline(ioc_, remaining(), [&] { beast::get_lowest_layer(*ws).cancel(); }, done);
-            if (!done || ec == beast::error::timeout) throw timed_out();
-            if (ec) throw Error::transport("ws connect failed: " + ec.message());
-            handshake(*ws, u, headers, remaining(), timed_out);
+            if (!done || ec == beast::error::timeout) throw timed_out("TLS handshake");
+            if (ec) throw failed("TLS handshake", ec);
+            handshake(*ws, u, headers, remaining(), timed_out, failed);
             secure_ = std::move(ws);
         } else {
             auto ws = std::make_unique<Plain>(std::move(tcp));
-            handshake(*ws, u, headers, remaining(), timed_out);
+            handshake(*ws, u, headers, remaining(), timed_out, failed);
             plain_ = std::move(ws);
         }
     }
@@ -663,15 +717,9 @@ public:
     void abort() override { close(); }
 
 private:
-    template <class WS, class TimedOut>
+    template <class WS, class TimedOut, class Failed>
     void handshake(WS& ws, const ParsedUrl& u, const std::vector<std::pair<std::string, std::string>>& headers,
-                   std::chrono::milliseconds timeout, TimedOut&& timed_out) {
-        for (const auto& [name, value] : headers) {
-            if (name.empty() || name.find_first_of(" \t\r\n:") != std::string::npos)
-                throw Error::transport("invalid header name: invalid HTTP header name");
-            if (value.find_first_of("\r\n") != std::string::npos)
-                throw Error::transport("invalid header value: failed to parse header value");
-        }
+                   std::chrono::milliseconds timeout, TimedOut&& timed_out, Failed&& failed) {
         ws.set_option(websocket::stream_base::decorator([headers](websocket::request_type& req) {
             for (const auto& [name, value] : headers) req.set(name, value);
         }));
@@ -683,33 +731,70 @@ private:
             done = true;
         });
         run_with_deadline(ioc_, timeout, [&] { beast::get_lowest_layer(ws).cancel(); }, done);
-        if (!done || ec == beast::error::timeout) throw timed_out();
-        if (ec) throw Error::transport("ws connect failed: " + ec.message());
+        if (!done || ec == beast::error::timeout) throw timed_out("WebSocket handshake");
+        if (ec) throw failed("WebSocket handshake", ec);
         beast::get_lowest_layer(ws).expires_never();
     }
 
-    void http_connect_tunnel(beast::tcp_stream& tcp, const std::string& proxy, const ParsedUrl& u,
-                             std::chrono::milliseconds timeout) {
-        const ProxyUrl p = parse_proxy_url(proxy);
+    // HTTP CONNECT through `proxy`; any 2xx status opens the tunnel.
+    template <class TimedOut>
+    void http_connect_tunnel(beast::tcp_stream& tcp, const ProxyUrl& proxy, const ParsedUrl& u,
+                             std::chrono::milliseconds timeout, TimedOut&& timed_out) {
+        const auto fail = [](const std::string& why, bool transient) {
+            return DialFailure{Error::transport("HTTP CONNECT failed: " + why), transient};
+        };
         std::string request = "CONNECT " + u.host_header_for_connect() + " HTTP/1.1\r\nHost: " +
-                              u.host_header_for_connect() + "\r\nConnection: keep-alive\r\n";
-        if (p.auth) request += "Proxy-Authorization: Basic " + base64_encode(p.auth->first + ":" + p.auth->second) + "\r\n";
+                              u.host_header_for_connect() + "\r\n";
+        if (proxy.auth)
+            request += "Proxy-Authorization: Basic " + base64_encode(proxy.auth->first + ":" + proxy.auth->second) +
+                       "\r\n";
         request += "\r\n";
-        tcp.expires_after(timeout);
         boost::system::error_code ec;
-        asio::write(tcp.socket(), asio::buffer(request), ec);
-        if (ec) throw Error::transport("send CONNECT failed: " + ec.message());
-        asio::streambuf response;
-        asio::read_until(tcp.socket(), response, "\r\n\r\n", ec);
-        if (ec && response.size() == 0) {
-            if (ec == asio::error::eof) throw Error::transport("proxy closed connection");
-            throw Error::transport("read response failed: " + ec.message());
+        bool done = false;
+        tcp.expires_after(timeout);
+        asio::async_write(tcp, asio::buffer(request), [&](auto e, std::size_t) {
+            ec = e;
+            done = true;
+        });
+        run_with_deadline(ioc_, timeout, [&] { tcp.cancel(); }, done);
+        if (!done || ec == beast::error::timeout) throw timed_out("HTTP CONNECT");
+        if (ec) throw fail(ec.message(), is_transient(ec));
+        std::string response;
+        std::array<char, 1024> buf{};
+        // Read only up to the blank line so the tunnel's first bytes stay unread.
+        while (!response.ends_with("\r\n\r\n")) {
+            if (response.size() >= 16384) throw fail("proxy headers too large", false);
+            std::size_t got = 0;
+            done = false;
+            tcp.socket().async_receive(asio::buffer(buf), asio::socket_base::message_peek, [&](auto e, std::size_t n) {
+                ec = e;
+                got = n;
+                done = true;
+            });
+            run_with_deadline(ioc_, timeout, [&] { tcp.cancel(); }, done);
+            if (!done) throw timed_out("HTTP CONNECT");
+            if (ec == asio::error::eof || (!ec && got == 0)) throw fail("proxy closed connection", true);
+            if (ec) throw fail(ec.message(), is_transient(ec));
+            // Consume up to and including the end of the headers, never past it.
+            std::string_view peeked(buf.data(), got);
+            std::size_t take = got;
+            const std::string joined = response + std::string(peeked);
+            if (auto end = joined.find("\r\n\r\n"); end != std::string::npos) take = end + 4 - response.size();
+            std::size_t read = 0;
+            while (read < take) {
+                read += tcp.socket().receive(asio::buffer(buf.data(), take - read), 0, ec);
+                if (ec) throw fail(ec.message(), is_transient(ec));
+            }
+            response.append(peeked.substr(0, take));
         }
-        std::string head(asio::buffers_begin(response.data()), asio::buffers_end(response.data()));
-        const std::string status = head.substr(0, head.find("\r\n"));
-        if (status.find("200") == std::string::npos && status.find("201") == std::string::npos)
-            throw Error::transport("proxy rejected: " + status);
         tcp.expires_never();
+        const std::string line = response.substr(0, response.find("\r\n"));
+        const auto fields = split_whitespace(line);
+        if (fields.empty() || (fields[0] != "HTTP/1.0" && fields[0] != "HTTP/1.1"))
+            throw fail("invalid proxy response", false);
+        const auto status = fields.size() > 1 ? parse_u64(fields[1]) : std::nullopt;
+        if (!status || fields[1][0] == '+' || *status > 65535) throw fail("invalid proxy status", false);
+        if (*status < 200 || *status > 299) throw fail("proxy returned HTTP " + std::to_string(*status), false);
     }
 
     template <class F>
@@ -749,11 +834,23 @@ std::mutex g_reverse_mutex;
 
 std::unique_ptr<TaskSocket> dial_ws(const std::string& url, const SslParam& ssl_param,
                                     const std::vector<std::pair<std::string, std::string>>& headers,
-                                    const std::optional<std::string>& proxy_url,
-                                    std::chrono::milliseconds timeout) {
-    auto socket = std::make_unique<DialedSocket>();
-    socket->connect(url, ssl_param, headers, proxy_url, timeout);
-    return socket;
+                                    const std::optional<std::string>& proxy_url, std::chrono::milliseconds timeout,
+                                    bool retry) {
+    for (int attempt = 1;; ++attempt) {
+        // Each attempt gets the whole budget, as upstream gives each attempt its own deadline.
+        auto socket = std::make_unique<DialedSocket>();
+        try {
+            socket->connect(url, ssl_param, headers, proxy_url, timeout);
+            return socket;
+        } catch (DialFailure& failure) {
+            if (!(retry && attempt == 1 && failure.transient)) throw std::move(failure.error);
+            thread_local std::mt19937 rng{std::random_device{}()};
+            const int delay_ms = std::uniform_int_distribution<int>(300, 800)(rng);
+            log::warn(std::string("Retrying backend connection after ") + std::to_string(delay_ms) +
+                      " ms: " + failure.error.what());
+            std::this_thread::sleep_for(std::chrono::milliseconds(delay_ms));
+        }
+    }
 }
 
 void set_reverse_opener(ReverseOpener opener) {
@@ -767,6 +864,12 @@ void set_reverse_opener(ReverseOpener opener) {
 
 MiaoSpeedWsTransport MiaoSpeedWsTransport::from_slave(const config::MiaoSpeedSlave& slave) {
     MiaoSpeedWsTransport t;
+    // The backend's own proxy wins over KOIPY_HTTP_PROXY; blank values count as unset.
+    if (slave.proxy && !trim(*slave.proxy).empty()) {
+        t.proxy = std::string(trim(*slave.proxy));
+    } else if (const char* env = std::getenv("KOIPY_HTTP_PROXY"); env && !trim(env).empty()) {
+        t.proxy = std::string(env);
+    }
     t.endpoint = MiaoSpeedEndpoint::from_slave(slave);
     t.tls_config = MiaoSpeedTlsConfig::from_slave(slave);
     const MiaoSpeedSslContextFactory factory{t.tls_config, t.endpoint.host};
@@ -805,19 +908,15 @@ std::string MiaoSpeedTransport::url() const {
 }
 
 std::unique_ptr<TaskSocket> MiaoSpeedTransport::open(const std::vector<std::pair<std::string, std::string>>& headers,
-                                                     std::chrono::milliseconds timeout) const {
-    if (const auto* t = ws()) {
-        std::optional<std::string> proxy;
-        if (const char* p = std::getenv("KOIPY_HTTP_PROXY")) proxy = std::string(p);
-        return dial_ws(t->url(), t->ssl_param, headers, proxy, timeout);
-    }
+                                                     std::chrono::milliseconds timeout, bool retry) const {
+    if (const auto* t = ws()) return dial_ws(t->url(), t->ssl_param, headers, t->proxy, timeout, retry);
     ReverseOpener opener;
     {
         std::lock_guard lock(g_reverse_mutex);
         opener = g_reverse_opener;
     }
     if (!opener) throw Error::transport("reverse pool is not running");
-    return opener(reverse()->slave_id);
+    return opener(reverse()->slave_id, timeout);
 }
 
 MiaoSpeedTransport create_miaospeed_transport(const config::MiaoSpeedSlave& slave) {

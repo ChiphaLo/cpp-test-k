@@ -1643,9 +1643,9 @@ private:
     SessionLease lease_;
 };
 
-std::unique_ptr<TaskSocket> open_reverse(const std::string& slave_id) {
+std::unique_ptr<TaskSocket> open_reverse(const std::string& slave_id, std::chrono::milliseconds timeout) {
     try {
-        return std::make_unique<ReverseTaskSocket>(global_pool()->acquire(slave_id, ACQUIRE_TIMEOUT));
+        return std::make_unique<ReverseTaskSocket>(global_pool()->acquire(slave_id, timeout));
     } catch (const ReversePoolError& e) {
         throw Error::transport(e.what());
     }

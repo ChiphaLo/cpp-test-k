@@ -89,6 +89,8 @@ struct MiaoSpeedSslContextFactory {
 };
 
 struct MiaoSpeedWsTransport {
+    // HTTP proxy for this backend: its own `proxy`, else KOIPY_HTTP_PROXY.
+    std::optional<std::string> proxy;
     MiaoSpeedEndpoint endpoint;
     MiaoSpeedTlsConfig tls_config;
     std::string ws_scheme;
@@ -142,14 +144,17 @@ public:
     virtual void abort() = 0;
 };
 
-/// Opens a WebSocket client connection. `proxy_url` is an `http://[user:pass@]host:port` proxy.
+/// Opens a WebSocket client connection. `proxy_url` is an `http://[user:pass@]host[:port]` proxy.
+/// `timeout` covers every connection stage; with `retry`, one transient failure is retried
+/// after a short random pause with a fresh budget.
 std::unique_ptr<TaskSocket> dial_ws(const std::string& url, const SslParam& ssl_param,
                                     const std::vector<std::pair<std::string, std::string>>& headers,
-                                    const std::optional<std::string>& proxy_url,
-                                    std::chrono::milliseconds timeout);
+                                    const std::optional<std::string>& proxy_url, std::chrono::milliseconds timeout,
+                                    bool retry = false);
 
-/// Opens a reverse-pool lease for `slave_id` (set by the reverse pool; throws Error::transport when unset).
-using ReverseOpener = std::unique_ptr<TaskSocket> (*)(const std::string& slave_id);
+/// Opens a reverse-pool lease for `slave_id` within `timeout` (set by the reverse pool;
+/// throws Error::transport when unset).
+using ReverseOpener = std::unique_ptr<TaskSocket> (*)(const std::string& slave_id, std::chrono::milliseconds timeout);
 void set_reverse_opener(ReverseOpener opener);
 
 class MiaoSpeedTransport {
@@ -167,9 +172,11 @@ public:
     const MiaoSpeedWsTransport* ws() const { return std::get_if<MiaoSpeedWsTransport>(&inner_); }
     const MiaoSpeedReverseTransport* reverse() const { return std::get_if<MiaoSpeedReverseTransport>(&inner_); }
 
-    /// Dialed connections read the `KOIPY_HTTP_PROXY` environment variable.
+    /// Dialed connections use the backend's proxy (see MiaoSpeedWsTransport::proxy). `retry`
+    /// allows one retry of a transient dial failure; reverse leases wait up to `timeout`.
     std::unique_ptr<TaskSocket> open(const std::vector<std::pair<std::string, std::string>>& headers,
-                                     std::chrono::milliseconds timeout = std::chrono::seconds(15)) const;
+                                     std::chrono::milliseconds timeout = std::chrono::seconds(15),
+                                     bool retry = false) const;
 
 private:
     std::variant<MiaoSpeedWsTransport, MiaoSpeedReverseTransport> inner_;

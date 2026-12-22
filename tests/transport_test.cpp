@@ -260,7 +260,7 @@ TEST(MiaospeedTransport, ConnectErrorsAreTransportErrors) {
         FAIL() << "expected a connect error";
     } catch (const koipy::Error& e) {
         EXPECT_EQ(e.kind(), koipy::Error::Kind::Transport);
-        EXPECT_TRUE(std::string(e.what()).starts_with("传输层错误: ws connect failed: ")) << e.what();
+        EXPECT_TRUE(std::string(e.what()).starts_with("传输层错误: TCP connect failed: ")) << e.what();
     }
     EXPECT_THROW(ms::dial_ws("http://x/", std::nullopt, {}, std::nullopt, 1s), koipy::Error);
     EchoServer server;
@@ -321,9 +321,152 @@ TEST(MiaospeedTransport, HttpConnectProxyTunnel) {
                     5s);
         FAIL() << "expected a proxy rejection";
     } catch (const koipy::Error& e) {
-        EXPECT_STREQ(e.what(), "传输层错误: proxy rejected: HTTP/1.1 407 Proxy Authentication Required");
+        EXPECT_STREQ(e.what(), "传输层错误: HTTP CONNECT failed: proxy returned HTTP 407");
     }
-    EXPECT_THROW(ms::dial_ws(url("ws", server.port()), std::nullopt, {}, "http://127.0.0.1", 1s), koipy::Error);
+    // Only http:// proxies with a host are accepted (upstream 68230a4).
+    for (const char* bad : {"socks5://127.0.0.1:1080", "http://:8080", "http://[::1", "http://h:99999"}) {
+        try {
+            ms::dial_ws(url("ws", server.port()), std::nullopt, {}, std::string(bad), 1s);
+            ADD_FAILURE() << bad;
+        } catch (const koipy::Error& e) {
+            EXPECT_STREQ(e.what(), "传输层错误: invalid HTTP proxy URL") << bad;
+        }
+    }
+}
+
+// A listener that takes connections into its backlog and never answers.
+struct SilentListener {
+    asio::io_context ioc;
+    tcp::acceptor acceptor{ioc, {asio::ip::make_address("127.0.0.1"), 0}};
+    unsigned short port() const { return acceptor.local_endpoint().port(); }
+};
+
+TEST(MiaospeedTransport, StalledHandshakesNameTheirStage) {
+    SilentListener silent;
+    for (auto [tls, stage] : {std::pair{true, "TLS handshake"}, std::pair{false, "WebSocket handshake"}}) {
+        koipy::config::MiaoSpeedSlave slave;
+        slave.address = "127.0.0.1:" + std::to_string(silent.port());
+        slave.tls = tls;
+        slave.skipCertVerify = true;
+        const auto t = ms::create_miaospeed_transport(slave);
+        try {
+            t.open({}, 250ms);
+            ADD_FAILURE() << "expected a timeout";
+        } catch (const koipy::Error& e) {
+            EXPECT_NE(std::string(e.what()).find(std::string(stage) + " timed out after 250ms (total connection budget)"),
+                      std::string::npos)
+                << e.what();
+        }
+    }
+}
+
+TEST(MiaospeedTransport, RetriesAStalledUpgradeOnce) {
+    asio::io_context ioc;
+    tcp::acceptor acceptor(ioc, {asio::ip::make_address("127.0.0.1"), 0});
+    const auto port = acceptor.local_endpoint().port();
+    std::string received;
+    bool closed = false;
+    std::thread server([&] {
+        tcp::socket stalled = acceptor.accept();
+        websocket::stream<tcp::socket> ws(acceptor.accept());
+        ws.accept();
+        beast::flat_buffer buffer;
+        ws.read(buffer);
+        received = beast::buffers_to_string(buffer.data());
+        boost::system::error_code ec;
+        buffer.clear();
+        ws.read(buffer, ec);
+        closed = ec == websocket::error::closed;
+    });
+    koipy::config::MiaoSpeedSlave slave;
+    slave.address = "127.0.0.1:" + std::to_string(port);
+    slave.tls = false;
+    const auto t = ms::create_miaospeed_transport(slave);
+    auto sock = t.open({}, 300ms, true);
+    sock->send_text("request");
+    sock->finish_clean();
+    server.join();
+    EXPECT_EQ(received, "request");
+    EXPECT_TRUE(closed);
+}
+
+TEST(MiaospeedTransport, RejectedUpgradeIsNotRetried) {
+    asio::io_context ioc;
+    tcp::acceptor acceptor(ioc, {asio::ip::make_address("127.0.0.1"), 0});
+    const auto port = acceptor.local_endpoint().port();
+    std::thread server([&] {
+        tcp::socket s = acceptor.accept();
+        asio::streambuf request;
+        asio::read_until(s, request, "\r\n\r\n");
+        asio::write(s, asio::buffer(std::string("HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")));
+        boost::system::error_code ec;
+        s.shutdown(tcp::socket::shutdown_both, ec);
+    });
+    koipy::config::MiaoSpeedSlave slave;
+    slave.address = "127.0.0.1:" + std::to_string(port);
+    slave.tls = false;
+    const auto t = ms::create_miaospeed_transport(slave);
+    try {
+        t.open({}, 2s, true);
+        ADD_FAILURE() << "expected the upgrade to fail";
+    } catch (const koipy::Error& e) {
+        EXPECT_NE(std::string(e.what()).find("WebSocket handshake failed"), std::string::npos) << e.what();
+    }
+    server.join();
+    // A second dial would be waiting in the backlog now.
+    acceptor.non_blocking(true);
+    boost::system::error_code ec;
+    tcp::socket extra(ioc);
+    acceptor.accept(extra, ec);
+    EXPECT_EQ(ec, asio::error::would_block);
+}
+
+TEST(MiaospeedTransport, BackendProxyUsesTheAuthenticatedTunnel) {
+    asio::io_context ioc;
+    tcp::acceptor proxy(ioc, {asio::ip::make_address("127.0.0.1"), 0});
+    const auto port = proxy.local_endpoint().port();
+    std::string request_head;
+    std::thread server([&] {
+        tcp::socket s = proxy.accept();
+        asio::streambuf request;
+        asio::read_until(s, request, "\r\n\r\n");
+        request_head.assign(asio::buffers_begin(request.data()), asio::buffers_end(request.data()));
+        // The status arrives in two writes, and the tunnel starts right after it.
+        asio::write(s, asio::buffer(std::string("HTTP/1.1 200 OK\r\n\r")));
+        std::this_thread::sleep_for(20ms);
+        asio::write(s, asio::buffer(std::string("\n")));
+        websocket::stream<tcp::socket> ws(std::move(s));
+        ws.accept();
+        beast::flat_buffer buffer;
+        boost::system::error_code ec;
+        ws.read(buffer, ec);
+    });
+    koipy::config::MiaoSpeedSlave slave;
+    slave.address = "backend.invalid:443";
+    slave.proxy = "  http://user:pass@127.0.0.1:" + std::to_string(port) + "  ";
+    slave.tls = false;
+    ::setenv("KOIPY_HTTP_PROXY", "http://127.0.0.1:1", 1);  // the backend's own proxy wins
+    const auto t = ms::create_miaospeed_transport(slave);
+    ::unsetenv("KOIPY_HTTP_PROXY");
+    ASSERT_TRUE(t.ws() && t.ws()->proxy);
+    auto sock = t.open({}, 2s);
+    sock->finish_clean();
+    server.join();
+    EXPECT_TRUE(request_head.starts_with("CONNECT backend.invalid:443 HTTP/1.1\r\n")) << request_head;
+    EXPECT_NE(request_head.find("Proxy-Authorization: Basic dXNlcjpwYXNz\r\n"), std::string::npos);
+}
+
+TEST(MiaospeedTransport, ProxyFallsBackToTheEnvironment) {
+    koipy::config::MiaoSpeedSlave slave;
+    slave.address = "127.0.0.1:1";
+    slave.proxy = "   ";
+    ::setenv("KOIPY_HTTP_PROXY", "http://env.invalid:3128", 1);
+    auto t = ms::create_miaospeed_transport(slave);
+    EXPECT_EQ(t.ws()->proxy, std::optional<std::string>("http://env.invalid:3128"));
+    ::setenv("KOIPY_HTTP_PROXY", " ", 1);
+    t = ms::create_miaospeed_transport(slave);
+    EXPECT_FALSE(t.ws()->proxy);
+    ::unsetenv("KOIPY_HTTP_PROXY");
 }
 
 TEST(MiaospeedTransport, ReverseTransportNeedsThePool) {
