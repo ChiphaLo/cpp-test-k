@@ -1,5 +1,8 @@
 // Port of bot/src/webapi/mod.rs: request handling without network I/O.
+#include <algorithm>
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 #include "koipy/bot/webapi.hpp"
 #include "koipy/config/loader.hpp"
@@ -7,6 +10,7 @@
 #include "koipy/json_writer.hpp"
 #include "koipy/parser/yaml_path.hpp"
 #include "koipy/strutil.hpp"
+#include "koipy/value.hpp"
 
 namespace koipy::bot::webapi {
 
@@ -43,6 +47,76 @@ Value extract_config_candidate(const Value& payload) {
     return payload;
 }
 
+// Settings the Web API never hands out in clear text (upstream sends them as
+// they are). A client that read "***" and sends it back keeps the value in
+// effect, so a panel can load, edit and save the whole config.
+constexpr const char* kMasked = "***";
+
+const std::vector<std::vector<std::string>>& secret_paths() {
+    static const auto* const paths = new std::vector<std::vector<std::string>>{
+        {"bot", "bot_token"}, {"bot", "api_hash"}, {"subscription", "age", "secretKey"}, {"webapi", "password"}};
+    return *paths;
+}
+
+// Every spelling a key may take: internal (underscores), exported (dashes),
+// and the old "webapp" name that apply_patch still reads.
+std::vector<std::string> spellings(const std::string& key) {
+    std::vector<std::string> out{key};
+    std::string dashed = key;
+    std::replace(dashed.begin(), dashed.end(), '_', '-');
+    if (dashed != key) out.push_back(std::move(dashed));
+    if (key == "webapi") out.emplace_back("webapp");
+    return out;
+}
+
+template <typename Fn>
+void for_each_secret(Value& node, const std::vector<std::string>& path, std::size_t depth, const Fn& fn) {
+    if (!node.is_object()) return;
+    for (const auto& key : spellings(path[depth])) {
+        const auto it = node.find(key);
+        if (it == node.end()) continue;
+        if (depth + 1 == path.size()) {
+            fn(*it);
+        } else {
+            for_each_secret(*it, path, depth + 1, fn);
+        }
+    }
+}
+
+void mask_secrets(Value& dict) {
+    for (const auto& path : secret_paths()) {
+        for_each_secret(dict, path, 0, [](Value& v) {
+            if (v.is_string() && !v.get_ref<const std::string&>().empty()) v = kMasked;
+        });
+    }
+}
+
+Value current_secret(const config::KoiConfig& cfg, std::size_t index) {
+    const auto optional = [](const std::optional<std::string>& v) { return v ? Value(*v) : Value(nullptr); };
+    switch (index) {
+        case 0: return optional(cfg.bot.bot_token);
+        case 1: return optional(cfg.bot.api_hash);
+        case 2: return Value(cfg.subscription.age.secretKey);
+        default: return Value(cfg.webapi.password);
+    }
+}
+
+// Puts the live value back wherever `candidate` still holds the mask.
+void restore_secrets(Value& candidate, const config::KoiConfig& current) {
+    const auto& paths = secret_paths();
+    for (std::size_t i = 0; i < paths.size(); ++i) {
+        for_each_secret(candidate, paths[i], 0, [&](Value& v) {
+            if (v.is_string() && v.get_ref<const std::string&>() == kMasked) v = current_secret(current, i);
+        });
+    }
+}
+
+Value masked_cfg(const config::KoiConfig& cfg) {
+    Value out = serialize_cfg(cfg);
+    mask_secrets(out);
+    return out;
+}
+
 Value clone_working_dict(const AppState& state) {
     const auto cfg = state.config();
     if (cfg->raw_config) return *cfg->raw_config;
@@ -63,7 +137,7 @@ std::optional<ApiResponse> apply_patch_live(WebApiState& api, AppState& state, c
 }
 
 ApiResponse config_response(const config::KoiConfig& cfg) {
-    return ApiResponse::json(200, ok_response(object_of({{"config", serialize_cfg(cfg)}})));
+    return ApiResponse::json(200, ok_response(object_of({{"config", masked_cfg(cfg)}})));
 }
 
 ApiResponse patch_config_path(WebApiState& api, AppState& state, const ApiRequest& req) {
@@ -89,7 +163,9 @@ ApiResponse patch_config_path(WebApiState& api, AppState& state, const ApiReques
     };
     std::optional<parser::YamlPathHandler> handler;
     try {
-        handler.emplace(parser::YamlPathHandler::from_value(clone_working_dict(state)));
+        Value dict = clone_working_dict(state);
+        if (op == "get") mask_secrets(dict);
+        handler.emplace(parser::YamlPathHandler::from_value(std::move(dict)));
     } catch (const std::exception& e) {
         return path_failed(e);
     }
@@ -114,7 +190,8 @@ ApiResponse patch_config_path(WebApiState& api, AppState& state, const ApiReques
     } catch (const std::exception& e) {
         return path_failed(e);
     }
-    const Value working = handler->data();
+    Value working = handler->data();
+    restore_secrets(working, *state.config());
     try {
         (void)validate_cfg_obj(working);
     } catch (const std::exception& e) {
@@ -179,7 +256,8 @@ ApiResponse dispatch(WebApiState& api, AppState& state, const ApiRequest& req, c
         ApiResponse error;
         const auto payload = parse_json_body(req, error);
         if (!payload) return error;
-        const Value candidate = extract_config_candidate(*payload);
+        Value candidate = extract_config_candidate(*payload);
+        restore_secrets(candidate, cfg);
         std::optional<config::KoiConfig> trial;
         try {
             trial.emplace(validate_cfg_obj(candidate));
@@ -212,7 +290,9 @@ ApiResponse dispatch(WebApiState& api, AppState& state, const ApiRequest& req, c
     }
     if (method == "GET" && path == "/api/config/export") {
         try {
-            return ApiResponse::yaml(cfg.to_yaml_string_with(true, false));
+            Value exported = config::rename_to_yaml(cfg.to_dict_value(true));
+            mask_secrets(exported);
+            return ApiResponse::yaml(koipy::to_yaml_string(exported));
         } catch (const std::exception&) {
             return ApiResponse::json(500, err_response("failed to serialize config"));
         }

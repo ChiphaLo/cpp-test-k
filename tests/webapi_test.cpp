@@ -344,6 +344,115 @@ TEST(WebApi, InvalidJsonBodyAndNotFound) {
     EXPECT_EQ(handle_request(state, api, ApiRequest("GET", "/"), "c", 0.0).status, 404);
 }
 
+namespace {
+
+void add_secrets(AppState& state) {
+    auto cfg = *state.config();
+    cfg.bot.bot_token = "123456:secret-bot-token";
+    cfg.bot.api_hash = "secret-api-hash";
+    cfg.subscription.age.secretKey = "AGE-SECRET-KEY-1SECRET";
+    state.replace_config(std::move(cfg));
+}
+
+void expect_no_secret(const std::string& text) {
+    for (const auto* secret : {"secret-bot-token", "secret-api-hash", "AGE-SECRET-KEY-1SECRET", "\"pw\""}) {
+        EXPECT_EQ(text.find(secret), std::string::npos) << secret << " leaked in " << text;
+    }
+}
+
+}  // namespace
+
+TEST(WebApi, ConfigReadsMaskSecrets) {
+    auto state = state_with_password("pw");
+    add_secrets(state);
+    WebApiState api;
+    const auto resp = handle_request(state, api, authed("GET", "/api/config"), "c", 0.0);
+    ASSERT_EQ(resp.status, 200);
+    expect_no_secret(resp.body);
+    const auto cfg = body_of(resp)["data"]["config"];
+    EXPECT_EQ(cfg["bot"]["bot-token"], "***");
+    EXPECT_EQ(cfg["bot"]["api-hash"], "***");
+    EXPECT_EQ(cfg["subscription"]["age"]["secretKey"], "***");
+    EXPECT_EQ(cfg["webapi"]["password"], "***");
+
+    const auto exported = handle_request(state, api, authed("GET", "/api/config/export"), "c", 0.0);
+    ASSERT_EQ(exported.status, 200);
+    expect_no_secret(exported.body);
+    EXPECT_NE(exported.body.find("***"), std::string::npos);
+
+    for (const auto* path : {"bot", "bot.bot-token", "bot.api-hash", "webapi.password", "subscription.age"}) {
+        const auto got = handle_request(
+            state, api, authed("PATCH", "/api/config/path", std::string(R"({"op":"get","path":")") + path + R"("})"),
+            "c", 0.0);
+        ASSERT_EQ(got.status, 200) << path << ": " << got.body;
+        expect_no_secret(got.body);
+    }
+}
+
+TEST(WebApi, EmptySecretsStayEmpty) {
+    auto state = state_with_password("pw");
+    WebApiState api;
+    const auto cfg = body_of(handle_request(state, api, authed("GET", "/api/config"), "c", 0.0))["data"]["config"];
+    EXPECT_EQ(cfg["subscription"]["age"]["secretKey"], "");
+    EXPECT_EQ(cfg["webapi"]["password"], "***");
+}
+
+TEST(WebApi, SavingMaskedConfigKeepsSecrets) {
+    auto state = state_with_password("pw");
+    add_secrets(state);
+    WebApiState api;
+    // A panel reads the config, changes one setting and sends all of it back.
+    auto read = body_of(handle_request(state, api, authed("GET", "/api/config"), "c", 0.0))["data"]["config"];
+    read["network"]["userAgent"] = "Panel/1";
+    Value payload = Value::object();
+    payload["config"] = read;
+    auto resp = handle_request(state, api, authed("PUT", "/api/config", payload.dump()), "c", 0.0);
+    ASSERT_EQ(resp.status, 200) << resp.body;
+    expect_no_secret(resp.body);
+    const auto live = state.config();
+    EXPECT_EQ(live->network.userAgent, "Panel/1");
+    EXPECT_EQ(live->bot.bot_token, "123456:secret-bot-token");
+    EXPECT_EQ(live->bot.api_hash, "secret-api-hash");
+    EXPECT_EQ(live->subscription.age.secretKey, "AGE-SECRET-KEY-1SECRET");
+    EXPECT_EQ(live->webapi.password, "pw");
+
+    // Validating a masked config checks the values in effect, and changes nothing.
+    resp = handle_request(state, api, authed("POST", "/api/config/validate", payload.dump()), "c", 0.0);
+    ASSERT_EQ(resp.status, 200) << resp.body;
+    expect_no_secret(resp.body);
+
+    // A path write of the mask keeps the value too.
+    resp = handle_request(state, api,
+                          authed("PATCH", "/api/config/path", R"({"op":"set","path":"bot.bot-token","value":"***"})"),
+                          "c", 0.0);
+    ASSERT_EQ(resp.status, 200) << resp.body;
+    EXPECT_EQ(state.config()->bot.bot_token, "123456:secret-bot-token");
+    resp = handle_request(state, api,
+                          authed("PATCH", "/api/config/path", R"({"op":"set","path":"bot","value":{"bot-token":"***","api-hash":"***"}})"),
+                          "c", 0.0);
+    ASSERT_EQ(resp.status, 200) << resp.body;
+    EXPECT_EQ(state.config()->bot.bot_token, "123456:secret-bot-token");
+    EXPECT_EQ(state.config()->bot.api_hash, "secret-api-hash");
+}
+
+TEST(WebApi, NewSecretValuesAreApplied) {
+    auto state = state_with_password("pw");
+    add_secrets(state);
+    WebApiState api;
+    auto resp = handle_request(
+        state, api, authed("PUT", "/api/config", R"({"config":{"bot":{"bot-token":"999:new"},"webapi":{"password":"pw2"}}})"),
+        "c", 0.0);
+    ASSERT_EQ(resp.status, 200) << resp.body;
+    EXPECT_EQ(state.config()->bot.bot_token, "999:new");
+    EXPECT_EQ(state.config()->webapi.password, "pw2");
+    EXPECT_EQ(state.config()->bot.api_hash, "secret-api-hash");
+    auto req = authed("PATCH", "/api/config/path", R"({"op":"set","path":"subscription.age.secretKey","value":"AGE-NEW"})");
+    req.headers["X-Access-Password"] = "pw2";
+    resp = handle_request(state, api, req, "c", 0.0);
+    ASSERT_EQ(resp.status, 200) << resp.body;
+    EXPECT_EQ(state.config()->subscription.age.secretKey, "AGE-NEW");
+}
+
 TEST(WebApi, PutConfigAppliesThePatchInMemory) {
     auto state = state_with_password("pw");
     WebApiState api;
