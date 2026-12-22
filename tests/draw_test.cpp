@@ -216,10 +216,20 @@ TEST(MetricsDraw, WarningIconIsCenteredAsOneBitmap) {
     EXPECT_EQ(k.get_mid(0, 140, "⚠️"), (140 - k.font.size()) / 2);
     fs::remove_all(res);
 
-    // Without the bitmap the text's own width decides.
+    // Without the bitmap the status is drawn natively in the same square (upstream 5db69cc).
     cfg.resources_dir = KOIPY_RESOURCES_DIR;
     ex::NetworkMetricsDraw plain(r, cfg, zh_pack(), font);
-    EXPECT_EQ(plain.koidraw().get_mid(0, 140, "⚠️"), (140 - plain.koidraw().text_width("⚠️")) / 2);
+    EXPECT_EQ(plain.koidraw().get_mid(0, 140, "⚠️"), (140 - plain.koidraw().font.size()) / 2);
+    const auto png = plain.draw();
+    const auto img = ex::decode_png(png);
+    ASSERT_TRUE(img);
+    bool native = false;
+    for (std::uint32_t y = 0; y < img->height && !native; ++y)
+        for (std::uint32_t x = 0; x < img->width && !native; ++x) {
+            const auto* p = img->at(x, y);
+            native = p[0] == 244 && p[1] == 174 && p[2] == 35;
+        }
+    EXPECT_TRUE(native) << "the warning marker renders without emoji assets";
 }
 
 TEST(MetricsDraw, EmptyResultIsRejected) {

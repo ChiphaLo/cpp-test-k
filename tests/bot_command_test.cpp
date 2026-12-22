@@ -68,7 +68,6 @@ TEST(BotCommand, VersionReportsBuildMetadata) {
     EXPECT_NE(body.find("`3.0.0`"), std::string::npos) << body;
     const std::string short_commit = std::string(koipy::build_commit()).substr(0, 7);
     EXPECT_NE(body.find("提交哈希: `" + short_commit + "`"), std::string::npos) << body;
-    EXPECT_NE(body.find("发行版本: `koipy-cpp "), std::string::npos) << body;
     EXPECT_NE(body.find(koipy::build_time()), std::string::npos) << body;
     EXPECT_STRNE(koipy::build_time(), "");
 }
@@ -79,7 +78,7 @@ TEST(BotCommand, PanelShowsSystemProcessAndButtons) {
     ASSERT_EQ(actions.size(), 1u);
     auto* kb = std::get_if<bot::action::ReplyKeyboard>(&actions[0]);
     ASSERT_NE(kb, nullptr);
-    EXPECT_NE(kb->text.find("koipy-cpp 3.0.0"), std::string::npos) << kb->text;
+    EXPECT_NE(kb->text.find("发行版本: `koipy-cpp 3.0.0"), std::string::npos) << kb->text;
     EXPECT_NE(kb->text.find("MiB"), std::string::npos) << kb->text;
     ASSERT_EQ(kb->buttons.size(), 2u);
     EXPECT_EQ(kb->buttons[0][0].callback_data, bot::build_from_api(bot::api::LICENSE_ABOUT, {}));
