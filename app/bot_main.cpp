@@ -4,7 +4,10 @@
 #include "bot_main.hpp"
 
 #include <atomic>
+#include <chrono>
 #include <csignal>
+#include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <iostream>
 #include <optional>
@@ -13,6 +16,7 @@
 
 #include "koipy/bot/client.hpp"
 #include "koipy/bot/command.hpp"
+#include "koipy/bot/connections.hpp"
 #include "koipy/bot/filters.hpp"
 #include "koipy/bot/queue.hpp"
 #include "koipy/bot/state.hpp"
@@ -185,6 +189,17 @@ int cmd_run(const std::vector<std::string>& args) {
     if (outcome.restart) koipy::log::info("收到重启指令，退出后由进程管理器重新拉起");
     if (webapi) webapi->stop();
     runner.background().cancel_all();
+    // Task jobs run on detached threads: cancel them and wait, so none is still
+    // running while static objects are destroyed at exit.
+    if (const auto running = runner.active_jobs(); running > 0) {
+        koipy::log::info("正在取消运行中的任务 count=" + std::to_string(running));
+        koipy::bot::ConnectionRegistry::global().stop_all();
+        if (!runner.wait_jobs(std::chrono::seconds(20))) {
+            koipy::log::warn("仍有任务未结束，跳过清理直接退出 count=" + std::to_string(runner.active_jobs()));
+            std::fflush(nullptr);
+            std::_Exit(0);
+        }
+    }
     client.close();
     // Stop the reverse listeners last, then close the pooled backend connections.
     supervisor.shutdown();

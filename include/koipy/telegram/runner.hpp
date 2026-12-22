@@ -108,6 +108,9 @@ public:
     }
     // Task jobs still running on worker threads.
     std::size_t active_jobs() const { return jobs_->active.load(); }
+    // Shutdown: keeps running the calls jobs hand back until every job thread
+    // has finished or `timeout` passes. Returns true when none is left.
+    bool wait_jobs(std::chrono::milliseconds timeout);
 
     // Guest sessions waiting for a button or still running.
     std::size_t guest_session_count() const { return guest_sessions_.size(); }

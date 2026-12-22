@@ -115,12 +115,13 @@ SslType ssl_type_from_i64(std::int64_t raw) {
 }
 
 const std::vector<MatrixType>& all_matrix_types() {
-    static const std::vector<MatrixType> ALL = [] {
-        std::vector<MatrixType> v;
-        for (int i = 0; i <= static_cast<int>(MatrixType::Invalid); ++i) v.push_back(static_cast<MatrixType>(i));
+    // Never destroyed: task threads may still parse results while the process exits.
+    static const std::vector<MatrixType>* const ALL = [] {
+        auto* v = new std::vector<MatrixType>;
+        for (int i = 0; i <= static_cast<int>(MatrixType::Invalid); ++i) v->push_back(static_cast<MatrixType>(i));
         return v;
     }();
-    return ALL;
+    return *ALL;
 }
 
 std::string_view matrix_type_str(MatrixType t) {
