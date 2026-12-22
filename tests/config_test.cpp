@@ -4,6 +4,8 @@
 
 #include <gtest/gtest.h>
 
+#include <fcntl.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include <atomic>
@@ -16,6 +18,7 @@
 #include "koipy/config/loader.hpp"
 #include "koipy/config/model.hpp"
 #include "koipy/config/rename.hpp"
+#include "koipy/config/save.hpp"
 #include "koipy/error.hpp"
 #include "koipy/value.hpp"
 
@@ -388,3 +391,109 @@ TEST(Model, ExampleConfigReloadsToTheSameExport) {
 }
 
 }  // namespace
+
+// Ports of upstream cdd4160 tests (config/loader.rs, config/save.rs).
+namespace {
+
+std::filesystem::path fresh_dir(const std::string& tag) {
+    auto dir = std::filesystem::temp_directory_path() /
+               ("koipy-" + tag + "-" + std::to_string(::getpid()) + "-" + std::to_string(std::rand()));
+    std::filesystem::create_directories(dir);
+    return dir;
+}
+
+void put(const std::filesystem::path& p, const std::string& text) { std::ofstream(p, std::ios::binary) << text; }
+
+std::string slurp(const std::filesystem::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+}
+
+}  // namespace
+
+TEST(ConfigSearch, UsesTheFirstDirectoryAndPropagatesErrors) {
+    namespace fs = std::filesystem;
+    const auto root = fresh_dir("search");
+    const auto data = root / "data";
+    fs::create_directories(data);
+    const auto legacy = root / "config.yml";
+    const auto primary = data / "config.yaml";
+    auto load = [&] { return koipy::config::load_from_dirs({data.string(), root.string()}); };
+    put(legacy, "{}");
+    EXPECT_EQ(load().path, legacy.string());
+    put(primary, "{}");
+    EXPECT_EQ(load().path, primary.string());
+    put(primary, "bot: [");
+    EXPECT_THROW(load(), koipy::Error);
+    fs::remove(primary);
+    fs::create_directory(primary);
+    try {
+        load();
+        ADD_FAILURE() << "a directory named config.yaml must be an error";
+    } catch (const koipy::Error& e) {
+        EXPECT_EQ(e.kind(), koipy::Error::Kind::ConfigPath);
+    }
+    fs::remove_all(root);
+}
+
+TEST(ConfigSave, BackupFailurePreservesConfigAndCleansStagingFile) {
+    namespace fs = std::filesystem;
+    const auto root = fresh_dir("backup");
+    const auto path = root / "config.yaml";
+    put(path, "original");
+    fs::create_directory(root / "config.yaml.backup");
+    EXPECT_THROW(koipy::config::write_config(path, "new"), koipy::Error);
+    EXPECT_EQ(slurp(path), "original");
+    std::size_t entries = 0;
+    for ([[maybe_unused]] const auto& e : fs::directory_iterator(root)) ++entries;
+    EXPECT_EQ(entries, 2u) << "no staging file is left behind";
+    fs::remove_all(root);
+}
+
+TEST(ConfigSave, WritesBackupAndPrivateFile) {
+    namespace fs = std::filesystem;
+    const auto root = fresh_dir("save");
+    const auto path = root / "config.yaml";
+    koipy::config::write_config(path, "first");
+    EXPECT_FALSE(fs::exists(root / "config.yaml.backup"));
+    koipy::config::write_config(path, "second");
+    EXPECT_EQ(slurp(path), "second");
+    EXPECT_EQ(slurp(root / "config.yaml.backup"), "first");
+    EXPECT_EQ(fs::status(path).permissions() & fs::perms::all, fs::perms::owner_read | fs::perms::owner_write);
+    fs::remove_all(root);
+}
+
+TEST(ConfigSave, InterruptedMountWriteRestoresPreviousBytes) {
+    std::string data = "old";
+    const int rc = koipy::config::detail::overwrite_with_rollback("new", "old", [&](std::string_view bytes) -> int {
+        if (bytes == "new") {
+            data[0] = bytes[0];
+            return EIO;
+        }
+        data.assign(bytes);
+        return 0;
+    });
+    EXPECT_EQ(rc, EIO);
+    EXPECT_EQ(data, "old");
+}
+
+TEST(ConfigSave, MountedUpdatePreservesInodeAndRemovesOldTail) {
+    namespace fs = std::filesystem;
+    const auto root = fresh_dir("mount");
+    const auto path = root / "config.yaml";
+    const std::string original = "original: long value\n";
+    put(path, original);
+    struct stat before {};
+    ASSERT_EQ(::stat(path.c_str(), &before), 0);
+    const ino_t inode = before.st_ino;
+    const int fd = ::open(path.c_str(), O_RDWR);
+    ASSERT_GE(fd, 0);
+    EXPECT_EQ(koipy::config::detail::update_mount(fd, "{}\n", original), 0);
+    EXPECT_FALSE(koipy::config::detail::is_file_mount(path, fd));
+    ::close(fd);
+    EXPECT_EQ(slurp(path), "{}\n");
+    struct stat st {};
+    ::stat(path.c_str(), &st);
+    EXPECT_EQ(st.st_ino, inode);
+    fs::remove_all(root);
+}

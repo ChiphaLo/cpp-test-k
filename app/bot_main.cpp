@@ -117,8 +117,10 @@ int cmd_run(const std::vector<std::string>& args) {
     const fs::path resources_dir = opt.resources_dir ? fs::path(*opt.resources_dir) : data_dir / "resources";
     ensure_runtime_dirs(data_dir);
 
-    const auto loaded = opt.config ? koipy::config::load_file(*opt.config)
-                                   : koipy::config::load_from_dir(data_dir.string());
+    std::vector<std::string> config_dirs{data_dir.string()};
+    if (const char* fallback = std::getenv("KOIPY_CONFIG_FALLBACK_DIR"); fallback && *fallback)
+        config_dirs.emplace_back(fallback);
+    const auto loaded = opt.config ? koipy::config::load_file(*opt.config) : koipy::config::load_from_dirs(config_dirs);
     apply_log_level(loaded.config.log_level);
     koipy::log::info(std::string("koipy 启动中 version=") + koipy::VERSION + " dir=" + data_dir.string());
     koipy::log::info("配置已加载 source=" + loaded.source.display());

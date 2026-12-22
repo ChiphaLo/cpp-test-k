@@ -809,7 +809,7 @@ struct KoiConfig {
     void apply_patch(const Value& patch);
     /// Redacts secrets for API and callback use while keeping the license.
     KoiConfig safe_copy() const;
-    /// Writes YAML atomically (temp file + fsync + rename, previous file kept as .backup).
+    /// Saves the configuration with a backup of the previous contents (see config/save.hpp).
     void save(const std::string& path) const;
 
     template <class V>

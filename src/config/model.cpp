@@ -12,6 +12,7 @@
 #include <set>
 
 #include "koipy/config/rename.hpp"
+#include "koipy/config/save.hpp"
 #include "koipy/error.hpp"
 #include "koipy/strutil.hpp"
 
@@ -657,35 +658,7 @@ KoiConfig KoiConfig::safe_copy() const {
     return copy;
 }
 
-void KoiConfig::save(const std::string& path_text) const {
-    fs::path path(path_text);
-    std::string text = to_yaml_string();
-    fs::path parent = path.has_parent_path() ? path.parent_path() : fs::path(".");
-    std::string name = path.has_filename() ? path.filename().string() : "config.yaml";
-    fs::path tmp = parent / ("." + name + ".tmp-" + std::to_string(::getpid()));
-    auto fail = [&](const fs::path& where, int err) {
-        std::error_code ignored;
-        fs::remove(tmp, ignored);
-        throw Error::io(where.string(), err);
-    };
-    FILE* file = std::fopen(tmp.c_str(), "wb");
-    if (!file) fail(tmp, errno);
-    if (std::fwrite(text.data(), 1, text.size(), file) != text.size() || std::fflush(file) != 0 ||
-        ::fsync(::fileno(file)) != 0) {
-        int err = errno;
-        std::fclose(file);
-        fail(tmp, err);
-    }
-    std::fclose(file);
-    std::error_code ec;
-    if (fs::exists(path, ec)) {
-        std::string backup = path.string() + ".backup";
-        fs::copy_file(path, backup, fs::copy_options::overwrite_existing, ec);
-        if (ec) fail(backup, ec.value());
-    }
-    fs::rename(tmp, path, ec);
-    if (ec) fail(path, ec.value());
-}
+void KoiConfig::save(const std::string& path_text) const { write_config(fs::path(path_text), to_yaml_string()); }
 
 std::vector<std::string> admin_ids(const std::vector<Value>& values) {
     std::vector<std::string> out;
