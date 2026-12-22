@@ -153,19 +153,28 @@ bool flood_applies(ChatKind chat_kind, bool include_guest, bool is_guest) {
 }
 
 bool FloodLimiter::check_at(std::int64_t chat_id, double limit_secs, Clock::time_point now) {
+    return limited(last_, chat_id, limit_secs, now);
+}
+
+bool FloodLimiter::check_callback_at(std::int64_t actor, double limit_secs, Clock::time_point now) {
+    return limited(callbacks_, actor, limit_secs / 2.0, now);
+}
+
+bool FloodLimiter::limited(Window& window, std::int64_t id, double limit_secs, Clock::time_point now) {
     if (limit_secs <= 0.0) return false;
+    auto& last = window.messages;
     bool flooded = false;
-    auto it = last_.find(chat_id);
-    if (it != last_.end()) {
+    auto it = last.find(id);
+    if (it != last.end()) {
         // Instant::duration_since saturates at zero.
         double delta = now > it->second ? std::chrono::duration<double>(now - it->second).count() : 0.0;
         flooded = 0.0 < delta && delta < limit_secs;
     }
-    last_[chat_id] = now;
-    if (last_.size() >= sweep_at_) {
+    last[id] = now;
+    if (last.size() >= window.sweep_at) {
         const auto limit = std::chrono::duration<double>(limit_secs);
-        std::erase_if(last_, [&](const auto& entry) { return now - entry.second >= limit; });
-        sweep_at_ = std::max<std::size_t>(1024, last_.size() * 2);
+        std::erase_if(last, [&](const auto& entry) { return now - entry.second >= limit; });
+        window.sweep_at = std::max<std::size_t>(1024, last.size() * 2);
     }
     return flooded;
 }

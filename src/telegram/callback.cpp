@@ -193,9 +193,7 @@ void BotRunner::submit_from_cache(const CallbackQuery& query, const std::string&
         transport_.delete_message(query.chat_id, query.message_id, true);
     } catch (const std::exception&) {
     }
-    const std::string text = bot::submission_text(*lang, request);
-    const bot::Keyboard buttons = bot::submission_keyboard(*lang, request);
-    const SentMessage sent = ops_.send_text(query.chat_id, target_id, text, bot::Format::Plain, &buttons);
+    const SentMessage sent = send_task_receipt(request, query.chat_id, target_id);
 
     bot::remove_selection_cache(key);
     spawn_job([chat_id = query.chat_id, sent, request = std::move(request)](const bot::TaskJobEnv& env) mutable {
@@ -234,6 +232,49 @@ void BotRunner::handle_callback(const CallbackQuery& query) {
             break;
     }
 
+    const auto config = state_.config();
+    // Reload buttons are for admins only (upstream f4531fd).
+    if ((route.kind == RouteKind::CfgReloadPage || route.kind == RouteKind::CfgSaveAndReload ||
+         route.kind == RouteKind::CfgReload) &&
+        !bot::is_actor_in(config->admin, query.sender_id, query.sender_username)) {
+        return alert(lang_or(state_, "is_not_admin", std::string(bot::IS_NOT_ADMIN_FALLBACK)));
+    }
+    // strictMode: only the task's owner and admins may press its buttons (upstream 8bef730).
+    if (config->bot.strictMode && !query.inline_message_id) {
+        std::optional<std::int64_t> owner;
+        if (query.chat_id > 0) {
+            owner = query.chat_id;
+        } else {
+            std::int32_t target = query.message_id;
+            const auto cached = bot::selection_cache(selection_key(query, target));
+            if (cached && cached->request && cached->request->task.creator) {
+                owner = cached->request->task.creator;
+            } else {
+                try {
+                    if (auto reply = transport_.get_reply(query.chat_id, query.message_id)) owner = reply->sender_id;
+                } catch (const std::exception&) {
+                }
+            }
+        }
+        if (!bot::callback_master_allows(config->user, true, config->admin, owner, query.sender_id,
+                                         query.sender_username))
+            return alert(std::string(bot::CALLBACK_DENY_TEXT));
+    }
+    // The panel's About button replies like /about.
+    if (route.kind == RouteKind::LicenseAbout) {
+        try {
+            transport_.answer_callback(query.query_id, "", false);
+        } catch (const std::exception&) {
+        }
+        IncomingMessage msg;
+        msg.ctx.chat_id = query.chat_id;
+        msg.ctx.message_id = query.message_id;
+        msg.ctx.chat_kind = query.chat_id > 0 ? bot::ChatKind::Private : bot::ChatKind::Group;
+        msg.ctx.sender_id = state_.bot_id();
+        run_actions(msg, bot::handlers::about(msg.ctx, state_));
+        return;
+    }
+
     std::int32_t target_id = query.message_id;
     const std::string key = selection_key(query, target_id);
     const auto lang = state_.language();
@@ -248,14 +289,7 @@ void BotRunner::handle_callback(const CallbackQuery& query) {
                 edit_callback_message(query, lang_or(state_, "b_cancel2", "✅测试任务已取消"), nullptr);
                 break;
             case RouteKind::CfgReloadPage: {
-                const std::string text = lang_get(state_, "reload1") + lang_get(state_, "reload4") +
-                                         lang_get(state_, "reload2") + "\n" + lang_get(state_, "reload5") +
-                                         lang_get(state_, "reload3");
-                const bot::Keyboard buttons{
-                    {bot::InlineButton::localized(lang_or(state_, "reload4_button", "{c:primary}‣ 选项1 {}"),
-                                                  std::string(bot::api::CFG_SAVE_AND_RELOAD)),
-                     bot::InlineButton::localized(lang_or(state_, "reload5_button", "{c:primary}‣ 选项2 {}"),
-                                                  std::string(bot::api::CFG_RELOAD))}};
+                const auto [text, buttons] = bot::handlers::reload_page(state_);
                 edit_callback_message(query, text, &buttons);
                 break;
             }
@@ -279,8 +313,9 @@ void BotRunner::handle_callback(const CallbackQuery& query) {
                 handle_lang_select(query, route.text);
                 break;
             case RouteKind::DemoImage:
+                // send_demo_image answers the press itself.
                 send_demo_image(query);
-                break;
+                return;
             case RouteKind::ScriptPage: {
                 auto cache = bot::selection_cache(key).value_or(bot::SelectionCache{});
                 cache.page = route.page;
@@ -378,7 +413,6 @@ void BotRunner::handle_callback(const CallbackQuery& query) {
                 apply_preset_and_submit(query, key, target_id, std::nullopt, {"TEST_HIJACK_DETECTION"}, false);
                 break;
             case RouteKind::ScriptOk: submit_from_cache(query, key, target_id); break;
-            case RouteKind::LicenseAbout: break;
             case RouteKind::SpeedRealtimeToggle: {
                 if (!bot::is_user_actor(state_.config()->user, query.sender_id, std::nullopt))
                     return alert(lang_or(state_, "realtime3", "❌没有权限执行此操作"));

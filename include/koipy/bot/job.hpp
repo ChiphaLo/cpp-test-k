@@ -42,6 +42,8 @@ cleaner::ClashCleaner load_cleaner(const config::KoiConfig& config, const std::s
 cleaner::ClashCleaner load_task_cleaner(const config::KoiConfig& config, const localization::LanguagePack& lang,
                                         const TaskRequest& request);
 cleaner::ClashCleaner cleaner_from_raw(std::string_view raw);
+// strict keeps only supported proxy types; disabled skips converting non-Clash text.
+cleaner::ClashCleaner parse_subscription(std::string_view raw, bool strict, bool disabled);
 Value load_proxies(const config::KoiConfig& config, const std::string& url);
 
 // Telegram calls are made on the thread that owns the client: a job hands them

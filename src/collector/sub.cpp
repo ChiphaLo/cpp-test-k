@@ -151,7 +151,7 @@ const Regex& title_regex() {
 
 }  // namespace
 
-SubCollector::SubCollector(std::string_view suburl, const config::KoiConfig* config)
+SubCollector::SubCollector(std::string_view suburl, const config::KoiConfig* config, bool convert)
     : headers{{"user-agent", std::string(DEFAULT_SUB_UA)}}, raw_url(suburl) {
     if (config != nullptr) {
         network = config->network;
@@ -163,7 +163,8 @@ SubCollector::SubCollector(std::string_view suburl, const config::KoiConfig* con
             if (!public_key.empty() && !public_key_header.empty())
                 headers.emplace_back(std::string(public_key_header), std::string(public_key));
         }
-        if (config->subconverter.enable) subcvt_conf = config->subconverter;
+        // A task with nocvt or disableSubCvt fetches the subscription unconverted.
+        if (convert && config->subconverter.enable) subcvt_conf = config->subconverter;
     }
     if (raw_url.find("target=") != std::string::npos)
         cvt_url = raw_url;

@@ -9,6 +9,7 @@
 
 #include "koipy/telegram/runner.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <thread>
 #include <type_traits>
@@ -81,8 +82,7 @@ private:
     TelegramOps& ops_;
 };
 
-// Queued result files. Transport has no protect-content or topic option, so
-// those two fields are not passed on.
+// Queued result files. Transport has no topic option, so message_thread_id is not passed on.
 class TransportImageSender final : public bot::ImageSender {
 public:
     explicit TransportImageSender(TelegramOps& ops) : ops_(ops) {}
@@ -94,11 +94,11 @@ public:
         if (item.reply_to_msg_id != 0) reply_to = item.reply_to_msg_id;
         if (const auto* path = std::get_if<std::string>(&item.image_data)) {
             ops_.transport().send_file(item.chat_id, reply_to, *path, std::string(), name, caption,
-                                       item.force_document);
+                                       item.force_document, item.protect_content);
         } else {
             const auto& bytes = std::get<std::vector<std::uint8_t>>(item.image_data);
             ops_.transport().send_file(item.chat_id, reply_to, std::nullopt, std::string(bytes.begin(), bytes.end()),
-                                       name, caption, item.force_document);
+                                       name, caption, item.force_document, item.protect_content);
         }
     }
 
@@ -155,7 +155,16 @@ bool BotRunner::handle_update(const Update& update) {
         handle_guest_query(*guest);
         return false;
     }
-    handle_callback(std::get<CallbackQuery>(update));
+    const auto& query = std::get<CallbackQuery>(update);
+    // Presses come at most every half echoLimit per user (upstream 8bef730).
+    if (query.sender_id != 0 && flood_.check_callback(query.sender_id, state_.config()->bot.echoLimit)) {
+        try {
+            transport_.answer_callback(query.query_id, "", false);
+        } catch (const std::exception&) {
+        }
+        return false;
+    }
+    handle_callback(query);
     return false;
 }
 
@@ -180,6 +189,20 @@ bool BotRunner::handle_message(const IncomingMessage& message) {
     }
 
     ops_.set_parse_mode(resolve_parse_mode(*config));
+
+    // antiGroup: leave when someone other than an admin adds the bot to a group (upstream 8bef730).
+    if (config->bot.antiGroup && context.chat_id < 0 && context.sender_id && state_.bot_id() &&
+        std::find(message.added_user_ids.begin(), message.added_user_ids.end(), *state_.bot_id()) !=
+            message.added_user_ids.end() &&
+        bot::anti_group_should_leave(config->bot.antiGroup, *context.sender_id, config->admin) &&
+        !bot::is_admin_actor(config->admin, *context.sender_id, context.sender_username)) {
+        try {
+            transport_.leave_chat(context.chat_id);
+        } catch (const std::exception& e) {
+            log::warn(std::string("防拉群退群失败: ") + e.what());
+        }
+        return false;
+    }
 
     if (koipy::trim_start(context.text).starts_with("#koipy_config_update") && context.sender_id &&
         bot::is_admin_actor(config->admin, *context.sender_id, std::nullopt)) {
@@ -289,8 +312,9 @@ void BotRunner::send_action(const IncomingMessage& message, bot::Action action) 
                 transport_.send_chat_action(chat_id, a.force_document);
                 std::optional<FormattedText> caption;
                 if (a.caption) caption = ops_.parse_plain(*a.caption);
-                const SentMessage sent =
-                    transport_.send_file(chat_id, std::nullopt, std::nullopt, a.data, a.name, caption, a.force_document);
+                const bool protect = state_.config()->runtime.protectContent.value_or(false);
+                const SentMessage sent = transport_.send_file(chat_id, std::nullopt, std::nullopt, a.data, a.name,
+                                                              caption, a.force_document, protect);
                 if (a.delete_after_secs) hub_->delete_queue.put(chat_id, sent.message_id, *a.delete_after_secs, false);
             } else if constexpr (std::is_same_v<T, bot::action::SendDocument>) {
                 transport_.send_chat_action(chat_id, true);
@@ -328,13 +352,14 @@ void BotRunner::start_check(const IncomingMessage& message, bot::action::CheckSl
 
 void BotRunner::deliver_check_result(std::int64_t chat_id, std::int32_t bot_msg_id, std::int32_t reply_to,
                                      std::vector<bot::Action> actions) {
+    const bool protect = state_.config()->runtime.protectContent.value_or(false);
     for (auto& action : actions) {
         try {
             if (auto* image = std::get_if<bot::action::SendImage>(&action)) {
                 std::optional<FormattedText> caption;
                 if (image->caption) caption = ops_.parse_plain(*image->caption);
                 const SentMessage sent = transport_.send_file(chat_id, reply_to, std::nullopt, image->data, image->name,
-                                                              caption, image->force_document);
+                                                              caption, image->force_document, protect);
                 if (image->delete_after_secs)
                     hub_->delete_queue.put(chat_id, sent.message_id, *image->delete_after_secs, false);
                 ops_.delete_message(chat_id, bot_msg_id, false);
@@ -343,7 +368,7 @@ void BotRunner::deliver_check_result(std::int64_t chat_id, std::int32_t bot_msg_
                 std::optional<FormattedText> caption;
                 if (doc->caption) caption = ops_.parse_plain(*doc->caption);
                 const SentMessage sent = transport_.send_file(chat_id, std::nullopt, doc->source.path, doc->source.data,
-                                                              doc->source.name, caption, true);
+                                                              doc->source.name, caption, true, protect);
                 if (doc->delete_after_secs)
                     hub_->delete_queue.put(chat_id, sent.message_id, *doc->delete_after_secs, false);
                 ops_.delete_message(chat_id, bot_msg_id, true);
@@ -428,22 +453,26 @@ void BotRunner::submit_task(const IncomingMessage& message, const bot::action::S
         ops_.send_text(chat_id, reply_to, e.what(), bot::Format::Plain, nullptr);
         return;
     }
-    const auto lang = state_.language();
-    const std::string text = bot::submission_text(*lang, plan.request);
-    const bot::Keyboard buttons = bot::submission_keyboard(*lang, plan.request);
-    const SentMessage sent = ops_.send_text(chat_id, reply_to, text, bot::Format::Plain, &buttons);
+    const SentMessage sent = send_task_receipt(plan.request, chat_id, reply_to);
 
     spawn_job([ctx = message.ctx, sent, plan = std::move(plan)](const bot::TaskJobEnv& env) mutable {
         bot::run_task_job(env, ctx, sent.chat_id, sent.message_id, std::move(plan));
     });
 }
 
-void BotRunner::submit_prepared_task(const IncomingMessage& message, const bot::TaskRequest& request) {
+SentMessage BotRunner::send_task_receipt(const bot::TaskRequest& request, std::int64_t chat_id,
+                                         std::int32_t reply_to) {
     const auto lang = state_.language();
     const std::string text = bot::submission_text(*lang, request);
     const bot::Keyboard buttons = bot::submission_keyboard(*lang, request);
-    const SentMessage sent = ops_.send_text(message.ctx.chat_id, message.ctx.message_id, text, bot::Format::Plain,
-                                            &buttons);
+    // The task's own protectContent wins over the configuration it was created with.
+    const bool protect =
+        request.runtime.protectContent.value_or(request.config(state_)->runtime.protectContent.value_or(false));
+    return ops_.send_text(chat_id, reply_to, text, bot::Format::Plain, &buttons, protect);
+}
+
+void BotRunner::submit_prepared_task(const IncomingMessage& message, const bot::TaskRequest& request) {
+    const SentMessage sent = send_task_receipt(request, message.ctx.chat_id, message.ctx.message_id);
     spawn_job([sent, request](const bot::TaskJobEnv& env) mutable {
         bot::run_selected_task_job(env, sent.chat_id, sent.message_id, std::move(request));
     });

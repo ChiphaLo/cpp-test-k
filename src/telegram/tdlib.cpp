@@ -272,6 +272,10 @@ IncomingMessage parse_td_message(const Value& message, const TdUserCache& users)
     if (child(message, "is_topic_message").is_boolean() && child(message, "is_topic_message").get<bool>()) {
         out.topic_id = server_message_id(get_i64(message, "message_thread_id"));
     }
+    if (type_of(content) == "messageChatAddMembers" || type_of(content) == "messageBasicGroupChatCreate") {
+        for (const auto& id : child(content, "member_user_ids"))
+            if (id.is_number_integer()) out.added_user_ids.push_back(id.get<std::int64_t>());
+    }
     if (type_of(content) == "messageDocument") {
         const Value& doc = child(content, "document");
         const Value& file = child(doc, "document");
@@ -565,11 +569,19 @@ Value reply_to_object(std::optional<std::int32_t> reply_to) {
 }
 }  // namespace
 
+namespace {
+Value send_options(bool protect_content) {
+    if (!protect_content) return Value(nullptr);
+    return Value{{"@type", "messageSendOptions"}, {"protect_content", true}};
+}
+}  // namespace
+
 SentMessage TdClient::send_text(std::int64_t chat_id, std::optional<std::int32_t> reply_to, const FormattedText& text,
-                                const bot::Keyboard* buttons) {
+                                const bot::Keyboard* buttons, bool protect_content) {
     Value query{{"@type", "sendMessage"},
                 {"chat_id", chat_id},
                 {"reply_to", reply_to_object(reply_to)},
+                {"options", send_options(protect_content)},
                 {"reply_markup", buttons && !buttons->empty() ? to_td_inline_keyboard(*buttons) : Value(nullptr)},
                 {"input_message_content",
                  {{"@type", "inputMessageText"},
@@ -607,7 +619,7 @@ void TdClient::edit_text(std::int64_t chat_id, std::int32_t msg_id, const Format
 SentMessage TdClient::send_file(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
                                 const std::optional<std::string>& path, const std::string& data,
                                 const std::string& name, const std::optional<FormattedText>& caption,
-                                bool as_document) {
+                                bool as_document, bool protect_content) {
     std::string local = path.value_or("");
     std::string temp;
     if (!path) {
@@ -626,6 +638,7 @@ SentMessage TdClient::send_file(std::int64_t chat_id, std::optional<std::int32_t
         sent = await_sent(request({{"@type", "sendMessage"},
                                    {"chat_id", chat_id},
                                    {"reply_to", reply_to_object(reply_to)},
+                                   {"options", send_options(protect_content)},
                                    {"input_message_content", content}}));
     } catch (...) {
         if (!temp.empty()) drop_upload(temp);

@@ -139,6 +139,8 @@ private:
     void send_action(const IncomingMessage& message, bot::Action action);
     void submit_task(const IncomingMessage& message, const bot::action::SubmitTask& task);
     void submit_prepared_task(const IncomingMessage& message, const bot::TaskRequest& request);
+    // Sends the "task submitted" receipt, protected when the task asks for it.
+    SentMessage send_task_receipt(const bot::TaskRequest& request, std::int64_t chat_id, std::int32_t reply_to);
     // /checkslave(s): a notice, then the probes on a worker thread.
     void start_check(const IncomingMessage& message, bot::action::CheckSlaves job);
     void deliver_check_result(std::int64_t chat_id, std::int32_t bot_msg_id, std::int32_t reply_to,

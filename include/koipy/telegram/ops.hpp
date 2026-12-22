@@ -37,7 +37,7 @@ public:
     FormattedText build_input(std::string_view text, bot::Format format);
 
     SentMessage send_text(std::int64_t chat_id, std::optional<std::int32_t> reply_to, std::string_view text,
-                          bot::Format format, const bot::Keyboard* buttons);
+                          bot::Format format, const bot::Keyboard* buttons, bool protect_content = false);
 
     // bot::MessageOps
     std::optional<std::int64_t> message_date(std::int64_t chat_id, std::int32_t msg_id) override;

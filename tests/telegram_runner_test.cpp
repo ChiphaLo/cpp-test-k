@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <set>
 #include <thread>
 
 #include "koipy/bot/cache.hpp"
@@ -52,6 +53,7 @@ public:
     tg::BotIdentity identity{777, "KoiBot", {"KoiBot", "koibot", "OtherAlias"}, "Koi"};
     std::int64_t now = 1000;
     std::int32_t next_id = 100;
+    std::set<std::int32_t> protected_ids;  // messages sent with protect_content
     bool fail_sends = false;
     std::atomic<std::size_t> handed_out{0};  // read by other threads in tests
 
@@ -65,9 +67,11 @@ public:
     tg::BotIdentity me() override { return identity; }
 
     tg::SentMessage send_text(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
-                              const tg::FormattedText& text, const bot::Keyboard* buttons) override {
+                              const tg::FormattedText& text, const bot::Keyboard* buttons,
+                              bool protect_content = false) override {
         if (fail_sends) throw koipy::Error::transport("send refused");
         const std::int32_t id = next_id++;
+        if (protect_content) protected_ids.insert(id);
         dates[{chat_id, id}] = now;
         calls.push_back({"send", chat_id, id, reply_to, text.text, !text.entities.empty(),
                          buttons ? *buttons : bot::Keyboard{}});
@@ -84,8 +88,9 @@ public:
     tg::SentMessage send_file(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
                               const std::optional<std::string>& path, const std::string& data,
                               const std::string& name, const std::optional<tg::FormattedText>& caption,
-                              bool as_document) override {
+                              bool as_document, bool protect_content = false) override {
         const std::int32_t id = next_id++;
+        if (protect_content) protected_ids.insert(id);
         dates[{chat_id, id}] = now;
         calls.push_back({as_document ? "document" : "photo", chat_id, id, reply_to,
                          (path ? *path : name + ":" + data) + "|" + (caption ? caption->text : ""), false, {}});
@@ -212,6 +217,13 @@ koipy::config::KoiConfig admin_config(std::int64_t admin = 42) {
     return config;
 }
 
+// Tests press buttons back to back, so the per-user button interval is off
+// unless a test sets bot.echoLimit itself (see CallbackPressesAreRateLimited).
+koipy::config::KoiConfig without_button_limit(koipy::config::KoiConfig config) {
+    if (config.bot.echoLimit == koipy::config::KoiConfig{}.bot.echoLimit) config.bot.echoLimit = 0;
+    return config;
+}
+
 struct Fixture {
     FakeTransport transport;
     FakeClock clock;
@@ -221,7 +233,7 @@ struct Fixture {
 
     explicit Fixture(koipy::config::KoiConfig config = admin_config(),
                      bot::Registry registry = bot::Registry::with_all())
-        : state(std::move(config), bot::builtin_language()),
+        : state(without_button_limit(std::move(config)), bot::builtin_language()),
           runner(transport, state, std::move(registry), gate, clock) {
         runner.start();
     }
@@ -1620,4 +1632,65 @@ TEST(TelegramGuest, ImageFailureFallsBackToText) {
     ASSERT_FALSE(texts.empty());
     EXPECT_NE(texts.back().find("1. HK-01"), std::string::npos) << texts.back();
     EXPECT_EQ(f.runner.guest_session_count(), 0u);
+}
+
+// Upstream 8bef730: a user's presses are limited to one per half echoLimit.
+TEST(TelegramCallback, CallbackPressesAreRateLimited) {
+    auto config = admin_config();
+    config.bot.echoLimit = 10;
+    Fixture f(std::move(config));
+    f.runner.handle_update(press("/api/nothing-here", 300));
+    f.runner.handle_update(press("/api/nothing-here", 300));
+    f.runner.handle_update(press("/api/nothing-here", 300, 9));
+    const auto answers = f.transport.of("answer");
+    ASSERT_EQ(answers.size(), 3u);
+    EXPECT_NE(answers[0].text.find("未知的回调类型"), std::string::npos) << answers[0].text;
+    EXPECT_EQ(answers[1].text, "q|") << "the second press within 5 s is only acknowledged";
+    EXPECT_NE(answers[2].text.find("未知的回调类型"), std::string::npos) << "another user is not limited";
+}
+
+// Upstream f4531fd: only admins may use the reload buttons.
+TEST(TelegramCallback, ReloadButtonsNeedAnAdmin) {
+    Fixture f;
+    f.runner.handle_update(press("/api/config/reloadPage", 303, 9));
+    const auto answers = f.transport.of("answer");
+    ASSERT_EQ(answers.size(), 1u);
+    EXPECT_EQ(answers[0].text, "q|" + lang_of(f.state, "is_not_admin")) << answers[0].text;
+    EXPECT_TRUE(f.transport.of("edit").empty());
+}
+
+// Upstream 8bef730: with strictMode only the task owner and admins may press its buttons.
+TEST(TelegramCallback, StrictModeKeepsOthersOffTheButtons) {
+    auto config = admin_config();
+    config.bot.strictMode = true;
+    config.user = {koipy::Value(9)};
+    Fixture f(std::move(config));
+    f.runner.handle_update(press("/api/speed?action=realtime", 303, 9));  // private chat 42, pressed by 9
+    const auto answers = f.transport.of("answer");
+    ASSERT_EQ(answers.size(), 1u);
+    EXPECT_NE(answers[0].text.find("不要乱动别人的操作"), std::string::npos) << answers[0].text;
+}
+
+// Upstream 8bef730: with antiGroup the bot leaves a group a non-admin added it to.
+TEST(TelegramRunner, AntiGroupLeavesWhenANonAdminAddsTheBot) {
+    auto config = admin_config();
+    config.bot.antiGroup = true;
+    Fixture f(std::move(config));
+    auto added = msg("", 9, 6);
+    added.ctx.chat_id = -100123;
+    added.ctx.chat_kind = bot::ChatKind::Group;
+    added.added_user_ids = {777};
+    f.runner.handle_update(added);
+    ASSERT_EQ(f.transport.of("leave").size(), 1u);
+    EXPECT_EQ(f.transport.of("leave")[0].chat_id, -100123);
+
+    auto by_admin = added;
+    by_admin.ctx.sender_id = 42;
+    Fixture g([] {
+        auto c = admin_config();
+        c.bot.antiGroup = true;
+        return c;
+    }());
+    g.runner.handle_update(by_admin);
+    EXPECT_TRUE(g.transport.of("leave").empty());
 }

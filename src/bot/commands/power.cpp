@@ -55,8 +55,18 @@ std::vector<Action> leave(const MessageContext& ctx, AppState& state) {
 }
 
 std::vector<Action> reload(const MessageContext&, AppState& state) {
-    return {plain(lang_text(state, "reload1") + lang_text(state, "reload4") + lang_text(state, "reload2") + "\n" +
-                  lang_text(state, "reload5") + lang_text(state, "reload3"))};
+    auto [text, buttons] = reload_page(state);
+    return {keyboard(std::move(text), std::move(buttons))};
+}
+
+std::pair<std::string, Keyboard> reload_page(const AppState& state) {
+    std::string text = lang_text(state, "reload1") + lang_text(state, "reload4") + lang_text(state, "reload2") + "\n" +
+                       lang_text(state, "reload5") + lang_text(state, "reload3");
+    Keyboard buttons{{InlineButton::localized(lang_text_or(state, "reload4_button", "{c:primary}‣ 选项1 {}"),
+                                              std::string(api::CFG_SAVE_AND_RELOAD)),
+                      InlineButton::localized(lang_text_or(state, "reload5_button", "{c:primary}‣ 选项2 {}"),
+                                              std::string(api::CFG_RELOAD))}};
+    return {std::move(text), std::move(buttons)};
 }
 
 }  // namespace koipy::bot::handlers

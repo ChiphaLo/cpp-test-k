@@ -248,6 +248,8 @@ std::vector<Action> restart(const MessageContext&, AppState&);
 std::vector<Action> nightshift(const MessageContext&, AppState&);
 std::vector<Action> leave(const MessageContext&, AppState&);
 std::vector<Action> reload(const MessageContext&, AppState&);
+// The reload prompt with the save-and-reload and discard buttons in one row.
+std::pair<std::string, Keyboard> reload_page(const AppState& state);
 std::vector<Action> grant(const MessageContext&, AppState&);
 std::vector<Action> get_cfg(const MessageContext&, AppState&);
 std::vector<Action> set_cfg(const MessageContext&, AppState&);

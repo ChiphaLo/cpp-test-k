@@ -366,3 +366,13 @@ TEST(JobPipeline, OnResultHookPatchesThePublishedResult) {
     ASSERT_TRUE(json);
     EXPECT_NE(std::string(json->begin(), json->end()).find("已审核"), std::string::npos);
 }
+
+// Port of strict_and_conversion_flags_apply_to_subscription_content (upstream b2e88b4).
+TEST(JobSubscription, StrictAndConversionFlagsApplyToSubscriptionContent) {
+    const std::string raw = "proxies: [{name: test, type: unsupported, server: example.org, port: 443}]";
+    EXPECT_EQ(koipy::bot::parse_subscription(raw, false, true).get_proxies().size(), 1u);
+    EXPECT_TRUE(koipy::bot::parse_subscription(raw, true, true).get_proxies().empty());
+    const std::string link = "trojan://test@example.org:443#test";
+    EXPECT_EQ(koipy::bot::parse_subscription(link, true, false).get_proxies().size(), 1u);
+    EXPECT_TRUE(koipy::bot::parse_subscription(link, false, true).get_proxies().empty());
+}

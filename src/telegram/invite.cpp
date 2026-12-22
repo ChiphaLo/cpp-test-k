@@ -260,9 +260,7 @@ void BotRunner::finish_invite(const IncomingMessage& message, const bot::InviteS
     SentMessage receipt;
     try {
         // Transport has no topic option: the reply lands in the target message's topic.
-        const bot::Keyboard buttons = bot::submission_keyboard(*lang, request);
-        receipt = ops_.send_text(pass.origin.chat_id, pass.origin.message_id, bot::submission_text(*lang, request),
-                                 bot::Format::Plain, &buttons);
+        receipt = send_task_receipt(request, pass.origin.chat_id, pass.origin.message_id);
     } catch (const std::exception& e) {
         log::warn("邀请任务回执发送失败 chat_id=" + std::to_string(pass.origin.chat_id) + " error=" + e.what());
         return;
