@@ -150,7 +150,72 @@ Value normalized_list(Proxies&& proxies) {
     return list;
 }
 
+// Clash Meta output drops or adjusts a few node shapes (producers.rs clash_node).
+std::optional<Value> clash_node(Value node) {
+    const Value* t = get(node, "type");
+    std::string type = t && t->is_string() ? t->get<std::string>() : std::string();
+    auto bool_at = [](const Value& map, std::string_view key) -> std::optional<bool> {
+        const Value* v = get(map, key);
+        if (v && v->is_boolean()) return v->get<bool>();
+        return std::nullopt;
+    };
+    if (type == "masque-surge") return std::nullopt;
+    if (type == "anytls") {
+        if (bool_at(node, "reuse") == false) {
+            swap_remove_key(node, "reuse");
+            node["disable-reuse"] = true;
+        }
+    } else if (type == "snell") {
+        std::int64_t version = 1;
+        if (const Value* v = get(node, "version")) version = python_int(*v).value_or(1);
+        if (node.contains("version")) node["version"] = version;
+        if (version < 3) swap_remove_key(node, "udp");
+        if (version < 6) swap_remove_key(node, "mode");
+        const Value* plugin = get(node, "plugin");
+        if (plugin && plugin->is_string() && plugin->get_ref<const std::string&>() == "shadow-tls") {
+            const Value* opts_now = get(node, "plugin-opts");
+            if (opts_now && opts_now->is_object()) {
+                Value opts = *swap_remove_key(node, "plugin-opts");
+                swap_remove_key(node, "plugin");
+                opts["mode"] = "shadow-tls";
+                node["obfs-opts"] = std::move(opts);
+            }
+        }
+    } else if (type == "vless") {
+        const Value* network = get(node, "network");
+        if (network && network->is_string() && network->get_ref<const std::string&>() == "xhttp") {
+            bool upstream_reality = node.contains("reality-opts") && bool_at(node, "tls") == true;
+            Value* xopts = get_mut(node, "xhttp-opts");
+            Value* down = xopts && xopts->is_object() ? get_mut(*xopts, "download-settings") : nullptr;
+            if (down && down->is_object()) {
+                if (const Value* ro = get(*down, "reality-opts")) {
+                    const Value* key = ro->is_object() ? get(*ro, "public-key") : nullptr;
+                    if (!key || !key->is_string() || key->get_ref<const std::string&>().empty()) return std::nullopt;
+                }
+                if (upstream_reality && bool_at(*down, "tls") == true && !down->contains("reality-opts")) {
+                    // Explicitly prevent TLS downloads from inheriting upstream REALITY.
+                    Value none = Value::object();
+                    none["public-key"] = "";
+                    (*down)["reality-opts"] = std::move(none);
+                }
+            }
+        }
+    }
+    return node;
+}
+
+Value clash_list(Value list) {
+    Value out = Value::array();
+    auto& items = out.get_ref<Value::array_t&>();
+    items.reserve(list.size());
+    for (auto& node : list) {
+        if (auto kept = clash_node(std::move(node))) items.push_back(std::move(*kept));
+    }
+    return out;
+}
+
 std::string clashmeta_from(Value list, const Value* metadata) {
+    list = clash_list(std::move(list));
     Value payload = metadata && metadata->is_object() ? *metadata : Value::object();
     std::optional<Value> comments = swap_remove_key(payload, "_comments");
     payload["proxies"] = std::move(list);

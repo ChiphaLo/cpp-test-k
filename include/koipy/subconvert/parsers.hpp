@@ -30,6 +30,9 @@ struct SubscriptionDocument {
 
 std::vector<std::string> split_csv(std::string_view value);
 
+// True when `input` starts with a proxy-link scheme (http and https excluded).
+bool is_proxy_link(std::string_view input);
+
 class SubscriptionParser {
 public:
     explicit SubscriptionParser(bool strict = false) : strict_(strict) {}

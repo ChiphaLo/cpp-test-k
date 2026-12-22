@@ -1,4 +1,5 @@
 #include "koipy/cleaner/cleaner.hpp"
+#include "koipy/subconvert/parsers.hpp"
 
 #include <openssl/sha.h>
 
@@ -283,6 +284,14 @@ std::optional<std::vector<std::string>> ArgCleaner::remove_standalone_mentions(
 std::optional<std::string> parse_url(std::string_view text, const SubConverterCfg* cfg) {
     if (text.empty()) {
         return std::nullopt;
+    }
+    if (cfg != nullptr && cfg->enable && cfg->islocal()) {
+        // A local converter takes proxy links as they are, with or without a command in front.
+        auto words = split_whitespace(text);
+        if (words.empty()) return std::nullopt;
+        std::string source = words[0];
+        if (!source.empty() && source[0] == '/') source = words.size() > 1 ? words[1] : std::string();
+        if (subconvert::is_proxy_link(source)) return source;
     }
     if (auto m = url_pattern().find(text)) {
         return m->text;

@@ -20,7 +20,7 @@ namespace koipy::cleaner {
 const std::vector<std::string_view> SUPPORT_PROXY_TYPE = {
     "http",   "socks5",    "ss",        "vmess",    "trojan",      "ssr",     "vless",     "snell",      "hysteria",
     "hysteria2", "wireguard", "tuic",   "direct",   "ssh",         "mieru",   "anytls",    "sudoku",     "masque",
-    "trusttunnel", "openvpn", "tailscale", "shadowquic", "x365",   "miu",     "ninja",
+    "trusttunnel", "openvpn", "tailscale", "shadowquic", "easytier", "zerotier", "x365", "miu", "ninja",
 };
 
 namespace {
