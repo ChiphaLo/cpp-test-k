@@ -197,6 +197,21 @@ TEST(WebApi, WrongPasswordThenLockout) {
     EXPECT_EQ(handle_request(state, api, authed("GET", "/api/config"), "other", 100.0).status, 200);
 }
 
+// Each connection has a new source port; the lockout must follow the address.
+TEST(WebApi, LockoutCountsPerAddressNotPerConnection) {
+    auto state = state_with_password("pw");
+    WebApiState api;
+    ApiRequest req("GET", "/api/config");
+    req.headers["X-Access-Password"] = "bad";
+    for (int i = 0; i < 8; ++i)
+        EXPECT_EQ(handle_request(state, api, req, "127.0.0.1:" + std::to_string(40000 + i), 100.0).status, 401);
+    EXPECT_EQ(handle_request(state, api, authed("GET", "/api/config"), "127.0.0.1:50000", 100.0).status, 429);
+    for (int i = 0; i < 8; ++i)
+        EXPECT_EQ(handle_request(state, api, req, "[::1]:" + std::to_string(40000 + i), 100.0).status, 401);
+    EXPECT_EQ(handle_request(state, api, authed("GET", "/api/config"), "[::1]:50001", 100.0).status, 429);
+    EXPECT_EQ(handle_request(state, api, authed("GET", "/api/config"), "10.0.0.2:50002", 100.0).status, 200);
+}
+
 TEST(WebApi, GetConfigReturnsEnvelopedConfig) {
     auto state = state_with_password("pw");
     WebApiState api;

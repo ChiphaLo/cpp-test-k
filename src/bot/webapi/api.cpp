@@ -220,6 +220,17 @@ ApiResponse dispatch(WebApiState& api, AppState& state, const ApiRequest& req, c
     return ApiResponse::json(404, err_response("not found"));
 }
 
+std::string client_address(const std::string& client) {
+    if (client.starts_with("[")) {
+        if (const auto end = client.find(']'); end != std::string::npos) return client.substr(0, end + 1);
+        return client;
+    }
+    // IPv4 "a.b.c.d:port"; a bare address (one colon at most) is kept whole.
+    const auto colon = client.rfind(':');
+    if (colon == std::string::npos || client.find(':') != colon) return client;
+    return client.substr(0, colon);
+}
+
 std::optional<std::string_view> find_header(const auto& headers, std::string_view name) {
     for (const auto& [k, v] : headers) {
         if (ascii_lower(k) == ascii_lower(name)) return std::string_view(v);
@@ -300,7 +311,8 @@ ApiResponse handle_request(AppState& state, WebApiState& api, const ApiRequest& 
         AuthOutcome outcome;
         {
             std::lock_guard lock(api.book_mu);
-            outcome = authorize(api.book, password, input, client, now);
+            // Count failures per address: every new connection has a new source port.
+            outcome = authorize(api.book, password, input, client_address(client), now);
         }
         if (outcome.kind == AuthOutcome::Kind::Locked) {
             auto resp = ApiResponse::json(
