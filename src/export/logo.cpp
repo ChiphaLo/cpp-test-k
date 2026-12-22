@@ -11,6 +11,7 @@
 #include "koipy/export/canvas.hpp"
 #include "koipy/export/font.hpp"
 #include "koipy/export/table.hpp"
+#include "koipy/log.hpp"
 #include "koipy/strutil.hpp"
 
 namespace koipy::exporter::logo {
@@ -66,7 +67,7 @@ std::optional<std::pair<LogoKind, double>> resolve(std::string_view s) {
     if (s == "wireguard") return std::pair{LogoKind::Wireguard, 1.0};
     if (s == "miu") return std::pair{LogoKind::Miu, 1.0};
     if (s == "ssh") return std::pair{LogoKind::Ssh, 1.0};
-    if (s == "sudoku") return std::pair{LogoKind::Sudoku, 1.5};
+    if (s == "sudoku") return std::pair{LogoKind::Sudoku, 1.0};
     if (has("snell")) return std::pair{LogoKind::Surge, 1.5};
     return std::nullopt;
 }
@@ -517,65 +518,42 @@ RgbaImage draw_ssh(const fs::path& res, bool reverse, Opt color) {
 
 // ---- sudoku.rs ----
 
-namespace {
-void draw_star(RgbaImage& surface, Pt center, double r, Rgb color, double rotation) {
-    std::vector<PtF> pts;
-    for (int i = 0; i < 10; ++i) {
-        const double angle = (rotation + double(i) * 36.0) * RADS_PER_DEG;
-        const double dist = i % 2 == 0 ? r : r * 0.5;
-        pts.emplace_back(float(center.first + std::cos(angle) * dist), float(center.second + std::sin(angle) * dist));
-    }
-    raster::polygon(surface, pts, opaque(color));
-}
-}  // namespace
-
 RgbaImage draw_sudoku(const fs::path& res, bool reverse) {
-    const auto cache_file = cache_file_path(res / LOGO_CACHE_DIR, "sudoku", {{"reverse", bool_str(reverse)}});
-    if (is_file(cache_file)) return raster::load_png(cache_file);
-
-    const std::int64_t base_size = 250;
-    const double scale = 8.0;
-    const std::int64_t width = base_size * 8, height = base_size * 8;
-    RgbaImage img{std::uint32_t(width), std::uint32_t(height)};
-
-    const auto grid_size = std::int64_t(130.0 * scale);
-    RgbaImage grid{std::uint32_t(grid_size), std::uint32_t(grid_size)};
-    const Rgb pink = getrgb("#FFB7C5"), blue = getrgb("#A0D8EF");
-    const Rgba white{255, 255, 255, 255};
-    raster::rounded_rectangle(grid, 0, 0, grid_size - 1, grid_size - 1, std::int64_t(15.0 * scale), white,
-                              opaque(blue), std::int64_t(8.0 * scale));
-    const auto off = std::int64_t(5.0 * scale), cw = std::int64_t(60.0 * scale), r8 = std::int64_t(8.0 * scale);
-    raster::rounded_rectangle(grid, off, off, off + cw, off + cw, r8, opaque(pink), std::nullopt, 0);
-    raster::rounded_rectangle(grid, off + cw, off, off + cw * 2, off + cw, r8, opaque(blue), std::nullopt, 0);
-    raster::rounded_rectangle(grid, off, off + cw, off + cw, off + cw * 2, r8, opaque(blue), std::nullopt, 0);
-    raster::rounded_rectangle(grid, off + cw, off + cw, off + cw * 2, off + cw * 2, r8, opaque(pink), std::nullopt, 0);
-    const auto line_w = std::int64_t(6.0 * scale);
-    raster::fill_rect(grid, off + cw, off, off + cw + line_w, off + cw * 2, white);
-    raster::fill_rect(grid, off, off + cw, off + cw * 2, off + cw + line_w, white);
-
-    const RgbaImage rotated = rotate_bilinear(grid, 5.0f, Rgba{0, 0, 0, 0});
-    overlay(img, rotated, (width - std::int64_t(rotated.width)) / 2, (height - std::int64_t(rotated.height)) / 2);
-
-    const KoiFont font = KoiFont::load(res / "alibaba-Regular.otf", std::int64_t(40.0 * scale));
-    const std::string text = "SUDOKU";
-    const auto [bw, bh] = font.text_bbox_bottom_right(text);
-    const std::int64_t tx = (width - bw) / 2, ty = (height - bh) / 2;
-    const auto stroke_w = std::int64_t(4.0 * scale);
-    const Rgb stroke = getrgb("#FFB7C5");
-    Canvas canvas(std::move(img));
-    const float ascent = font.ascent();
-    for (std::int64_t dy = -stroke_w; dy <= stroke_w; ++dy)
-        for (std::int64_t dx = -stroke_w; dx <= stroke_w; ++dx)
-            if (dx * dx + dy * dy <= stroke_w * stroke_w) canvas.draw_str(tx + dx, ty + dy, text, stroke, font, ascent);
-    canvas.draw_str(tx, ty, text, {255, 255, 255}, font, ascent);
-    img = std::move(canvas).into_image();
-
-    draw_star(img, {double(width) / 2.0 - 70.0 * scale, double(height) / 2.0 - 50.0 * scale}, 20.0 * scale,
-              getrgb("#FFD700"), -5.0);
-    img = raster::resize_lanczos(img, 1000, 1000);
+    const auto cache_file = cache_file_path(res / LOGO_CACHE_DIR, "sudoku_plane", {{"reverse", bool_str(reverse)}});
+    if (is_file(cache_file)) {
+        try {
+            return raster::load_png(cache_file);
+        } catch (const std::exception&) {
+        }
+    }
+    RgbaImage img = render_sudoku(1000);
     if (reverse) img = raster::mirror(img);
-    raster::save_png(img, cache_file);
+    try {
+        raster::save_png(img, cache_file);
+    } catch (const std::exception& e) {
+        log::warn(std::string("Failed to cache Sudoku logo error=") + e.what());
+    }
     return img;
+}
+
+RgbaImage render_sudoku(std::uint32_t size) {
+    const Rgba pink{245, 169, 184, 255}, blue{91, 206, 250, 255}, white{255, 255, 255, 255};
+    const std::int64_t scale = std::clamp<std::int64_t>((std::int64_t(size) + 255) / 256, 1, 4);
+    const std::int64_t side = 512 * scale;
+    // Keep the transparent corners pink to avoid dark fringes after resizing.
+    RgbaImage img{std::uint32_t(side), std::uint32_t(side), Rgba{pink[0], pink[1], pink[2], 0}};
+    raster::rounded_rectangle(img, 0, 0, side, side, 115 * scale, pink, std::nullopt, 0);
+    auto vertex = [scale](std::int64_t x, std::int64_t y) { return PtF{float(x * scale), float(y * scale)}; };
+    const PtF nose = vertex(420, 120), fold = vertex(230, 300);
+    raster::polygon(img, {vertex(110, 256), nose, vertex(280, 430), fold}, blue);
+    raster::polygon(img, {fold, nose, vertex(350, 320)}, white);
+    const std::pair<std::int64_t, std::int64_t> trails[2][2] = {{{60, 280}, {100, 270}}, {{80, 350}, {180, 320}}};
+    for (const auto& trail : trails) {
+        std::vector<std::pair<double, double>> points;
+        for (const auto& [x, y] : trail) points.emplace_back(double(x * scale), double(y * scale));
+        raster::line(img, points, double(20 * scale), white);
+    }
+    return raster::resize_lanczos(img, size, size);
 }
 
 // ---- surge.rs ----

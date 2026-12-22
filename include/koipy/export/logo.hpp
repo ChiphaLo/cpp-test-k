@@ -59,6 +59,8 @@ RgbaImage draw_hysteria(const std::filesystem::path& res, Opt background);
 RgbaImage draw_miu(const std::filesystem::path& res);
 RgbaImage draw_ssh(const std::filesystem::path& res, bool reverse, Opt color);
 RgbaImage draw_sudoku(const std::filesystem::path& res, bool reverse);
+// Renders the Sudoku plane directly at `size` without the disk cache.
+RgbaImage render_sudoku(std::uint32_t size);
 RgbaImage draw_surge(const std::filesystem::path& res, bool reverse, Opt color, Opt background);
 
 // logo/mod.rs

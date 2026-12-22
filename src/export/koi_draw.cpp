@@ -799,14 +799,20 @@ std::shared_ptr<const RgbaImage> KoiDraw::logo_for(logo::LogoKind kind, const st
         auto it = cache.find(key);
         if (it != cache.end()) return it->second;
     }
-    RgbaImage full;
-    try {
-        full = logo::draw(kind, cfg.resources_dir, std::string_view(background), is_ssr);
-    } catch (const std::exception&) {
-        return nullptr;
+    const auto size = static_cast<std::uint32_t>(std::max<std::int64_t>(logosize, 1));
+    std::shared_ptr<const RgbaImage> resized;
+    if (kind == logo::LogoKind::Sudoku) {
+        // The plane is rendered at the cell size; it needs no cache file.
+        resized = std::make_shared<const RgbaImage>(logo::render_sudoku(size));
+    } else {
+        RgbaImage full;
+        try {
+            full = logo::draw(kind, cfg.resources_dir, std::string_view(background), is_ssr);
+        } catch (const std::exception&) {
+            return nullptr;
+        }
+        resized = std::make_shared<const RgbaImage>(logo::raster::resize_lanczos(full, size, size));
     }
-    auto resized = std::make_shared<const RgbaImage>(logo::raster::resize_lanczos(
-        full, static_cast<std::uint32_t>(logosize), static_cast<std::uint32_t>(logosize)));
     std::lock_guard<std::mutex> lock(mu);
     cache[key] = resized;
     return resized;
