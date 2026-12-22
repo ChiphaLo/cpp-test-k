@@ -66,7 +66,9 @@ TEST(BotCommand, VersionReportsBuildMetadata) {
     bot::AppState state(koipy::config::KoiConfig{}, bot::builtin_language());
     std::string body = only_text(bot::handlers::version(ctx("/version"), state));
     EXPECT_NE(body.find("`3.0.0`"), std::string::npos) << body;
-    EXPECT_NE(body.find(koipy::build_commit()), std::string::npos) << body;
+    const std::string short_commit = std::string(koipy::build_commit()).substr(0, 7);
+    EXPECT_NE(body.find("提交哈希: `" + short_commit + "`"), std::string::npos) << body;
+    EXPECT_NE(body.find("发行版本: `koipy-cpp "), std::string::npos) << body;
     EXPECT_NE(body.find(koipy::build_time()), std::string::npos) << body;
     EXPECT_STRNE(koipy::build_time(), "");
 }

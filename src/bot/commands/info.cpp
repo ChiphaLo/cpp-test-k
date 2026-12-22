@@ -107,7 +107,7 @@ std::string sysinfo(const AppState& state) {
               "%)";
     return lang_text(state, "sysn") + ": `" + system_name() + "` \n" + lang_text(state, "sysv") + ": `" +
            arch_name() + "` \n" + lang_text(state, "syst") + ": `" +
-           format_local_time(std::chrono::system_clock::now()) + "` \n" + lang_text(state, "pyv") + ": `koipy-cpp " +
+           format_local_time(std::chrono::system_clock::now()) + "` \n" + lang_text(state, "release_version") + ": `koipy-cpp " +
            koipy::VERSION + "` \n" + lang_text(state, "mem") + ": `" + mem + "`\n";
 }
 
@@ -213,8 +213,8 @@ std::string last_lines(const fs::path& path, std::size_t n) {
 
 std::string botinfo(const AppState& state) {
     return lang_text_or(state, "bot_version", "Bot版本") + ": `" + koipy::VERSION + "`\n" +
-           lang_text(state, "commit") + ": `" + build_commit() + "`\n" + lang_text(state, "build_time") + ": `" +
-           build_time() + "`\n";
+           lang_text(state, "commit") + ": `" + std::string(build_commit()).substr(0, 7) + "`\n" +
+           lang_text(state, "build_time") + ": `" + build_time() + "`\n";
 }
 
 bool is_license_code(std::string_view text) {
