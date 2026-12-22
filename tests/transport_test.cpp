@@ -223,7 +223,7 @@ TEST(MiaospeedTransport, PlainEchoTimeoutAndClose) {
     EXPECT_EQ(sock->recv(2s), ms::SocketFrame::make_text("echo:hello"));
     sock->send_text("send-binary");
     EXPECT_EQ(sock->recv(2s).kind, ms::SocketFrame::Kind::Binary);
-    EXPECT_EQ(server.user_agent(), "koipy/3.0.0 curl/7.81.0");
+    EXPECT_EQ(server.user_agent(), "koipy/3.0.2 curl/7.81.0");
 
     sock->send_text("silent");
     EXPECT_EQ(sock->recv(100ms).kind, ms::SocketFrame::Kind::Timeout);

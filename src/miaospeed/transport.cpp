@@ -1,4 +1,5 @@
 #include "koipy/miaospeed/transport.hpp"
+#include "koipy/version.hpp"
 
 #include <arpa/inet.h>
 #include <openssl/err.h>
@@ -36,7 +37,7 @@ namespace beast = boost::beast;
 namespace websocket = boost::beast::websocket;
 using tcp = asio::ip::tcp;
 
-std::string default_user_agent() { return "koipy/3.0.0 curl/7.81.0"; }
+std::string default_user_agent() { return std::string("koipy/") + koipy::VERSION + " curl/7.81.0"; }
 
 fs::path default_tls_ca_data() {
     if (const char* p = std::getenv("SSL_CERT_FILE")) return fs::path(p);

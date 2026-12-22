@@ -262,8 +262,8 @@ TEST(TelegramRunner, CommandRepliesToTheMessage) {
     ASSERT_EQ(sends.size(), 1u);
     EXPECT_EQ(sends[0].chat_id, 42);
     EXPECT_EQ(sends[0].reply_to, 5);
-    // Default parse mode is strict koipy Markdown: `3.0.0` becomes a code entity.
-    EXPECT_NE(sends[0].text.find("3.0.0"), std::string::npos);
+    // Default parse mode is strict koipy Markdown: `3.0.2` becomes a code entity.
+    EXPECT_NE(sends[0].text.find("3.0.2"), std::string::npos);
     EXPECT_EQ(sends[0].text.find('`'), std::string::npos) << sends[0].text;
     EXPECT_TRUE(sends[0].has_entities);
 }
