@@ -33,18 +33,32 @@ pcre2_code* compile(std::string_view pattern, bool ci) {
         pcre2_get_error_message(err, buf, sizeof(buf));
         throw std::invalid_argument("invalid regex: " + std::string(reinterpret_cast<char*>(buf)));
     }
+    // Prefer the interpreter: generated JIT code can branch on undefined
+    // values under Memcheck. Keep the native fast path opt-in.
+#ifdef KOIPY_PCRE2_JIT
     pcre2_jit_compile(code, PCRE2_JIT_COMPLETE);
+#endif
     return code;
 }
 
+bool matched(int rc) {
+    if (rc >= 0) return true;  // 0: the fast path truncated captures
+    if (rc == PCRE2_ERROR_NOMATCH) return false;
+    if (rc == PCRE2_ERROR_NOMEMORY) throw std::bad_alloc();
+    PCRE2_UCHAR message[256]{};
+    pcre2_get_error_message(rc, message, sizeof(message));
+    throw std::runtime_error("PCRE2 match failed (" + std::to_string(rc) + "): " +
+                             reinterpret_cast<const char*>(message));
+}
+
 std::optional<RegexMatch> run(pcre2_code* code, std::string_view subject, std::size_t offset) {
-    pcre2_match_data* md = pcre2_match_data_create_from_pattern(code, nullptr);
+    std::unique_ptr<pcre2_match_data, decltype(&pcre2_match_data_free)> data(
+        pcre2_match_data_create_from_pattern(code, nullptr), &pcre2_match_data_free);
+    auto* md = data.get();
+    if (!md) throw std::bad_alloc();
     int rc = pcre2_match(code, reinterpret_cast<PCRE2_SPTR>(subject.data()), subject.size(), offset, 0, md,
                          nullptr);
-    if (rc < 0) {
-        pcre2_match_data_free(md);
-        return std::nullopt;
-    }
+    if (!matched(rc)) return std::nullopt;
     PCRE2_SIZE* ov = pcre2_get_ovector_pointer(md);
     std::uint32_t count = pcre2_get_ovector_count(md);
     RegexMatch m;
@@ -58,7 +72,6 @@ std::optional<RegexMatch> run(pcre2_code* code, std::string_view subject, std::s
             m.groups.emplace_back(std::string(subject.substr(ov[2 * i], ov[2 * i + 1] - ov[2 * i])));
         }
     }
-    pcre2_match_data_free(md);
     return m;
 }
 
@@ -77,7 +90,7 @@ std::optional<std::size_t> match_start(pcre2_code* code, std::string_view subjec
         return m->start;
     }
     int rc = pcre2_match(code, reinterpret_cast<PCRE2_SPTR>(subject.data()), subject.size(), 0, 0, block.md, nullptr);
-    if (rc < 0) return std::nullopt;
+    if (!matched(rc)) return std::nullopt;
     return pcre2_get_ovector_pointer(block.md)[0];
 }
 

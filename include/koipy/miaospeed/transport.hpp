@@ -135,6 +135,10 @@ public:
     virtual bool is_reverse() const = 0;
     // Throws Error::transport("send request failed: …").
     virtual void send_text(const std::string& text) = 0;
+    // Reverse sockets enqueue immediately; direct sockets override with
+    // cancellable, deadline-bounded writes.
+    virtual void send_bounded(const std::string& text, std::chrono::milliseconds,
+                              const std::atomic<bool>*) { send_text(text); }
     // `cancel`, when given, is polled while waiting.
     virtual SocketFrame recv(std::optional<std::chrono::milliseconds> timeout,
                              const std::atomic<bool>* cancel = nullptr) = 0;
@@ -150,11 +154,11 @@ public:
 std::unique_ptr<TaskSocket> dial_ws(const std::string& url, const SslParam& ssl_param,
                                     const std::vector<std::pair<std::string, std::string>>& headers,
                                     const std::optional<std::string>& proxy_url, std::chrono::milliseconds timeout,
-                                    bool retry = false);
+                                    bool retry = false, const std::atomic<bool>* cancel = nullptr);
 
 /// Opens a reverse-pool lease for `slave_id` within `timeout` (set by the reverse pool;
 /// throws Error::transport when unset).
-using ReverseOpener = std::unique_ptr<TaskSocket> (*)(const std::string& slave_id, std::chrono::milliseconds timeout);
+using ReverseOpener = std::unique_ptr<TaskSocket> (*)(const std::string& slave_id, std::chrono::milliseconds timeout, const std::atomic<bool>* cancel);
 void set_reverse_opener(ReverseOpener opener);
 
 class MiaoSpeedTransport {
@@ -176,7 +180,7 @@ public:
     /// allows one retry of a transient dial failure; reverse leases wait up to `timeout`.
     std::unique_ptr<TaskSocket> open(const std::vector<std::pair<std::string, std::string>>& headers,
                                      std::chrono::milliseconds timeout = std::chrono::seconds(15),
-                                     bool retry = false) const;
+                                     bool retry = false, const std::atomic<bool>* cancel = nullptr) const;
 
 private:
     std::variant<MiaoSpeedWsTransport, MiaoSpeedReverseTransport> inner_;

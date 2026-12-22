@@ -453,6 +453,19 @@ TEST(ReversePoolLoopback, AcquireWithoutAListenerReportsNotRegistered) {
     }
 }
 
+TEST(ReversePoolLoopback, CancelledAcquireReleasesDemand) {
+    auto pool = std::make_shared<ReversePool>(DEFAULT_REVERSE_POOL, std::nullopt);
+    ReverseEndpoint endpoint(pool);
+    endpoint.start(endpoint_config(1));
+    std::atomic<bool> cancelled{false};
+    std::jthread trigger([&] { std::this_thread::sleep_for(60ms); cancelled = true; });
+    auto start = std::chrono::steady_clock::now();
+    EXPECT_THROW(pool->acquire(BACKEND, 3s, &cancelled), ReversePoolError);
+    EXPECT_LT(std::chrono::steady_clock::now() - start, 500ms);
+    EXPECT_EQ(pool->demand_of(BACKEND), 0);
+    endpoint.stop();
+}
+
 TEST(ReversePoolLoopback, AcquireTimesOutWhenTheBackendNeverDialsIn) {
     auto pool = std::make_shared<ReversePool>(DEFAULT_REVERSE_POOL, std::nullopt);
     ReverseEndpoint endpoint(pool);

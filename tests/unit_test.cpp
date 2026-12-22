@@ -4,10 +4,19 @@
 
 #include "koipy/config/model.hpp"
 #include "koipy/json_writer.hpp"
+#include "koipy/regex.hpp"
 #include "koipy/strutil.hpp"
 #include "koipy/value.hpp"
 
 using namespace koipy;
+
+TEST(Regex, DistinguishesBadOffsetFromNoMatch) {
+    Regex expression("(abc)");
+    EXPECT_FALSE(expression.find("def"));
+    EXPECT_FALSE(expression.is_match("def"));
+    EXPECT_TRUE(expression.is_match("abc"));
+    EXPECT_THROW(expression.find("abc", 4), std::runtime_error);
+}
 
 TEST(JsonWriter, FormatsFloatsLikeSerdeJson) {
     EXPECT_EQ(ryu_format(1.0), "1.0");

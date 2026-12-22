@@ -126,9 +126,9 @@ std::string MiaoSpeedClient::sign_request() {
 
 std::unique_ptr<miaospeed::TaskSocket> MiaoSpeedClient::open_socket(const Headers& headers,
                                                                     std::chrono::milliseconds timeout,
-                                                                    bool retry) const {
+                                                                    bool retry, const std::atomic<bool>* cancel) const {
     if (opener) return opener(headers, timeout);
-    return transport_->open(headers, timeout, retry);
+    return transport_->open(headers, timeout, retry, cancel);
 }
 
 TaskResult MiaoSpeedClient::start(const std::string& task_key, const std::shared_ptr<ConnectionRegistry>& registry,
@@ -168,10 +168,11 @@ void MiaoSpeedClient::run_session(const std::string& task_key, const std::shared
 
     std::unique_ptr<miaospeed::TaskSocket> socket;
     try {
-        socket = open_socket(headers, std::chrono::seconds(15), true);
+        socket = open_socket(headers, std::chrono::seconds(15), true, cancel.flag());
     } catch (const BackendError&) {
         throw;
     } catch (const std::exception& e) {
+        if (cancel.raised()) throw BackendError(BackendErrorKind::Cancelled, "");
         throw BackendError(BackendErrorKind::Connection, e.what());
     }
     if (cancel.raised()) {
@@ -184,10 +185,10 @@ void MiaoSpeedClient::run_session(const std::string& task_key, const std::shared
     const std::string json = request.to_json();
     if (debug_wire()) log::info("[wire→] len=" + std::to_string(json.size()) + " head=" + head600(json));
     try {
-        // The original also gives up after 30 s; a blocking send has no such limit.
-        socket->send_text(json);
+        socket->send_bounded(json, std::chrono::seconds(30), cancel.flag());
     } catch (const std::exception& e) {
         socket->abort();
+        if (cancel.raised()) throw BackendError(BackendErrorKind::Cancelled, "");
         std::string message = e.what();
         // TaskSocket already words its error as "send request failed: …".
         if (message.find("send request failed") == std::string::npos) message = "send request failed: " + message;
@@ -370,7 +371,7 @@ PingResult MiaoSpeedClient::ping_result(std::chrono::milliseconds connect, std::
     std::string failure;
     std::string version;
     try {
-        socket->send_text(signed_json);
+        socket->send_bounded(signed_json, response, nullptr);
         for (;;) {
             const auto now = Clock::now();
             if (now >= deadline) {

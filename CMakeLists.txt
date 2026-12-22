@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+option(KOIPY_PCRE2_JIT "Opt in to PCRE2 native-code matching instead of the interpreter" OFF)
 option(KOIPY_BUILD_TESTS "Build unit tests" ON)
 option(KOIPY_WITH_CURL "Build the HTTP subscription fetcher (libcurl)" ON)
 # Open libcurl and FreeType on first use rather than linking them, so that
@@ -76,6 +77,9 @@ set_source_files_properties(src/core/version.cpp PROPERTIES COMPILE_DEFINITIONS
 
 add_library(koipy_core STATIC ${KOIPY_SOURCES})
 add_library(koipy::core ALIAS koipy_core)
+if(KOIPY_PCRE2_JIT)
+  set_property(SOURCE src/core/regex.cpp APPEND PROPERTY COMPILE_DEFINITIONS KOIPY_PCRE2_JIT=1)
+endif()
 target_include_directories(koipy_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(koipy_core
   PUBLIC nlohmann_json::nlohmann_json

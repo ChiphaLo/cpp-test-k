@@ -278,12 +278,22 @@ bool ClashCleaner::try_node_filter(std::string_view include, std::string_view ex
         if (auto it = yaml.find("proxies"); it != yaml.end() && it->is_array()) nodes = &*it;
     if (nodes) {
         if (p1 || p2) {
-            Value kept = Value::array();
-            for (auto& node : *nodes) {
-                auto name = node_name_for_regex(node);
-                const bool keep = name ? (!p1 || p1->is_match(*name)) && (!p2 || !p2->is_match(*name)) : !p2;
-                if (keep) kept.push_back(std::move(node));
+            // Finish all fallible matches and allocations before moving any node.
+            std::vector<std::size_t> selected;
+            selected.reserve(nodes->size());
+            try {
+                for (std::size_t i = 0; i < nodes->size(); ++i) {
+                    auto name = node_name_for_regex((*nodes)[i]);
+                    const bool keep = name ? (!p1 || p1->is_match(*name)) && (!p2 || !p2->is_match(*name)) : !p2;
+                    if (keep) selected.push_back(i);
+                }
+            } catch (const std::runtime_error& e) {
+                log::error(e.what());
+                return false;
             }
+            Value kept = Value::array();
+            kept.get_ref<Value::array_t&>().reserve(selected.size());
+            for (auto i : selected) kept.push_back(std::move((*nodes)[i]));
             *nodes = std::move(kept);
         }
     } else {

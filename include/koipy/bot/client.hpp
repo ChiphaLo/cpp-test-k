@@ -140,7 +140,7 @@ private:
                      const LangTexts& lang, ProgressWatchdog& watchdog);
     // `retry` allows one retry of a transient dial failure (task connections only).
     std::unique_ptr<miaospeed::TaskSocket> open_socket(const Headers& headers, std::chrono::milliseconds timeout,
-                                                       bool retry = false) const;
+                                                       bool retry = false, const std::atomic<bool>* cancel = nullptr) const;
 
     std::shared_ptr<miaospeed::MiaoSpeedTransport> transport_;
 };

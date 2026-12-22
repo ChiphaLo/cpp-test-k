@@ -125,6 +125,15 @@ private:
             if (!ws.got_text()) {
                 ws.text(true);
                 ws.write(asio::buffer(std::string("binary")));
+            } else if (text == "pause-reader") {
+                ws.text(true);
+                ws.write(asio::buffer(std::string("paused")));
+                std::this_thread::sleep_for(500ms);
+                return;
+            } else if (text == "late") {
+                std::this_thread::sleep_for(10ms);
+                ws.text(true);
+                ws.write(asio::buffer(std::string("late")));
             } else if (text == "silent") {
                 continue;
             } else if (text == "send-binary") {
@@ -340,6 +349,50 @@ struct SilentListener {
     tcp::acceptor acceptor{ioc, {asio::ip::make_address("127.0.0.1"), 0}};
     unsigned short port() const { return acceptor.local_endpoint().port(); }
 };
+
+TEST(MiaospeedTransport, ShortReadRejectsLateFrame) {
+    EchoServer server;
+    auto socket = ms::dial_ws(url("ws", server.port()), {}, {}, {}, 3s);
+    socket->send_text("late");
+    EXPECT_EQ(socket->recv(1ms).kind, ms::SocketFrame::Kind::Timeout);
+    EXPECT_EQ(socket->recv(1ms).kind, ms::SocketFrame::Kind::Closed);
+}
+
+TEST(MiaospeedTransport, BoundedWriteTimeoutAndCancel) {
+    EchoServer server;
+    const std::string payload(16 * 1024 * 1024, 'x');
+    for (bool stop : {false, true}) {
+        auto socket = ms::dial_ws(url("ws", server.port()), {}, {}, {}, 3s);
+        socket->send_text("pause-reader");
+        ASSERT_EQ(socket->recv(1s).text, "paused");
+        std::atomic<bool> cancel{false};
+        std::jthread trigger([&] { if (stop) { std::this_thread::sleep_for(50ms); cancel = true; } });
+        auto start = std::chrono::steady_clock::now();
+        try {
+            socket->send_bounded(payload, stop ? 3s : 80ms, &cancel);
+            FAIL() << "unexpected completion";
+        } catch (const koipy::Error& e) {
+            EXPECT_NE(std::string(e.what()).find(stop ? "cancelled" : "timed out"), std::string::npos) << e.what();
+        }
+        EXPECT_LT(std::chrono::steady_clock::now() - start, 400ms);
+    }
+}
+
+TEST(MiaospeedTransport, CancelsUpgradeAndRetrySleep) {
+    for (bool retry_wait : {false, true}) {
+        SilentListener silent;
+        std::atomic<bool> cancel{false};
+        std::jthread trigger([&] { std::this_thread::sleep_for(100ms); cancel = true; });
+        auto start = std::chrono::steady_clock::now();
+        try {
+            ms::dial_ws(url("ws", silent.port()), {}, {}, {}, retry_wait ? 40ms : 3s, true, &cancel);
+            FAIL() << "unexpected completion";
+        } catch (const koipy::Error& e) {
+            EXPECT_NE(std::string(e.what()).find("cancelled"), std::string::npos) << e.what();
+        }
+        EXPECT_LT(std::chrono::steady_clock::now() - start, 300ms);
+    }
+}
 
 TEST(MiaospeedTransport, StalledHandshakesNameTheirStage) {
     SilentListener silent;

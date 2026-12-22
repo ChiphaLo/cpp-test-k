@@ -875,7 +875,7 @@ void ReversePool::drop_slave(const std::string& slave_id) {
     notify_.notify_all();
 }
 
-SessionLease ReversePool::acquire(const std::string& slave_id, std::chrono::milliseconds timeout) {
+SessionLease ReversePool::acquire(const std::string& slave_id, std::chrono::milliseconds timeout, const std::atomic<bool>* cancel) {
     std::unique_lock lock(mutex_);
     if (!inner_.queues.contains(slave_id)) throw ReversePoolError::not_registered(slave_id);
     const auto started = Clock::now();
@@ -887,7 +887,7 @@ SessionLease ReversePool::acquire(const std::string& slave_id, std::chrono::mill
     std::uint64_t generation = 0;
     for (;;) {
         const auto elapsed = Clock::now() - started;
-        if (elapsed >= timeout) break;
+        if (elapsed >= timeout || (cancel && cancel->load())) break;
         const auto remaining = timeout - elapsed;
         generation = get_or(inner_.generation, slave_id, std::uint64_t{0});
         if (auto it = inner_.queues.find(slave_id); it != inner_.queues.end()) {
@@ -902,7 +902,7 @@ SessionLease ReversePool::acquire(const std::string& slave_id, std::chrono::mill
         }
         if (found) break;
         // Re-check at least every 200 ms, like upstream's Notify fallback.
-        notify_.wait_for(lock, std::min<Clock::duration>(remaining, 200ms));
+        notify_.wait_for(lock, std::min<Clock::duration>(remaining, cancel ? 20ms : 200ms));
     }
     adjust(inner_.waiters, -1);
     if (!found) {
@@ -1643,9 +1643,9 @@ private:
     SessionLease lease_;
 };
 
-std::unique_ptr<TaskSocket> open_reverse(const std::string& slave_id, std::chrono::milliseconds timeout) {
+std::unique_ptr<TaskSocket> open_reverse(const std::string& slave_id, std::chrono::milliseconds timeout, const std::atomic<bool>* cancel) {
     try {
-        return std::make_unique<ReverseTaskSocket>(global_pool()->acquire(slave_id, timeout));
+        return std::make_unique<ReverseTaskSocket>(global_pool()->acquire(slave_id, timeout, cancel));
     } catch (const ReversePoolError& e) {
         throw Error::transport(e.what());
     }

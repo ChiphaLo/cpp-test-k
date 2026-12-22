@@ -108,6 +108,10 @@ Boost（头文件，Beast/Asio）、libcurl（可用 `-DKOIPY_WITH_CURL=OFF` 关
 在 Linux 上，libcurl 和 FreeType 默认在第一次用到时才加载（`dlopen` libcurl.so.4 / libfreetype.so.6），
 启动时不再载入它们和它们依赖的约 30 个库；运行环境仍需装有这两个库。`-DKOIPY_LAZY_LIBS=OFF` 改回直接链接。
 
+默认使用 PCRE2 解释器匹配，避免 JIT 路径在 Memcheck 下触发未初始化值告警。需要原生 JIT 时可显式设置 `-DKOIPY_PCRE2_JIT=ON`。正则执行错误不再当作无匹配；非法偏移或超限等错误会抛出带 PCRE2 错误码的异常。节点筛选先完成全部匹配再移动数据，匹配失败保留原节点并报告筛选失败。
+
+直接 WebSocket 请求发送默认上限 30 秒，健康探测发送与接收共享响应预算；直连读取不接受超过截止时间的帧。任务取消会中断等待连接、重试、反向连接租借和直接读写。主机名由 4 个共享 DNS 工作线程解析，取消后调用方可提前返回，已发起的系统解析可能继续至完成。反向连接沿用异步入队发送。
+
 ```bash
 sudo apt-get install cmake ninja-build libyaml-dev nlohmann-json3-dev libssl-dev \
   libpcre2-dev libcurl4-openssl-dev libboost-dev libgtest-dev libgmock-dev \

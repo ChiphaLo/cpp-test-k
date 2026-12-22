@@ -11,6 +11,9 @@
 #include <algorithm>
 #include <boost/asio/connect.hpp>
 #include <boost/asio/io_context.hpp>
+#include <boost/asio/thread_pool.hpp>
+#include <boost/asio/post.hpp>
+#include <future>
 #include <boost/asio/ip/tcp.hpp>
 #include <boost/asio/read_until.hpp>
 #include <boost/asio/ssl/context.hpp>
@@ -526,18 +529,23 @@ std::string rust_duration_debug(std::chrono::milliseconds d) {
 }
 
 template <class Op>
-void run_with_deadline(asio::io_context& ioc, std::chrono::milliseconds timeout, Op&& cancel_all, bool& done) {
+void run_with_deadline(asio::io_context& ioc, std::chrono::milliseconds timeout, Op&& cancel_all, bool& done, const std::atomic<bool>* cancel = nullptr) {
     ioc.restart();
     const auto deadline = std::chrono::steady_clock::now() + timeout;
     while (!done) {
         const auto now = std::chrono::steady_clock::now();
-        if (now >= deadline) {
+        const bool stopped = cancel && cancel->load();
+        if (stopped || now >= deadline) {
             cancel_all();
             ioc.restart();
             ioc.run_for(std::chrono::milliseconds(200));
+            // A cancellation callback may have set done during the drain.
+            // It did not complete within the budget: report the original timeout.
+            done = false;
+            if (stopped) throw Error::transport("connection cancelled");
             return;
         }
-        ioc.run_for(std::min<std::chrono::steady_clock::duration>(deadline - now, std::chrono::milliseconds(50)));
+        ioc.run_one_until(std::min(deadline, now + std::chrono::milliseconds(20)));
         if (ioc.stopped()) ioc.restart();
     }
 }
@@ -566,7 +574,7 @@ public:
 
     void connect(const std::string& url, const SslParam& ssl_param,
                  const std::vector<std::pair<std::string, std::string>>& headers,
-                 const std::optional<std::string>& proxy_url, std::chrono::milliseconds timeout) {
+                 const std::optional<std::string>& proxy_url, std::chrono::milliseconds timeout, const std::atomic<bool>* cancel) {
         const ParsedUrl u = parse_ws_url(url);
         for (const auto& [name, value] : headers) {
             if (name.empty() || name.find_first_of(" \t\r\n:") != std::string::npos)
@@ -594,19 +602,47 @@ public:
         };
 
         beast::tcp_stream tcp(ioc_);
-        tcp::resolver resolver(ioc_);
         const std::string connect_host = proxy ? proxy->host : u.host;
         const std::string connect_port = proxy ? proxy->port : u.port;
         boost::system::error_code ec;
         bool done = false;
         tcp::resolver::results_type endpoints;
-        resolver.async_resolve(connect_host, connect_port, [&](auto e, auto r) {
-            ec = e;
-            endpoints = r;
-            done = true;
-        });
-        run_with_deadline(ioc_, remaining(), [&] { resolver.cancel(); }, done);
-        if (!done) throw timed_out("DNS lookup");
+        // A per-socket resolver can block its io_context destructor in
+        // getaddrinfo even after cancel(). Never give a DNS worker references
+        // to the caller, socket, or cancellation flag.
+        auto address = asio::ip::make_address(connect_host, ec);
+        const auto numeric_port = parse_u64(connect_port);
+        if (!ec && numeric_port && *numeric_port > 0 && *numeric_port <= 65535) {
+            endpoints = tcp::resolver::results_type::create(
+                tcp::endpoint(address, static_cast<unsigned short>(*numeric_port)),
+                connect_host, connect_port);
+        } else {
+            using Answer = std::pair<boost::system::error_code, tcp::resolver::results_type>;
+            static asio::thread_pool dns_workers(4);
+            auto reply = std::make_shared<std::promise<Answer>>();
+            auto future = reply->get_future();
+            asio::post(dns_workers, [reply, connect_host, connect_port, deadline] {
+                try {
+                    if (std::chrono::steady_clock::now() >= deadline) return;
+                    asio::io_context context;
+                    tcp::resolver resolver(context);
+                    boost::system::error_code error;
+                    auto result = resolver.resolve(connect_host, connect_port, error);
+                    reply->set_value({error, std::move(result)});
+                } catch (...) {
+                    reply->set_exception(std::current_exception());
+                }
+            });
+            for (;;) {
+                const auto now = std::chrono::steady_clock::now();
+                if (cancel && cancel->load()) throw Error::transport("connection cancelled");
+                if (now >= deadline) throw timed_out("DNS lookup");
+                if (future.wait_until(std::min(deadline, now + std::chrono::milliseconds(20))) ==
+                    std::future_status::ready) break;
+            }
+            if (std::chrono::steady_clock::now() >= deadline) throw timed_out("DNS lookup");
+            std::tie(ec, endpoints) = future.get();
+        }
         if (ec) throw DialFailure{Error::transport("DNS lookup failed: " + ec.message()), false};
         done = false;
         tcp.expires_after(remaining());
@@ -614,12 +650,12 @@ public:
             ec = e;
             done = true;
         });
-        run_with_deadline(ioc_, remaining(), [&] { tcp.cancel(); }, done);
+        run_with_deadline(ioc_, remaining(), [&] { tcp.cancel(); }, done, cancel);
         if (!done || ec == beast::error::timeout) throw timed_out("TCP connect");
         if (ec) throw failed("TCP connect", ec);
         tcp.expires_never();
 
-        if (proxy) http_connect_tunnel(tcp, *proxy, u, remaining(), timed_out);
+        if (proxy) http_connect_tunnel(tcp, *proxy, u, deadline, timed_out, cancel);
 
         if (u.secure) {
             const SslContextSpec spec = ssl_param ? *ssl_param : SslContextSpec{false, true, false, {}, {}, {}};
@@ -643,14 +679,14 @@ public:
                 ec = e;
                 done = true;
             });
-            run_with_deadline(ioc_, remaining(), [&] { beast::get_lowest_layer(*ws).cancel(); }, done);
+            run_with_deadline(ioc_, remaining(), [&] { beast::get_lowest_layer(*ws).cancel(); }, done, cancel);
             if (!done || ec == beast::error::timeout) throw timed_out("TLS handshake");
             if (ec) throw failed("TLS handshake", ec);
-            handshake(*ws, u, headers, remaining(), timed_out, failed);
+            handshake(*ws, u, headers, remaining(), timed_out, failed, cancel);
             secure_ = std::move(ws);
         } else {
             auto ws = std::make_unique<Plain>(std::move(tcp));
-            handshake(*ws, u, headers, remaining(), timed_out, failed);
+            handshake(*ws, u, headers, remaining(), timed_out, failed, cancel);
             plain_ = std::move(ws);
         }
     }
@@ -658,10 +694,37 @@ public:
     bool is_reverse() const override { return false; }
 
     void send_text(const std::string& text) override {
+        send_bounded(text, std::chrono::seconds(30), nullptr);
+    }
+
+    void send_bounded(const std::string& text, std::chrono::milliseconds timeout,
+                      const std::atomic<bool>* cancel) override {
+        if (closed_ || (cancel && cancel->load()) || timeout.count() <= 0)
+            throw Error::transport("send request failed: closed, cancelled or expired");
+        const auto deadline = std::chrono::steady_clock::now() + timeout;
         with_stream([&](auto& ws) {
             boost::system::error_code ec;
+            bool done = false;
             ws.text(true);
-            ws.write(asio::buffer(text), ec);
+            ws.async_write(asio::buffer(text), [&](auto error, std::size_t) {
+                ec = error;
+                done = true;
+            });
+            ioc_.restart();
+            while (!done && !(cancel && cancel->load())) {
+                const auto now = std::chrono::steady_clock::now();
+                if (now >= deadline) break;
+                ioc_.run_one_until(std::min(deadline, now + std::chrono::milliseconds(20)));
+            }
+            const bool stopped = cancel && cancel->load();
+            if (!done || stopped || std::chrono::steady_clock::now() >= deadline) {
+                // The buffer and completion references must outlive the write.
+                closed_ = true;
+                beast::get_lowest_layer(ws).close();
+                ioc_.restart();
+                while (!done && ioc_.run_one()) {}
+                throw Error::transport(stopped ? "send request failed: cancelled" : "send request failed: timed out");
+            }
             if (ec) throw Error::transport("send request failed: " + ec.message());
         });
     }
@@ -673,12 +736,14 @@ public:
             beast::flat_buffer buffer;
             boost::system::error_code ec;
             bool done = false;
+            const auto deadline = timeout ? std::chrono::steady_clock::now() + *timeout
+                                          : std::chrono::steady_clock::time_point::max();
+            bool expired = false;
             ws.async_read(buffer, [&](auto e, std::size_t) {
+                expired = std::chrono::steady_clock::now() >= deadline;
                 ec = e;
                 done = true;
             });
-            const auto deadline = timeout ? std::chrono::steady_clock::now() + *timeout
-                                          : std::chrono::steady_clock::time_point::max();
             ioc_.restart();
             while (!done) {
                 if (cancel && cancel->load()) {
@@ -689,14 +754,14 @@ public:
                     result = SocketFrame::of(SocketFrame::Kind::Timeout);
                     break;
                 }
-                ioc_.run_for(std::chrono::milliseconds(20));
+                ioc_.run_one_until(std::min(deadline, std::chrono::steady_clock::now() + std::chrono::milliseconds(20)));
                 if (ioc_.stopped()) ioc_.restart();
             }
-            if (!done) {
-                // Abandoning a read leaves the stream unusable, like dropping the future upstream.
-                beast::get_lowest_layer(ws).cancel();
+            if (!done || expired || (cancel && cancel->load())) {
+                result = SocketFrame::of(cancel && cancel->load() ? SocketFrame::Kind::Cancelled : SocketFrame::Kind::Timeout);
+                beast::get_lowest_layer(ws).close();
                 ioc_.restart();
-                ioc_.run_for(std::chrono::milliseconds(200));
+                while (!done && ioc_.run_one()) {}
                 closed_ = true;
                 return;
             }
@@ -719,7 +784,7 @@ public:
 private:
     template <class WS, class TimedOut, class Failed>
     void handshake(WS& ws, const ParsedUrl& u, const std::vector<std::pair<std::string, std::string>>& headers,
-                   std::chrono::milliseconds timeout, TimedOut&& timed_out, Failed&& failed) {
+                   std::chrono::milliseconds timeout, TimedOut&& timed_out, Failed&& failed, const std::atomic<bool>* cancel) {
         ws.set_option(websocket::stream_base::decorator([headers](websocket::request_type& req) {
             for (const auto& [name, value] : headers) req.set(name, value);
         }));
@@ -730,7 +795,7 @@ private:
             ec = e;
             done = true;
         });
-        run_with_deadline(ioc_, timeout, [&] { beast::get_lowest_layer(ws).cancel(); }, done);
+        run_with_deadline(ioc_, timeout, [&] { beast::get_lowest_layer(ws).cancel(); }, done, cancel);
         if (!done || ec == beast::error::timeout) throw timed_out("WebSocket handshake");
         if (ec) throw failed("WebSocket handshake", ec);
         beast::get_lowest_layer(ws).expires_never();
@@ -739,7 +804,12 @@ private:
     // HTTP CONNECT through `proxy`; any 2xx status opens the tunnel.
     template <class TimedOut>
     void http_connect_tunnel(beast::tcp_stream& tcp, const ProxyUrl& proxy, const ParsedUrl& u,
-                             std::chrono::milliseconds timeout, TimedOut&& timed_out) {
+                             std::chrono::steady_clock::time_point deadline, TimedOut&& timed_out, const std::atomic<bool>* cancel) {
+        const auto remaining = [&] {
+            const auto now = std::chrono::steady_clock::now();
+            if (now >= deadline) throw timed_out("HTTP CONNECT");
+            return std::chrono::ceil<std::chrono::milliseconds>(deadline - now);
+        };
         const auto fail = [](const std::string& why, bool transient) {
             return DialFailure{Error::transport("HTTP CONNECT failed: " + why), transient};
         };
@@ -751,12 +821,13 @@ private:
         request += "\r\n";
         boost::system::error_code ec;
         bool done = false;
-        tcp.expires_after(timeout);
+        const auto write_budget = remaining();
+        tcp.expires_at(deadline);
         asio::async_write(tcp, asio::buffer(request), [&](auto e, std::size_t) {
             ec = e;
             done = true;
         });
-        run_with_deadline(ioc_, timeout, [&] { tcp.cancel(); }, done);
+        run_with_deadline(ioc_, write_budget, [&] { tcp.cancel(); }, done, cancel);
         if (!done || ec == beast::error::timeout) throw timed_out("HTTP CONNECT");
         if (ec) throw fail(ec.message(), is_transient(ec));
         std::string response;
@@ -766,12 +837,13 @@ private:
             if (response.size() >= 16384) throw fail("proxy headers too large", false);
             std::size_t got = 0;
             done = false;
+            const auto read_budget = remaining();
             tcp.socket().async_receive(asio::buffer(buf), asio::socket_base::message_peek, [&](auto e, std::size_t n) {
                 ec = e;
                 got = n;
                 done = true;
             });
-            run_with_deadline(ioc_, timeout, [&] { tcp.cancel(); }, done);
+            run_with_deadline(ioc_, read_budget, [&] { tcp.cancel(); }, done, cancel);
             if (!done) throw timed_out("HTTP CONNECT");
             if (ec == asio::error::eof || (!ec && got == 0)) throw fail("proxy closed connection", true);
             if (ec) throw fail(ec.message(), is_transient(ec));
@@ -782,7 +854,7 @@ private:
             if (auto end = joined.find("\r\n\r\n"); end != std::string::npos) take = end + 4 - response.size();
             std::size_t read = 0;
             while (read < take) {
-                read += tcp.socket().receive(asio::buffer(buf.data(), take - read), 0, ec);
+                read += tcp.socket().receive(asio::buffer(buf.data() + read, take - read), 0, ec);
                 if (ec) throw fail(ec.message(), is_transient(ec));
             }
             response.append(peeked.substr(0, take));
@@ -835,12 +907,13 @@ std::mutex g_reverse_mutex;
 std::unique_ptr<TaskSocket> dial_ws(const std::string& url, const SslParam& ssl_param,
                                     const std::vector<std::pair<std::string, std::string>>& headers,
                                     const std::optional<std::string>& proxy_url, std::chrono::milliseconds timeout,
-                                    bool retry) {
+                                    bool retry, const std::atomic<bool>* cancel) {
     for (int attempt = 1;; ++attempt) {
         // Each attempt gets the whole budget, as upstream gives each attempt its own deadline.
+        if (cancel && cancel->load()) throw Error::transport("connection cancelled");
         auto socket = std::make_unique<DialedSocket>();
         try {
-            socket->connect(url, ssl_param, headers, proxy_url, timeout);
+            socket->connect(url, ssl_param, headers, proxy_url, timeout, cancel);
             return socket;
         } catch (DialFailure& failure) {
             if (!(retry && attempt == 1 && failure.transient)) throw std::move(failure.error);
@@ -848,7 +921,11 @@ std::unique_ptr<TaskSocket> dial_ws(const std::string& url, const SslParam& ssl_
             const int delay_ms = std::uniform_int_distribution<int>(300, 800)(rng);
             log::warn(std::string("Retrying backend connection after ") + std::to_string(delay_ms) +
                       " ms: " + failure.error.what());
-            std::this_thread::sleep_for(std::chrono::milliseconds(delay_ms));
+            const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(delay_ms);
+            while (std::chrono::steady_clock::now() < until) {
+                if (cancel && cancel->load()) throw Error::transport("connection cancelled");
+                std::this_thread::sleep_until(std::min(until, std::chrono::steady_clock::now() + std::chrono::milliseconds(20)));
+            }
         }
     }
 }
@@ -908,15 +985,15 @@ std::string MiaoSpeedTransport::url() const {
 }
 
 std::unique_ptr<TaskSocket> MiaoSpeedTransport::open(const std::vector<std::pair<std::string, std::string>>& headers,
-                                                     std::chrono::milliseconds timeout, bool retry) const {
-    if (const auto* t = ws()) return dial_ws(t->url(), t->ssl_param, headers, t->proxy, timeout, retry);
+                                                     std::chrono::milliseconds timeout, bool retry, const std::atomic<bool>* cancel) const {
+    if (const auto* t = ws()) return dial_ws(t->url(), t->ssl_param, headers, t->proxy, timeout, retry, cancel);
     ReverseOpener opener;
     {
         std::lock_guard lock(g_reverse_mutex);
         opener = g_reverse_opener;
     }
     if (!opener) throw Error::transport("reverse pool is not running");
-    return opener(reverse()->slave_id, timeout);
+    return opener(reverse()->slave_id, timeout, cancel);
 }
 
 MiaoSpeedTransport create_miaospeed_transport(const config::MiaoSpeedSlave& slave) {

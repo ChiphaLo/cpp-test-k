@@ -222,7 +222,7 @@ public:
     /// Forgets a removed backend and closes its pooled sessions.
     void drop_slave(const std::string& slave_id);
     /// Waits for a pooled session; throws ReversePoolError.
-    SessionLease acquire(const std::string& slave_id, std::chrono::milliseconds timeout);
+    SessionLease acquire(const std::string& slave_id, std::chrono::milliseconds timeout, const std::atomic<bool>* cancel = nullptr);
     void shutdown();
 
 private:

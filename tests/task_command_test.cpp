@@ -66,11 +66,30 @@ const bot::action::ReplyKeyboard& first_keyboard(const std::vector<bot::Action>&
     return *kb;
 }
 
+// AppState is per test; the invitation deduplication table is process-wide.
+struct ScopedSelection {
+    std::string key;
+    std::optional<bot::SelectionCache> previous;
+    explicit ScopedSelection(const bot::MessageContext& ctx)
+        : key(std::to_string(ctx.chat_id) + ":" + std::to_string(ctx.message_id)) {
+        previous = bot::selection_cache(key);
+        bot::remove_selection_cache(key);
+    }
+    ~ScopedSelection() {
+        if (previous) bot::set_selection_cache(key, std::move(*previous));
+        else bot::remove_selection_cache(key);
+    }
+    ScopedSelection(const ScopedSelection&) = delete;
+    ScopedSelection& operator=(const ScopedSelection&) = delete;
+};
+
 }  // namespace
 
 TEST(TaskCommand, InviteSkipsScriptStageAndStartsInvite) {
     auto st = state_with_slaves();
-    auto actions = bot::handlers::task_stub(ctx_at("/invite?slave=local&sort=订阅原序 test", 23, 1), *st);
+    auto c = ctx_at("/invite?slave=local&sort=订阅原序 test", 23, 1);
+    ScopedSelection guard(c);
+    auto actions = bot::handlers::task_stub(c, *st);
     ASSERT_FALSE(actions.empty());
     EXPECT_TRUE(std::holds_alternative<bot::action::InviteStart>(actions[0]));
 }
@@ -78,6 +97,7 @@ TEST(TaskCommand, InviteSkipsScriptStageAndStartsInvite) {
 TEST(TaskCommand, InviteSessionTargetsRepliedUser) {
     auto st = state_with_slaves();
     auto c = ctx_at("/invite?slave=local&sort=订阅原序 test", 24, 1);
+    ScopedSelection guard(c);
     c.chat_kind = bot::ChatKind::Group;
     c.reply_to_message_id = 41;
     c.reply_to_sender_id = 777;
@@ -91,7 +111,9 @@ TEST(TaskCommand, InviteSessionTargetsRepliedUser) {
 
 TEST(TaskCommand, InviteDoesNotRequireSubscriptionUrl) {
     auto st = state_with_slaves();
-    auto actions = bot::handlers::task_stub(ctx_at("/invite test", 21, 1), *st);
+    auto c = ctx_at("/invite test", 21, 1);
+    ScopedSelection guard(c);
+    auto actions = bot::handlers::task_stub(c, *st);
     ASSERT_EQ(actions.size(), 1u);
     std::string text;
     if (auto* r = std::get_if<bot::action::Reply>(&actions[0])) text = r->text;
