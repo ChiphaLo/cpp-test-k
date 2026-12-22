@@ -298,7 +298,7 @@ KoiDraw::KoiDraw(KoiVariant variant_, std::string_view primarykey_, InfoTable al
     auto [w, wl] = get_width(0);
     width = w;
     width_list = std::move(wl);
-    height = get_height();
+    if (!is_pro) fit_rows();
 }
 
 std::size_t KoiDraw::speed_block_count(const CellValue& cell) const {
@@ -566,35 +566,75 @@ Canvas KoiDraw::draw_background_canvas() const {
 
 Rgb KoiDraw::font_color() const { return getrgb(color.font.value); }
 
-void KoiDraw::draw_info(Canvas& img, std::optional<std::string_view> title_opt) const {
-    std::string title;
-    if (title_opt) {
-        title = *title_opt;
-    } else {
-        title = cfg.image.title + " - " + cfg.slavereq.task_name;
-        if (!cfg.slavereq.task_site.empty()) title += " | " + cfg.slavereq.task_site;
-    }
-    Rgb font_c = font_color();
-    std::int64_t ct_y = as_i64(cfg.ctofs) - 7;
-    std::int64_t x = get_mid(0, width, title);
-    img.draw_str(x, ct_y, title, font_c, font, font.ascent());
+std::string KoiDraw::title() const {
+    if (variant == KoiVariant::TopoOutbound) return "出口分析";
+    std::string t = cfg.image.title + " - " + cfg.slavereq.task_name;
+    if (!cfg.slavereq.task_site.empty()) t += " | " + cfg.slavereq.task_site;
+    return t;
+}
 
+TextOpts KoiDraw::text_options(std::int64_t frame_index) const {
+    TextOpts opts;
+    opts.emoji_source = &emoji_source;
+    opts.font_offset_y = cfg.image.fontOffsetY;
+    opts.emoji_offset_x = 0;
+    opts.emoji_offset_y = cfg.image.emojiOffsetY;
+    opts.invert_emoji = cfg.image.invert;
+    opts.frame_index = frame_index;
+    return opts;
+}
+
+void KoiDraw::fit_rows() {
+    std::int64_t tallest = 0;
+    {
+        const TextOpts opts = text_options(-1);
+        auto measure = [&](std::string_view text) {
+            const std::int64_t h = Canvas::is_health_status(text)
+                                       ? std::clamp<std::int64_t>(font.size(), 12, 96) * 2 / 3
+                                       : metrics_.height(text, font, opts);
+            tallest = std::max(tallest, h);
+        };
+        measure(title());
+        measure("100%");
+        if (!cfg.no_footer) {
+            measure(footer1());
+            measure(footer2(cfg.clock_emoji(), cfg.tz_name()));
+        }
+        for (const auto& key : header_labels()) measure(key);
+        for (const auto& [key, cells] : info.entries()) {
+            if (key == lang.Export_SpeedPerSecond || key == lang.Export_UpSpeedPerSecond) continue;
+            if (is_pro && key == lang.Export_Backend) {
+                for (const auto& name : slave_names) measure(name);
+                continue;
+            }
+            for (const auto& cell : cells) {
+                if (cell.nested && is_pro) {
+                    for (const auto& value : cell.items) measure(value);
+                } else {
+                    measure(cell.display());
+                }
+            }
+        }
+    }
+    if (cfg.image.logo && info.get(lang.Export_Type)) tallest = std::max(tallest, cfg.logosize * 3 / 2);
+    if (emoji_enable && info.get(lang.Export_Stack)) tallest = std::max<std::int64_t>(tallest, 25);
+    cfg.linespace = std::max(cfg.linespace, tallest + 4);
+    height = get_height();
+}
+
+void KoiDraw::draw_info(Canvas& img) const {
+    const std::string t = title();
+    const std::int64_t x = get_mid(0, width, t);
+    const std::int64_t ls = cfg.linespace;
+    draw_content(img, x, ls / 2, t, -1);
     if (!cfg.no_footer) {
-        std::string f1 = footer1();
-        std::string f2 = footer2(cfg.clock_emoji(), cfg.tz_name());
-        TextOpts opts;
-        opts.emoji_source = &emoji_source;
-        opts.emoji_offset_x = 0;
-        opts.emoji_offset_y = 8;
-        opts.invert_emoji = cfg.image.invert;
-        std::int64_t y1 = height - (cfg.linespace - 4) * 2;
-        std::int64_t y2 = height - (cfg.linespace - 5);
-        img.draw_text(10, y1, f1, font_c, font, opts);
-        img.draw_text(10, y2, f2, font_c, font, opts);
+        const std::string f2 = footer2(cfg.clock_emoji(), cfg.tz_name());
+        draw_content(img, 10, height - 2 * ls + ls / 2, footer1(), -1);
+        draw_content(img, 10, height - ls + ls / 2, f2, -1);
     }
 }
 
-void KoiDraw::draw_label(Canvas& img) const {
+std::vector<std::string> KoiDraw::header_labels() const {
     std::vector<std::string> key_list = get_key_list();
     for (auto& k : key_list) {
         if (k == lang.Export_Http_s_Delay) {
@@ -607,36 +647,26 @@ void KoiDraw::draw_label(Canvas& img) const {
             break;
         }
     }
-    std::int64_t start_x = 0;
-    std::vector<std::pair<std::string, std::int64_t>> laid_out;
-    for (std::size_t i = 0; i < width_list.size(); ++i) {
-        std::int64_t end_x = start_x + width_list[i];
-        std::string key = i < key_list.size() ? key_list[i] : std::string();
-        std::int64_t x = get_mid(start_x, end_x, key);
-        laid_out.emplace_back(std::move(key), x);
-        start_x = end_x;
+    return key_list;
+}
+
+void KoiDraw::draw_label(Canvas& img) const {
+    std::int64_t start = 0;
+    const std::int64_t ls = cfg.linespace;
+    const std::vector<std::string> keys = header_labels();
+    for (std::size_t i = 0; i < keys.size() && i < width_list.size(); ++i) {
+        const std::int64_t x = get_mid(start, start + width_list[i], keys[i]);
+        draw_content(img, x, ls + ls / 2, keys[i], -1);
+        start += width_list[i];
     }
-    Rgb font_c = font_color();
-    float ascent = font.ascent();
-    for (const auto& [text, x] : laid_out)
-        img.draw_str(x, cfg.linespace + as_i64(cfg.ctofs) - 7, text, font_c, font, ascent);
 }
 
-void KoiDraw::draw_content(Canvas& img, std::int64_t x, std::int64_t y, std::string_view content,
+void KoiDraw::draw_content(Canvas& img, std::int64_t x, std::int64_t center, std::string_view content,
                            std::int64_t frame_index) const {
-    if (img.draw_health_status(x, y, content, font.size())) return;
-    Rgb fill = font_color();
-    TextOpts opts;
-    opts.emoji_source = &emoji_source;
-    opts.emoji_offset_x = 0;
-    opts.emoji_offset_y = 6;
-    opts.invert_emoji = cfg.image.invert;
-    opts.frame_index = frame_index;
-    img.draw_text(x, y, content, fill, font, opts);
-}
-
-void KoiDraw::draw_content_plain(Canvas& img, std::int64_t x, std::int64_t y, std::string_view content) const {
-    img.draw_str(x, y, content, font_color(), font, font.ascent());
+    const TextOpts opts = text_options(frame_index);
+    const std::int64_t size = std::clamp<std::int64_t>(font.size(), 12, 96);
+    if (img.draw_health_status(x, center - size / 2 + opts.emoji_offset_y, content, size)) return;
+    img.draw_centered(x, center, content, font_color(), font, opts, metrics_);
 }
 
 void KoiDraw::draw_line_koi(Canvas& img) const {
@@ -727,9 +757,8 @@ void KoiDraw::draw_percent(Canvas& img) const {
     auto stats = unlock_stats(info);
     std::int64_t h = get_height();
     const std::int64_t ls = cfg.linespace;
-    std::int64_t y = h - (ls - 2) * 3;
+    std::int64_t y = h - ls * 3;
     std::int64_t start = 0;
-    Rgb font_c = font_color();
     for (std::size_t i = 0; i < key_list.size(); ++i) {
         const std::string& key = key_list[i];
         if (std::find(ignore.begin(), ignore.end(), key) != ignore.end()) {
@@ -754,9 +783,9 @@ void KoiDraw::draw_percent(Canvas& img) const {
         }
         std::string percent_str = std::to_string(percent) + "%";
         std::int64_t x = get_mid(start, start + wis.at(i), percent_str);
-        img.draw_block(start, y - 7, wis.at(i), as_i64(raw_percent * double(ls)), getrgb(color.yes.value),
+        img.draw_block(start, y, wis.at(i), as_i64(raw_percent * double(ls)), getrgb(color.yes.value),
                        getrgb(color.yes.end_color), alpha_u8(color.yes.alpha), end_color_flag);
-        img.draw_str(x, y, percent_str, font_c, font, font.ascent());
+        draw_content(img, x, y + ls / 2, percent_str, -1);
         start += wis.at(i);
     }
 }
@@ -822,7 +851,6 @@ void draw_type_cell(const KoiDraw& d, Canvas& img, std::int64_t width, std::int6
                     const std::string& content, std::int64_t frame_index) {
     const std::int64_t ls = d.cfg.linespace;
     std::int64_t logosize = d.cfg.logosize;
-    const std::int64_t ctofs = as_i64(d.cfg.ctofs) - 7;
     const std::string& display_text = content;
     std::string content_lower = unicode_lowercase(content);
     std::string bg_color =
@@ -843,14 +871,7 @@ void draw_type_cell(const KoiDraw& d, Canvas& img, std::int64_t width, std::int6
     } else {
         x = d.get_mid(width, width + col_width, display_text);
     }
-    Rgb fill = getrgb(d.color.font.value);
-    TextOpts opts;
-    opts.emoji_source = &d.emoji_source;
-    opts.emoji_offset_x = 0;
-    opts.emoji_offset_y = 6;
-    opts.invert_emoji = d.cfg.image.invert;
-    opts.frame_index = frame_index;
-    img.draw_text(x, as_i64(double(ls) * y_idx) + ctofs, display_text, fill, d.font, opts);
+    d.draw_content(img, x, as_i64(double(ls) * y_idx) + ls / 2, display_text, frame_index);
 }
 
 void KoiDraw::draw_type(Canvas& img, std::int64_t w, std::size_t i2, double y_idx, const std::string& content,
@@ -872,12 +893,12 @@ Canvas KoiDraw::render_frame(std::int64_t frame_index) const {
 
 Canvas KoiDraw::render_koi(std::int64_t frame_index) const {
     const std::int64_t ls = cfg.linespace;
-    const std::int64_t ctofs = as_i64(cfg.ctofs) - 7;
+    const std::int64_t half = ls / 2;
     const auto& wl = width_list;
     std::vector<std::string> key_list = get_key_list();
 
     Canvas img = draw_background_canvas();
-    draw_info(img, std::nullopt);
+    draw_info(img);
     draw_label(img);
 
     // Parsed once per image, not once per row (upstream f968e88 does the same).
@@ -886,12 +907,12 @@ Canvas KoiDraw::render_koi(std::int64_t frame_index) const {
         if (!cfg.contain_geo()) draw_block(img, t, key_list, wl, style_map);
         std::string idx_str = std::to_string(t + 1);
         std::int64_t x = get_mid(0, wl.at(0), idx_str);
-        draw_content_plain(img, x, ls * (t + 2) + ctofs, idx_str);
+        draw_content(img, x, ls * (t + 2) + half, idx_str, -1);
         const std::string text = basedata.at(static_cast<std::size_t>(t)).display();
         if (cfg.contain_geo())
-            draw_content(img, wl[0] + 40, ls * (t + 2) + ctofs, text, -1);
+            draw_content(img, wl[0] + 40, ls * (t + 2) + half, text, -1);
         else
-            draw_content(img, wl[0] + 10, ls * (t + 2) + ctofs, text, frame_index);
+            draw_content(img, wl[0] + 10, ls * (t + 2) + half, text, frame_index);
 
         if (key_list.size() < 3 || wl.size() < 2) continue;
         std::int64_t w = wl[0] + wl[1];
@@ -908,7 +929,7 @@ Canvas KoiDraw::render_koi(std::int64_t frame_index) const {
             } else {
                 std::string content = cell_str(t2, t);
                 std::int64_t cx = get_mid(w, w + wl.at(i2), content);
-                draw_content(img, cx, ls * (t + 2) + ctofs, content, frame_index);
+                draw_content(img, cx, ls * (t + 2) + half, content, frame_index);
             }
             w += wl.at(i2);
         }
@@ -938,7 +959,7 @@ std::tuple<double, bool, bool> KoiDraw::merge_info(const std::vector<std::string
 
 Canvas KoiDraw::render_topo_outbound() const {
     const std::int64_t ls = cfg.linespace;
-    const std::int64_t ctofs = as_i64(cfg.ctofs) - 7;
+    const std::int64_t half = ls / 2;
     const auto& wl = width_list;
     std::vector<std::string> key_list = get_key_list();
     std::vector<std::string> no_merge_cols;
@@ -953,7 +974,7 @@ Canvas KoiDraw::render_topo_outbound() const {
 
     ColumnTexts texts;
     Canvas img = draw_background_canvas();
-    draw_info(img, std::string_view("出口分析"));
+    draw_info(img);
     draw_label(img);
 
     Rgb xline = getrgb(cfg.xline_c);
@@ -965,15 +986,15 @@ Canvas KoiDraw::render_topo_outbound() const {
         const auto tu = static_cast<std::size_t>(t);
         std::string idx_str = std::to_string(t + 1);
         std::int64_t x = get_mid(0, wl.at(0), idx_str);
-        draw_content_plain(img, x, ls * (t + 2) + ctofs, idx_str);
+        draw_content(img, x, ls * (t + 2) + half, idx_str, -1);
         img.line(0, ls * (t + 3), 140, ls * (t + 3), 3, xline);
         if (cfg.contain_geo()) {
             auto [ofs_y, ok, is_draw_line] = merge_info(texts.displays(basedata), tu);
             std::int64_t geo_x = get_mid(wl[0] + 100, wl.at(1), basedata.at(tu).display()) + 20;
-            if (ok) draw_content(img, geo_x, ls * (t + 2) + ctofs + as_i64(ofs_y), basedata[tu].display(), -1);
+            if (ok) draw_content(img, geo_x, ls * (t + 2) + half + as_i64(ofs_y), basedata[tu].display(), -1);
             if (is_draw_line) img.line(140, ls * (t + 3), wl[0] + 140, ls * (t + 3), 3, xline);
         } else {
-            draw_content(img, wl[0] + 10, ls * (t + 2) + ctofs, basedata.at(tu).display(), -1);
+            draw_content(img, wl[0] + 10, ls * (t + 2) + half, basedata.at(tu).display(), -1);
         }
 
         std::int64_t w = wl.at(0) + wl.at(1);
@@ -1002,7 +1023,7 @@ Canvas KoiDraw::render_topo_outbound() const {
                 std::string ct = cell_str(t2, t);
                 if (no_merge(t2)) {
                     std::int64_t cx = t2 != lang.Export_NodeName ? get_mid(w, w + wl.at(i2), ct) : w + 20;
-                    draw_content(img, cx, ls * (t + 2) + ctofs, ct, -1);
+                    draw_content(img, cx, ls * (t + 2) + half, ct, -1);
                     img.line(w, ls * (t + 3), w + wl.at(i2), ls * (t + 3), 3, xline);
                     w += wl.at(i2);
                     continue;
@@ -1017,7 +1038,7 @@ Canvas KoiDraw::render_topo_outbound() const {
                 }
                 if (ok) {
                     std::int64_t cx = t2 != lang.Export_NodeName ? get_mid(w, w + wl.at(i2), ct) : w + 20;
-                    draw_content(img, cx, ls * (t + 2) + ctofs + as_i64(ofs_y), ct, -1);
+                    draw_content(img, cx, ls * (t + 2) + half + as_i64(ofs_y), ct, -1);
                 }
                 if (is_draw_line) img.line(w, ls * (t + 3), w + wl.at(i2), ls * (t + 3), 3, xline);
             }

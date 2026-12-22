@@ -62,7 +62,7 @@ ProDraw::ProDraw(ProVariant variant_, std::string_view primarykey, InfoTable all
     const std::string anchor = variant == ProVariant::KoiPro ? inner.lang.Export_NodeName : inner.primarykey;
     inner.info.insert_after(anchor, backend, std::move(backend_data));
 
-    inner.height = inner.get_height();
+    inner.fit_rows();
     auto [w, wl] = inner.get_width(0);
     inner.width = w;
     inner.width_list = std::move(wl);
@@ -79,18 +79,8 @@ std::vector<std::string> ProDraw::as_list(const CellValue& content) const {
     return std::vector<std::string>(slave_count, content.scalar);
 }
 
-void ProDraw::draw_content(Canvas& img, std::int64_t x, std::int64_t y, std::string_view content) const {
-    Rgb fill = getrgb(inner.color.font.value);
-    TextOpts opts;
-    opts.emoji_source = &inner.emoji_source;
-    opts.emoji_offset_x = 0;
-    opts.emoji_offset_y = 6;
-    opts.invert_emoji = inner.cfg.image.invert;
-    img.draw_text(x, y, content, fill, inner.font, opts);
-}
-
-void ProDraw::draw_content_plain(Canvas& img, std::int64_t x, std::int64_t y, std::string_view content) const {
-    img.draw_str(x, y, content, getrgb(inner.color.font.value), inner.font, inner.font.ascent());
+void ProDraw::draw_content(Canvas& img, std::int64_t x, std::int64_t center, std::string_view content) const {
+    inner.draw_content(img, x, center, content, -1);
 }
 
 std::tuple<double, bool, bool> ProDraw::merge_pos(const std::vector<CellValue>& value_list, std::size_t idx) const {
@@ -165,7 +155,7 @@ void ProDraw::draw_line_koi_pro(Canvas& img) const {
     if (wl.size() < 2) return;
     std::int64_t start_x = wl[0] + wl[1];
     for (std::size_t i = 2; i < wl.size(); ++i) {
-        img.line(start_x, ls + as_i64(inner.cfg.ctofs) - 7, start_x, h - ls * 3, 2, yline);
+        img.line(start_x, ls, start_x, h - ls * 3, 2, yline);
         start_x += wl[i];
     }
 }
@@ -228,14 +218,14 @@ Canvas ProDraw::render() const {
 
 Canvas ProDraw::render_koi_pro() const {
     const std::int64_t ls = inner.cfg.linespace;
-    const std::int64_t ctofs = as_i64(inner.cfg.ctofs) - 7;
+    const std::int64_t half = ls / 2;
     const auto& wl = inner.width_list;
     std::vector<std::string> key_list = inner.get_key_list();
     const std::string bkey = backend_key();
     const auto sc = static_cast<std::int64_t>(slave_count);
 
     Canvas img = inner.draw_background_canvas();
-    inner.draw_info(img, std::nullopt);
+    inner.draw_info(img);
     inner.draw_label(img);
 
     // Draw color blocks first so they don't cover the text.
@@ -250,7 +240,7 @@ Canvas ProDraw::render_koi_pro() const {
         const std::int64_t base_y_idx = ti * sc + 2;
         std::string idx_str = std::to_string(t + 1);
         std::int64_t x = inner.get_mid(0, wl.at(0), idx_str);
-        draw_content_plain(img, x, ls * base_y_idx + ctofs + (sc - 1) * ls / 2, idx_str);
+        draw_content(img, x, ls * base_y_idx + sc * ls / 2, idx_str);
 
         const std::int64_t line_y = ls * ((ti + 1) * sc + 2);
         img.line(0, line_y, wl[0], line_y, 2, xline);
@@ -259,10 +249,10 @@ Canvas ProDraw::render_koi_pro() const {
         if (inner.cfg.contain_geo()) {
             auto [ofs_y, is_draw_text, is_draw_line] = merge_pos(texts.displays(inner.basedata), t);
             std::int64_t geo_x = inner.get_mid(wl[0] + 100, wl.at(1), node_name) + 20;
-            if (is_draw_text) draw_content(img, geo_x, ls * base_y_idx + ctofs + as_i64(ofs_y), node_name);
+            if (is_draw_text) draw_content(img, geo_x, ls * base_y_idx + sc * ls / 2 + as_i64(ofs_y), node_name);
             if (is_draw_line) img.line(wl[0], line_y, wl[0] + wl[1], line_y, 2, xline);
         } else {
-            draw_content(img, wl[0] + 10, ls * base_y_idx + ctofs + (sc - 1) * ls / 2, node_name);
+            draw_content(img, wl[0] + 10, ls * base_y_idx + sc * ls / 2, node_name);
             img.line(wl[0], line_y, wl[0] + wl.at(1), line_y, 2, xline);
         }
 
@@ -280,7 +270,7 @@ Canvas ProDraw::render_koi_pro() const {
                     const auto si = static_cast<std::int64_t>(s);
                     std::int64_t current_y = ls * (base_y_idx + si);
                     std::int64_t cx = inner.get_mid(w, w + wl.at(i2), list[s]);
-                    draw_content(img, cx, current_y + ctofs, list[s]);
+                    draw_content(img, cx, current_y + half, list[s]);
                     std::int64_t ly = ls * (base_y_idx + si + 1);
                     img.line(w, ly, w + wl.at(i2), ly, 2, xline);
                 }
@@ -294,7 +284,7 @@ Canvas ProDraw::render_koi_pro() const {
                     draw_type_cell(inner, img, w, wl.at(i2), double(base_y_idx + si), list[s], -1);
                 } else {
                     std::int64_t cx = inner.get_mid(w, w + wl.at(i2), list[s]);
-                    draw_content(img, cx, current_y + ctofs, list[s]);
+                    draw_content(img, cx, current_y + half, list[s]);
                 }
                 std::int64_t ly = ls * (base_y_idx + si + 1);
                 img.line(w, ly, w + wl.at(i2), ly, 2, xline);
@@ -310,7 +300,7 @@ Canvas ProDraw::render_koi_pro() const {
 
 Canvas ProDraw::render_topo_pro(bool outbound) const {
     const std::int64_t ls = inner.cfg.linespace;
-    const std::int64_t ctofs = as_i64(inner.cfg.ctofs) - 7;
+    const std::int64_t half = ls / 2;
     const auto& wl = inner.width_list;
     std::vector<std::string> key_list = inner.get_key_list();
     const auto& lang = inner.lang;
@@ -323,10 +313,7 @@ Canvas ProDraw::render_topo_pro(bool outbound) const {
 
     ColumnTexts texts;
     Canvas img = inner.draw_background_canvas();
-    if (outbound)
-        inner.draw_info(img, std::string_view("出口分析"));
-    else
-        inner.draw_info(img, std::nullopt);
+    inner.draw_info(img);
     inner.draw_label(img);
 
     Rgb xline = getrgb(inner.cfg.xline_c);
@@ -339,7 +326,7 @@ Canvas ProDraw::render_topo_pro(bool outbound) const {
         std::string idx_str = std::to_string(t + 1);
         std::int64_t center_y_abs = ls * base_y_idx + (sc * ls / 2);
         std::int64_t x = inner.get_mid(0, wl.at(0), idx_str);
-        draw_content_plain(img, x, center_y_abs - ls / 2 + ctofs, idx_str);
+        draw_content(img, x, center_y_abs, idx_str);
 
         const std::int64_t node_bottom_y = ls * ((ti + 1) * sc + 2);
         img.line(0, node_bottom_y, wl[0], node_bottom_y, 3, xline);
@@ -350,7 +337,7 @@ Canvas ProDraw::render_topo_pro(bool outbound) const {
         std::string display_val = pick_representative(basedata_val, "-");
         std::int64_t anchor = outbound ? 140 : 135;
         std::int64_t geo_x = inner.get_mid(wl[0] + anchor, wl.at(1), display_val);
-        if (is_draw_text) draw_content(img, geo_x, ls * base_y_idx + ctofs + as_i64(ofs_y), display_val);
+        if (is_draw_text) draw_content(img, geo_x, ls * base_y_idx + half + as_i64(ofs_y), display_val);
         if (is_draw_line) img.line(wl[0], node_bottom_y, wl[0] + wl[1], node_bottom_y, 3, xline);
 
         std::int64_t w = wl[0] + wl.at(1);
@@ -398,7 +385,7 @@ Canvas ProDraw::render_topo_pro(bool outbound) const {
                     for (std::size_t s = 0; s < list.size(); ++s) {
                         std::int64_t cy = ls * (base_y_idx + static_cast<std::int64_t>(s));
                         std::int64_t cx = inner.get_mid(w, w + col_width, list[s]);
-                        draw_content(img, cx, cy + ctofs, list[s]);
+                        draw_content(img, cx, cy + half, list[s]);
                         img.line(w, cy + ls, w + col_width, cy + ls, 3, xline);
                     }
                 } else {
@@ -409,7 +396,7 @@ Canvas ProDraw::render_topo_pro(bool outbound) const {
                         auto [left, right] = count_continuous_elements(raw, t);
                         std::string count_val = std::to_string(left + right + 1);
                         std::int64_t cx = inner.get_mid(w, w + col_width, count_val);
-                        draw_content(img, cx, ls * base_y_idx + ctofs + as_i64(c_ofs), count_val);
+                        draw_content(img, cx, ls * base_y_idx + half + as_i64(c_ofs), count_val);
                     }
                     if (c_line) img.line(w, node_bottom_y, w + col_width, node_bottom_y, 3, xline);
                 }
@@ -444,7 +431,7 @@ Canvas ProDraw::render_topo_pro(bool outbound) const {
                 for (std::size_t s = 0; s < list.size(); ++s) {
                     std::int64_t cy = ls * (base_y_idx + static_cast<std::int64_t>(s));
                     std::int64_t cx = inner.get_mid(w, w + col_width, list[s]);
-                    draw_content(img, cx, cy + ctofs, list[s]);
+                    draw_content(img, cx, cy + half, list[s]);
                     img.line(w, cy + ls, w + col_width, cy + ls, 3, xline);
                 }
             } else if (should_merge) {
@@ -456,7 +443,7 @@ Canvas ProDraw::render_topo_pro(bool outbound) const {
                         draw_type_cell(inner, img, w, col_width, y_idx, merged_val, -1);
                     } else {
                         std::int64_t cx = inner.get_mid(w, w + col_width, merged_val);
-                        draw_content(img, cx, ls * base_y_idx + ctofs + as_i64(m_ofs), merged_val);
+                        draw_content(img, cx, ls * base_y_idx + half + as_i64(m_ofs), merged_val);
                     }
                 }
                 if (m_line) img.line(w, node_bottom_y, w + col_width, node_bottom_y, 3, xline);
@@ -469,7 +456,7 @@ Canvas ProDraw::render_topo_pro(bool outbound) const {
                         draw_type_cell(inner, img, w, col_width, double(base_y_idx + si), list[s], -1);
                     } else {
                         std::int64_t cx = inner.get_mid(w, w + col_width, list[s]);
-                        draw_content(img, cx, cy + ctofs, list[s]);
+                        draw_content(img, cx, cy + half, list[s]);
                     }
                     img.line(w, cy + ls, w + col_width, cy + ls, 3, xline);
                 }
@@ -568,7 +555,7 @@ Composed TopoDraw::render(const DrawConfig& config, const ExportLang& lang, cons
         std::int64_t comp = topo_in.width - topo_out.width;
         topo_out = rebuild_koi(KoiVariant::TopoOutbound, lang.Export_Entrance, outbound, cfg2, lang, font, comp);
     }
-    return compose_images(topo_in.render(), topo_out.render(), config.linespace);
+    return compose_images(topo_in.render(), topo_out.render(), topo_in.cfg.linespace);
 }
 
 Composed TopoDrawPro::render(const DrawConfig& config, const ExportLang& lang, const KoiFont& font,
@@ -596,7 +583,7 @@ Composed TopoDrawPro::render(const DrawConfig& config, const ExportLang& lang, c
             std::int64_t comp = topo_in.width - topo_out.width;
             topo_out = rebuild_koi(KoiVariant::TopoOutbound, key_out, outbound, cfg2, lang, font, comp);
         }
-        return compose_images(topo_in.render(), topo_out.render(), config.linespace);
+        return compose_images(topo_in.render(), topo_out.render(), topo_in.cfg.linespace);
     }
     ProDraw topo_in(ProVariant::TopoInboundPro, key_in, inbound, cfg1, lang, font, slave_names);
     ProDraw topo_out(ProVariant::TopoOutboundPro, key_out, outbound, cfg2, lang, font, slave_names);
@@ -607,7 +594,7 @@ Composed TopoDrawPro::render(const DrawConfig& config, const ExportLang& lang, c
         std::int64_t comp = topo_in.inner.width - topo_out.inner.width;
         topo_out = rebuild_pro(ProVariant::TopoOutboundPro, key_out, outbound, cfg2, lang, font, slave_names, comp);
     }
-    return compose_images(topo_in.render(), topo_out.render(), config.linespace);
+    return compose_images(topo_in.render(), topo_out.render(), topo_in.inner.cfg.linespace);
 }
 
 bool topo_multi_flat(const InfoTable& t) {

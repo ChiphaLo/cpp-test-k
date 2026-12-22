@@ -337,3 +337,137 @@ TEST(Anime, EncodesAnMp4WithFfmpeg) {
 }
 
 }  // namespace
+
+// ---------------------------------------------------------------------------
+// Text and emoji centered by measured bounds (upstream 23e360a)
+// ---------------------------------------------------------------------------
+
+namespace {
+
+namespace fs = std::filesystem;
+
+ex::InfoTable single_node(const std::string& text) {
+    ex::InfoTable t;
+    t.insert("节点名称", {ex::CellValue::make_scalar(text)});
+    return t;
+}
+
+// Resources with the report font and a stand-in turtle sprite whose top half
+// is transparent padding, like the Twemoji turtle.
+fs::path centering_resources() {
+    const fs::path res = fs::temp_directory_path() / ("koipy-centering-" + std::to_string(::getpid()));
+    fs::remove_all(res);
+    fs::create_directories(res / "emoji/twemoji/assets/72x72");
+    fs::copy_file(fs::path(KOIPY_RESOURCES_DIR) / "alibaba-Regular.otf", res / "alibaba-Regular.otf");
+    ex::RgbaImage sprite(72, 72);
+    for (std::uint32_t y = 30; y < 66; ++y)
+        for (std::uint32_t x = 6; x < 66; ++x) {
+            auto* p = sprite.at(x, y);
+            p[0] = 30, p[1] = 90, p[2] = 40, p[3] = 255;
+        }
+    const auto png = ex::encode_png(sprite);
+    std::FILE* f = std::fopen((res / "emoji/twemoji/assets/72x72/1f422.png").c_str(), "wb");
+    std::fwrite(png.data(), 1, png.size(), f);
+    std::fclose(f);
+    return res;
+}
+
+ex::DrawConfig centering_cfg(const fs::path& res) {
+    ex::DrawConfig cfg;
+    cfg.image.emoji.enable = true;
+    cfg.resources_dir = res;
+    cfg.clock_emoji_override = "🕐";
+    cfg.tz_override = "TZMASK";
+    cfg.slavereq.task_name = "差分任务";
+    cfg.slavereq.task_site = "example.com";
+    return cfg;
+}
+
+std::pair<std::int64_t, std::int64_t> ink_bounds(const ex::Canvas& img, std::int64_t left, std::int64_t right,
+                                                 std::int64_t top, std::int64_t height) {
+    std::int64_t first = -1, last = -1;
+    for (std::int64_t dy = 0; dy < height; ++dy) {
+        for (std::int64_t x = left; x < right; ++x) {
+            if (img.get_pixel(std::uint32_t(x), std::uint32_t(top + dy))[0] < 210) {
+                if (first < 0) first = dy;
+                last = dy;
+                break;
+            }
+        }
+    }
+    return {first, last + 1};
+}
+
+void expect_centered(std::pair<std::int64_t, std::int64_t> ink, std::int64_t height) {
+    EXPECT_GE(ink.first, 0);
+    EXPECT_LE(std::abs(ink.first + ink.second - height), 3) << "ink " << ink.first << ".." << ink.second
+                                                             << " within " << height;
+}
+
+TEST(TextCentering, TextAndEmojiCenterAndShiftIndependently) {
+    const fs::path res = centering_resources();
+    auto font = ex::KoiFont::load(res / "alibaba-Regular.otf", 38);
+    auto render = [&](std::int64_t height, std::int32_t font_offset, std::int32_t emoji_offset) {
+        auto cfg = centering_cfg(res);
+        cfg.linespace = height;
+        cfg.image.fontOffsetY = font_offset;
+        cfg.image.emojiOffsetY = emoji_offset;
+        ex::KoiDraw draw(ex::KoiVariant::Koi, "节点名称", single_node("Hg中 🐢"), cfg, ex::ExportLang{}, font);
+        const ex::Canvas img = draw.render();
+        EXPECT_EQ(draw.cfg.linespace, height);
+        const std::int64_t left = draw.width_list[0] + 10;
+        const std::int64_t split = left + font.text_width("Hg中 ");
+        return std::make_pair(ink_bounds(img, left, split, 2 * height, height),
+                              ink_bounds(img, split, split + font.size(), 2 * height, height));
+    };
+    for (std::int64_t height : {65, 90}) {
+        auto [text, emoji] = render(height, 0, 0);
+        expect_centered(text, height);
+        expect_centered(emoji, height);
+        auto shifted_text = render(height, 5, 0);
+        EXPECT_EQ(shifted_text.first, std::make_pair(text.first + 5, text.second + 5));
+        EXPECT_EQ(shifted_text.second, emoji);
+        auto shifted_emoji = render(height, 0, -4);
+        EXPECT_EQ(shifted_emoji.first, text);
+        EXPECT_EQ(shifted_emoji.second, std::make_pair(emoji.first - 4, emoji.second - 4));
+    }
+    fs::remove_all(res);
+}
+
+TEST(TextCentering, MultilineCellsAndBackendNamesExpandRows) {
+    auto font = ex::KoiFont::load(fs::path(KOIPY_RESOURCES_DIR) / "alibaba-Regular.otf", 38);
+    const std::string text = "Hg中 ✅\nHg中 ✅";
+    auto cfg = centering_cfg(KOIPY_RESOURCES_DIR);
+    ex::KoiDraw draw(ex::KoiVariant::Koi, "节点名称", single_node(text), cfg, ex::ExportLang{}, font);
+    const ex::Canvas img = draw.render();
+    const std::int64_t height = draw.cfg.linespace;
+    EXPECT_GT(height, 65);
+    std::int64_t left = draw.width_list[0] + 10;
+    auto bounds = ink_bounds(img, left, left + 100, 2 * height, height);
+    expect_centered(bounds, height);
+    EXPECT_GE(bounds.first, 2);
+    EXPECT_LE(bounds.second, height - 2);
+    EXPECT_GT(bounds.second - bounds.first, 65);
+
+    ex::ProDraw pro(ex::ProVariant::KoiPro, "节点名称", single_node("Hg中"), cfg, ex::ExportLang{}, font,
+                    {text, "B"});
+    EXPECT_EQ(pro.inner.cfg.linespace, height);
+    left = pro.inner.width_list[0] + 10;
+    expect_centered(ink_bounds(pro.render(), left, left + 100, 2 * height, 2 * height), 2 * height);
+}
+
+TEST(TextCentering, TopologyRemovesTwoMeasuredInboundFooterRows) {
+    auto font = ex::KoiFont::load(fs::path(KOIPY_RESOURCES_DIR) / "alibaba-Regular.otf", 38);
+    auto cfg = centering_cfg(KOIPY_RESOURCES_DIR);
+    ex::ExportLang lang;
+    ex::InfoTable inbound;
+    inbound.insert("地区", {ex::CellValue::make_scalar("香港\n香港\n香港")});
+    ex::InfoTable outbound;
+    outbound.insert("入口", {ex::CellValue::make_scalar("1")});
+    auto composed = ex::TopoDraw::render(cfg, lang, font, inbound, outbound);
+    ex::KoiDraw draw(ex::KoiVariant::TopoInbound, "地区", inbound, cfg, lang, font);
+    EXPECT_GT(draw.cfg.linespace, cfg.linespace);
+    EXPECT_EQ(std::int64_t(composed.canvas.height()), 3 * draw.cfg.linespace + 5 * cfg.linespace);
+}
+
+}  // namespace

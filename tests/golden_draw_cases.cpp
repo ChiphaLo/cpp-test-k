@@ -136,7 +136,6 @@ ex::DrawConfig draw_config(const Value& cs, const fs::path& res) {
     if (auto v = it64(c, "logosize")) cfg.logosize = *v;
     if (auto v = it64(c, "speed_block_width")) cfg.speed_block_width = *v;
     if (auto v = it64(c, "last_index_compensation")) cfg.last_index_compensation = *v;
-    if (auto v = f64(c, "ctofs")) cfg.ctofs = *v;
     if (auto v = bl(c, "no_footer")) cfg.no_footer = *v;
     if (auto v = st(c, "clock_emoji")) cfg.clock_emoji_override = *v;
     auto& r = cfg.slavereq;
