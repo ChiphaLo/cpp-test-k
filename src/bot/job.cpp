@@ -26,20 +26,6 @@ namespace koipy::bot {
 
 namespace {
 
-// std::fs::read_to_string, with io::Error's display text.
-std::string read_text_file(const std::string& path) {
-    std::ifstream in(path, std::ios::binary);
-    if (!in) {
-        const int err = errno;
-        throw JobError("读取 " + path + " 失败: " + std::strerror(err) + " (os error " + std::to_string(err) + ")");
-    }
-    std::ostringstream buf;
-    buf << in.rdbuf();
-    std::string text = buf.str();
-    if (!is_valid_utf8(text)) throw JobError("读取 " + path + " 失败: stream did not contain valid UTF-8");
-    return text;
-}
-
 }  // namespace
 
 std::optional<std::string> pre_render_fallback_text(const localization::LanguagePack& lang,
@@ -48,6 +34,20 @@ std::optional<std::string> pre_render_fallback_text(const localization::Language
     if (!has_required_result_columns(request, lang, result)) return invalid_result_text(lang);
     return std::nullopt;
 }
+
+namespace {
+// "scheme://rest" or "scheme：//rest" (full-width colon) -> "scheme://rest"; empty when not a link.
+std::string normalize_inline_link(const std::string& url) {
+    const std::string full_width = "\xEF\xBC\x9A";  // U+FF1A
+    for (const std::string& sep : {std::string(":"), full_width}) {
+        const auto pos = url.find(sep);
+        if (pos == std::string::npos || pos == 0) continue;
+        const std::string rest = url.substr(pos + sep.size());
+        if (rest.starts_with("//")) return url.substr(0, pos) + ":" + rest;
+    }
+    return {};
+}
+}  // namespace
 
 cleaner::ClashCleaner load_cleaner(const config::KoiConfig& config, const std::string& url) {
     if (trim(url).empty()) throw JobError("缺少订阅地址");
@@ -69,7 +69,15 @@ cleaner::ClashCleaner load_cleaner(const config::KoiConfig& config, const std::s
             if (config.bot.cacheTime > 0) store_sub_raw(url, raw, now_secs());
         }
     } else {
-        raw = read_text_file(url);
+        // Upstream 32c8e73: a task never reads local files; only an inline proxy link is accepted.
+        const std::string link = normalize_inline_link(url);
+        if (link.empty()) throw JobError("请提供订阅地址或节点链接");
+        if (!config.subconverter.enable || !config.subconverter.islocal())
+            throw JobError("直接使用节点链接需要开启内置订阅转换");
+        auto cleaner = cleaner_from_raw(link);
+        const auto proxies = cleaner.get_proxies();
+        if (!proxies.is_array() || proxies.empty()) throw JobError("无法解析节点链接");
+        return cleaner;
     }
     return cleaner_from_raw(raw);
 }
@@ -85,7 +93,7 @@ cleaner::ClashCleaner load_task_cleaner(const config::KoiConfig& config, const l
 
 cleaner::ClashCleaner cleaner_from_raw(std::string_view raw) {
     cleaner::ClashCleaner cleaner(std::nullopt, false);
-    cleaner.load(raw);
+    cleaner.load_inline(raw);
     cleaner.check();
     const auto proxies = cleaner.get_proxies();
     if (proxies.is_array() && !proxies.empty()) return cleaner;
@@ -97,7 +105,7 @@ cleaner::ClashCleaner cleaner_from_raw(std::string_view raw) {
         const auto text = subconvert::convert(raw, "clashmeta", false);
         if (!trim(text).empty()) {
             cleaner::ClashCleaner converted(std::nullopt, false);
-            converted.load(text);
+            converted.load_inline(text);
             converted.check();
             converted.pass_info = pass_info;
             return converted;
