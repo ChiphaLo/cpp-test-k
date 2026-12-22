@@ -39,6 +39,10 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
+// True when the pattern uses lookaround, atomic groups or backreferences,
+// which Rust's regex crate rejects.
+bool uses_non_rust_regex_features(std::string_view pattern);
+
 // Rust char::is_alphanumeric (Unicode Alphabetic or Numeric), via PCRE2.
 bool unicode_is_alphanumeric(char32_t cp);
 // Rust char::is_alphabetic (Unicode Alphabetic), via PCRE2.

@@ -45,8 +45,8 @@ FormattedText TelegramOps::build_input(std::string_view text, bot::Format format
 }
 
 SentMessage TelegramOps::send_text(std::int64_t chat_id, std::optional<std::int32_t> reply_to, std::string_view text,
-                                   bot::Format format, const bot::Keyboard* buttons) {
-    return transport_.send_text(chat_id, reply_to, build_input(text, format), buttons);
+                                   bot::Format format, const bot::Keyboard* buttons, bool protect_content) {
+    return transport_.send_text(chat_id, reply_to, build_input(text, format), buttons, protect_content);
 }
 
 std::optional<std::int64_t> TelegramOps::message_date(std::int64_t chat_id, std::int32_t msg_id) {

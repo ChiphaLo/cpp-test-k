@@ -12,6 +12,7 @@ std::string TaskSubmissionService::lang(std::string_view key, std::string_view f
 
 void TaskSubmissionService::prepare(TaskRequest& request, cleaner::ClashCleaner& cleaner, bool is_invite) const {
     apply_nodes(request, cleaner);
+    if (request.error) return;
     apply_dns(request, cleaner, is_invite);
     set_task_name(request);
 }
@@ -26,8 +27,11 @@ std::optional<std::string> TaskSubmissionService::prepare_for_execution(TaskRequ
 }
 
 void TaskSubmissionService::apply_nodes(TaskRequest& request, cleaner::ClashCleaner& cleaner) const {
-    (void)cleaner.node_filter(request.runtime.includeFilter, request.runtime.excludeFilter, false);
     request.proxies.clear();
+    if (!cleaner.try_node_filter(request.runtime.includeFilter, request.runtime.excludeFilter, false)) {
+        request.error = lang("regex_err", "❌节点过滤正则表达式无效，已取消测试。");
+        return;
+    }
     const Value nodes = cleaner.get_proxies();
     if (nodes.is_array())
         for (const auto& node : nodes) request.proxies.push_back(node);

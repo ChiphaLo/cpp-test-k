@@ -5,7 +5,7 @@
     "target": "ClashMeta",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -14,7 +14,7 @@
     "target": "clash",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -23,7 +23,7 @@
     "target": "meta",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -32,7 +32,7 @@
     "target": "mihomo",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -41,7 +41,7 @@
     "target": "json",
     "strict": false,
     "expected": {
-      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"max-early-data\": 2048,\n      \"early-data-header-name\": \"Sec-WebSocket-Protocol\",\n      \"path\": \"/ray\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
     }
   },
   {
@@ -50,7 +50,7 @@
     "target": "JSON",
     "strict": false,
     "expected": {
-      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"max-early-data\": 2048,\n      \"early-data-header-name\": \"Sec-WebSocket-Protocol\",\n      \"path\": \"/ray\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
     }
   },
   {
@@ -86,7 +86,7 @@
     "target": "ClashMeta",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -95,7 +95,7 @@
     "target": "clash",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -104,7 +104,7 @@
     "target": "meta",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -113,7 +113,7 @@
     "target": "mihomo",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -122,7 +122,7 @@
     "target": "json",
     "strict": false,
     "expected": {
-      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"max-early-data\": 2048,\n      \"early-data-header-name\": \"Sec-WebSocket-Protocol\",\n      \"path\": \"/ray\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
     }
   },
   {
@@ -131,7 +131,7 @@
     "target": "JSON",
     "strict": false,
     "expected": {
-      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"max-early-data\": 2048,\n      \"early-data-header-name\": \"Sec-WebSocket-Protocol\",\n      \"path\": \"/ray\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
     }
   },
   {
@@ -167,7 +167,7 @@
     "target": "ClashMeta",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -176,7 +176,7 @@
     "target": "clash",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -185,7 +185,7 @@
     "target": "meta",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -194,7 +194,7 @@
     "target": "mihomo",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -203,7 +203,7 @@
     "target": "json",
     "strict": false,
     "expected": {
-      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"max-early-data\": 2048,\n      \"early-data-header-name\": \"Sec-WebSocket-Protocol\",\n      \"path\": \"/ray\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
     }
   },
   {
@@ -212,7 +212,7 @@
     "target": "JSON",
     "strict": false,
     "expected": {
-      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"max-early-data\": 2048,\n      \"early-data-header-name\": \"Sec-WebSocket-Protocol\",\n      \"path\": \"/ray\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
     }
   },
   {
@@ -248,7 +248,7 @@
     "target": "ClashMeta",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -257,7 +257,7 @@
     "target": "clash",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -266,7 +266,7 @@
     "target": "meta",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -275,7 +275,7 @@
     "target": "mihomo",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    path: /ray?ed=2048\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
+      "ok": "proxies:\n- name: SS Node\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: password\n- name: legacy\n  type: ss\n  server: 5.6.7.8\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: p@ss:w0rd\n- name: obfs\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: obfs\n  plugin-opts:\n    mode: http\n    host: bing.com\n- name: v2ray\n  type: ss\n  server: example.com\n  port: 8388\n  cipher: aes-128-gcm\n  password: test\n  plugin: v2ray-plugin\n  plugin-opts:\n    mode: websocket\n    host: v.example.com\n    path: /ws\n    tls: true\n- name: ipv6\n  type: ss\n  server: 2001:db8::1\n  port: 443\n  cipher: 2022-blake3-aes-128-gcm\n  password: YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\n- name: SSR 节点\n  type: ssr\n  server: ssr.example.com\n  port: 443\n  cipher: aes-256-cfb\n  password: secret\n  protocol: auth_aes128_md5\n  obfs: tls1.2_ticket_auth\n  protocol-param: 32:abc\n  obfs-param: obfs.example.com\n- name: VM 节点\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ray\n    headers:\n      Host: cdn.example.com\n- name: grpc\n  type: vmess\n  server: vm.example.com\n  port: 8443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  servername: sni.example.com\n  sni: sni.example.com\n  client-fingerprint: chrome\n  alpn:\n  - h2\n  - http/1.1\n  network: grpc\n- name: Trojan WS\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: p@ssword\n  udp: true\n  tls: true\n  servername: tj.example.com\n  sni: tj.example.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /tj\n    headers:\n      Host: tj.example.com\n- name: HY2\n  type: hysteria2\n  server: hy2.example.com\n  port: 443\n  password: auth-pass\n  sni: hy2.example.com\n  obfs: salamander\n  obfs-password: obfspw\n  skip-cert-verify: true\n"
     }
   },
   {
@@ -284,7 +284,7 @@
     "target": "json",
     "strict": false,
     "expected": {
-      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"max-early-data\": 2048,\n      \"early-data-header-name\": \"Sec-WebSocket-Protocol\",\n      \"path\": \"/ray\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
     }
   },
   {
@@ -293,7 +293,7 @@
     "target": "JSON",
     "strict": false,
     "expected": {
-      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/ray?ed=2048\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
+      "ok": "[\n  {\n    \"name\": \"SS Node\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"password\"\n  },\n  {\n    \"name\": \"legacy\",\n    \"type\": \"ss\",\n    \"server\": \"5.6.7.8\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"p@ss:w0rd\"\n  },\n  {\n    \"name\": \"obfs\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"obfs\",\n    \"plugin-opts\": {\n      \"mode\": \"http\",\n      \"host\": \"bing.com\"\n    }\n  },\n  {\n    \"name\": \"v2ray\",\n    \"type\": \"ss\",\n    \"server\": \"example.com\",\n    \"port\": 8388,\n    \"cipher\": \"aes-128-gcm\",\n    \"password\": \"test\",\n    \"plugin\": \"v2ray-plugin\",\n    \"plugin-opts\": {\n      \"mode\": \"websocket\",\n      \"host\": \"v.example.com\",\n      \"path\": \"/ws\",\n      \"tls\": true\n    }\n  },\n  {\n    \"name\": \"ipv6\",\n    \"type\": \"ss\",\n    \"server\": \"2001:db8::1\",\n    \"port\": 443,\n    \"cipher\": \"2022-blake3-aes-128-gcm\",\n    \"password\": \"YctPZ6U7xPPcU+gp3u+0tx/tRizJN9K8y+uKlW2qjlI=\"\n  },\n  {\n    \"name\": \"SSR 节点\",\n    \"type\": \"ssr\",\n    \"server\": \"ssr.example.com\",\n    \"port\": 443,\n    \"cipher\": \"aes-256-cfb\",\n    \"password\": \"secret\",\n    \"protocol\": \"auth_aes128_md5\",\n    \"obfs\": \"tls1.2_ticket_auth\",\n    \"protocol-param\": \"32:abc\",\n    \"obfs-param\": \"obfs.example.com\"\n  },\n  {\n    \"name\": \"VM 节点\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"max-early-data\": 2048,\n      \"early-data-header-name\": \"Sec-WebSocket-Protocol\",\n      \"path\": \"/ray\",\n      \"headers\": {\n        \"Host\": \"cdn.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"grpc\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 8443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"servername\": \"sni.example.com\",\n    \"sni\": \"sni.example.com\",\n    \"client-fingerprint\": \"chrome\",\n    \"alpn\": [\n      \"h2\",\n      \"http/1.1\"\n    ],\n    \"network\": \"grpc\"\n  },\n  {\n    \"name\": \"Trojan WS\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"p@ssword\",\n    \"udp\": true,\n    \"tls\": true,\n    \"servername\": \"tj.example.com\",\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/tj\",\n      \"headers\": {\n        \"Host\": \"tj.example.com\"\n      }\n    }\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy2.example.com\",\n    \"port\": 443,\n    \"password\": \"auth-pass\",\n    \"sni\": \"hy2.example.com\",\n    \"obfs\": \"salamander\",\n    \"obfs-password\": \"obfspw\",\n    \"skip-cert-verify\": true\n  }\n]"
     }
   },
   {
@@ -491,7 +491,7 @@
     "target": "ClashMeta",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS 节点\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n- name: VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  sni: a.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /p\n- name: TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n  skip-cert-verify: true\n- name: H\n  type: http\n  server: h.example.com\n  port: 8080\n- name: S5\n  type: socks5\n  server: s.example.com\n  port: 1080\n  tls: true\n- name: QX-SS\n  type: ss\n  server: 1.2.3.4\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: pwd\n- name: QX-VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  alterId: 0\n  cipher: auto\n- name: QX-TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n- name: QX-H\n  type: http\n  server: h.example.com\n  port: 443\n  username: u\n  password: p\n"
+      "ok": "proxies:\n- name: SS 节点\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n  udp: true\n- name: VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  sni: a.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /p\n- name: TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n  skip-cert-verify: true\n- name: H\n  type: http\n  server: h.example.com\n  port: 8080\n- name: S5\n  type: socks5\n  server: s.example.com\n  port: 1080\n  tls: true\n- name: HY2\n  type: hysteria2\n  server: hy.example.com\n  port: 443\n  password: pw\n  sni: hy.example.com\n- name: QX-SS\n  type: ss\n  server: 1.2.3.4\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: pwd\n  udp: true\n- name: QX-VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  alterId: 0\n  cipher: auto\n- name: QX-TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n- name: QX-H\n  type: http\n  server: h.example.com\n  port: 443\n  username: u\n  password: p\n"
     }
   },
   {
@@ -500,7 +500,7 @@
     "target": "clash",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS 节点\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n- name: VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  sni: a.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /p\n- name: TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n  skip-cert-verify: true\n- name: H\n  type: http\n  server: h.example.com\n  port: 8080\n- name: S5\n  type: socks5\n  server: s.example.com\n  port: 1080\n  tls: true\n- name: QX-SS\n  type: ss\n  server: 1.2.3.4\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: pwd\n- name: QX-VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  alterId: 0\n  cipher: auto\n- name: QX-TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n- name: QX-H\n  type: http\n  server: h.example.com\n  port: 443\n  username: u\n  password: p\n"
+      "ok": "proxies:\n- name: SS 节点\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n  udp: true\n- name: VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  sni: a.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /p\n- name: TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n  skip-cert-verify: true\n- name: H\n  type: http\n  server: h.example.com\n  port: 8080\n- name: S5\n  type: socks5\n  server: s.example.com\n  port: 1080\n  tls: true\n- name: HY2\n  type: hysteria2\n  server: hy.example.com\n  port: 443\n  password: pw\n  sni: hy.example.com\n- name: QX-SS\n  type: ss\n  server: 1.2.3.4\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: pwd\n  udp: true\n- name: QX-VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  alterId: 0\n  cipher: auto\n- name: QX-TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n- name: QX-H\n  type: http\n  server: h.example.com\n  port: 443\n  username: u\n  password: p\n"
     }
   },
   {
@@ -509,7 +509,7 @@
     "target": "meta",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS 节点\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n- name: VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  sni: a.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /p\n- name: TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n  skip-cert-verify: true\n- name: H\n  type: http\n  server: h.example.com\n  port: 8080\n- name: S5\n  type: socks5\n  server: s.example.com\n  port: 1080\n  tls: true\n- name: QX-SS\n  type: ss\n  server: 1.2.3.4\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: pwd\n- name: QX-VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  alterId: 0\n  cipher: auto\n- name: QX-TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n- name: QX-H\n  type: http\n  server: h.example.com\n  port: 443\n  username: u\n  password: p\n"
+      "ok": "proxies:\n- name: SS 节点\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n  udp: true\n- name: VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  sni: a.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /p\n- name: TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n  skip-cert-verify: true\n- name: H\n  type: http\n  server: h.example.com\n  port: 8080\n- name: S5\n  type: socks5\n  server: s.example.com\n  port: 1080\n  tls: true\n- name: HY2\n  type: hysteria2\n  server: hy.example.com\n  port: 443\n  password: pw\n  sni: hy.example.com\n- name: QX-SS\n  type: ss\n  server: 1.2.3.4\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: pwd\n  udp: true\n- name: QX-VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  alterId: 0\n  cipher: auto\n- name: QX-TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n- name: QX-H\n  type: http\n  server: h.example.com\n  port: 443\n  username: u\n  password: p\n"
     }
   },
   {
@@ -518,7 +518,7 @@
     "target": "mihomo",
     "strict": false,
     "expected": {
-      "ok": "proxies:\n- name: SS 节点\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n- name: VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  sni: a.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /p\n- name: TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n  skip-cert-verify: true\n- name: H\n  type: http\n  server: h.example.com\n  port: 8080\n- name: S5\n  type: socks5\n  server: s.example.com\n  port: 1080\n  tls: true\n- name: QX-SS\n  type: ss\n  server: 1.2.3.4\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: pwd\n- name: QX-VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  alterId: 0\n  cipher: auto\n- name: QX-TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n- name: QX-H\n  type: http\n  server: h.example.com\n  port: 443\n  username: u\n  password: p\n"
+      "ok": "proxies:\n- name: SS 节点\n  type: ss\n  server: 1.2.3.4\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n  udp: true\n- name: VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  uuid: b831381d-6324-4d53-ad4f-8cda48b30811\n  alterId: 0\n  cipher: auto\n  tls: true\n  sni: a.com\n  skip-cert-verify: true\n  network: ws\n  ws-opts:\n    path: /p\n- name: TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n  skip-cert-verify: true\n- name: H\n  type: http\n  server: h.example.com\n  port: 8080\n- name: S5\n  type: socks5\n  server: s.example.com\n  port: 1080\n  tls: true\n- name: HY2\n  type: hysteria2\n  server: hy.example.com\n  port: 443\n  password: pw\n  sni: hy.example.com\n- name: QX-SS\n  type: ss\n  server: 1.2.3.4\n  port: 443\n  cipher: chacha20-ietf-poly1305\n  password: pwd\n  udp: true\n- name: QX-VM\n  type: vmess\n  server: vm.example.com\n  port: 443\n  alterId: 0\n  cipher: auto\n- name: QX-TJ\n  type: trojan\n  server: tj.example.com\n  port: 443\n  password: pw\n  udp: true\n  sni: tj.example.com\n- name: QX-H\n  type: http\n  server: h.example.com\n  port: 443\n  username: u\n  password: p\n"
     }
   },
   {
@@ -527,7 +527,7 @@
     "target": "json",
     "strict": false,
     "expected": {
-      "ok": "[\n  {\n    \"name\": \"SS 节点\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"pass\"\n  },\n  {\n    \"name\": \"VM\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"sni\": \"a.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/p\"\n    }\n  },\n  {\n    \"name\": \"TJ\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"udp\": true,\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true\n  },\n  {\n    \"name\": \"H\",\n    \"type\": \"http\",\n    \"server\": \"h.example.com\",\n    \"port\": 8080\n  },\n  {\n    \"name\": \"S5\",\n    \"type\": \"socks5\",\n    \"server\": \"s.example.com\",\n    \"port\": 1080,\n    \"tls\": true\n  },\n  {\n    \"name\": \"QX-SS\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"pwd\"\n  },\n  {\n    \"name\": \"QX-VM\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"alterId\": 0,\n    \"cipher\": \"auto\"\n  },\n  {\n    \"name\": \"QX-TJ\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"udp\": true\n  },\n  {\n    \"name\": \"QX-H\",\n    \"type\": \"http\",\n    \"server\": \"h.example.com\",\n    \"port\": 443,\n    \"username\": \"u\",\n    \"password\": \"p\"\n  }\n]"
+      "ok": "[\n  {\n    \"name\": \"SS 节点\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"pass\",\n    \"udp\": true\n  },\n  {\n    \"name\": \"VM\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"sni\": \"a.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/p\"\n    }\n  },\n  {\n    \"name\": \"TJ\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"udp\": true,\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true\n  },\n  {\n    \"name\": \"H\",\n    \"type\": \"http\",\n    \"server\": \"h.example.com\",\n    \"port\": 8080\n  },\n  {\n    \"name\": \"S5\",\n    \"type\": \"socks5\",\n    \"server\": \"s.example.com\",\n    \"port\": 1080,\n    \"tls\": true\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"sni\": \"hy.example.com\"\n  },\n  {\n    \"name\": \"QX-SS\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"pwd\",\n    \"udp\": true\n  },\n  {\n    \"name\": \"QX-VM\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"alterId\": 0,\n    \"cipher\": \"auto\"\n  },\n  {\n    \"name\": \"QX-TJ\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"udp\": true,\n    \"sni\": \"tj.example.com\"\n  },\n  {\n    \"name\": \"QX-H\",\n    \"type\": \"http\",\n    \"server\": \"h.example.com\",\n    \"port\": 443,\n    \"username\": \"u\",\n    \"password\": \"p\"\n  }\n]"
     }
   },
   {
@@ -536,7 +536,7 @@
     "target": "JSON",
     "strict": false,
     "expected": {
-      "ok": "[\n  {\n    \"name\": \"SS 节点\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"pass\"\n  },\n  {\n    \"name\": \"VM\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"sni\": \"a.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/p\"\n    }\n  },\n  {\n    \"name\": \"TJ\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"udp\": true,\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true\n  },\n  {\n    \"name\": \"H\",\n    \"type\": \"http\",\n    \"server\": \"h.example.com\",\n    \"port\": 8080\n  },\n  {\n    \"name\": \"S5\",\n    \"type\": \"socks5\",\n    \"server\": \"s.example.com\",\n    \"port\": 1080,\n    \"tls\": true\n  },\n  {\n    \"name\": \"QX-SS\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"pwd\"\n  },\n  {\n    \"name\": \"QX-VM\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"alterId\": 0,\n    \"cipher\": \"auto\"\n  },\n  {\n    \"name\": \"QX-TJ\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"udp\": true\n  },\n  {\n    \"name\": \"QX-H\",\n    \"type\": \"http\",\n    \"server\": \"h.example.com\",\n    \"port\": 443,\n    \"username\": \"u\",\n    \"password\": \"p\"\n  }\n]"
+      "ok": "[\n  {\n    \"name\": \"SS 节点\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 8388,\n    \"cipher\": \"aes-256-gcm\",\n    \"password\": \"pass\",\n    \"udp\": true\n  },\n  {\n    \"name\": \"VM\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"uuid\": \"b831381d-6324-4d53-ad4f-8cda48b30811\",\n    \"alterId\": 0,\n    \"cipher\": \"auto\",\n    \"tls\": true,\n    \"sni\": \"a.com\",\n    \"skip-cert-verify\": true,\n    \"network\": \"ws\",\n    \"ws-opts\": {\n      \"path\": \"/p\"\n    }\n  },\n  {\n    \"name\": \"TJ\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"udp\": true,\n    \"sni\": \"tj.example.com\",\n    \"skip-cert-verify\": true\n  },\n  {\n    \"name\": \"H\",\n    \"type\": \"http\",\n    \"server\": \"h.example.com\",\n    \"port\": 8080\n  },\n  {\n    \"name\": \"S5\",\n    \"type\": \"socks5\",\n    \"server\": \"s.example.com\",\n    \"port\": 1080,\n    \"tls\": true\n  },\n  {\n    \"name\": \"HY2\",\n    \"type\": \"hysteria2\",\n    \"server\": \"hy.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"sni\": \"hy.example.com\"\n  },\n  {\n    \"name\": \"QX-SS\",\n    \"type\": \"ss\",\n    \"server\": \"1.2.3.4\",\n    \"port\": 443,\n    \"cipher\": \"chacha20-ietf-poly1305\",\n    \"password\": \"pwd\",\n    \"udp\": true\n  },\n  {\n    \"name\": \"QX-VM\",\n    \"type\": \"vmess\",\n    \"server\": \"vm.example.com\",\n    \"port\": 443,\n    \"alterId\": 0,\n    \"cipher\": \"auto\"\n  },\n  {\n    \"name\": \"QX-TJ\",\n    \"type\": \"trojan\",\n    \"server\": \"tj.example.com\",\n    \"port\": 443,\n    \"password\": \"pw\",\n    \"udp\": true,\n    \"sni\": \"tj.example.com\"\n  },\n  {\n    \"name\": \"QX-H\",\n    \"type\": \"http\",\n    \"server\": \"h.example.com\",\n    \"port\": 443,\n    \"username\": \"u\",\n    \"password\": \"p\"\n  }\n]"
     }
   },
   {
@@ -978,6 +978,654 @@
     "strict": true,
     "expected": {
       "err": "not a supported platform line"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "trojan://a%253Ab%40x@[2001:db8::1]?ws&tfo&wspath=%2Fws%3Fed%3D1024%26a%3D1&vcn=first.test%2Cother.test#My%20Node",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: My Node\n  type: trojan\n  server: 2001:db8::1\n  port: 443\n  password: a%3Ab@x\n  udp: true\n  tfo: true\n  name-cert-verify: first.test\n  tls: true\n  network: ws\n  ws-opts:\n    max-early-data: 1024\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ws?a=1\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "trojan://p@2001:db8::1:8443#Bare",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: Bare\n  type: trojan\n  server: 2001:db8::1\n  port: 8443\n  password: p\n  udp: true\n  tls: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "trojan://p@host:0",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid Trojan address"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "trojan://p@host:65536",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid Trojan address"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "trojan://p@host:123:443",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid Trojan address"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "trojan://p@host:bad",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid Trojan address"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "trojan://p@host",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: trojan host:443\n  type: trojan\n  server: host\n  port: 443\n  password: p\n  udp: true\n  tls: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "trojan://p@[::1]",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: trojan ::1:443\n  type: trojan\n  server: ::1\n  port: 443\n  password: p\n  udp: true\n  tls: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "trojan://p@[::1]:0",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid Trojan address"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "trojan://p@h st:443",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid Trojan address"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "trojan://p@[zz::1]:443",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid Trojan address"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "trojan://@host:443",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid Trojan address"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "trojan://p@host:443/?type=grpc&serviceName=svc&security=reality&pbk=k&sid=ab&support-x25519mlkem768=t&ech=abc&pcs=deadbeef",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: trojan host:443\n  type: trojan\n  server: host\n  port: 443\n  password: p\n  udp: true\n  ech-opts:\n    enable: true\n    config: abc\n  tls-fingerprint: deadbeef\n  tls: true\n  reality-opts:\n    support-x25519mlkem768: true\n    public-key: k\n    short-id: ab\n  network: grpc\n  grpc-opts:\n    grpc-service-name: svc\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "bWllcnVzOi8vdXNlciUzQW5hbWU6cCU0MHNzQFsyMDAxOmRiODo6MV0/cG9ydD00NDMmcG9ydD04MDAwLTgwMDImcHJvdG9jb2w9dGNwJnByb3RvY29sPVVEUCZwcm9maWxlPURlZmF1bHQmdHJhZmZpYy1wYXR0ZXJuPUNJJTJCJTJGQVElM0QlM0QjTWllcnUlMjBOb2Rl",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- type: mieru\n  username: user:name\n  password: p@ss\n  server: 2001:db8::1\n  udp: true\n  traffic-pattern: CI+/AQ==\n  name: Mieru Node:443/TCP\n  transport: TCP\n  port: 443\n- type: mieru\n  username: user:name\n  password: p@ss\n  server: 2001:db8::1\n  udp: true\n  traffic-pattern: CI+/AQ==\n  name: Mieru Node:8000-8002/UDP\n  transport: UDP\n  port-range: 8000-8002\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://user%3Aname:p%40ss@[2001:db8::1]?port=443&port=8000-8002&protocol=tcp&protocol=UDP&profile=Default&traffic-pattern=CI%2B%2FAQ%3D%3D#Mieru%20Node",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- type: mieru\n  username: user:name\n  password: p@ss\n  server: 2001:db8::1\n  udp: true\n  traffic-pattern: CI+/AQ==\n  name: Mieru Node:443/TCP\n  transport: TCP\n  port: 443\n- type: mieru\n  username: user:name\n  password: p@ss\n  server: 2001:db8::1\n  udp: true\n  traffic-pattern: CI+/AQ==\n  name: Mieru Node:8000-8002/UDP\n  transport: UDP\n  port-range: 8000-8002\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://a:b@host?profile=One+Node&port=1&transport=tcp\nmierus://a:b@host?port=443&protocol=tcp&port=65536&protocol=udp\nmierus://a:b@host?profile=One+Node&port=1&transport=tcp",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid port range"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://a:b@host?profile=One+Node&port=1&transport=tcp\nmierus://a:b@host?port=443&protocol=tcp&port=65536&protocol=udp\nmierus://a:b@host?profile=One+Node&port=1&transport=tcp",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- type: mieru\n  username: a\n  password: b\n  server: host\n  udp: true\n  name: One Node\n  transport: TCP\n  port: 1\n- type: mieru\n  username: a\n  password: b\n  server: host\n  udp: true\n  name: One Node\n  transport: TCP\n  port: 1\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://a:b@host?profile=One+Node&port=1&transport=tcp\nmierus://a:b@host?port=443&protocol=tcp&port=22-1&protocol=tcp\nmierus://a:b@host?profile=One+Node&port=1&transport=tcp",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid port range"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://a:b@host?profile=One+Node&port=1&transport=tcp\nmierus://a:b@host?port=443&protocol=tcp&port=22-1&protocol=tcp\nmierus://a:b@host?profile=One+Node&port=1&transport=tcp",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- type: mieru\n  username: a\n  password: b\n  server: host\n  udp: true\n  name: One Node\n  transport: TCP\n  port: 1\n- type: mieru\n  username: a\n  password: b\n  server: host\n  udp: true\n  name: One Node\n  transport: TCP\n  port: 1\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://a:b@host?profile=One+Node&port=1&transport=tcp\nmierus://a:b@host?port=443&protocol=tcp&port=66\nmierus://a:b@host?profile=One+Node&port=1&transport=tcp",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid Mieru link"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://a:b@host?profile=One+Node&port=1&transport=tcp\nmierus://a:b@host?port=443&protocol=tcp&port=66\nmierus://a:b@host?profile=One+Node&port=1&transport=tcp",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- type: mieru\n  username: a\n  password: b\n  server: host\n  udp: true\n  name: One Node\n  transport: TCP\n  port: 1\n- type: mieru\n  username: a\n  password: b\n  server: host\n  udp: true\n  name: One Node\n  transport: TCP\n  port: 1\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://a:b@host?profile=One+Node&port=1&transport=tcp\nmierus://a:b@host?port=443&protocol=tcp&port=3&protocol=quic\nmierus://a:b@host?profile=One+Node&port=1&transport=tcp",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid Mieru link"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://a:b@host?profile=One+Node&port=1&transport=tcp\nmierus://a:b@host?port=443&protocol=tcp&port=3&protocol=quic\nmierus://a:b@host?profile=One+Node&port=1&transport=tcp",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- type: mieru\n  username: a\n  password: b\n  server: host\n  udp: true\n  name: One Node\n  transport: TCP\n  port: 1\n- type: mieru\n  username: a\n  password: b\n  server: host\n  udp: true\n  name: One Node\n  transport: TCP\n  port: 1\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://a:b@host?profile=One+Node&port=1&transport=tcp\nmierus://a:b@host?port=443&protocol=tcp&port=+5&protocol=tcp\nmierus://a:b@host?profile=One+Node&port=1&transport=tcp",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid port range"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://a:b@host?profile=One+Node&port=1&transport=tcp\nmierus://a:b@host?port=443&protocol=tcp&port=+5&protocol=tcp\nmierus://a:b@host?profile=One+Node&port=1&transport=tcp",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "ok": "proxies:\n- type: mieru\n  username: a\n  password: b\n  server: host\n  udp: true\n  name: One Node\n  transport: TCP\n  port: 1\n- type: mieru\n  username: a\n  password: b\n  server: host\n  udp: true\n  name: One Node\n  transport: TCP\n  port: 1\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://a:b@host:443?port=1&protocol=tcp",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid Mieru link"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://a:b@host/x?port=1&protocol=tcp",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid Mieru link"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mierus://a:b@host?port=1&protocol=tcp&multiplexing=MULTIPLEXING_HIGH&handshake-mode=HANDSHAKE_NO_WAIT&multiplexing=low",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- type: mieru\n  username: a\n  password: b\n  server: host\n  udp: true\n  multiplexing: MULTIPLEXING_HIGH\n  handshake-mode: HANDSHAKE_NO_WAIT\n  name: host\n  transport: TCP\n  port: 1\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://uuid@example.org:443?tls=1&xtls=2&pbk=pk&sid=08&support-x25519mlkem768=1&fingerprint=chrome&obfs=grpc&path=service&remarks=node",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: node\n  type: vless\n  server: example.org\n  port: 443\n  uuid: uuid\n  udp: true\n  flow: xtls-rprx-vision\n  tls: true\n  client-fingerprint: chrome\n  network: grpc\n  grpc-opts:\n    grpc-service-name: service\n  reality-opts:\n    support-x25519mlkem768: true\n    public-key: pk\n    short-id: 08\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://YXV0bzp1dWlkQGV4YW1wbGUub3JnOjQ0Mw==?tls=1&xtls=2&pbk=pk&sid=08&support-x25519mlkem768=1&fingerprint=chrome&obfs=grpc&path=service&remarks=node",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: node\n  type: vless\n  server: example.org\n  port: 443\n  uuid: uuid\n  udp: true\n  flow: xtls-rprx-vision\n  tls: true\n  client-fingerprint: chrome\n  network: grpc\n  grpc-opts:\n    grpc-service-name: service\n  reality-opts:\n    support-x25519mlkem768: true\n    public-key: pk\n    short-id: 08\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://uuid@example.org:443?type=ws&path=%2Fws%3Fed%3D2048&host=a.test&packetEncoding=xudp&encryption=mlkem&xtls=1&fm=%7B%22b%22%3A1%2C%22a%22%3A%5B1%2C2%5D%7D&udp=0&tfo#WS",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: WS\n  type: vless\n  server: example.org\n  port: 443\n  uuid: uuid\n  udp: false\n  flow: xtls-rprx-direct\n  packet-encoding: xudp\n  encryption: mlkem\n  finalmask:\n    b: 1\n    a:\n    - 1\n    - 2\n  tfo: true\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ws\n    headers:\n      Host: a.test\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://uuid@example.org:443?type=splithttp&path=%2Fsp&host=h.test&mode=packet-up&packetEncoding=packet&encryption=none",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: vless example.org:443\n  type: vless\n  server: example.org\n  port: 443\n  uuid: uuid\n  udp: true\n  packet-encoding: packetaddr\n  network: xhttp\n  xhttp-opts:\n    path: /sp\n    host: h.test\n    mode: packet-up\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://@example.org:443?type=tcp",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid VLESS address"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://uuid@example.org?type=tcp",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid VLESS address"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://uuid@example.org:443?type=h2&host=one.test,%20two.test&path=%2Fh2",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: vless example.org:443\n  type: vless\n  server: example.org\n  port: 443\n  uuid: uuid\n  udp: true\n  network: h2\n  h2-opts:\n    path: /h2\n    host:\n    - one.test\n    - two.test\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://uuid@example.org:443?type=httpupgrade&path=%2Fup%3Fed%3Dx%26ed%3D512&host=hu.test",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: vless example.org:443\n  type: vless\n  server: example.org\n  port: 443\n  uuid: uuid\n  udp: true\n  network: ws\n  ws-opts:\n    v2ray-http-upgrade: true\n    max-early-data: 512\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /up?ed=x\n    headers:\n      Host: hu.test\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://u@up.test:443?type=xhttp&security=reality&pbk=up-key&path=%2Fup&mode=auto&extra={\"maxReceiveBufferPerStream\":65536,\"xmux\":{\"maxConcurrency\":\"3-8\"},\"downloadSettings\":{\"security\":\"tls\",\"address\":\"down.test\",\"port\":8443,\"xhttpSettings\":{\"path\":\"/down\",\"extra\":{\"maxReceiveBufferPerStream\":2147483648}}}}",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: vless up.test:443\n  type: vless\n  server: up.test\n  port: 443\n  uuid: u\n  udp: true\n  tls: true\n  network: xhttp\n  xhttp-opts:\n    path: /up\n    mode: auto\n    max-receive-buffer-per-stream: 65536\n    reuse-settings:\n      max-concurrency: 3-8\n    download-settings:\n      server: down.test\n      port: 8443\n      tls: true\n      path: /down\n      reality-opts:\n        public-key: ''\n  reality-opts:\n    public-key: up-key\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://u@up.test:443?type=xhttp&security=reality&pbk=up-key&path=%2Fup&mode=auto&extra={\"maxReceiveBufferPerStream\":65536,\"xmux\":{\"maxConcurrency\":\"3-8\"},\"downloadSettings\":{\"security\":\"reality\",\"address\":\"down.test\",\"port\":8443,\"xhttpSettings\":{\"path\":\"/down\",\"extra\":{\"maxReceiveBufferPerStream\":2147483648}},\"realitySettings\":{\"publicKey\":\"down-key\",\"shortId\":\"01\"}}}",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: vless up.test:443\n  type: vless\n  server: up.test\n  port: 443\n  uuid: u\n  udp: true\n  tls: true\n  network: xhttp\n  xhttp-opts:\n    path: /up\n    mode: auto\n    max-receive-buffer-per-stream: 65536\n    reuse-settings:\n      max-concurrency: 3-8\n    download-settings:\n      server: down.test\n      port: 8443\n      tls: true\n      reality-opts:\n        public-key: down-key\n        short-id: '01'\n      path: /down\n  reality-opts:\n    public-key: up-key\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://u@up.test:443?type=xhttp&security=tls&sni=up.test&extra={\"headers\":{\"X-B\":\"2\",\"host\":\"hh.test\",\"Host\":\"HH.test\",\"X-A\":\"1\",\"N\":3},\"xPaddingBytes\":\"100-1000\",\"xPaddingKey\":\"k\",\"xPaddingHeader\":\" \",\"xPaddingPlacement\":\"header\",\"xPaddingMethod\":\"m\",\"uplinkHTTPMethod\":\"PUT\",\"sessionPlacement\":\"path\",\"sessionIDPlacement\":\"query\",\"sessionKey\":\"s\",\"sessionIDKey\":\"sid\",\"sessionIDTable\":\"t\",\"seqPlacement\":\"p\",\"seqKey\":\"q\",\"uplinkDataPlacement\":\"body\",\"uplinkDataKey\":\"d\",\"noGRPCHeader\":true,\"xPaddingObfsMode\":false,\"sessionIDLength\":7,\"uplinkChunkSize\":\"0\",\"scMaxEachPostBytes\":\"5-5\",\"scMinPostsIntervalMs\":-1,\"maxReceiveBufferPerStream\":\"42\",\"xmux\":{\"maxConnections\":4,\"cMaxReuseTimes\":\"1-9\",\"hMaxRequestTimes\":\"9-1\",\"hMaxReusableSecs\":1.5,\"hKeepAlivePeriod\":\"-30\"},\"downloadSettings\":{\"network\":\"SplitHTTP\",\"address\":\"d.test\",\"port\":\"70000\",\"security\":\"TLS\",\"tlsSettings\":{\"serverName\":\"sni.test\",\"fingerprint\":\"firefox\",\"alpn\":[\"h2\",\"http/1.1\"],\"allowInsecure\":true,\"echConfigList\":\"cloudflare-ech.com+https://1.1.1.1/dns-query\"},\"xhttpSettings\":{\"host\":\"dh.test\",\"mode\":\"stream-one\",\"extra\":{\"noGRPCHeader\":true}}}}",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: vless up.test:443\n  type: vless\n  server: up.test\n  port: 443\n  uuid: u\n  udp: true\n  tls: true\n  servername: up.test\n  sni: up.test\n  network: xhttp\n  xhttp-opts:\n    headers:\n      X-B: '2'\n      Host: hh.test\n      X-A: '1'\n    x-padding-key: k\n    x-padding-placement: header\n    x-padding-method: m\n    uplink-http-method: PUT\n    session-placement: query\n    session-key: sid\n    session-table: t\n    seq-placement: p\n    seq-key: q\n    uplink-data-placement: body\n    uplink-data-key: d\n    no-grpc-header: true\n    x-padding-bytes: 100-1000\n    session-length: '7'\n    uplink-chunk-size: 0\n    sc-max-each-post-bytes: 5\n    max-receive-buffer-per-stream: 42\n    reuse-settings:\n      max-connections: '4'\n      c-max-reuse-times: 1-9\n      h-keep-alive-period: -30\n    download-settings:\n      network: xhttp\n      server: d.test\n      tls: true\n      servername: sni.test\n      client-fingerprint: firefox\n      alpn:\n      - h2\n      - http/1.1\n      skip-cert-verify: true\n      ech-opts:\n        enable: true\n      host: dh.test\n      mode: stream-one\n      no-grpc-header: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://u@up.test:443?type=xhttp&security=tls&extra={\"downloadSettings\":{\"security\":\"reality\",\"address\":\"down.test\"}}",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "missing XHTTP download REALITY public key"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://u@up.test:443?type=xhttp&security=tls&extra={\"downloadSettings\":{\"security\":\"reality\",\"address\":\"down.test\"}}",
+    "target": "mihomo",
+    "strict": false,
+    "expected": {
+      "err": "No valid proxy found in subscription content"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless://u@up.test:443?type=xhttp&extra=notjson&mode=auto",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: vless up.test:443\n  type: vless\n  server: up.test\n  port: 443\n  uuid: u\n  udp: true\n  network: xhttp\n  xhttp-opts:\n    mode: auto\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "hy2://pw@example.org:443-445,8443?ech=ZXhhbXBsZQ%3D%3D&obfs=gecko&obfs-password=abc\nanytls://a%2540b@example.org:443?disable-reuse=1",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: hysteria2 example.org:443\n  type: hysteria2\n  server: example.org\n  port: 443\n  password: pw\n  obfs: gecko\n  obfs-password: abc\n  ech-opts:\n    enable: true\n    config: ZXhhbXBsZQ==\n  ports: 443-445,8443\n- name: anytls example.org:443\n  type: anytls\n  server: example.org\n  port: 443\n  password: a%40b\n  tls: true\n  disable-reuse: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "hy2://pw@example.org?pinSHA256=AA:BB&hop-interval=30&keepalive=10&upmbps=50&downmbps=100&vcn=a.test&mport=1000-2000",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: hysteria2 example.org:443\n  type: hysteria2\n  server: example.org\n  port: 443\n  password: pw\n  name-cert-verify: a.test\n  up: '50'\n  down: '100'\n  tls-fingerprint: AA:BB\n  hop-interval: '30'\n  keepalive: 10\n  ports: 1000-2000\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "hysteria2://pw@example.org:9-3",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid port range"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "hysteria2://pw@example.org:443;0",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "invalid port range"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "hysteria2://pw@[2001:db8::2]:8443?keepalive=x#v6",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: v6\n  type: hysteria2\n  server: 2001:db8::2\n  port: 8443\n  password: pw\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "anytls://pw@example.org?type=ws&path=%2Fa&security=reality&pbk=k&udp&tfo=0&disable_reuse=0#any",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: any\n  type: anytls\n  server: example.org\n  port: 443\n  password: pw\n  tls: true\n  udp: true\n  tfo: false\n  reality-opts:\n    public-key: k\n  network: ws\n  ws-opts:\n    path: /a\n  disable-reuse: false\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "anytls://pw@example.org:8443?reuse=0",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: anytls example.org:8443\n  type: anytls\n  server: example.org\n  port: 8443\n  password: pw\n  tls: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "hysteria2=example.org:443, password=a,b,c, gecko-password=hello,world, tls-alpn=h3,h2, tls-verification=verify.test, tag=HK",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: HK\n  type: hysteria2\n  server: example.org\n  port: 443\n  password: a,b,c\n  obfs: gecko\n  obfs-password: hello,world\n  alpn:\n  - h3\n  - h2\n  name-cert-verify: verify.test\n  tls: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "hysteria2=example.org:443, password=a, gecko-password=x, salamander-password=y, tag=Both",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "err": "not a supported platform line"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mieru=example.org:443, username=u, password=p, udp-relay=true, udp-over-tcp=true, tag=M1",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: M1\n  type: mieru\n  server: example.org\n  port: 443\n  username: u\n  password: p\n  udp: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "mieru=example.org:443, username=u, password=p, transport=tcp, multiplexing=high, tag=M2",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: M2\n  type: mieru\n  server: example.org\n  port: 443\n  username: u\n  password: p\n  multiplexing: high\n  transport: TCP\n  udp: false\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "anytls=example.org:443, password=p, reality-public-key=pk, reality-hex-shortid=0a, tls-host=sni.test, udp-relay=false, tag=A1",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: A1\n  type: anytls\n  server: example.org\n  port: 443\n  password: p\n  reality-opts:\n    public-key: pk\n    short-id: 0a\n  tls: true\n  sni: sni.test\n  udp: false\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless=example.org:443, username=uuid, vless-flow=xtls-rprx-vision, xhttp=true, xhttp-path=/x, xhttp-host=x.test, xhttp-mode=auto, server-cert-verify-name=v.test, client-fingerprint=safari, tag=VX",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: VX\n  type: vless\n  server: example.org\n  port: 443\n  uuid: uuid\n  udp: true\n  flow: xtls-rprx-vision\n  name-cert-verify: v.test\n  client-fingerprint: safari\n  network: xhttp\n  xhttp-opts:\n    path: /x\n    host: x.test\n    mode: auto\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless=example.org:443, username=uuid, http-upgrade=true, path=/hu, host=hu.test, tag=HU",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: HU\n  type: vless\n  server: example.org\n  port: 443\n  uuid: uuid\n  udp: true\n  network: ws\n  ws-opts:\n    v2ray-http-upgrade: true\n    path: /hu\n    headers:\n      Host: hu.test\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vless=example.org:443, username=uuid, grpc=true, grpc-service-name=svc, tag=G",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: G\n  type: vless\n  server: example.org\n  port: 443\n  uuid: uuid\n  udp: true\n  network: grpc\n  grpc-opts:\n    grpc-service-name: svc\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "Snell1 = snell, example.org, 443, psk=abc, version=4, obfs=http, obfs-host=o.test, udp-port=8443",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: Snell1\n  type: snell\n  server: example.org\n  port: 443\n  psk: abc\n  version: 4\n  udp-port: 8443\n  obfs-opts:\n    mode: http\n    host: o.test\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "Snell2 = snell, example.org, 443, psk=abc, version=2, udp=true",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: Snell2\n  type: snell\n  server: example.org\n  port: 443\n  psk: abc\n  version: 2\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "Hy = hysteria2, example.org, 443, password=pw, salamander-password=sp, sni=s.test, udp=false",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: Hy\n  type: hysteria2\n  server: example.org\n  port: 443\n  password: pw\n  obfs: salamander\n  obfs-password: sp\n  sni: s.test\n  udp: false\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "Mi = mieru, example.org, 443, username=u, password=p, udp-over-tcp=true",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: Mi\n  type: mieru\n  server: example.org\n  port: 443\n  username: u\n  password: p\n  transport: TCP\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "AnyN = anytls, example.org, 443, password=pw, alpn=h2, reality-public-key=k, reality-short-id=01, reality-mldsa65-verify=mv",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: AnyN\n  type: anytls\n  server: example.org\n  port: 443\n  password: pw\n  reality-opts:\n    public-key: k\n    short-id: '01'\n    mldsa65-verify: mv\n  tls: true\n  alpn:\n  - h2\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "VL = vless, example.org, 443, username=uuid, type=xhttp, path=/p, mode=packet-up, encryption=mlkem, flow=xtls-rprx-vision",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: VL\n  type: vless\n  server: example.org\n  port: 443\n  uuid: uuid\n  udp: true\n  flow: xtls-rprx-vision\n  encryption: mlkem\n  network: xhttp\n  xhttp-opts:\n    path: /p\n    mode: packet-up\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "VM = vmess, example.org, 443, username=uuid, ws=true, ws-path=/ws?ed=2048, ws-host=w.test, tls=true",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: VM\n  type: vmess\n  server: example.org\n  port: 443\n  uuid: uuid\n  alterId: 0\n  cipher: auto\n  tls: true\n  network: ws\n  ws-opts:\n    max-early-data: 2048\n    early-data-header-name: Sec-WebSocket-Protocol\n    path: /ws\n    headers:\n      Host: w.test\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vmess://eyJpZCI6ImlkIiwiYWRkIjoiZXhhbXBsZS5vcmciLCJwb3J0Ijo0NDMsIm5ldCI6ImgyIiwiaG9zdCI6Im9uZS50ZXN0LHR3by50ZXN0In0=",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: vmess example.org:443\n  type: vmess\n  server: example.org\n  port: 443\n  uuid: id\n  alterId: 0\n  cipher: auto\n  network: h2\n  h2-opts:\n    host:\n    - one.test\n    - two.test\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "vmess://eyJpZCI6ImlkIiwiYWRkIjoiZXhhbXBsZS5vcmciLCJwb3J0IjoiNDQzIiwibmV0IjoiZ3JwYyIsInBhdGgiOiJzdmMiLCJ0bHMiOiJyZWFsaXR5IiwicGJrIjoicGsiLCJzaWQiOiJhYSIsInN1cHBvcnQteDI1NTE5bWxrZW03NjgiOnRydWUsInZjbiI6IiAsIG9uZS50ZXN0LHR3byIsImVjaCI6ImNmZyIsImZwIjoiY2hyb21lIn0=",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: vmess example.org:443\n  type: vmess\n  server: example.org\n  port: 443\n  uuid: id\n  alterId: 0\n  cipher: auto\n  name-cert-verify: one.test\n  ech-opts:\n    enable: true\n    config: cfg\n  tls: true\n  client-fingerprint: chrome\n  network: grpc\n  reality-opts:\n    support-x25519mlkem768: true\n    public-key: pk\n    short-id: aa\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "ss://YWVzLTI1Ni1nY206cGFzcw@example.org:8388/?type=ws&security=tls&sni=s.test&path=%2Fss&host=h.test&udp=1#ss-ws",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: ss-ws\n  type: ss\n  server: example.org\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n  udp: true\n  tls: true\n  servername: s.test\n  sni: s.test\n  network: ws\n  ws-opts:\n    path: /ss\n    headers:\n      Host: h.test\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "ss://YWVzLTI1Ni1nY206cGFzcw@example.org:8388/?udp=false&tfo#ss-flags",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: ss-flags\n  type: ss\n  server: example.org\n  port: 8388\n  cipher: aes-256-gcm\n  password: pass\n  udp: false\n  tfo: true\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "wireguard://example.org:51820?private-key=pk&public-key=pub&ip=10.0.0.2&allowed-ips=0.0.0.0/0,%20::/0&reserved=1,2,3#wg",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: wg\n  type: wireguard\n  server: example.org\n  port: 51820\n  private-key: pk\n  public-key: pub\n  ip: 10.0.0.2\n  udp: true\n  allowed-ips:\n  - 0.0.0.0/0\n  - ::/0\n  reserved:\n  - 1\n  - 2\n  - 3\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n- {name: One, type: snell, server: example.org, port: 443, version: '6', mode: test, plugin: shadow-tls, plugin-opts: {password: demo}}\n- {name: Two, type: wireguard, server: example.org, port: 443, allowed-ips: '0.0.0.0/0, ::/0'}\n- {name: Three, type: zerotier}\n- {name: Four, type: masque-surge, server: example.org}",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: One\n  type: snell\n  server: example.org\n  port: 443\n  version: 6\n  mode: test\n  obfs-opts:\n    password: demo\n    mode: shadow-tls\n- name: Two\n  type: wireguard\n  server: example.org\n  port: 443\n  allowed-ips:\n  - 0.0.0.0/0\n  - ::/0\n- name: Three\n  type: zerotier\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n- {name: S1, type: snell, server: e.org, port: 1, version: 2, udp: true, mode: m, plugin: obfs}\n- {name: S2, type: snell, server: e.org, port: 1}\n- {name: A, type: anytls, server: e.org, port: 1, reuse: false, password: p}\n- {name: E, type: easytier}\n- {name: T, type: TailScale}\n- {name: W, type: WireGuard, server: e.org, port: 2, allowed-ips: 'a, b,,', peers: [{server: p.org, allowed-ips: 'c,d'}, 7]}",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: S1\n  type: snell\n  server: e.org\n  port: 1\n  version: 2\n  plugin: obfs\n- name: S2\n  type: snell\n  server: e.org\n  port: 1\n- name: A\n  type: anytls\n  server: e.org\n  port: 1\n  password: p\n  disable-reuse: true\n- name: E\n  type: easytier\n- name: T\n  type: tailscale\n- name: W\n  type: wireguard\n  server: e.org\n  port: 2\n  allowed-ips:\n  - a\n  - b\n  peers:\n  - server: p.org\n    allowed-ips:\n    - c\n    - d\n  - 7\n"
+    }
+  },
+  {
+    "op": "convert",
+    "input": "proxies:\n- {name: X1, type: vless, server: e.org, port: 1, uuid: u, network: xhttp, tls: true, reality-opts: {public-key: k}, xhttp-opts: {download-settings: {tls: true, server: d.org}}}\n- {name: X2, type: vless, server: e.org, port: 1, uuid: u, network: xhttp, xhttp-opts: {download-settings: {reality-opts: {short-id: '1'}}}}\n- {name: X3, type: vless, server: e.org, port: 1, uuid: u, network: xhttp, tls: false, reality-opts: {public-key: k}, xhttp-opts: {download-settings: {tls: true}}}",
+    "target": "mihomo",
+    "strict": true,
+    "expected": {
+      "ok": "proxies:\n- name: X1\n  type: vless\n  server: e.org\n  port: 1\n  uuid: u\n  network: xhttp\n  tls: true\n  reality-opts:\n    public-key: k\n  xhttp-opts:\n    download-settings:\n      tls: true\n      server: d.org\n      reality-opts:\n        public-key: ''\n- name: X3\n  type: vless\n  server: e.org\n  port: 1\n  uuid: u\n  network: xhttp\n  tls: false\n  reality-opts:\n    public-key: k\n  xhttp-opts:\n    download-settings:\n      tls: true\n"
     }
   }
 ]

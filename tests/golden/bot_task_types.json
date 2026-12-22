@@ -45,7 +45,7 @@
         "output": null,
         "realtime": false,
         "disableSubCvt": false,
-        "protectContent": null,
+        "protectContent": false,
         "enableDNSInject": false
       }
     }
@@ -77,16 +77,16 @@
         "speedThreads": null,
         "speedNodes": null,
         "stunURL": null,
-        "ipstack": null,
+        "ipstack": false,
         "duration": null,
-        "entrance": null,
+        "entrance": false,
         "includeFilter": "",
         "excludeFilter": "",
         "sort": null,
         "output": null,
         "realtime": false,
         "disableSubCvt": false,
-        "protectContent": null,
+        "protectContent": false,
         "enableDNSInject": null
       }
     }
@@ -228,7 +228,7 @@
         "sort": "订阅原序",
         "output": "json",
         "realtime": true,
-        "disableSubCvt": true,
+        "disableSubCvt": false,
         "protectContent": false,
         "enableDNSInject": false
       }
@@ -288,13 +288,13 @@
         "stunURL": "s",
         "ipstack": false,
         "duration": 3,
-        "entrance": true,
+        "entrance": false,
         "includeFilter": "inc",
         "excludeFilter": "exc",
         "sort": "rtt",
         "output": "json",
-        "realtime": true,
-        "disableSubCvt": true,
+        "realtime": false,
+        "disableSubCvt": false,
         "protectContent": false,
         "enableDNSInject": true
       }
@@ -427,7 +427,7 @@
         "output": null,
         "realtime": false,
         "disableSubCvt": false,
-        "protectContent": null,
+        "protectContent": false,
         "enableDNSInject": false
       }
     }
@@ -466,16 +466,16 @@
         "speedThreads": null,
         "speedNodes": null,
         "stunURL": null,
-        "ipstack": null,
+        "ipstack": false,
         "duration": null,
-        "entrance": null,
+        "entrance": false,
         "includeFilter": "",
         "excludeFilter": "",
         "sort": null,
         "output": null,
         "realtime": false,
         "disableSubCvt": false,
-        "protectContent": null,
+        "protectContent": false,
         "enableDNSInject": null
       }
     }
@@ -586,7 +586,7 @@
         "output": null,
         "realtime": false,
         "disableSubCvt": false,
-        "protectContent": null,
+        "protectContent": false,
         "enableDNSInject": false
       }
     }
@@ -622,16 +622,16 @@
         "speedThreads": null,
         "speedNodes": null,
         "stunURL": null,
-        "ipstack": null,
+        "ipstack": false,
         "duration": -1,
-        "entrance": null,
+        "entrance": false,
         "includeFilter": "",
         "excludeFilter": "",
         "sort": "",
         "output": null,
         "realtime": false,
         "disableSubCvt": false,
-        "protectContent": null,
+        "protectContent": false,
         "enableDNSInject": null
       }
     }

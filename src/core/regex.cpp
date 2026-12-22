@@ -150,4 +150,36 @@ bool unicode_is_alphabetic(char32_t cp) {
     return kAlpha.is_match(text);
 }
 
+bool uses_non_rust_regex_features(std::string_view pattern) {
+    bool in_class = false;
+    for (std::size_t i = 0; i < pattern.size(); ++i) {
+        const char c = pattern[i];
+        if (c == '\\') {
+            if (i + 1 >= pattern.size()) return false;
+            const char next = pattern[i + 1];
+            // Backreferences: \1-\9, \k<name>, \g{n}.
+            if ((next >= '1' && next <= '9') || next == 'k' || next == 'g') return true;
+            ++i;
+            continue;
+        }
+        if (in_class) {
+            if (c == ']') in_class = false;
+            continue;
+        }
+        if (c == '[') {
+            in_class = true;
+            // A leading ']' (or '^]') is a literal inside the class.
+            if (i + 1 < pattern.size() && pattern[i + 1] == '^') ++i;
+            if (i + 1 < pattern.size() && pattern[i + 1] == ']') ++i;
+            continue;
+        }
+        if (c == '(' && i + 2 < pattern.size() && pattern[i + 1] == '?') {
+            const char kind = pattern[i + 2];
+            if (kind == '=' || kind == '!' || kind == '>') return true;
+            if (kind == '<' && i + 3 < pattern.size() && (pattern[i + 3] == '=' || pattern[i + 3] == '!')) return true;
+        }
+    }
+    return false;
+}
+
 }  // namespace koipy

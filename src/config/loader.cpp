@@ -70,10 +70,21 @@ LoadedConfig load_file(const std::string& path) {
     return loaded;
 }
 
-LoadedConfig load_from_dir(const std::string& dir) {
-    for (const auto& candidate : default_candidates(dir)) {
-        std::error_code ec;
-        if (fs::is_regular_file(candidate, ec)) return load_file(candidate);
+LoadedConfig load_from_dir(const std::string& dir) { return load_from_dirs({dir}); }
+
+LoadedConfig load_from_dirs(const std::vector<std::string>& dirs) {
+    for (const auto& dir : dirs) {
+        for (const auto& candidate : default_candidates(dir)) {
+            std::error_code ec;
+            const auto status = fs::status(candidate, ec);
+            if (ec) {
+                if (ec == std::errc::no_such_file_or_directory || ec == std::errc::not_a_directory) continue;
+                throw Error::io(candidate, ec.value());
+            }
+            if (status.type() == fs::file_type::not_found) continue;
+            if (status.type() == fs::file_type::regular) return load_file(candidate);
+            throw Error::config_path(candidate + " 不是普通文件");
+        }
     }
     return load_from_env();
 }

@@ -103,7 +103,6 @@ public:
 
     // Replaces the executor made from the state (tests); null disables tasks.
     void set_task_executor(std::shared_ptr<const bot::TaskExecutor> executor) {
-        executor_ = executor;
         state_.set_task_executor(std::move(executor));
     }
     // Task jobs still running on worker threads.
@@ -140,6 +139,8 @@ private:
     void send_action(const IncomingMessage& message, bot::Action action);
     void submit_task(const IncomingMessage& message, const bot::action::SubmitTask& task);
     void submit_prepared_task(const IncomingMessage& message, const bot::TaskRequest& request);
+    // Sends the "task submitted" receipt, protected when the task asks for it.
+    SentMessage send_task_receipt(const bot::TaskRequest& request, std::int64_t chat_id, std::int32_t reply_to);
     // /checkslave(s): a notice, then the probes on a worker thread.
     void start_check(const IncomingMessage& message, bot::action::CheckSlaves job);
     void deliver_check_result(std::int64_t chat_id, std::int32_t bot_msg_id, std::int32_t reply_to,
@@ -191,7 +192,6 @@ private:
     TelegramOps ops_;
     bot::FloodLimiter flood_;
     std::shared_ptr<bot::CronHub> hub_ = std::make_shared<bot::CronHub>();
-    std::shared_ptr<const bot::TaskExecutor> executor_;
     std::shared_ptr<JobCalls> jobs_ = std::make_shared<JobCalls>();
     std::vector<std::string> bot_usernames_;
     std::optional<bot::action::Shutdown> last_shutdown_;

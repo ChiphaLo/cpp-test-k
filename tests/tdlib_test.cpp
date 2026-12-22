@@ -542,7 +542,7 @@ TEST(TdLib, RunnerOverTdClientRepliesToCommands) {
     EXPECT_EQ(sends[0]["chat_id"], 42);
     EXPECT_EQ(sends[0]["reply_to"]["message_id"], 20LL << 20);
     const std::string text = sends[0]["input_message_content"]["text"]["text"];
-    EXPECT_NE(text.find("3.0.0"), std::string::npos);
+    EXPECT_NE(text.find("3.0.2"), std::string::npos);
 }
 
 TEST(TdLib, GuestQueriesAndInlineButtons) {

@@ -90,13 +90,14 @@ public:
     std::optional<Update> poll(std::chrono::milliseconds timeout) override;
     BotIdentity me() override;
     SentMessage send_text(std::int64_t chat_id, std::optional<std::int32_t> reply_to, const FormattedText& text,
-                          const bot::Keyboard* buttons) override;
+                          const bot::Keyboard* buttons, bool protect_content = false) override;
     void edit_text(std::int64_t chat_id, std::int32_t msg_id, const FormattedText& text,
                    const bot::Keyboard* buttons) override;
     void edit_reply_markup(std::int64_t chat_id, std::int32_t msg_id, const bot::Keyboard* buttons) override;
     SentMessage send_file(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
                           const std::optional<std::string>& path, const std::string& data, const std::string& name,
-                          const std::optional<FormattedText>& caption, bool as_document) override;
+                          const std::optional<FormattedText>& caption, bool as_document,
+                          bool protect_content = false) override;
     void edit_photo(std::int64_t chat_id, std::int32_t msg_id, const std::string& data, const std::string& name,
                     const FormattedText& caption) override;
     void delete_message(std::int64_t chat_id, std::int32_t msg_id, bool revoke) override;

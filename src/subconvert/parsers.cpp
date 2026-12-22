@@ -6,6 +6,8 @@
 #include <functional>
 #include <optional>
 
+#include <arpa/inet.h>
+
 #include "koipy/json_writer.hpp"
 #include "koipy/strutil.hpp"
 #include "koipy/subconvert/yaml_dump.hpp"
@@ -13,7 +15,7 @@
 namespace koipy::subconvert {
 
 const std::vector<std::string> SUPPORTED_PROXY_TYPES = {
-    "anytls", "http", "hysteria", "hysteria2", "miu", "ss", "ssr",
+    "anytls", "http", "hysteria", "hysteria2", "miu", "mieru", "ss", "ssr",
     "socks5", "trojan", "tuic", "vless", "vmess", "wireguard", "x365",
 };
 
@@ -75,16 +77,256 @@ Port port_cast(std::optional<std::int64_t> p) {
 
 Value split_list(std::string_view raw) {
     Value out = Value::array();
-    for (const auto& part : split(unquote(raw), ",")) {
-        if (!part.empty()) out.push_back(part);
+    for (const auto& part : split(raw, ",")) {
+        std::string_view t = trim(part);
+        if (!t.empty()) out.push_back(std::string(t));
     }
     return out;
 }
 
+std::optional<std::uint32_t> parse_u32(std::string_view text) {
+    auto v = parse_u64(text);
+    if (!v || *v > 0xFFFFFFFFull) return std::nullopt;
+    return static_cast<std::uint32_t>(*v);
+}
+
+std::optional<std::uint16_t> parse_u16(std::string_view text) {
+    auto v = parse_u64(text);
+    if (!v || *v > 0xFFFF) return std::nullopt;
+    return static_cast<std::uint16_t>(*v);
+}
+
+bool ieq(std::string_view a, std::string_view b) { return ascii_lower(a) == ascii_lower(b); }
+
+std::vector<std::string> split_any(std::string_view text, std::string_view seps) {
+    std::vector<std::string> out;
+    std::size_t start = 0;
+    while (true) {
+        std::size_t idx = text.find_first_of(seps, start);
+        out.emplace_back(text.substr(start, idx == std::string_view::npos ? std::string_view::npos : idx - start));
+        if (idx == std::string_view::npos) break;
+        start = idx + 1;
+    }
+    return out;
+}
+
+void apply_ech(Value& proxy, std::string_view ech) {
+    if (trim(ech).empty()) return;
+    Value& opts = ensure_map(proxy, "ech-opts");
+    opts["enable"] = true;
+    if (ech.find("://") == std::string_view::npos) {
+        opts["config"] = std::string(ech);
+    } else if (auto plus = ech.find('+'); plus != std::string_view::npos) {
+        opts["query-server-name"] = std::string(ech.substr(0, plus));
+    }
+}
+
+// ---------------------------------------------------------------- xhttp (parsers/xhttp.rs)
+
+namespace xhttp {
+
+// serde_json's `value[key]` on a non-object (or a missing key) is null.
+const Value& at(const Value& v, std::string_view key) {
+    static const Value null_value;
+    if (!v.is_object()) return null_value;
+    const Value* found = get(v, key);
+    return found ? *found : null_value;
+}
+
+bool is_true(const Value& v) { return v.is_boolean() && v.get<bool>(); }
+
+void strings(Value& out, const Value& input, std::initializer_list<std::pair<const char*, const char*>> keys) {
+    for (const auto& [from, to] : keys) {
+        const Value& v = at(input, from);
+        if (v.is_string() && !trim(v.get_ref<const std::string&>()).empty()) out[to] = v;
+    }
+}
+
+std::optional<std::int64_t> integer(const Value& v) {
+    if (v.is_number_integer()) {
+        if (v.is_number_unsigned() && v.get<std::uint64_t>() > static_cast<std::uint64_t>(INT64_MAX)) return std::nullopt;
+        return v.get<std::int64_t>();
+    }
+    if (v.is_string()) return parse_i64(trim(v.get_ref<const std::string&>()));
+    return std::nullopt;
+}
+
+std::optional<Value> range(const Value& v, std::uint64_t min, bool as_text) {
+    constexpr std::uint64_t MAX = 9007199254740991ull;
+    auto parse = [&](std::string_view s) -> std::optional<std::uint64_t> {
+        auto n = parse_u64(trim(s));
+        if (!n || *n < min || *n > MAX) return std::nullopt;
+        return n;
+    };
+    std::uint64_t n = 0;
+    if (v.is_string()) {
+        const auto& s = v.get_ref<const std::string&>();
+        if (auto dash = s.find('-'); dash != std::string::npos) {
+            auto a = parse(std::string_view(s).substr(0, dash));
+            auto b = parse(std::string_view(s).substr(dash + 1));
+            if (!a || !b || *a > *b) return std::nullopt;
+            if (*a != *b) return Value(std::to_string(*a) + "-" + std::to_string(*b));
+            n = *a;
+        } else {
+            auto a = parse(s);
+            if (!a) return std::nullopt;
+            n = *a;
+        }
+    } else if (v.is_number_unsigned() || (v.is_number_integer() && v.get<std::int64_t>() >= 0)) {
+        n = v.get<std::uint64_t>();
+        if (n < min || n > MAX) return std::nullopt;
+    } else {
+        return std::nullopt;
+    }
+    if (as_text) return Value(std::to_string(n));
+    return Value(static_cast<std::int64_t>(n));
+}
+
+void fields(Value& out, const Value& extra) {
+    if (!extra.is_object()) return;
+    const Value& headers_in = at(extra, "headers");
+    if (headers_in.is_object()) {
+        for (auto it = headers_in.begin(); it != headers_in.end(); ++it) {
+            if (!it.value().is_string()) continue;
+            Value& headers = ensure_map(out, "headers");
+            if (ieq(it.key(), "host")) {
+                if (!headers.contains("Host")) headers["Host"] = it.value();
+            } else {
+                headers[it.key()] = it.value();
+            }
+        }
+    }
+    strings(out, extra,
+            {
+                {"xPaddingKey", "x-padding-key"},
+                {"xPaddingHeader", "x-padding-header"},
+                {"xPaddingPlacement", "x-padding-placement"},
+                {"xPaddingMethod", "x-padding-method"},
+                {"uplinkHTTPMethod", "uplink-http-method"},
+                {"sessionPlacement", "session-placement"},
+                {"sessionIDPlacement", "session-placement"},
+                {"sessionKey", "session-key"},
+                {"sessionIDKey", "session-key"},
+                {"sessionIDTable", "session-table"},
+                {"seqPlacement", "seq-placement"},
+                {"seqKey", "seq-key"},
+                {"uplinkDataPlacement", "uplink-data-placement"},
+                {"uplinkDataKey", "uplink-data-key"},
+            });
+    for (const auto& [from, to] : {std::pair{"noGRPCHeader", "no-grpc-header"},
+                                   std::pair{"xPaddingObfsMode", "x-padding-obfs-mode"}}) {
+        if (is_true(at(extra, from))) out[to] = true;
+    }
+    struct RangeKey {
+        const char* from;
+        const char* to;
+        std::uint64_t min;
+        bool text;
+    };
+    for (const RangeKey& k : {RangeKey{"xPaddingBytes", "x-padding-bytes", 1, true},
+                              RangeKey{"sessionIDLength", "session-length", 1, true},
+                              RangeKey{"uplinkChunkSize", "uplink-chunk-size", 0, false},
+                              RangeKey{"scMaxEachPostBytes", "sc-max-each-post-bytes", 1, false},
+                              RangeKey{"scMinPostsIntervalMs", "sc-min-posts-interval-ms", 0, false}}) {
+        if (auto v = range(at(extra, k.from), k.min, k.text)) out[k.to] = *v;
+    }
+    if (auto n = integer(at(extra, "maxReceiveBufferPerStream")); n && *n >= 0 && *n <= 2147483647) {
+        out["max-receive-buffer-per-stream"] = *n;
+    }
+    const Value& xmux = at(extra, "xmux");
+    if (xmux.is_object()) {
+        Value reuse = Value::object();
+        for (const auto& [from, to] : {std::pair{"maxConnections", "max-connections"},
+                                       std::pair{"maxConcurrency", "max-concurrency"},
+                                       std::pair{"cMaxReuseTimes", "c-max-reuse-times"},
+                                       std::pair{"hMaxRequestTimes", "h-max-request-times"},
+                                       std::pair{"hMaxReusableSecs", "h-max-reusable-secs"}}) {
+            if (auto v = range(at(xmux, from), 0, true)) reuse[to] = *v;
+        }
+        if (auto n = integer(at(xmux, "hKeepAlivePeriod"))) reuse["h-keep-alive-period"] = *n;
+        if (!reuse.empty()) out["reuse-settings"] = std::move(reuse);
+    }
+}
+
+bool security_is(const Value& input, std::initializer_list<std::string_view> names) {
+    const Value& v = at(input, "security");
+    if (!v.is_string()) return false;
+    for (auto n : names) {
+        if (ieq(v.get_ref<const std::string&>(), n)) return true;
+    }
+    return false;
+}
+
+std::optional<Value> download(const Value& input) {
+    Value out = Value::object();
+    if (const Value& net = at(input, "network");
+        net.is_string() && (ieq(net.get_ref<const std::string&>(), "xhttp") ||
+                            ieq(net.get_ref<const std::string&>(), "splithttp"))) {
+        out["network"] = "xhttp";
+    }
+    strings(out, input, {{"address", "server"}});
+    if (auto port = integer(at(input, "port")); port && *port >= 1 && *port <= 65535) out["port"] = *port;
+    if (security_is(input, {"tls", "reality"})) out["tls"] = true;
+    const Value& tls = at(input, "tlsSettings");
+    const Value& reality = at(input, "realitySettings");
+    for (const Value* source : {&tls, &reality}) {
+        strings(out, *source, {{"serverName", "servername"}, {"fingerprint", "client-fingerprint"}});
+    }
+    if (const Value& alpn = at(tls, "alpn"); alpn.is_array() && !alpn.empty()) {
+        bool all = true;
+        for (const auto& item : alpn) {
+            if (!item.is_string() || item.get_ref<const std::string&>().empty()) all = false;
+        }
+        if (all) out["alpn"] = alpn;
+    }
+    if (is_true(at(tls, "allowInsecure"))) out["skip-cert-verify"] = true;
+    if (const Value& ech = at(tls, "echConfigList"); ech.is_string()) apply_ech(out, ech.get_ref<const std::string&>());
+    if (security_is(input, {"reality"})) {
+        const Value& key = at(reality, "publicKey");
+        if (!key.is_string() || trim(key.get_ref<const std::string&>()).empty()) return std::nullopt;
+    }
+    if (reality.is_object()) {
+        Value opts = Value::object();
+        strings(opts, reality, {{"publicKey", "public-key"}, {"shortId", "short-id"}});
+        if (!opts.empty()) out["reality-opts"] = std::move(opts);
+    }
+    const Value& settings = at(input, "xhttpSettings");
+    strings(out, settings, {{"path", "path"}, {"host", "host"}, {"mode", "mode"}});
+    fields(out, settings);
+    fields(out, at(settings, "extra"));
+    return out;
+}
+
+void apply(Proxy& proxy, const Value& query) {
+    Value& opts = ensure_map(proxy, "xhttp-opts");
+    for (const char* key : {"path", "host", "mode"}) {
+        if (auto s = query_str(query, key)) opts[key] = *s;
+    }
+    auto raw = query_str(query, "extra");
+    if (!raw) return;
+    Value extra;
+    try {
+        extra = Value::parse(*raw);
+    } catch (const std::exception&) {
+        return;
+    }
+    fields(opts, extra);
+    const Value& settings = at(extra, "downloadSettings");
+    if (settings.is_object()) {
+        auto down = download(settings);
+        if (!down) invalid("missing XHTTP download REALITY public key");
+        if (!down->empty()) opts["download-settings"] = std::move(*down);
+    }
+}
+
+}  // namespace xhttp
+
+// ---------------------------------------------------------------- transport / tls / reality
+
 void set_transport(Proxy& proxy, const Value& query, const Opt& network) {
     Opt raw = network ? network : query_first(query, {"type", "network", "net"});
     if (!raw) return;
-    const std::string& net = *raw;
+    std::string net = *raw == "splithttp" ? std::string("xhttp") : *raw;
     if (net.empty() || net == "tcp" || net == "none") return;
     if (net == "httpupgrade") {
         proxy["network"] = "ws";
@@ -92,41 +334,85 @@ void set_transport(Proxy& proxy, const Value& query, const Opt& network) {
     } else {
         proxy["network"] = net;
     }
-    std::string path = unquote(query_first(query, {"path", "wspath", "ws-path"}).value_or(""));
-    std::string host = unquote(query_first(query, {"host", "wsHost", "ws-host"}).value_or(""));
-    std::string service_name = unquote(query_first(query, {"serviceName", "service-name"}).value_or(""));
-    std::string network_now = as_str(proxy["network"]).value_or("");
-    if (network_now == "ws") {
+    auto decoded = [&](std::initializer_list<std::string_view> keys) {
+        return query_first(query, keys).value_or("");
+    };
+    if (net == "xhttp") {
+        xhttp::apply(proxy, query);
+    } else if (net == "ws" || net == "httpupgrade") {
         Value& opts = ensure_map(proxy, "ws-opts");
-        if (!path.empty()) opts["path"] = path;
-        if (!host.empty()) {
-            if (!opts.contains("headers") || !opts["headers"].is_object()) opts["headers"] = Value::object();
-            opts["headers"]["Host"] = host;
+        std::string path = decoded({"path", "wspath", "ws-path"});
+        std::string host = decoded({"host", "wsHost", "ws-host"});
+        if (auto q = path.find('?'); q != std::string::npos) {
+            std::string base = path.substr(0, q);
+            std::vector<std::string> keep;
+            for (const auto& param : split(std::string_view(path).substr(q + 1), "&")) {
+                std::optional<std::uint32_t> size;
+                if (param.rfind("ed=", 0) == 0) size = parse_u32(std::string_view(param).substr(3));
+                if (size) {
+                    opts["max-early-data"] = static_cast<std::int64_t>(*size);
+                    opts["early-data-header-name"] = "Sec-WebSocket-Protocol";
+                } else {
+                    keep.push_back(param);
+                }
+            }
+            if (opts.contains("max-early-data")) path = keep.empty() ? base : base + "?" + join(keep, "&");
         }
-    } else if (network_now == "grpc") {
+        if (!path.empty()) opts["path"] = path;
+        if (!host.empty()) ensure_map(opts, "headers")["Host"] = host;
+    } else if (net == "grpc") {
         Value& opts = ensure_map(proxy, "grpc-opts");
+        std::string service_name = decoded({"serviceName", "service-name"});
         if (!service_name.empty()) opts["grpc-service-name"] = service_name;
         if (auto authority = query_str(query, "authority")) opts["grpc-authority"] = *authority;
-    } else if (network_now == "h2" || network_now == "http") {
+    } else if (net == "h2" || net == "http") {
         Value& opts = ensure_map(proxy, "h2-opts");
+        std::string path = decoded({"path", "wspath", "ws-path"});
+        std::string host = decoded({"host", "wsHost", "ws-host"});
         if (!path.empty()) opts["path"] = path;
-        if (!host.empty()) opts["host"] = Value::array({host});
+        if (!host.empty()) opts["host"] = split_list(host);
+    }
+}
+
+void apply_cert(Proxy& proxy, const Value& query) {
+    if (auto vcn = query_first(query, {"vcn", "name-cert-verify"})) {
+        for (const auto& part : split(*vcn, ",")) {
+            std::string_view t = trim(part);
+            if (!t.empty()) {
+                proxy["name-cert-verify"] = std::string(t);
+                break;
+            }
+        }
+    }
+    if (auto ech = query_str(query, "ech")) apply_ech(proxy, *ech);
+    if (auto fp = query_str(query, "pcs")) proxy["tls-fingerprint"] = *fp;
+}
+
+void apply_flags(Proxy& proxy, const Value& query) {
+    for (const char* key : {"udp", "tfo"}) {
+        if (auto value = query_str(query, key)) proxy[key] = value->empty() || to_bool(*value);
     }
 }
 
 void apply_tls(Proxy& proxy, const Value& query, const Opt& security) {
-    Opt sec_raw = security ? security : query_first(query, {"security", "tls"});
-    std::string sec = ascii_lower(sec_raw.value_or(""));
-    if (sec == "tls" || sec == "reality") proxy["tls"] = true;
-    if (const Value* tls = get(query, "tls"); tls && value_to_bool(*tls)) proxy["tls"] = true;
-    if (sec == "reality") proxy["tls"] = true;
+    apply_cert(proxy, query);
+    Opt sec = security ? security : query_first(query, {"security", "tls"});
+    bool tls_query = false;
+    if (const Value* tls = get(query, "tls")) tls_query = value_to_bool(*tls);
+    if ((sec && (ieq(*sec, "tls") || ieq(*sec, "reality"))) || tls_query) proxy["tls"] = true;
     if (auto sni = query_first(query, {"sni", "peer", "servername"})) {
         std::string decoded = unquote(*sni);
         proxy["servername"] = decoded;
         proxy["sni"] = decoded;
     }
-    if (auto fp = query_first(query, {"fp"})) proxy["client-fingerprint"] = *fp;
-    if (auto alpn = query_first(query, {"alpn"})) proxy["alpn"] = split_list(*alpn);
+    if (auto fp = query_first(query, {"fp", "client-fingerprint", "fingerprint"})) proxy["client-fingerprint"] = *fp;
+    if (auto alpn = query_first(query, {"alpn"})) {
+        Value parts = Value::array();
+        for (const auto& part : split(unquote(*alpn), ",")) {
+            if (!part.empty()) parts.push_back(part);
+        }
+        proxy["alpn"] = std::move(parts);
+    }
     if (const Value* insecure =
             first_truthy({get(query, "allowInsecure"), get(query, "insecure"), get(query, "skip-cert-verify")});
         insecure && value_to_bool(*insecure)) {
@@ -136,6 +422,12 @@ void apply_tls(Proxy& proxy, const Value& query, const Opt& security) {
 
 void apply_reality(Proxy& proxy, const Value& query) {
     Value opts = Value::object();
+    if (query.contains("pbk")) {
+        if (const Value* v = get(query, "support-x25519mlkem768");
+            v && (value_to_bool(*v) || (v->is_string() && ieq(v->get_ref<const std::string&>(), "t")))) {
+            opts["support-x25519mlkem768"] = true;
+        }
+    }
     if (auto pbk = query_str(query, "pbk")) opts["public-key"] = *pbk;
     if (auto sid = query_str(query, "sid")) opts["short-id"] = *sid;
     if (auto spx = query_str(query, "spx")) opts["spider-x"] = unquote(*spx);
@@ -210,7 +502,9 @@ Proxy parse_ss_uri(std::string_view line) {
     if (colon == std::string::npos) invalid("invalid ss userinfo");
     std::string cipher = userinfo.substr(0, colon);
     std::string password = userinfo.substr(colon + 1);
-    auto [server, port] = split_host_port(host_port, std::nullopt);
+    std::string_view hp = host_port;
+    while (!hp.empty() && hp.back() == '/') hp.remove_suffix(1);
+    auto [server, port] = split_host_port(hp, std::nullopt);
     Proxy proxy = Value::object();
     proxy["name"] = name(fragment, "ss", server, port);
     proxy["type"] = "ss";
@@ -219,6 +513,12 @@ Proxy parse_ss_uri(std::string_view line) {
     proxy["cipher"] = cipher;
     proxy["password"] = password;
     apply_ss_plugin(proxy, query_str(query, "plugin"));
+    apply_flags(proxy, query);
+    if (query.contains("security") || query.contains("type")) {
+        apply_tls(proxy, query, std::nullopt);
+        apply_reality(proxy, query);
+        set_transport(proxy, query, std::nullopt);
+    }
     return proxy;
 }
 
@@ -296,14 +596,17 @@ Proxy parse_vmess_uri(std::string_view line) {
     proxy["cipher"] = pick_str({"scy", "cipher"}).value_or("auto");
     Value query = Value::object();
     const std::pair<const char*, const char*> mapping[] = {
-        {"type", "net"}, {"path", "path"}, {"host", "host"}, {"security", "tls"},
-        {"sni", "sni"},  {"alpn", "alpn"}, {"fp", "fp"},
+        {"type", "net"},   {"path", "path"}, {"host", "host"}, {"security", "tls"},
+        {"sni", "sni"},    {"alpn", "alpn"}, {"fp", "fp"},     {"pbk", "pbk"},
+        {"sid", "sid"},    {"vcn", "vcn"},   {"support-x25519mlkem768", "support-x25519mlkem768"},
+        {"ech", "ech"},
     };
     for (const auto& [key, json_key] : mapping) {
         if (const Value* v = get(data, json_key)) query[key] = *v;
     }
     apply_tls(proxy, query, std::nullopt);
     set_transport(proxy, query, std::nullopt);
+    apply_reality(proxy, query);
     if (const Value* scv = get(data, "skip-cert-verify"); scv && scv->is_boolean() && scv->get<bool>()) {
         proxy["skip-cert-verify"] = true;
     }
@@ -338,39 +641,240 @@ Proxy start_proxy(const UriBase& b, std::string_view ptype) {
 std::string user(const UriBase& b) { return unquote(b.parsed.username.value_or("")); }
 
 Proxy parse_vless_uri(std::string_view line) {
-    UriBase b = uri_base(line);
-    Proxy proxy = start_proxy(b, "vless");
-    proxy["uuid"] = user(b);
+    std::string_view body = line.substr(std::string_view("vless://").size());
+    std::size_t end = body.find_first_of("?#");
+    if (end == std::string_view::npos) end = body.size();
+    bool encoded = body.substr(0, end).find('@') == std::string_view::npos;
+    UrlSplit parsed;
+    if (encoded) {
+        std::string address = b64decode_text(body.substr(0, end));
+        std::string_view addr = address;
+        if (auto colon = addr.find(':'); colon != std::string_view::npos &&
+                                          addr.substr(0, colon).find('@') == std::string_view::npos) {
+            addr = addr.substr(colon + 1);
+        }
+        parsed = urlsplit("vless://" + std::string(addr) + std::string(body.substr(end)));
+    } else {
+        parsed = urlsplit(line);
+    }
+    Value query = parse_query(parsed.query);
+    std::string server = parsed.hostname;
+    Port port = parsed.port;
+    if (server.empty() || port.value_or(0) == 0 || !parsed.username || parsed.username->empty()) {
+        invalid("invalid VLESS address");
+    }
+    bool legacy = !query.contains("type") && query.contains("obfs");
+    if (legacy) query["type"] = query["obfs"];
+    if ((legacy || encoded) && query_str(query, "type") == Opt("grpc") && !query.contains("serviceName") &&
+        query.contains("path")) {
+        query["serviceName"] = query["path"];
+    }
+    std::string label = parsed.fragment.empty() ? query_first(query, {"remarks", "remark"}).value_or("")
+                                                : unquote(parsed.fragment);
+    Proxy proxy = Value::object();
+    proxy["name"] = name(label, "vless", server, port);
+    proxy["type"] = "vless";
+    proxy["server"] = server;
+    set_port(proxy, port);
+    proxy["uuid"] = unquote(parsed.username.value_or(""));
     proxy["udp"] = true;
-    if (auto flow = query_str(b.query, "flow")) proxy["flow"] = *flow;
-    apply_tls(proxy, b.query, std::nullopt);
-    set_transport(proxy, b.query, std::nullopt);
-    if (auto sec = query_first(b.query, {"security"}); sec && ascii_lower(*sec) == "reality") {
-        apply_reality(proxy, b.query);
+    Opt flow = query_str(query, "flow");
+    if (!flow) {
+        Opt xtls = query_str(query, "xtls");
+        if (xtls == Opt("1")) flow = "xtls-rprx-direct";
+        else if (xtls == Opt("2")) flow = "xtls-rprx-vision";
+    }
+    if (flow) proxy["flow"] = *flow;
+    if (auto pe = query_str(query, "packetEncoding")) {
+        if (*pe == "packet") proxy["packet-encoding"] = "packetaddr";
+        else if (*pe == "xudp") proxy["packet-encoding"] = "xudp";
+    }
+    if (auto enc = query_str(query, "encryption"); enc && *enc != "none") proxy["encryption"] = *enc;
+    if (auto fm = query_str(query, "fm")) {
+        try {
+            Value mask = Value::parse(*fm);
+            if (mask.is_object()) proxy["finalmask"] = std::move(mask);
+        } catch (const std::exception&) {
+        }
+    }
+    apply_flags(proxy, query);
+    apply_tls(proxy, query, std::nullopt);
+    set_transport(proxy, query, std::nullopt);
+    auto sec = query_str(query, "security");
+    if (query.contains("pbk") || (sec && ieq(*sec, "reality"))) {
+        proxy["tls"] = true;
+        apply_reality(proxy, query);
     }
     return proxy;
 }
 
+bool is_ipv6(const std::string& text) {
+    in6_addr addr{};
+    return inet_pton(AF_INET6, text.c_str(), &addr) == 1;
+}
+
+bool has_unicode_whitespace(std::string_view text) {
+    for (char32_t c : utf8_decode(text)) {
+        if (is_unicode_whitespace(c)) return true;
+    }
+    return false;
+}
+
 Proxy parse_trojan_uri(std::string_view line) {
-    UriBase b = uri_base(line);
-    Proxy proxy = start_proxy(b, "trojan");
-    proxy["password"] = user(b);
+    UrlSplit parsed = urlsplit(line);
+    Value query = parse_query(parsed.query);
+    std::string_view authority = line.substr(std::string_view("trojan://").size());
+    authority = authority.substr(0, authority.find_first_of("?#"));
+    while (!authority.empty() && authority.back() == '/') authority.remove_suffix(1);
+    auto at = authority.rfind('@');
+    if (at == std::string_view::npos) invalid("missing Trojan password");
+    std::string_view password = authority.substr(0, at);
+    std::string_view host = authority.substr(at + 1);
+    const std::string& server = parsed.hostname;
+    bool has_port = !host.empty() && host[0] == '['
+                        ? !(host.size() > 1 && host.back() == ']')
+                        : host.find(':') != std::string_view::npos;
+    if (password.empty() || server.empty() || host.find('/') != std::string_view::npos ||
+        has_unicode_whitespace(server) || (server.find(':') != std::string::npos && !is_ipv6(server)) ||
+        (has_port && parsed.port.value_or(0) == 0)) {
+        invalid("invalid Trojan address");
+    }
+    Port port = parsed.port ? parsed.port : Port(443);
+    if (!query.contains("type")) {
+        if (auto ws = query_str(query, "ws"); ws && (ws->empty() || to_bool(*ws))) query["type"] = "ws";
+    }
+    Proxy proxy = Value::object();
+    proxy["name"] = name(unquote(parsed.fragment), "trojan", server, port);
+    proxy["type"] = "trojan";
+    proxy["server"] = server;
+    set_port(proxy, port);
+    proxy["password"] = unquote(password);
     proxy["udp"] = true;
-    apply_tls(proxy, b.query, std::string("tls"));
-    set_transport(proxy, b.query, std::nullopt);
+    apply_flags(proxy, query);
+    apply_tls(proxy, query, std::string("tls"));
+    apply_reality(proxy, query);
+    set_transport(proxy, query, std::nullopt);
     return proxy;
 }
 
+// ---------------------------------------------------------------- mieru (parsers/mieru.rs)
+
+std::uint16_t port_start(std::string_view range) {
+    auto parse = [](std::string_view s) -> std::uint16_t {
+        auto n = parse_u16(s);
+        if (!n || *n == 0 || (!s.empty() && s[0] == '+')) invalid("invalid port range");
+        return *n;
+    };
+    if (auto dash = range.find('-'); dash != std::string_view::npos) {
+        std::uint16_t start = parse(range.substr(0, dash));
+        if (start > parse(range.substr(dash + 1))) invalid("invalid port range");
+        return start;
+    }
+    return parse(range);
+}
+
+std::vector<Proxy> parse_mieru(std::string_view line) {
+    UrlSplit parsed = urlsplit(line);
+    auto error = [] { invalid("invalid Mieru link"); };
+    if (!parsed.username || parsed.username->empty()) error();
+    if (!parsed.password || parsed.password->empty()) error();
+    if (parsed.hostname.empty() || parsed.port || !(parsed.path.empty() || parsed.path == "/")) error();
+    Proxy base = Value::object();
+    base["type"] = "mieru";
+    base["username"] = unquote(*parsed.username);
+    base["password"] = unquote(*parsed.password);
+    base["server"] = parsed.hostname;
+    base["udp"] = true;
+    std::vector<std::string> ports, protocols, transport;
+    std::string label = unquote(parsed.fragment);
+    for (const auto& part : split(parsed.query, "&")) {
+        auto eq = part.find('=');
+        if (eq == std::string::npos) continue;
+        std::string key = part.substr(0, eq);
+        std::string value = unquote_plus(std::string_view(part).substr(eq + 1));
+        if (key == "port") {
+            ports.push_back(value);
+        } else if (key == "protocol") {
+            protocols.push_back(value);
+        } else if (key == "transport") {
+            transport.push_back(value);
+        } else if (key == "profile" && label.empty()) {
+            label = value;
+        } else if ((key == "multiplexing" || key == "handshake-mode" || key == "traffic-pattern") &&
+                   !base.contains(key) && !value.empty()) {
+            base[key] = value;
+        }
+    }
+    if (label.empty()) label = parsed.hostname;
+    if (protocols.empty()) protocols = transport;
+    if (ports.empty() || ports.size() != protocols.size()) error();
+    bool multi = ports.size() > 1;
+    std::vector<Proxy> out;
+    for (std::size_t i = 0; i < ports.size(); ++i) {
+        const std::string& port = ports[i];
+        std::uint16_t start = port_start(port);
+        std::string protocol = ascii_upper(protocols[i]);
+        if (protocol != "TCP" && protocol != "UDP") error();
+        Proxy node = base;
+        node["name"] = multi ? label + ":" + port + "/" + protocol : label;
+        node["transport"] = protocol;
+        if (port.find('-') != std::string::npos) {
+            node["port-range"] = port;
+        } else {
+            node["port"] = static_cast<std::int64_t>(start);
+        }
+        out.push_back(std::move(node));
+    }
+    return out;
+}
+
+Proxy parse_mieru_uri(std::string_view line) {
+    auto nodes = parse_mieru(line);
+    if (nodes.empty()) invalid("missing Mieru port");
+    return nodes.front();
+}
+
 Proxy parse_hysteria2_uri(std::string_view line) {
-    UriBase b = uri_base(line);
-    Proxy proxy = start_proxy(b, "hysteria2");
-    proxy["password"] = user(b);
-    if (auto sni = query_str(b.query, "sni")) proxy["sni"] = unquote(*sni);
-    if (auto alpn = query_str(b.query, "alpn")) proxy["alpn"] = split_list(*alpn);
-    if (auto obfs = query_str(b.query, "obfs")) proxy["obfs"] = *obfs;
-    if (auto op = query_first(b.query, {"obfs-password", "obfsParam"})) proxy["obfs-password"] = *op;
-    if (auto ports = query_first(b.query, {"mport", "ports"})) proxy["ports"] = *ports;
-    if (const Value* v = first_truthy({get(b.query, "insecure"), get(b.query, "allowInsecure")});
+    UrlSplit parsed = urlsplit(line);
+    Value query = parse_query(parsed.query);
+    std::string_view authority = line;
+    if (auto sep = line.find("://"); sep != std::string_view::npos) authority = line.substr(sep + 3);
+    authority = authority.substr(0, authority.find_first_of("/?#"));
+    std::string_view host = authority;
+    if (auto at = host.rfind('@'); at != std::string_view::npos) host = host.substr(at + 1);
+    std::optional<std::string_view> ports;
+    if (auto colon = host.rfind(':'); colon != std::string_view::npos && !(!host.empty() && host.back() == ']')) {
+        ports = host.substr(colon + 1);
+    }
+    Port port = 443;
+    if (ports) {
+        auto bindings = split_any(*ports, ",;");
+        for (const auto& binding : bindings) port_start(binding);
+        port = port_start(bindings.front());
+    }
+    const std::string& server = parsed.hostname;
+    Proxy proxy = Value::object();
+    proxy["name"] = name(unquote(parsed.fragment), "hysteria2", server, port);
+    proxy["type"] = "hysteria2";
+    proxy["server"] = server;
+    set_port(proxy, port);
+    proxy["password"] = unquote(parsed.username.value_or(""));
+    if (auto sni = query_str(query, "sni")) proxy["sni"] = unquote(*sni);
+    if (auto alpn = query_str(query, "alpn")) proxy["alpn"] = split_list(*alpn);
+    if (auto obfs = query_str(query, "obfs")) proxy["obfs"] = *obfs;
+    if (auto op = query_first(query, {"obfs-password", "obfsParam"})) proxy["obfs-password"] = *op;
+    apply_cert(proxy, query);
+    for (const auto& [key, field] : {std::pair{"upmbps", "up"}, std::pair{"downmbps", "down"}}) {
+        if (auto v = query_str(query, key)) proxy[field] = *v;
+    }
+    if (auto pin = query_str(query, "pinSHA256")) proxy["tls-fingerprint"] = *pin;
+    if (auto hop = query_first(query, {"hop-interval", "hop_interval"})) proxy["hop-interval"] = *hop;
+    if (auto keepalive = query_str(query, "keepalive")) {
+        if (auto v = parse_u32(*keepalive)) proxy["keepalive"] = static_cast<std::int64_t>(*v);
+    }
+    if (ports && ports->find_first_of("-,;") != std::string_view::npos) proxy["ports"] = std::string(*ports);
+    if (auto mp = query_first(query, {"mport", "ports"})) proxy["ports"] = *mp;
+    if (const Value* v = first_truthy({get(query, "insecure"), get(query, "allowInsecure")});
         v && value_to_bool(*v)) {
         proxy["skip-cert-verify"] = true;
     }
@@ -420,9 +924,16 @@ Proxy parse_tuic_uri(std::string_view line) {
 
 Proxy parse_anytls_uri(std::string_view line) {
     UriBase b = uri_base(line);
+    if (!b.port) b.port = 443;
     Proxy proxy = start_proxy(b, "anytls");
     proxy["password"] = user(b);
     apply_tls(proxy, b.query, std::string("tls"));
+    apply_flags(proxy, b.query);
+    apply_reality(proxy, b.query);
+    set_transport(proxy, b.query, std::nullopt);
+    const Value* reuse = get(b.query, "disable-reuse");
+    if (!reuse) reuse = get(b.query, "disable_reuse");
+    if (reuse) proxy["disable-reuse"] = value_to_bool(*reuse);
     return proxy;
 }
 
@@ -530,6 +1041,7 @@ Proxy parse_wireguard_uri(std::string_view line) {
     proxy["public-key"] = opt_value(query_first(b.query, {"public-key", "publicKey"}));
     proxy["ip"] = opt_value(query_first(b.query, {"ip", "address"}));
     proxy["udp"] = true;
+    if (auto allowed = query_str(b.query, "allowed-ips")) proxy["allowed-ips"] = split_list(*allowed);
     if (auto reserved = query_str(b.query, "reserved")) {
         Value values = Value::array();
         for (const auto& part : split(*reserved, ",")) {
@@ -584,6 +1096,39 @@ void apply_platform_options(Proxy& proxy, const Value& options, const std::vecto
             proxy["protocol"] = opt_value(query_first(options, {"protocol"}));
             proxy["obfs"] = opt_value(query_first(options, {"obfs"}));
         }
+    } else if (ptype == "snell") {
+        if (auto psk = query_str(options, "psk")) proxy["psk"] = *psk;
+        if (const Value* v = get(options, "version")) {
+            if (auto version = int_or_none(*v)) proxy["version"] = *version;
+        }
+        if (const Value* v = get(options, "udp-port")) {
+            if (auto udp_port = int_or_none(*v)) proxy["udp-port"] = *udp_port;
+        }
+        if (auto mode = query_str(options, "obfs")) {
+            Value& opts = ensure_map(proxy, "obfs-opts");
+            opts["mode"] = *mode;
+            if (auto host = query_str(options, "obfs-host")) opts["host"] = *host;
+        }
+    } else if (ptype == "mieru") {
+        for (const char* key : {"username", "password", "traffic-pattern", "handshake-mode", "multiplexing"}) {
+            if (auto v = query_str(options, key)) proxy[key] = *v;
+        }
+        std::string transport;
+        if (auto t = query_str(options, "transport")) {
+            transport = *t;
+        } else {
+            const Value* uot = get(options, "udp-over-tcp");
+            transport = uot && value_to_bool(*uot) ? "TCP" : "UDP";
+        }
+        proxy["transport"] = ascii_upper(transport);
+    } else if (ptype == "hysteria2" || ptype == "anytls") {
+        if (auto pw = query_first(options, {"password", "auth"})) proxy["password"] = *pw;
+        for (const auto& [key, mode] : {std::pair{"gecko-password", "gecko"}, std::pair{"salamander-password", "salamander"}}) {
+            if (auto password = query_str(options, key)) {
+                proxy["obfs"] = mode;
+                proxy["obfs-password"] = *password;
+            }
+        }
     } else if (ptype == "trojan") {
         proxy["password"] = opt_value(or_else(query_first(options, {"password"}), [&] { return positional_at(2); }));
         proxy["udp"] = true;
@@ -600,30 +1145,70 @@ void apply_platform_options(Proxy& proxy, const Value& options, const std::vecto
         if (auto u = query_first(options, {"username"})) proxy["username"] = *u;
         if (auto p = query_first(options, {"password"})) proxy["password"] = *p;
     }
+    if (auto key = query_first(options, {"reality-public-key", "reality-base64-pubkey", "public-key"})) {
+        Value& reality = ensure_map(proxy, "reality-opts");
+        reality["public-key"] = *key;
+        for (const auto& [from, to] : {std::pair{"reality-short-id", "short-id"},
+                                       std::pair{"reality-hex-shortid", "short-id"},
+                                       std::pair{"reality-mldsa65-verify", "mldsa65-verify"}}) {
+            if (auto value = query_str(options, from)) reality[to] = *value;
+        }
+        proxy["tls"] = true;
+    }
+    if (ptype == "vless") {
+        if (auto flow = query_first(options, {"flow", "vless-flow"})) proxy["flow"] = *flow;
+        if (auto enc = query_first(options, {"encryption", "vless-encryption"})) proxy["encryption"] = *enc;
+    }
+    if (auto alpn = query_first(options, {"tls-alpn", "alpn"})) proxy["alpn"] = split_list(*alpn);
+    if (auto verify = query_str(options, "tls-verification");
+        verify && *verify != "true" && *verify != "false" && *verify != "1" && *verify != "0") {
+        proxy["name-cert-verify"] = *verify;
+    }
+    if (auto v = query_first(options, {"server-cert-verify-name", "name-cert-verify"})) proxy["name-cert-verify"] = *v;
+    if (auto fp = query_str(options, "client-fingerprint")) proxy["client-fingerprint"] = *fp;
     if (const Value* tls = get(options, "tls"); tls && value_to_bool(*tls)) proxy["tls"] = true;
-    if (auto sni = query_first(options, {"sni", "tls-name", "servername"})) proxy["sni"] = *sni;
+    if (auto sni = query_first(options, {"sni", "tls-name", "servername", "tls-host"})) proxy["sni"] = *sni;
     if (const Value* skip = get(options, "skip-cert-verify"); skip && value_to_bool(*skip)) {
         proxy["skip-cert-verify"] = true;
     }
-    if (const Value* udp = get(options, "udp"); udp && value_to_bool(*udp)) proxy["udp"] = true;
+    const Value* udp = get(options, "udp");
+    if (!udp) udp = get(options, "udp-relay");
+    if (udp) proxy["udp"] = value_to_bool(*udp);
+    auto flag = [&](const char* key) {
+        const Value* v = get(options, key);
+        return v && value_to_bool(*v);
+    };
     Opt network;
-    if (const Value* ws = get(options, "ws"); ws && value_to_bool(*ws)) {
+    if (flag("xhttp")) {
+        network = "xhttp";
+    } else if (flag("http-upgrade")) {
+        network = "httpupgrade";
+    } else if (flag("grpc")) {
+        network = "grpc";
+    } else if (flag("ws")) {
         network = "ws";
     } else if (auto n = query_first(options, {"network"})) {
         network = n;
-    } else if (auto t = query_first(options, {"type"}); t && (*t == "ws" || *t == "grpc" || *t == "h2" || *t == "http")) {
+    } else if (auto t = query_first(options, {"type"});
+               t && (*t == "ws" || *t == "grpc" || *t == "h2" || *t == "http" || *t == "httpupgrade" ||
+                     *t == "xhttp")) {
         network = t;
     }
     Value tq = Value::object();
     tq["type"] = opt_value(network);
-    tq["path"] = opt_value(query_first(options, {"ws-path", "path"}));
-    tq["host"] = opt_value(query_first(options, {"ws-host", "host"}));
+    tq["path"] = opt_value(query_first(options, {"xhttp-path", "ws-path", "path"}));
+    tq["host"] = opt_value(query_first(options, {"xhttp-host", "ws-host", "host"}));
     tq["serviceName"] = opt_value(query_first(options, {"grpc-service-name"}));
+    for (const std::string key : {"mode", "extra"}) {
+        const Value* v = get(options, "xhttp-" + key);
+        if (!v) v = get(options, key);
+        if (v) tq[key] = *v;
+    }
     set_transport(proxy, tq, network);
 }
 
-Proxy parse_named_platform(std::string_view name_text, const std::string& ptype,
-                           const std::vector<std::string>& tokens) {
+std::optional<Proxy> parse_named_platform(std::string_view name_text, const std::string& ptype,
+                                          const std::vector<std::string>& tokens) {
     Value options = platform_options(std::vector<std::string>(tokens.begin() + 1, tokens.end()));
     std::vector<std::string> positional = positional_of(tokens, 1);
     std::string normalized = ptype;
@@ -643,11 +1228,15 @@ Proxy parse_named_platform(std::string_view name_text, const std::string& ptype,
     proxy["server"] = opt_value(server);
     proxy["port"] = port ? Value(*port) : Value(nullptr);
     if (ptype == "socks5-tls" || ptype == "https") proxy["tls"] = true;
-    apply_platform_options(proxy, options, positional);
+    try {
+        apply_platform_options(proxy, options, positional);
+    } catch (const ParseError&) {
+        return std::nullopt;
+    }
     return proxy;
 }
 
-Proxy parse_qx_platform(const std::string& ptype, const std::vector<std::string>& tokens) {
+std::optional<Proxy> parse_qx_platform(const std::string& ptype, const std::vector<std::string>& tokens) {
     Value options = platform_options(tokens);
     std::vector<std::string> positional = positional_of(tokens, 0);
     std::string normalized = ptype == "shadowsocks" ? "ss" : ptype;
@@ -669,7 +1258,18 @@ Proxy parse_qx_platform(const std::string& ptype, const std::vector<std::string>
     proxy["type"] = normalized;
     proxy["server"] = server;
     proxy["port"] = port ? Value(*port) : Value(nullptr);
-    apply_platform_options(proxy, options, positional);
+    try {
+        apply_platform_options(proxy, options, positional);
+    } catch (const ParseError&) {
+        return std::nullopt;
+    }
+    if (normalized == "mieru") {
+        const Value* relay = get(options, "udp-relay");
+        const Value* uot = get(options, "udp-over-tcp");
+        proxy["udp"] = relay && value_to_bool(*relay) && uot && value_to_bool(*uot);
+        if (!options.contains("transport")) swap_remove_key(proxy, "transport");
+    }
+    if (normalized == "hysteria2") proxy["tls"] = true;
     return proxy;
 }
 
@@ -680,15 +1280,43 @@ std::optional<Proxy> parse_platform_line(std::string_view line) {
     std::vector<std::string> tokens = split_csv(line.substr(eq + 1));
     if (tokens.empty()) return std::nullopt;
     std::string first = ascii_lower(trim(tokens[0]));
-    static const std::vector<std::string> named = {"shadowsocks", "ss",   "shadowsocksr", "ssr",
-                                                   "trojan",      "vmess", "vless",       "http",
-                                                   "https",       "socks5", "socks5-tls"};
+    static const std::vector<std::string> named = {
+        "shadowsocks", "ss",    "shadowsocksr", "ssr",        "trojan", "vmess",     "vless", "http",
+        "https",       "socks5", "socks5-tls",  "snell",      "hysteria2", "mieru",  "anytls",
+    };
     if (std::find(named.begin(), named.end(), first) != named.end()) return parse_named_platform(left, first, tokens);
-    static const std::vector<std::string> qx = {"shadowsocks", "ss",    "shadowsocksr", "ssr",   "trojan",
-                                                "vmess",       "vless", "http",         "https", "socks5"};
+    static const std::vector<std::string> qx = {
+        "shadowsocks", "ss",    "shadowsocksr", "ssr",    "trojan",    "vmess", "vless",
+        "http",        "https", "socks5",       "hysteria2", "mieru",  "anytls",
+    };
     std::string lower_left = ascii_lower(left);
-    if (std::find(qx.begin(), qx.end(), lower_left) != qx.end()) return parse_qx_platform(lower_left, tokens);
-    return std::nullopt;
+    if (std::find(qx.begin(), qx.end(), lower_left) == qx.end()) return std::nullopt;
+    std::vector<std::string> merged;
+    merged.reserve(tokens.size());
+    for (auto& token : tokens) {
+        bool joined = false;
+        if (token.find('=') == std::string::npos && !merged.empty()) {
+            std::string& previous = merged.back();
+            if (auto peq = previous.find('='); peq != std::string::npos) {
+                std::string_view key = trim(std::string_view(previous).substr(0, peq));
+                if (key == "password" || key == "gecko-password" || key == "salamander-password" || key == "tls-alpn") {
+                    previous += ",";
+                    previous += token;
+                    joined = true;
+                }
+            }
+        }
+        if (!joined) merged.push_back(std::move(token));
+    }
+    if (lower_left == "hysteria2") {
+        bool gecko = false, salamander = false;
+        for (const auto& s : merged) {
+            if (s.rfind("gecko-password=", 0) == 0) gecko = true;
+            if (s.rfind("salamander-password=", 0) == 0) salamander = true;
+        }
+        if (gecko && salamander) return std::nullopt;
+    }
+    return parse_qx_platform(lower_left, merged);
 }
 
 // ---------------------------------------------------------------- structured documents
@@ -697,7 +1325,26 @@ bool looks_like_proxy_dict(const Value& value) {
     if (!value.is_object()) return false;
     const Value* t = get(value, "type");
     if (!t || !t->is_string()) return false;
-    return value.contains("server") || ascii_lower(t->get<std::string>()) == "direct";
+    if (value.contains("server")) return true;
+    std::string ty = ascii_lower(t->get<std::string>());
+    return ty == "direct" || ty == "easytier" || ty == "zerotier" || ty == "tailscale";
+}
+
+Proxy structured_proxy(Value map) {
+    if (ieq(map["type"].get<std::string>(), "wireguard")) {
+        if (const Value* ips = get(map, "allowed-ips"); ips && ips->is_string()) {
+            map["allowed-ips"] = split_list(ips->get_ref<const std::string&>());
+        }
+    }
+    if (Value* peers = get_mut(map, "peers"); peers && peers->is_array()) {
+        for (auto& peer : *peers) {
+            if (!peer.is_object()) continue;
+            if (const Value* ips = get(peer, "allowed-ips"); ips && ips->is_string()) {
+                peer["allowed-ips"] = split_list(ips->get_ref<const std::string&>());
+            }
+        }
+    }
+    return normalize_proxy(std::move(map));
 }
 
 // Proxy entries are moved out of `data`; the rest of it is left as it was.
@@ -706,7 +1353,7 @@ std::vector<Proxy> extract_structured_proxies(Value& data) {
     auto collect = [&](Value& items) {
         out.reserve(items.size());
         for (auto& p : items) {
-            if (looks_like_proxy_dict(p)) out.push_back(normalize_proxy(std::move(p)));
+            if (looks_like_proxy_dict(p)) out.push_back(structured_proxy(std::move(p)));
         }
     };
     if (data.is_object()) {
@@ -714,7 +1361,7 @@ std::vector<Proxy> extract_structured_proxies(Value& data) {
             collect(*proxies);
             return out;
         }
-        if (looks_like_proxy_dict(data)) out.push_back(normalize_proxy(std::as_const(data)));
+        if (looks_like_proxy_dict(data)) out.push_back(structured_proxy(data));
         return out;
     }
     if (data.is_array()) collect(data);
@@ -830,6 +1477,7 @@ const std::vector<std::pair<std::string, UriParser>>& prefix_parsers() {
         {"anytls://", parse_anytls_uri},
         {"x365://", parse_x365_uri},
         {"miu://", parse_miu_uri},
+        {"mierus://", parse_mieru_uri},
         {"socks://", parse_socks_uri},
         {"socks5://", parse_socks_uri},
         {"socks5+tls://", parse_socks_uri},
@@ -906,6 +1554,23 @@ Proxy SubscriptionParser::parse_line(std::string_view raw_line) const {
     not_matched("unsupported line: " + take_chars(line, 48));
 }
 
+bool is_proxy_link(std::string_view input) {
+    // Split at the first ':' or full-width '：'.
+    std::size_t ascii = input.find(':');
+    std::size_t wide = input.find("\xEF\xBC\x9A");
+    std::size_t sep = std::min(ascii, wide);
+    if (sep == std::string_view::npos) return false;
+    std::string_view scheme = input.substr(0, sep);
+    std::string_view rest = input.substr(sep + (sep == ascii ? 1 : 3));
+    if (rest.substr(0, 2) != "//") return false;
+    for (const auto& [prefix, parser] : prefix_parsers()) {
+        (void)parser;
+        if (prefix == "http://" || prefix == "https://") continue;
+        if (ieq(std::string_view(prefix).substr(0, prefix.size() - 3), scheme)) return true;
+    }
+    return false;
+}
+
 std::vector<Proxy> SubscriptionParser::parse(std::string_view raw) const { return parse_document(raw).proxies; }
 
 SubscriptionDocument SubscriptionParser::parse_document(std::string_view raw) const {
@@ -920,6 +1585,15 @@ SubscriptionDocument SubscriptionParser::parse_document(std::string_view raw) co
     SubscriptionDocument out;
     std::optional<ParseError> first_error;
     for (const auto& line : iter_subscription_lines(text)) {
+        if (line.size() >= 9 && ieq(std::string_view(line).substr(0, 9), "mierus://")) {
+            try {
+                auto nodes = parse_mieru(line);
+                for (auto& node : nodes) out.proxies.push_back(std::move(node));
+            } catch (const ParseError&) {
+                if (strict_) throw;
+            }
+            continue;
+        }
         try {
             out.proxies.push_back(normalize_proxy(parse_line(line)));
         } catch (const ParseError& e) {

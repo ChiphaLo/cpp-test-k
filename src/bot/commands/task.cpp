@@ -75,7 +75,7 @@ std::vector<Action> task_stub(const MessageContext& ctx, AppState& state) {
                     INVITE_PLACEHOLDER_URL);
     }
 
-    if (!state.task_executor()) return {plain(TASK_NOT_INTEGRATED)};
+    if (!state.has_task_executor()) return {plain(TASK_NOT_INTEGRATED)};
 
     const auto config = state.config();
     const auto language = state.language();
@@ -112,6 +112,7 @@ std::vector<Action> task_stub(const MessageContext& ctx, AppState& state) {
     const std::string msg_key = std::to_string(ctx.chat_id) + ":" + std::to_string(ctx.message_id);
 
     TaskRequest request = std::move(result.request);
+    request.snapshot = config;
     request.task.taskID = new_task_id();
     request.task.messageID = target_id;
     request.task.chatID = ctx.chat_id;
@@ -129,7 +130,7 @@ std::vector<Action> task_stub(const MessageContext& ctx, AppState& state) {
         entry.slaves = result.slave_ids;
         entry.slave = result.slave_ids.front();
     }
-    if (entry.request->runtime.sort) entry.sort = entry.request->runtime.sort;
+    if (result.sort_selected && entry.request->runtime.sort) entry.sort = entry.request->runtime.sort;
 
     if (is_invite) {
         if (const auto cached = selection_cache(msg_key); cached && cached->invite)
@@ -189,6 +190,7 @@ std::vector<Action> repeat_task(const MessageContext& ctx, AppState& state) {
     const Value options = cleaner::parse_command_option(args.empty() ? std::string_view() : std::string_view(args[0]));
 
     TaskRequest request = cached->clone_new_task();
+    request.snapshot = config;
 
     // include/exclude: positional > option; the replied-to message fills what is still empty.
     std::string maybe_url = args.size() > 1 ? args[1] : std::string();

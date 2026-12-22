@@ -42,11 +42,18 @@ private:
 inline constexpr std::string_view TWEMOJI_DOWNLOAD_URL =
     "https://github.com/twitter/twemoji/archive/refs/tags/v14.0.2.zip";
 
-// Downloads and unpacks Twemoji into resources/emoji/twemoji unless it exists.
+// Archive names checked in resources/emoji before downloading.
+inline constexpr std::string_view TWEMOJI_ARCHIVES[] = {"twemoji.zip", "twemoji-14.0.2.zip", "v14.0.2.zip"};
+inline constexpr std::size_t MIN_TWEMOJI_ASSETS = 3600;
+
+// True when emoji_dir/twemoji holds the required files and enough PNG assets.
+bool twemoji_is_complete(const std::filesystem::path& emoji_dir);
+
+// Installs or repairs Twemoji from a local archive or a download, with bounded retries.
 bool ensure_twemoji(const std::filesystem::path& resources_dir, std::optional<std::string> proxy);
 
-// Unpacks a zip, dropping its top-level directory, into emoji_dir/twemoji.
-// Returns an error message on failure.
+// Unpacks a zip, dropping its top-level directory, into emoji_dir/twemoji,
+// then checks that the assets are complete. Returns an error message on failure.
 std::optional<std::string> extract_twemoji_zip(const std::filesystem::path& zip_path,
                                                const std::filesystem::path& emoji_dir);
 

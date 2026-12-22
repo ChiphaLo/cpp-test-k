@@ -141,13 +141,34 @@ localization::LanguagePack load_language(const config::KoiConfig& config, const 
 }
 
 void AppState::set_task_executor(std::shared_ptr<const TaskExecutor> executor) {
-    std::lock_guard lock(mu_);
-    task_executor_ = std::move(executor);
+    if (!executor) {
+        set_task_executor_factory(nullptr);
+        return;
+    }
+    set_task_executor_factory(
+        [executor](const AppState&, std::shared_ptr<const config::KoiConfig>) { return executor; });
 }
 
-std::shared_ptr<const TaskExecutor> AppState::task_executor() const {
+void AppState::set_task_executor_factory(ExecutorFactory factory) {
     std::lock_guard lock(mu_);
-    return task_executor_;
+    task_executor_ = std::move(factory);
+}
+
+bool AppState::has_task_executor() const {
+    std::lock_guard lock(mu_);
+    return static_cast<bool>(task_executor_);
+}
+
+std::shared_ptr<const TaskExecutor> AppState::task_executor() const { return task_executor_for(config()); }
+
+std::shared_ptr<const TaskExecutor> AppState::task_executor_for(std::shared_ptr<const config::KoiConfig> config) const {
+    ExecutorFactory factory;
+    {
+        std::lock_guard lock(mu_);
+        factory = task_executor_;
+    }
+    if (!factory) return nullptr;
+    return factory(*this, std::move(config));
 }
 
 }  // namespace koipy::bot

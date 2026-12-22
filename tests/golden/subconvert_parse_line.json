@@ -35,7 +35,7 @@
         "name": "obfs",
         "type": "ss",
         "server": "example.com",
-        "port": null,
+        "port": 8388,
         "cipher": "aes-128-gcm",
         "password": "test",
         "plugin": "obfs",
@@ -54,7 +54,7 @@
         "name": "v2ray",
         "type": "ss",
         "server": "example.com",
-        "port": null,
+        "port": 8388,
         "cipher": "aes-128-gcm",
         "password": "test",
         "plugin": "v2ray-plugin",
@@ -121,7 +121,9 @@
         ],
         "network": "ws",
         "ws-opts": {
-          "path": "/ray?ed=2048",
+          "max-early-data": 2048,
+          "early-data-header-name": "Sec-WebSocket-Protocol",
+          "path": "/ray",
           "headers": {
             "Host": "cdn.example.com"
           }
@@ -362,7 +364,7 @@
         "name": "ports",
         "type": "hysteria2",
         "server": "hy.example.com",
-        "port": null,
+        "port": 20000,
         "password": "auth",
         "ports": "20000-30000"
       }
@@ -527,15 +529,7 @@
     "op": "parse_line",
     "input": "trojan://@host:443",
     "expected": {
-      "ok": {
-        "name": "trojan host:443",
-        "type": "trojan",
-        "server": "host",
-        "port": 443,
-        "password": "",
-        "udp": true,
-        "tls": true
-      }
+      "err": "invalid Trojan address"
     }
   },
   {
@@ -549,14 +543,7 @@
     "op": "parse_line",
     "input": "vless://uuid@host:notaport#bad-port",
     "expected": {
-      "ok": {
-        "name": "bad-port",
-        "type": "vless",
-        "server": "host",
-        "port": null,
-        "uuid": "uuid",
-        "udp": true
-      }
+      "err": "invalid VLESS address"
     }
   },
   {
@@ -576,7 +563,8 @@
         "server": "1.2.3.4",
         "port": 8388,
         "cipher": "aes-256-gcm",
-        "password": "pass"
+        "password": "pass",
+        "udp": true
       }
     }
   },
@@ -647,7 +635,14 @@
     "op": "parse_line",
     "input": "HY2 = hysteria2, hy.example.com, 443, password=pw, sni=hy.example.com",
     "expected": {
-      "err": "not a supported platform line"
+      "ok": {
+        "name": "HY2",
+        "type": "hysteria2",
+        "server": "hy.example.com",
+        "port": 443,
+        "password": "pw",
+        "sni": "hy.example.com"
+      }
     }
   },
   {
@@ -667,7 +662,8 @@
         "server": "1.2.3.4",
         "port": 443,
         "cipher": "chacha20-ietf-poly1305",
-        "password": "pwd"
+        "password": "pwd",
+        "udp": true
       }
     }
   },
@@ -696,7 +692,8 @@
         "server": "tj.example.com",
         "port": 443,
         "password": "pw",
-        "udp": true
+        "udp": true,
+        "sni": "tj.example.com"
       }
     }
   },

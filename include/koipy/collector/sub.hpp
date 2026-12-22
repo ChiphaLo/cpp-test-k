@@ -26,7 +26,7 @@ struct SubConfigResult {
 
 class SubCollector {
 public:
-    SubCollector(std::string_view suburl, const config::KoiConfig* config);
+    SubCollector(std::string_view suburl, const config::KoiConfig* config, bool convert = true);
 
     std::string local_subconvet_target() const;
     // Throws CollectorError for a failure that is not a timeout or a refused connection.

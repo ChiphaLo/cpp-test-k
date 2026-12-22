@@ -367,11 +367,11 @@
         "image": {
           "w": 1000,
           "h": 1000,
-          "fnv": "2a63c3672cd79f58"
+          "fnv": "b2bec6c4ede135b9"
         },
         "files": [
           "Wireguard.png",
-          "sudoku_reverse_False.png",
+          "sudoku_plane_reverse_False.png",
           "v2ray.png"
         ]
       }
@@ -386,11 +386,11 @@
         "image": {
           "w": 1000,
           "h": 1000,
-          "fnv": "43abf592914d4a34"
+          "fnv": "3def012b4d0be27d"
         },
         "files": [
           "Wireguard.png",
-          "sudoku_reverse_True.png",
+          "sudoku_plane_reverse_True.png",
           "v2ray.png"
         ]
       }
@@ -507,7 +507,7 @@
         ],
         [
           "Sudoku",
-          1.5
+          1.0
         ],
         [
           "Surge",

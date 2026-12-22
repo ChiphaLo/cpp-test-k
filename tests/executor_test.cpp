@@ -4,6 +4,7 @@
 #include "koipy/bot/cache.hpp"
 #include "koipy/bot/connections.hpp"
 #include "koipy/bot/executor.hpp"
+#include "koipy/bot/task_builder.hpp"
 #include "koipy/cleaner/cleaner.hpp"
 
 using namespace koipy;
@@ -97,4 +98,80 @@ TEST(Executor, NoMiaoSpeedBackendIsAnError) {
     } catch (const TaskExecutorError& e) {
         EXPECT_STREQ(e.what(), "❌没有可用的 miaospeed 后端");
     }
+}
+
+// Port of reload_keeps_existing_task_settings_and_updates_new_tasks (upstream 55405c7).
+TEST(Executor, ReloadKeepsExistingTaskSettingsAndUpdatesNewTasks) {
+    AppState state(config_with_local_slave(), builtin_language());
+    auto executor = executor_for(state);
+    auto build = [&] {
+        return executor.build_task_request(state, ctx("/test https://example.org/sub"), "test",
+                                           {"/test", "https://example.org/sub"}, Value());
+    };
+    const auto before = build();
+    auto next = *state.config();
+    next.slaveConfig.speedScheduling = "sequential";
+    next.runtime.speedThreads = 15;
+    next.image.speedFormat = "MB/s";
+    state.replace_config(next);
+    const auto after = build();
+    auto registry = std::make_shared<ConnectionRegistry>();
+    const auto old_service = task_service(state, registry, nullptr, {}, before.config(state));
+    const auto new_service = task_service(state, registry, nullptr, {}, after.config(state));
+    EXPECT_EQ(old_service->speed_scheduling, "pipeline");
+    EXPECT_EQ(new_service->speed_scheduling, "sequential");
+    EXPECT_EQ(before.runtime.speedThreads, 4);
+    EXPECT_EQ(after.runtime.speedThreads, 15);
+    EXPECT_EQ(after.config(state)->image.speedFormat, "MB/s");
+}
+
+// Port of guest_and_chat_apply_nullable_rule_flags_before_options (upstream 55405c7).
+TEST(Executor, GuestAndChatApplyNullableRuleFlagsBeforeOptions) {
+    auto config = config_with_local_slave();
+    config.runtime.speedThreads = 13;
+    config.runtime.duration = 42;
+    config.runtime.pingURL = "https://example.org/ping";
+    config.runtime.output = "json";
+    config.runtime.realtime = true;
+    config.runtime.disableSubCvt = true;
+    config.runtime.protectContent = true;
+    Value flags = Value::object();
+    for (const char* key : {"pingURL", "speedFiles", "speedNodes", "speedThreads", "duration", "includeFilter",
+                            "excludeFilter", "sort", "output", "enableDNSInject"})
+        flags[key] = nullptr;
+    flags["ipstack"] = false;
+    flags["entrance"] = false;
+    flags["disableSubCvt"] = false;
+    flags["realtime"] = false;
+    flags["protectContent"] = false;
+    config::Rule rule;
+    rule.name = "flags";
+    rule.owner = 1;
+    rule.url = "https://example.org/sub";
+    rule.runtime = flags;
+    config.rules = {rule};
+    const auto lang = builtin_language();
+    TaskInvocation inv;
+    inv.actor_id = 1;
+    inv.command = "test";
+    inv.arguments = {"flags"};
+    inv.options = Value::object();
+    const TaskRequestBuilder builder(config, lang);
+    const auto guest = builder.build_guest(inv);
+    const auto chat = builder.build(inv).request;
+    EXPECT_EQ(guest.runtime, chat.runtime);
+    const auto& rt = guest.runtime;
+    EXPECT_EQ(rt.ipstack, false);
+    EXPECT_EQ(rt.entrance, false);
+    EXPECT_EQ(rt.protectContent, false);
+    EXPECT_FALSE(rt.realtime);
+    EXPECT_FALSE(rt.disableSubCvt);
+    EXPECT_EQ(rt.speedThreads, 13);
+    EXPECT_EQ(rt.duration, 42);
+    EXPECT_EQ(rt.pingURL, config.runtime.pingURL);
+    EXPECT_EQ(rt.output, config.runtime.output);
+    inv.options = Value{{"nocvt", true}, {"realtime", true}};
+    const auto override_rt = builder.build(inv).request.runtime;
+    EXPECT_TRUE(override_rt.realtime);
+    EXPECT_TRUE(override_rt.disableSubCvt);
 }

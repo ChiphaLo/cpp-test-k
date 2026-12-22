@@ -55,6 +55,8 @@ RealtimeKeyboard realtime_toggle_target(std::string_view first_button_data);
 void set_realtime_enabled(std::int64_t chat_id, std::int64_t message_id, bool enabled);
 // Off unless set.
 bool realtime_enabled(std::int64_t chat_id, std::int64_t message_id);
+// The toggle state, or `fallback` while nobody has pressed the button.
+bool realtime_enabled_or(std::int64_t chat_id, std::int64_t message_id, bool fallback);
 void clear_realtime_state(std::int64_t chat_id, std::int64_t message_id);
 Keyboard realtime_keyboard(RealtimeKeyboard mode, const ProgressLang& lang);
 

@@ -42,6 +42,8 @@ struct IncomingMessage {
     bool outgoing = false;
     std::optional<IncomingDocument> document;
     std::optional<std::int32_t> topic_id;
+    // Users this service message added to the chat (member additions and group creation).
+    std::vector<std::int64_t> added_user_ids;
     bool operator==(const IncomingMessage&) const = default;
 };
 
@@ -98,8 +100,10 @@ public:
     virtual std::optional<Update> poll(std::chrono::milliseconds timeout) = 0;
     virtual BotIdentity me() = 0;
 
+    // protect_content stops the message from being forwarded or saved.
     virtual SentMessage send_text(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
-                                  const FormattedText& text, const bot::Keyboard* buttons) = 0;
+                                  const FormattedText& text, const bot::Keyboard* buttons,
+                                  bool protect_content = false) = 0;
     virtual void edit_text(std::int64_t chat_id, std::int32_t msg_id, const FormattedText& text,
                            const bot::Keyboard* buttons) = 0;
     // Replaces only the keyboard; null or empty removes it.
@@ -108,7 +112,7 @@ public:
     virtual SentMessage send_file(std::int64_t chat_id, std::optional<std::int32_t> reply_to,
                                   const std::optional<std::string>& path, const std::string& data,
                                   const std::string& name, const std::optional<FormattedText>& caption,
-                                  bool as_document) = 0;
+                                  bool as_document, bool protect_content = false) = 0;
     // Replaces a message's content with a photo (live progress images). The
     // keyboard goes away; later edit_text calls on that message edit its caption.
     virtual void edit_photo(std::int64_t chat_id, std::int32_t msg_id, const std::string& data,

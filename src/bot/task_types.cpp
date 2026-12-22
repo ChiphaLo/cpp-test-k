@@ -2,6 +2,8 @@
 
 #include "koipy/bot/task_types.hpp"
 
+#include "koipy/bot/state.hpp"
+
 #include <chrono>
 #include <cstdio>
 #include <openssl/rand.h>
@@ -16,13 +18,13 @@ SlaveRuntimeOption& SlaveRuntimeOption::from_runtime(const config::RuntimeCfg& r
     if (r.speedNodes && *r.speedNodes != 0) speedNodes = *r.speedNodes;
     if (r.includeFilter && !r.includeFilter->empty()) includeFilter = *r.includeFilter;
     if (r.excludeFilter && !r.excludeFilter->empty()) excludeFilter = *r.excludeFilter;
-    if (r.ipstack && *r.ipstack) ipstack = true;
-    if (r.entrance && *r.entrance) entrance = true;
-    if (r.realtime && *r.realtime) realtime = true;
+    if (r.ipstack) ipstack = *r.ipstack;
+    if (r.entrance) entrance = *r.entrance;
+    if (r.realtime) realtime = *r.realtime;
     if (r.duration && *r.duration != 0) duration = *r.duration;
     if (r.output && !r.output->empty()) output = *r.output;
-    if (r.disableSubCvt && *r.disableSubCvt) disableSubCvt = true;
-    if (r.protectContent && *r.protectContent) protectContent = true;
+    if (r.disableSubCvt) disableSubCvt = *r.disableSubCvt;
+    if (r.protectContent) protectContent = *r.protectContent;
     if (r.enableDNSInject) enableDNSInject = r.enableDNSInject;
     return *this;
 }
@@ -128,6 +130,10 @@ void TaskRequest::set_slave(const std::vector<std::string>& slave_ids,
         }
     }
     slave = slaves.empty() ? std::nullopt : std::optional<config::MiaoSpeedSlave>(slaves.front());
+}
+
+std::shared_ptr<const config::KoiConfig> TaskRequest::config(const AppState& state) const {
+    return snapshot ? snapshot : state.config();
 }
 
 TaskRequest TaskRequest::copy() const {

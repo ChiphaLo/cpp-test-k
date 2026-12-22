@@ -133,13 +133,20 @@ void BotRunner::handle_lang_select(const CallbackQuery& query, const std::string
 // --- demo image ---
 
 void BotRunner::send_demo_image(const CallbackQuery& query) {
+    // Acknowledge at once: rendering takes a while (upstream 1dd0ae2).
+    try {
+        transport_.answer_callback(query.query_id, lang_or(state_, "demo3", "正在生成示例图，请稍候…"), false);
+    } catch (const std::exception& e) {
+        log::warn(std::string("Failed to acknowledge demo request: ") + e.what());
+    }
     const std::string caption = lang_or(state_, "demo5", "示例图");
     spawn_job([chat_id = query.chat_id, reply_to = query.message_id, caption](const bot::TaskJobEnv& env) {
         // Drawing is CPU-bound, so it runs on the worker; the image queue sends it.
         try {
             auto png = bot::render_demo_png(*env.config, env.resources_dir.value_or("resources"));
+            const bool protect = env.config->runtime.protectContent.value_or(false);
             env.hub->image_queue->put_image(chat_id, std::move(png), caption, reply_to, std::string("demo.png"), false,
-                                           false, bot::ImageSendPriority::Normal, std::nullopt,
+                                           protect, bot::ImageSendPriority::Normal, std::nullopt,
                                            static_cast<std::int64_t>(bot::now_secs()));
         } catch (const std::exception& e) {
             log::warn(std::string("示例图渲染失败: ") + e.what());

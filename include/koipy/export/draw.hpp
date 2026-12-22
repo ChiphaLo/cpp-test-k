@@ -61,7 +61,6 @@ struct DrawConfig {
     std::string slave_version;
     std::string thread_num;
     std::int64_t last_index_compensation = 0;
-    double ctofs = 13.0;
     std::int64_t speed_block_width = 20;
     bool no_footer = false;
     bool no_unlocked_stats = false;
@@ -198,8 +197,16 @@ public:
     config::Color hit_color(std::string_view key, std::string_view content) const;
 
     Canvas draw_background_canvas() const;
-    void draw_info(Canvas& img, std::optional<std::string_view> title) const;
+    std::string title() const;
+    std::vector<std::string> header_labels() const;
+    TextOpts text_options(std::int64_t frame_index) const;
+    // Grows linespace to fit the tallest cell and both grid borders, then sets height.
+    void fit_rows();
+    void draw_info(Canvas& img) const;
     void draw_label(Canvas& img) const;
+    // Draws one cell's content centered vertically on `center`.
+    void draw_content(Canvas& img, std::int64_t x, std::int64_t center, std::string_view content,
+                      std::int64_t frame_index) const;
     void draw_speed_block(Canvas& img, std::int64_t start_x, std::int64_t start_y,
                           const std::vector<double>& speed_v_list) const;
     RgbaImage load_stack_image(std::string_view name) const;
@@ -227,9 +234,6 @@ private:
     std::size_t speed_block_count(const CellValue& cell) const;
     std::int64_t matrix_width_cells(const std::vector<CellValue>& col) const;
     std::vector<bool> fixed_width_columns() const;
-    void draw_content(Canvas& img, std::int64_t x, std::int64_t y, std::string_view content,
-                      std::int64_t frame_index) const;
-    void draw_content_plain(Canvas& img, std::int64_t x, std::int64_t y, std::string_view content) const;
     void draw_line_koi(Canvas& img) const;
     void draw_block(Canvas& img, std::int64_t t, const std::vector<std::string>& key_list,
                     const std::vector<std::int64_t>& width_list, const Value& style_map) const;
@@ -241,6 +245,8 @@ private:
     Canvas render_topo_outbound() const;
     void draw_line_topo_outbound(Canvas& img) const;
     std::string cell_str(const std::string& key, std::int64_t t) const;
+
+    mutable TextMetrics metrics_;
 };
 
 // Draws a protocol name with its logo (shared by KoiDraw and ProDraw).
@@ -275,8 +281,7 @@ public:
 private:
     CellValue cell(const std::string& key, std::size_t t) const;
     std::vector<std::string> as_list(const CellValue& content) const;
-    void draw_content(Canvas& img, std::int64_t x, std::int64_t y, std::string_view content) const;
-    void draw_content_plain(Canvas& img, std::int64_t x, std::int64_t y, std::string_view content) const;
+    void draw_content(Canvas& img, std::int64_t x, std::int64_t center, std::string_view content) const;
     void draw_line_pro(Canvas& img) const;
     void draw_line_koi_pro(Canvas& img) const;
     void draw_line_topo_pro(Canvas& img, bool outbound) const;

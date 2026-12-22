@@ -49,15 +49,19 @@ std::string normalize_inline_link(const std::string& url) {
 }
 }  // namespace
 
-cleaner::ClashCleaner load_cleaner(const config::KoiConfig& config, const std::string& url) {
+namespace {
+
+// Upstream load_subscription: `disabled` skips conversion and keeps a separate cache entry.
+cleaner::ClashCleaner load_subscription(const config::KoiConfig& config, const std::string& url, bool disabled) {
     if (trim(url).empty()) throw JobError("缺少订阅地址");
     std::string raw;
     if (url.starts_with("http://") || url.starts_with("https://")) {
-        if (auto cached = cached_sub_raw(url, config.bot.cacheTime, now_secs())) {
+        const std::string cache_key = disabled ? "nocvt:" + url : url;
+        if (auto cached = cached_sub_raw(cache_key, config.bot.cacheTime, now_secs())) {
             log::info("订阅命中缓存（bot.cacheTime） url=" + url);
             raw = std::move(*cached);
         } else {
-            collector::SubCollector collector(url, &config);
+            collector::SubCollector collector(url, &config, !disabled);
             collector::SubConfigResult fetched;
             try {
                 fetched = collector.get_sub_config();
@@ -66,37 +70,47 @@ cleaner::ClashCleaner load_cleaner(const config::KoiConfig& config, const std::s
             }
             if (fetched.kind != collector::SubConfigResult::Kind::Data) throw JobError("订阅获取失败");
             raw = utf8_lossy(fetched.data);
-            if (config.bot.cacheTime > 0) store_sub_raw(url, raw, now_secs());
+            if (config.bot.cacheTime > 0) store_sub_raw(cache_key, raw, now_secs());
         }
     } else {
         // Upstream 32c8e73: a task never reads local files; only an inline proxy link is accepted.
         const std::string link = normalize_inline_link(url);
         if (link.empty()) throw JobError("请提供订阅地址或节点链接");
-        if (!config.subconverter.enable || !config.subconverter.islocal())
+        if (disabled || !config.subconverter.enable || !config.subconverter.islocal())
             throw JobError("直接使用节点链接需要开启内置订阅转换");
-        auto cleaner = cleaner_from_raw(link);
+        auto cleaner = parse_subscription(link, config.bot.strictMode, false);
         const auto proxies = cleaner.get_proxies();
         if (!proxies.is_array() || proxies.empty()) throw JobError("无法解析节点链接");
         return cleaner;
     }
-    return cleaner_from_raw(raw);
+    return parse_subscription(raw, config.bot.strictMode, disabled);
+}
+
+}  // namespace
+
+cleaner::ClashCleaner load_cleaner(const config::KoiConfig& config, const std::string& url) {
+    return load_subscription(config, url, config.runtime.disableSubCvt.value_or(false));
 }
 
 cleaner::ClashCleaner load_task_cleaner(const config::KoiConfig& config, const localization::LanguagePack& lang,
                                         const TaskRequest& request) {
     const auto& url = request.task.url;
-    if (!url.starts_with("tg://") && !url.starts_with("invite://")) return load_cleaner(config, url);
-    if (auto raw = cached_document_subscription(url)) return cleaner_from_raw(*raw);
+    if (!url.starts_with("tg://") && !url.starts_with("invite://"))
+        return load_subscription(config, url, request.runtime.disableSubCvt);
+    if (auto raw = cached_document_subscription(url))
+        return parse_subscription(*raw, config.bot.strictMode, request.runtime.disableSubCvt);
     log::warn("内存订阅正文缓存未命中 url=" + url);
     throw JobError(lang.get_or("subget_err", "❌获取订阅失败，出错域名:"));
 }
 
-cleaner::ClashCleaner cleaner_from_raw(std::string_view raw) {
-    cleaner::ClashCleaner cleaner(std::nullopt, false);
+cleaner::ClashCleaner cleaner_from_raw(std::string_view raw) { return parse_subscription(raw, false, false); }
+
+cleaner::ClashCleaner parse_subscription(std::string_view raw, bool strict, bool disabled) {
+    cleaner::ClashCleaner cleaner(std::nullopt, strict);
     cleaner.load_inline(raw);
     cleaner.check();
     const auto proxies = cleaner.get_proxies();
-    if (proxies.is_array() && !proxies.empty()) return cleaner;
+    if (disabled || (proxies.is_array() && !proxies.empty())) return cleaner;
 
     // Converter output puts #! comments before structured documents; the
     // line path does not, so carry pass-info over.
@@ -104,7 +118,7 @@ cleaner::ClashCleaner cleaner_from_raw(std::string_view raw) {
     try {
         const auto text = subconvert::convert(raw, "clashmeta", false);
         if (!trim(text).empty()) {
-            cleaner::ClashCleaner converted(std::nullopt, false);
+            cleaner::ClashCleaner converted(std::nullopt, strict);
             converted.load_inline(text);
             converted.check();
             converted.pass_info = pass_info;
@@ -118,6 +132,15 @@ cleaner::ClashCleaner cleaner_from_raw(std::string_view raw) {
 Value load_proxies(const config::KoiConfig& config, const std::string& url) {
     auto proxies = load_cleaner(config, url).get_proxies();
     return proxies.is_array() ? proxies : Value::array();
+}
+
+TaskJobEnv TaskJobEnv::pinned(const TaskRequest& request) const {
+    TaskJobEnv out = *this;
+    if (request.snapshot && request.snapshot != config) {
+        out.config = request.snapshot;
+        if (executor_for) out.executor = executor_for(out.config);
+    }
+    return out;
 }
 
 namespace {
@@ -258,7 +281,7 @@ PublishOutcome publish_result(const TaskJobEnv& env, const TaskRequest& request,
     item.image_name = name;
     item.image_data = std::move(bytes);
     item.force_document = force_document;
-    item.protect_content = config.runtime.protectContent.value_or(false);
+    item.protect_content = request.runtime.protectContent.value_or(config.runtime.protectContent.value_or(false));
     item.priority = ImageSendPriority::High;
     if (const auto it = request.task.addons.find("topic_id"); it != request.task.addons.end() && it->is_number_integer())
         item.message_thread_id = static_cast<std::int32_t>(it->get<std::int64_t>());
@@ -269,8 +292,10 @@ PublishOutcome publish_result(const TaskJobEnv& env, const TaskRequest& request,
 
 namespace {
 
-void run_request_job(const TaskJobEnv& env, const MessageContext& ctx, std::int64_t chat_id, std::int32_t bot_msg_id,
-                     TaskRequest request, bool is_invite) {
+void run_request_job(const TaskJobEnv& base_env, const MessageContext& ctx, std::int64_t chat_id,
+                     std::int32_t bot_msg_id, TaskRequest request, bool is_invite) {
+    // Reloads after the task was created do not change its settings.
+    const TaskJobEnv env = base_env.pinned(request);
     if (!env.executor) {
         post_edit(env, chat_id, bot_msg_id, "❌任务执行链路尚未接入");
         return;

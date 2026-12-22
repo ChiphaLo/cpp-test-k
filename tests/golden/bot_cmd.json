@@ -1709,7 +1709,7 @@
         "actions": [
           {
             "type": "ephemeral",
-            "text": "节点测试BOT，可用指令如下：\n\n**>/help [游客]获取帮助菜单\n>/version [游客]输出版本信息(3.0.0)\n>/id [游客]获取你的用户UID信息\n>/subinfo [游客受限]查询订阅流量\n>/about [游客]关于此bot||\n\n",
+            "text": "节点测试BOT，可用指令如下：\n\n**>/help [游客]获取帮助菜单\n>/version [游客]输出版本信息(3.0.2)\n>/id [游客]获取你的用户UID信息\n>/subinfo [游客受限]查询订阅流量\n>/about [游客]关于此bot||\n\n",
             "format": "plain",
             "delete_after_secs": 10
           }
@@ -1744,7 +1744,7 @@
         "actions": [
           {
             "type": "ephemeral",
-            "text": "节点测试BOT，可用指令如下：\n\n**>/help [游客]获取帮助菜单\n>/version [游客]输出版本信息(3.0.0)\n>/id [游客]获取你的用户UID信息\n>/subinfo [游客受限]查询订阅流量\n>/about [游客]关于此bot||\n\n🚗测试指令\n**>/test <目标> [用户]发起测试任务\n>/topo <目标> [用户]节点出入口分析\n>/speed <目标> [用户]下行速度测试\n>/uspeed <目标> [用户]上行速度测试\n>/invite [用户]邀请一个目标进行测试\n>/re [用户]快速重测||\n\n🍿其他指令\n**>/checkslave [用户]检查后端在线情况\n>/rule [用户]添加规则\n>/remove [用户]删除规则\n>/demo [用户]展示一些样例\n>/license [用户]展示许可证信息\n\n",
+            "text": "节点测试BOT，可用指令如下：\n\n**>/help [游客]获取帮助菜单\n>/version [游客]输出版本信息(3.0.2)\n>/id [游客]获取你的用户UID信息\n>/subinfo [游客受限]查询订阅流量\n>/about [游客]关于此bot||\n\n🚗测试指令\n**>/test <目标> [用户]发起测试任务\n>/topo <目标> [用户]节点出入口分析\n>/speed <目标> [用户]下行速度测试\n>/uspeed <目标> [用户]上行速度测试\n>/invite [用户]邀请一个目标进行测试\n>/re [用户]快速重测||\n\n🍿其他指令\n**>/checkslave [用户]检查后端在线情况\n>/rule [用户]添加规则\n>/remove [用户]删除规则\n>/demo [用户]展示一些样例\n>/license [用户]展示许可证信息\n\n",
             "format": "plain",
             "delete_after_secs": 10
           }
@@ -1779,7 +1779,7 @@
         "actions": [
           {
             "type": "ephemeral",
-            "text": "节点测试BOT，可用指令如下：\n\n**>/help [游客]获取帮助菜单\n>/version [游客]输出版本信息(3.0.0)\n>/id [游客]获取你的用户UID信息\n>/subinfo [游客受限]查询订阅流量\n>/about [游客]关于此bot||\n\n🚗测试指令\n**>/test <目标> [用户]发起测试任务\n>/topo <目标> [用户]节点出入口分析\n>/speed <目标> [用户]下行速度测试\n>/uspeed <目标> [用户]上行速度测试\n>/invite [用户]邀请一个目标进行测试\n>/re [用户]快速重测||\n\n🍿其他指令\n**>/checkslave [用户]检查后端在线情况\n>/rule [用户]添加规则\n>/remove [用户]删除规则\n>/demo [用户]展示一些样例\n>/license [用户]展示许可证信息\n\n>/reboot [管理]重启整个程序\n>/reload [管理]热重载配置文件\n>/grant [管理]授权一个目标\n>/log [管理]查看日志\n>/leave [管理]让bot离开群组\n>/nightshift [管理]开启/关闭夜间模式\n>/setantigroup [管理]设置防拉群模式\n>/panel [管理]打开控制面板\n>/get [管理]获取配置文件的某个值\n>/set [管理]临时覆写配置文件的某个值\n>/lang [管理]切换语言/switch language\n>killme [管理]杀死bot的自身进程||\n\n",
+            "text": "节点测试BOT，可用指令如下：\n\n**>/help [游客]获取帮助菜单\n>/version [游客]输出版本信息(3.0.2)\n>/id [游客]获取你的用户UID信息\n>/subinfo [游客受限]查询订阅流量\n>/about [游客]关于此bot||\n\n🚗测试指令\n**>/test <目标> [用户]发起测试任务\n>/topo <目标> [用户]节点出入口分析\n>/speed <目标> [用户]下行速度测试\n>/uspeed <目标> [用户]上行速度测试\n>/invite [用户]邀请一个目标进行测试\n>/re [用户]快速重测||\n\n🍿其他指令\n**>/checkslave [用户]检查后端在线情况\n>/rule [用户]添加规则\n>/remove [用户]删除规则\n>/demo [用户]展示一些样例\n>/license [用户]展示许可证信息\n\n>/reboot [管理]重启整个程序\n>/reload [管理]热重载配置文件\n>/grant [管理]授权一个目标\n>/log [管理]查看日志\n>/leave [管理]让bot离开群组\n>/nightshift [管理]开启/关闭夜间模式\n>/setantigroup [管理]设置防拉群模式\n>/panel [管理]打开控制面板\n>/get [管理]获取配置文件的某个值\n>/set [管理]临时覆写配置文件的某个值\n>/lang [管理]切换语言/switch language\n>killme [管理]杀死bot的自身进程||\n\n",
             "format": "plain",
             "delete_after_secs": 10
           }
@@ -1813,7 +1813,7 @@
         "actions": [
           {
             "type": "ephemeral",
-            "text": "节点测试BOT，可用指令如下：\n\n**>/help [游客]获取帮助菜单\n>/version [游客]输出版本信息(3.0.0)\n>/id [游客]获取你的用户UID信息\n>/subinfo [游客受限]查询订阅流量\n>/about [游客]关于此bot||\n\n",
+            "text": "节点测试BOT，可用指令如下：\n\n**>/help [游客]获取帮助菜单\n>/version [游客]输出版本信息(3.0.2)\n>/id [游客]获取你的用户UID信息\n>/subinfo [游客受限]查询订阅流量\n>/about [游客]关于此bot||\n\n",
             "format": "plain",
             "delete_after_secs": 10
           }
@@ -2358,9 +2358,23 @@
       "ok": {
         "actions": [
           {
-            "type": "reply",
+            "type": "keyboard",
             "text": "❓您希望如何重载配置文件\n\n‣ 选项1 保存内存中的配置文件改动并重载\n‣ 选项2 丢弃内存中的改动重新读取配置文件",
-            "format": "plain"
+            "format": "plain",
+            "buttons": [
+              [
+                [
+                  "‣ 选项1 ",
+                  "/api/config/saveAndReload",
+                  null
+                ],
+                [
+                  "‣ 选项2 ",
+                  "/api/config/reload",
+                  null
+                ]
+              ]
+            ]
           }
         ],
         "after": {

@@ -42,11 +42,9 @@ TaskRequest MiaoSpeedTaskExecutor::build_task_request(const AppState& state, con
             invocation.document = TaskDocument{std::to_string(*id), std::nullopt};
     }
 
-    TaskRequest seed;
-    seed.runtime.from_runtime(config->runtime);
-
     TaskRequestBuilder builder(*config, *language);
-    TaskRequest request = as_executor_error([&] { return builder.build_with(invocation, seed, false, true).request; });
+    TaskRequest request =
+        as_executor_error([&] { return builder.build_with(invocation, std::nullopt, false, true).request; });
 
     if (request.items.empty()) {
         std::vector<std::string> all;
@@ -62,6 +60,7 @@ TaskRequest MiaoSpeedTaskExecutor::build_task_request(const AppState& state, con
         request.slaves = std::move(slaves);
     }
 
+    request.snapshot = config;
     request.task.taskID = new_task_id();
     request.task.messageID = static_cast<std::int64_t>(ctx.reply_to_message_id.value_or(ctx.message_id));
     request.task.chatID = ctx.chat_id;
@@ -97,20 +96,38 @@ TaskResult MiaoSpeedTaskExecutor::execute_with_sink(TaskRequest& request, std::s
         [&] { return service->execute_with_sink(request, app_version, invoker, std::move(sink)); });
 }
 
-std::shared_ptr<MiaoSpeedTaskExecutor> make_task_executor(
-    const AppState& state, std::shared_ptr<ConnectionRegistry> registry, std::shared_ptr<CronHub> hub,
-    std::function<void(std::function<void(TaskJobOps&)>)> post) {
-    const auto config = state.config();
+std::shared_ptr<MiaoSpeedTaskService> task_service(const AppState& state, std::shared_ptr<ConnectionRegistry> registry,
+                                                  std::shared_ptr<CronHub> hub, const TaskOpsPoster& post,
+                                                  std::shared_ptr<const config::KoiConfig> config) {
     auto cleaner = std::make_shared<CoreResultCleaner>(state.language(), config->image.speedFormat);
     auto service = std::make_shared<MiaoSpeedTaskService>(std::move(registry), state.language());
-    service->with_progress_hub(std::move(hub)).with_cleaner(cleaner).with_runtime_defaults(config->runtime);
+    service->with_progress_hub(std::move(hub))
+        .with_cleaner(cleaner)
+        .with_runtime_defaults(config->runtime)
+        .with_speed_scheduling(config->slaveConfig.speedScheduling);
     // Live rendering needs a Telegram thread to edit on; offline callers have none.
     if (post) {
         const std::filesystem::path resources = state.resources_dir().value_or("resources");
         service->with_realtime_factory(std::make_shared<ImageRealtimeFactory>(
-            config, state.language(), resources, cleaner, std::string(koipy::VERSION), std::move(post)));
+            config, state.language(), resources, cleaner, std::string(koipy::VERSION), post));
     }
-    return std::make_shared<MiaoSpeedTaskExecutor>(std::move(service));
+    return service;
+}
+
+std::shared_ptr<MiaoSpeedTaskExecutor> make_task_executor(const AppState& state,
+                                                          std::shared_ptr<ConnectionRegistry> registry,
+                                                          std::shared_ptr<CronHub> hub, TaskOpsPoster post) {
+    return std::make_shared<MiaoSpeedTaskExecutor>(
+        task_service(state, std::move(registry), std::move(hub), post, state.config()));
+}
+
+void install_task_executor(AppState& state, std::shared_ptr<ConnectionRegistry> registry,
+                           std::shared_ptr<CronHub> hub, TaskOpsPoster post) {
+    state.set_task_executor_factory(
+        [registry = std::move(registry), hub = std::move(hub), post = std::move(post)](
+            const AppState& st, std::shared_ptr<const config::KoiConfig> config) -> std::shared_ptr<const TaskExecutor> {
+            return std::make_shared<MiaoSpeedTaskExecutor>(task_service(st, registry, hub, post, std::move(config)));
+        });
 }
 
 }  // namespace koipy::bot

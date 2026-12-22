@@ -34,6 +34,9 @@ std::vector<std::string> default_candidates(const std::string& dir);
 LoadedConfig load_file(const std::string& path);
 // The first candidate that is a regular file, else load_from_env().
 LoadedConfig load_from_dir(const std::string& dir);
+// Searches the directories in order; a candidate that exists but is not a
+// regular file, or cannot be checked, is an error.
+LoadedConfig load_from_dirs(const std::vector<std::string>& dirs);
 // KOIPY_LICENSE + KOIPY_BOT_TOKEN (+ optional KOIPY_API_ID / KOIPY_API_HASH).
 LoadedConfig load_from_env();
 

@@ -78,14 +78,24 @@ public:
     using Clock = std::chrono::steady_clock;
     bool check(std::int64_t chat_id, double limit_secs) { return check_at(chat_id, limit_secs, Clock::now()); }
     bool check_at(std::int64_t chat_id, double limit_secs, Clock::time_point now);
-    std::size_t tracked_chats() const { return last_.size(); }
+    // Button presses per actor, at half the message interval, tracked apart from messages.
+    bool check_callback(std::int64_t actor, double limit_secs) {
+        return check_callback_at(actor, limit_secs, Clock::now());
+    }
+    bool check_callback_at(std::int64_t actor, double limit_secs, Clock::time_point now);
+    std::size_t tracked_chats() const { return last_.messages.size(); }
 
 private:
-    std::unordered_map<std::int64_t, Clock::time_point> last_;
-    // Chats last seen at least limit_secs ago can no longer be flooded and are
-    // swept once the map doubles, so it stays near the number of recent chats.
-    // (Upstream keeps every private chat it has seen.)
-    std::size_t sweep_at_ = 1024;
+    struct Window {
+        std::unordered_map<std::int64_t, Clock::time_point> messages;
+        // Entries last seen at least limit_secs ago can no longer be flooded and are
+        // swept once the map doubles, so it stays near the number of recent senders.
+        // (Upstream keeps every one it has seen.)
+        std::size_t sweep_at = 1024;
+    };
+    static bool limited(Window& window, std::int64_t id, double limit_secs, Clock::time_point now);
+    Window last_;
+    Window callbacks_;
 };
 
 // --- gate.rs ---

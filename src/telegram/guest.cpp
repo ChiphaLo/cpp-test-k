@@ -9,6 +9,7 @@
 #include <mutex>
 
 #include "koipy/bot/cache.hpp"
+#include "koipy/bot/filters.hpp"
 #include "koipy/bot/guest_view.hpp"
 #include "koipy/bot/invite.hpp"
 #include "koipy/bot/ops.hpp"
@@ -154,6 +155,7 @@ void BotRunner::handle_guest_query(const GuestQuery& query) {
     if (bot::realtime_requested(invocation->options, request))
         return answer_only(lang->get_or("realtime_guest", "❌内联模式不支持实时渲染"));
 
+    request.snapshot = config;
     request.task.taskID = "guest-" + std::to_string(query.query_id);
     bot::SelectionCache selection;
     auto [stage, view] = bot::guest_initial_view(request, selection, *config, *lang);
@@ -188,9 +190,15 @@ void BotRunner::handle_guest_button(const CallbackQuery& query, const bot::Guest
         transport_.answer_callback(query.query_id, lang_or(state_, "query_not_found", "❌按钮资源已回收~"), true);
         return;
     }
-    const auto config = state_.config();
-    const auto lang = state_.language();
     GuestTask& task = it->second;
+    const auto config = task.request.config(state_);
+    if (config->bot.strictMode &&
+        !bot::callback_master_allows(config->user, true, config->admin, task.request.task.creator, query.sender_id,
+                                     query.sender_username)) {
+        transport_.answer_callback(query.query_id, std::string(bot::CALLBACK_DENY_TEXT), true);
+        return;
+    }
+    const auto lang = state_.language();
     const auto outcome = bot::handle_guest_callback(task.session, route, task.request, bot::script_names(*config),
                                                     bot::builtin_rule_item(), *config, true, *lang);
     using Kind = bot::GuestCallbackOutcome::Kind;
@@ -241,7 +249,7 @@ void BotRunner::start_guest_execution(const std::string& inline_id) {
             log::warn(std::string("编辑访客内联消息失败: ") + e.what());
         }
     };
-    if (!executor_) return try_edit("❌任务执行链路尚未接入");
+    if (!state_.has_task_executor()) return try_edit("❌任务执行链路尚未接入");
     bot::TaskRequest request = it->second.request;
     const auto lang = state_.language();
 
@@ -272,7 +280,9 @@ void BotRunner::start_guest_execution(const std::string& inline_id) {
         }
     }
 
-    spawn_job([this, inline_id, request = std::move(request)](const bot::TaskJobEnv& env) mutable {
+    spawn_job([this, inline_id, request = std::move(request)](const bot::TaskJobEnv& base_env) mutable {
+        // The guest task keeps the configuration it was created with.
+        const bot::TaskJobEnv env = base_env.pinned(request);
         bot::ActiveWorkGuard active(bot::ActiveWork::Guest);
         // Edits go back to the TDLib thread; the session goes when the job ends.
         auto edit = [&env, this, inline_id](std::string text) {
@@ -315,7 +325,8 @@ void BotRunner::start_guest_execution(const std::string& inline_id) {
 
         if (auto text = bot::result_error_text(lang, *result)) return edit(*text);
         const std::string fallback = bot::guest_compact_text(lang, request, *result);
-        if (bot::effective_output(request) == bot::OUTPUT_IMAGE) {
+        // Inline edits cannot set noforwards, so protected images use the text report.
+        if (bot::effective_output(request) == bot::OUTPUT_IMAGE && request.runtime.protectContent != true) {
             try {
                 const auto image = bot::render_result_image_with_perf(request, *result, config, lang,
                                                                       env.resources_dir.value_or("resources"),

@@ -89,6 +89,23 @@ void de(const Value& v, std::uint32_t& out) {
     invalid_type(v, "u32");
 }
 
+void de(const Value& v, std::int32_t& out) {
+    if (v.is_number_unsigned()) {
+        auto u = v.get<std::uint64_t>();
+        if (u > static_cast<std::uint64_t>(std::numeric_limits<std::int32_t>::max())) invalid_value(v, "i32");
+        out = static_cast<std::int32_t>(u);
+        return;
+    }
+    if (v.is_number_integer()) {
+        auto i = v.get<std::int64_t>();
+        if (i < std::numeric_limits<std::int32_t>::min() || i > std::numeric_limits<std::int32_t>::max())
+            invalid_value(v, "i32");
+        out = static_cast<std::int32_t>(i);
+        return;
+    }
+    invalid_type(v, "i32");
+}
+
 void de(const Value& v, double& out) {
     if (v.is_number_float()) {
         out = v.get<double>();
@@ -124,6 +141,7 @@ void de(const Value& v, std::map<std::string, std::string>& out) {
 Value ser(bool v) { return Value(v); }
 Value ser(std::int64_t v) { return Value(v); }
 Value ser(std::uint32_t v) { return Value(static_cast<std::int64_t>(v)); }
+Value ser(std::int32_t v) { return Value(static_cast<std::int64_t>(v)); }
 Value ser(double v) { return Value(v); }
 Value ser(const std::string& v) { return Value(v); }
 

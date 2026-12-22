@@ -160,7 +160,7 @@ TEST(LogoKind, ResolveMatchesPythonChain) {
     EXPECT_EQ(lg::resolve("wireguard"), (R{{K::Wireguard, 1.0}}));
     EXPECT_EQ(lg::resolve("miu"), (R{{K::Miu, 1.0}}));
     EXPECT_EQ(lg::resolve("ssh"), (R{{K::Ssh, 1.0}}));
-    EXPECT_EQ(lg::resolve("sudoku"), (R{{K::Sudoku, 1.5}}));
+    EXPECT_EQ(lg::resolve("sudoku"), (R{{K::Sudoku, 1.0}}));
     EXPECT_EQ(lg::resolve("snell-v4"), (R{{K::Surge, 1.5}}));
     EXPECT_EQ(lg::resolve("trojan"), std::nullopt);
     EXPECT_EQ(lg::resolve("xray-vless"), (R{{K::Xray, 1.0}}));

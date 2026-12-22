@@ -1,7 +1,8 @@
 # koipy C++ 移植版（cpp-test-k）
 
-这是 [koipy-org/koipy](https://github.com/koipy-org/koipy) 的 C++20 移植，基准是上游提交
-`ff7198eb9476366313fc01cb491ee922e6b4c13d`（上游当时已是 Rust 重写版 3.0.0）。
+这是 [koipy-org/koipy](https://github.com/koipy-org/koipy) 的 C++20 移植，对应上游 Rust 重写版的发行版本
+3.0.2（提交 `d17d317`），并带上了之后滚动预览版到提交 `89bac28` 的改动，反向连接池的重写除外
+（见「与上游的已知差异」）。最初的移植基准是提交 `ff7198eb9476366313fc01cb491ee922e6b4c13d`（3.0.0）。
 
 已移植上游 `utils`（`koipy-core`）的大部分核心逻辑、Telegram 机器人的命令层，以及测速任务链路：
 `koipy run` 能用 TDLib 登录机器人，接收命令，弹出后端、排序和测试项的选择按钮，
@@ -66,7 +67,7 @@ TDLib 适配器只在单元测试里对着假的传输层验证过，还没有�
 - 小写转换用 Unicode 简单映射（C.UTF-8 的 `towlower`），少数需要多字符映射的字母与 Rust 不同。
 - YAML 中非字符串的键会被转成字符串。
 - 发送消息的 30 秒超时和错误回调的 5 秒超时没有强制执行（传输层是阻塞调用）。
-- 文件发送不支持 protect_content 和话题（topic）选项。
+- 文件发送不支持话题（topic）选项；`protect_content` 已支持。
 - 机器人主循环是单线程的（TDLib 客户端不是线程安全的）；测速作业在独立线程运行，需要调用 Telegram 时把操作交回主循环执行。
 - 反向连接池的「代」编号来自进程级计数器，上游在注销后会从 1 重新计。
 - 实时进度图通过主循环编辑任务消息；还没发出的旧图会被最新一张替换，不会排队。TDLib 把这条消息之后的文字编辑改成编辑图片说明（上游 MTProto 的 editMessage 自动如此）。
@@ -91,6 +92,13 @@ TDLib 适配器只在单元测试里对着假的传输层验证过，还没有�
 - 口令失败锁定按连接的「IP:端口」计数，和上游一样。
 - 出图内存采样读 `/proc/self/statm`，只在 Linux 上有数据。
 - 下载超时用 libcurl 的低速限制（20 秒内少于 1 字节即超时）实现。
+- 反向连接池还是 3.0.2 的实现，没有同步预览版 `89bac28` 对连接池的重写（按后端分代管理空闲与借出连接、
+  接收缓冲用背压和 10 秒停滞超时代替溢出即断开等）；同一提交里客户端一侧的改动（取用超时跟随调用方、
+  反向后端的进度显示节流、按传输键诊断、请求版本补丁、只对就绪后端提示明文传输）已同步。
+- 反向后端的进度显示在测速线程里同步执行，所以节流（每 250 毫秒最多一次，外加第一个和最后一个节点）
+  期间到达的帧在显示结束后才读取；上游在显示期间继续读取帧。
+- 连接后端失败时，各阶段（DNS lookup、TCP connect、HTTP CONNECT、TLS handshake、WebSocket handshake）的
+  名称与上游一致，阶段后面的具体错误文字来自 Boost/OpenSSL，与 tungstenite 不同。
 
 ## 构建
 
@@ -128,7 +136,9 @@ koipy site https://sub.example.com/api
 koipy hide '连接 1.2.3.4 失败'
 ```
 
-`run` 也读取 `KOIPY_CONFIG`、`KOIPY_DATA_DIR`、`KOIPY_RESOURCES_DIR`。收到 SIGINT/SIGTERM 时退出；
+`run` 也读取 `KOIPY_CONFIG`、`KOIPY_DATA_DIR`、`KOIPY_RESOURCES_DIR`；没有给出 `-c` 时，先在数据目录、
+再在 `KOIPY_CONFIG_FALLBACK_DIR` 里找配置文件。后端的 `proxy` 字段为这个后端设置 HTTP 代理，
+没有设置时用 `KOIPY_HTTP_PROXY`。收到 SIGINT/SIGTERM 时退出；
 `/restart` 以退出码 0 结束，由外部的进程管理器重启，与上游一致。
 
 ## 测试与对照

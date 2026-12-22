@@ -42,6 +42,8 @@ cleaner::ClashCleaner load_cleaner(const config::KoiConfig& config, const std::s
 cleaner::ClashCleaner load_task_cleaner(const config::KoiConfig& config, const localization::LanguagePack& lang,
                                         const TaskRequest& request);
 cleaner::ClashCleaner cleaner_from_raw(std::string_view raw);
+// strict keeps only supported proxy types; disabled skips converting non-Clash text.
+cleaner::ClashCleaner parse_subscription(std::string_view raw, bool strict, bool disabled);
 Value load_proxies(const config::KoiConfig& config, const std::string& url);
 
 // Telegram calls are made on the thread that owns the client: a job hands them
@@ -72,11 +74,16 @@ struct TaskJobEnv {
     std::shared_ptr<const config::KoiConfig> config;
     std::shared_ptr<const localization::LanguagePack> lang;
     std::shared_ptr<const TaskExecutor> executor;  // null: "任务执行链路尚未接入"
+    // Builds an executor for a task's pinned configuration; unset keeps `executor`.
+    std::function<std::shared_ptr<const TaskExecutor>(std::shared_ptr<const config::KoiConfig>)> executor_for;
     std::shared_ptr<CronHub> hub;
     std::string invoker;
     std::optional<std::string> data_dir;
     std::optional<std::string> resources_dir;  // drawing assets; "resources" when unset
     OpsPoster post;
+
+    // A copy that uses the configuration the request was created with.
+    TaskJobEnv pinned(const TaskRequest& request) const;
 };
 
 // Edits the task message, or queues the edit when Telegram asked to wait,

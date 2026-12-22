@@ -2558,5 +2558,385 @@
     "expected": {
       "ok": []
     }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test hy2://p@node.test:443?ech=example.org%2Bhttps://dns.example.org/query#test",
+    "cfg": {
+      "enable": true
+    },
+    "expected": {
+      "ok": "hy2://p@node.test:443?ech=example.org%2Bhttps://dns.example.org/query#test"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "hy2://p@node.test:443?ech=example.org%2Bhttps://dns.example.org/query#test",
+    "cfg": {
+      "enable": true
+    },
+    "expected": {
+      "ok": "hy2://p@node.test:443?ech=example.org%2Bhttps://dns.example.org/query#test"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test mierus://a:b@host?port=1&protocol=tcp",
+    "cfg": {
+      "enable": true
+    },
+    "expected": {
+      "ok": "mierus://a:b@host?port=1&protocol=tcp"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "VLESS://u@h:1",
+    "cfg": {
+      "enable": true
+    },
+    "expected": {
+      "ok": "VLESS://u@h:1"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "vless：//u@h:1",
+    "cfg": {
+      "enable": true
+    },
+    "expected": {
+      "ok": "vless：//u@h:1"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test",
+    "cfg": {
+      "enable": true
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "   ",
+    "cfg": {
+      "enable": true
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test https://sub.example.com/x",
+    "cfg": {
+      "enable": true
+    },
+    "expected": {
+      "ok": "https://sub.example.com/x"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "unknown://x",
+    "cfg": {
+      "enable": true
+    },
+    "expected": {
+      "ok": "unknown://x"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "ss:/x",
+    "cfg": {
+      "enable": true
+    },
+    "expected": {
+      "ok": "ss:/x"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test hy2://p@node.test:443?ech=example.org%2Bhttps://dns.example.org/query#test",
+    "cfg": {
+      "enable": true,
+      "address": "sub.example.com:25500"
+    },
+    "expected": {
+      "ok": "hy2://p@node.test:443?ech=example.org%2Bhttps://dns.example.org/query#test"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "hy2://p@node.test:443?ech=example.org%2Bhttps://dns.example.org/query#test",
+    "cfg": {
+      "enable": true,
+      "address": "sub.example.com:25500"
+    },
+    "expected": {
+      "ok": "hy2://p@node.test:443?ech=example.org%2Bhttps://dns.example.org/query#test"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test mierus://a:b@host?port=1&protocol=tcp",
+    "cfg": {
+      "enable": true,
+      "address": "sub.example.com:25500"
+    },
+    "expected": {
+      "ok": "mierus://a:b@host?port=1&protocol=tcp"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "VLESS://u@h:1",
+    "cfg": {
+      "enable": true,
+      "address": "sub.example.com:25500"
+    },
+    "expected": {
+      "ok": "VLESS://u@h:1"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "vless：//u@h:1",
+    "cfg": {
+      "enable": true,
+      "address": "sub.example.com:25500"
+    },
+    "expected": {
+      "ok": "vless：//u@h:1"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test",
+    "cfg": {
+      "enable": true,
+      "address": "sub.example.com:25500"
+    },
+    "expected": {
+      "ok": ""
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "   ",
+    "cfg": {
+      "enable": true,
+      "address": "sub.example.com:25500"
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test https://sub.example.com/x",
+    "cfg": {
+      "enable": true,
+      "address": "sub.example.com:25500"
+    },
+    "expected": {
+      "ok": "https://sub.example.com/x"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "unknown://x",
+    "cfg": {
+      "enable": true,
+      "address": "sub.example.com:25500"
+    },
+    "expected": {
+      "ok": "unknown://x"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "ss:/x",
+    "cfg": {
+      "enable": true,
+      "address": "sub.example.com:25500"
+    },
+    "expected": {
+      "ok": "ss:/x"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test hy2://p@node.test:443?ech=example.org%2Bhttps://dns.example.org/query#test",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": "https://dns.example.org/query"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "hy2://p@node.test:443?ech=example.org%2Bhttps://dns.example.org/query#test",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": "https://dns.example.org/query"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test mierus://a:b@host?port=1&protocol=tcp",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "VLESS://u@h:1",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "vless：//u@h:1",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "   ",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test https://sub.example.com/x",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": "https://sub.example.com/x"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "unknown://x",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "ss:/x",
+    "cfg": {
+      "enable": false
+    },
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test hy2://p@node.test:443?ech=example.org%2Bhttps://dns.example.org/query#test",
+    "expected": {
+      "ok": "https://dns.example.org/query"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "hy2://p@node.test:443?ech=example.org%2Bhttps://dns.example.org/query#test",
+    "expected": {
+      "ok": "https://dns.example.org/query"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test mierus://a:b@host?port=1&protocol=tcp",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "VLESS://u@h:1",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "vless：//u@h:1",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "   ",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "/test https://sub.example.com/x",
+    "expected": {
+      "ok": "https://sub.example.com/x"
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "unknown://x",
+    "expected": {
+      "ok": null
+    }
+  },
+  {
+    "op": "parse_url",
+    "input": "ss:/x",
+    "expected": {
+      "ok": null
+    }
   }
 ]

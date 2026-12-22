@@ -128,9 +128,6 @@ fn draw_config(case: &J, res: &Path) -> Result<DrawConfig, String> {
     if let Some(v) = it("last_index_compensation") {
         cfg.last_index_compensation = v;
     }
-    if let Some(v) = c.get("ctofs").and_then(J::as_f64) {
-        cfg.ctofs = v;
-    }
     if let Some(v) = bl("no_footer") {
         cfg.no_footer = v;
     }

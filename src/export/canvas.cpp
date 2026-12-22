@@ -149,6 +149,68 @@ void Canvas::fill_rect(std::int64_t x, std::int64_t y, std::int64_t w, std::int6
         fill_pixels(img_.at(std::uint32_t(c->x0), std::uint32_t(dy)), std::size_t(c->x1 - c->x0), px);
 }
 
+bool Canvas::is_health_status(std::string_view text) {
+    return text == "🟩" || text == "🟨" || text == "🟧" || text == "🧊" || text == "❌" || text == "🔴" ||
+           text == "⚠️" || text == "⚠" || text == "⏳";
+}
+
+bool Canvas::draw_health_status(std::int64_t x, std::int64_t y, std::string_view status, std::int64_t size) {
+    if (!is_health_status(status)) return false;
+    size = std::clamp<std::int64_t>(size, 12, 96);
+    const std::int64_t glyph = std::max<std::int64_t>(size * 2 / 3, 8);
+    const std::int64_t left = x + (size - glyph) / 2;
+    const std::int64_t top = y + (size - glyph) / 2;
+    const std::int64_t center = left + glyph / 2;
+    const bool warn = status == "⚠️" || status == "⚠";
+    Rgb color = {224, 139, 43};
+    if (status == "🟩") color = {83, 173, 85};
+    else if (status == "🟨") color = {245, 190, 45};
+    else if (status == "🟧") color = {244, 145, 52};
+    else if (status == "🧊") color = {71, 171, 212};
+    else if (status == "❌") color = {232, 55, 69};
+    else if (status == "🔴") color = {225, 48, 65};
+    else if (warn) color = {244, 174, 35};
+    const std::int64_t thickness = std::max<std::int64_t>(glyph / 7, 2);
+    if (status == "🟩" || status == "🟨" || status == "🟧") {
+        fill_rect(left, top, glyph, glyph, color, 255);
+    } else if (status == "🔴") {
+        const std::int64_t radius = glyph / 2;
+        for (std::int64_t dy = -radius; dy <= radius; ++dy) {
+            const auto dx = static_cast<std::int64_t>(
+                std::sqrt(static_cast<double>(std::max<std::int64_t>(radius * radius - dy * dy, 0))));
+            fill_rect(center - dx, top + radius + dy, dx * 2 + 1, 1, color, 255);
+        }
+    } else if (status == "❌") {
+        const std::int64_t inset = glyph / 5;
+        line(left + inset, top + inset, left + glyph - 1 - inset, top + glyph - 1 - inset, thickness, color);
+        line(left + glyph - 1 - inset, top + inset, left + inset, top + glyph - 1 - inset, thickness, color);
+    } else if (warn) {
+        for (std::int64_t row = 0; row < glyph; ++row) {
+            const std::int64_t half = (row * glyph / 2) / glyph;
+            fill_rect(center - half, top + glyph - 1 - row, half * 2 + 1, 1, color, 255);
+        }
+        const Rgb mark = {105, 75, 28};
+        fill_rect(center - thickness / 2, top + glyph / 3, thickness, glyph / 4, mark, 255);
+        fill_rect(center - thickness / 2, top + glyph * 2 / 3, thickness, thickness, mark, 255);
+    } else if (status == "🧊") {
+        const std::int64_t mid_y = top + glyph / 2;
+        const std::int64_t inset = glyph / 7;
+        line(center, top + inset, center, top + glyph - 1 - inset, thickness, color);
+        line(left + inset, mid_y, left + glyph - 1 - inset, mid_y, thickness, color);
+        line(left + inset + 1, top + inset, left + glyph - 2, top + glyph - 1 - inset, thickness, color);
+        line(left + glyph - 2, top + inset, left + inset + 1, top + glyph - 1 - inset, thickness, color);
+    } else {
+        const std::int64_t inset = glyph / 5;
+        line(left + inset, top + inset, center, top + glyph / 2, thickness, color);
+        line(left + glyph - 1 - inset, top + inset, center, top + glyph / 2, thickness, color);
+        line(center, top + glyph / 2, left + inset, top + glyph - 1 - inset, thickness, color);
+        line(center, top + glyph / 2, left + glyph - 1 - inset, top + glyph - 1 - inset, thickness, color);
+        line(left + inset, top + inset, left + glyph - 1 - inset, top + inset, thickness, color);
+        line(left + inset, top + glyph - 1 - inset, left + glyph - 1 - inset, top + glyph - 1 - inset, thickness, color);
+    }
+    return true;
+}
+
 void Canvas::line(std::int64_t x1, std::int64_t y1, std::int64_t x2, std::int64_t y2, std::int64_t width, Rgb rgb) {
     width = std::max<std::int64_t>(width, 1);
     if (y1 == y2) {
@@ -240,60 +302,201 @@ RgbaImage Canvas::gradient_block(std::int64_t w64, std::int64_t h64, Rgb start, 
     return img;
 }
 
+// ---------------------------------------------------------------- text.rs
+
+void TextBounds::include(TextBounds other) {
+    if (top == bottom) {
+        *this = other;
+    } else if (other.top < other.bottom) {
+        top = std::min(top, other.top);
+        bottom = std::max(bottom, other.bottom);
+    }
+}
+
+namespace {
+
+bool is_ascii(std::string_view text) {
+    for (unsigned char c : text) {
+        if (c >= 0x80) return false;
+    }
+    return true;
+}
+
+std::string_view strip_cr(std::string_view text) {
+    if (!text.empty() && text.back() == '\r') text.remove_suffix(1);
+    return text;
+}
+
+std::optional<TextSprite> load_sprite(const EmojiSource& source, std::string_view text, std::uint32_t width) {
+    auto path = source.get_file_path(text);
+    if (!path) return std::nullopt;
+    auto asset = image_asset(*path);
+    if (!asset) return std::nullopt;
+    const auto& orig = asset->original;
+    const float height =
+        std::ceil(float(orig.height) / float(std::max<std::uint32_t>(orig.width, 1)) * float(width));
+    auto bitmap = resized_asset(asset, width, std::uint32_t(height));
+    std::optional<std::int64_t> top;
+    std::int64_t last = 0;
+    for (std::uint32_t y = 0; y < bitmap->height; ++y) {
+        const std::uint8_t* row = bitmap->at(0, y);
+        bool any = false;
+        for (std::uint32_t x = 0; x < bitmap->width; ++x) {
+            if (row[x * 4 + 3] != 0) {
+                any = true;
+                break;
+            }
+        }
+        if (!any) continue;
+        if (!top) top = y;
+        last = y;
+    }
+    if (!top) return std::nullopt;
+    return TextSprite{std::move(bitmap), TextBounds{*top, last + 1}};
+}
+
+std::int64_t block_height(const std::vector<TextLine>& lines, std::int64_t spacing) {
+    std::int64_t sum = 0;
+    for (const auto& l : lines) sum += l.height;
+    const std::int64_t gaps = lines.empty() ? 0 : std::int64_t(lines.size()) - 1;
+    return sum + gaps * spacing;
+}
+
+}  // namespace
+
+TextBounds TextMetrics::bounds(const KoiFont& font, std::string_view text) {
+    TextBounds out;
+    for (char32_t ch : utf8_decode(text)) {
+        auto it = glyphs_.find(ch);
+        if (it == glyphs_.end()) {
+            TextBounds glyph;
+            if (auto rect = font.px_bounds(ch, 0.0f, 0.0f)) {
+                glyph = TextBounds{std::int64_t(rect->min_y), std::int64_t(rect->max_y)};
+            }
+            it = glyphs_.emplace(ch, glyph).first;
+        }
+        out.include(it->second);
+    }
+    return out;
+}
+
+std::vector<TextLine> TextMetrics::lines(std::string_view text, const KoiFont& font, const TextOpts& opts) {
+    if (is_ascii(text) && text.find('\n') == std::string_view::npos) {
+        std::string_view body = strip_cr(text);
+        TextBounds b = bounds(font, body);
+        TextLine line;
+        line.runs.push_back(TextRun{TextRun::Kind::Text, std::string(body), {}, {}});
+        line.text = b;
+        line.height = b.height();
+        return {std::move(line)};
+    }
+    std::vector<TextLine> out;
+    for (auto& nodes : to_nodes(text)) {
+        TextLine line;
+        for (auto& node : nodes) {
+            if (node.is_emoji) {
+                auto it = sprites_.find(node.content);
+                if (it == sprites_.end()) {
+                    std::optional<TextSprite> sprite;
+                    if (opts.emoji_source) {
+                        sprite = load_sprite(*opts.emoji_source, node.content,
+                                             std::uint32_t(std::max<std::int64_t>(font.size(), 1)));
+                    }
+                    it = sprites_.emplace(node.content, std::move(sprite)).first;
+                }
+                if (it->second) {
+                    line.height = std::max(line.height, it->second->bounds.height());
+                    line.runs.push_back(TextRun{TextRun::Kind::Emoji, {}, *it->second, {}});
+                } else {
+                    TextBounds b = bounds(font, node.content);
+                    line.height = std::max(line.height, b.height());
+                    line.runs.push_back(TextRun{TextRun::Kind::Fallback, std::move(node.content), {}, b});
+                }
+            } else {
+                line.text.include(bounds(font, node.content));
+                line.runs.push_back(TextRun{TextRun::Kind::Text, std::move(node.content), {}, {}});
+            }
+        }
+        line.height = std::max(line.height, line.text.height());
+        if (line.height == 0) line.height = font.size();
+        out.push_back(std::move(line));
+    }
+    return out;
+}
+
+std::int64_t TextMetrics::height(std::string_view text, const KoiFont& font, const TextOpts& opts) {
+    if (is_ascii(text) && text.find('\n') == std::string_view::npos) return bounds(font, text).height();
+    return block_height(lines(text, font, opts), opts.spacing);
+}
+
 void Canvas::draw_text(std::int64_t x, std::int64_t y, std::string_view text, Rgb fill, const KoiFont& font,
                        const TextOpts& opts) {
-    const float ascent = font.ascent();
-    const std::int64_t font_size = font.size();
-    const bool animated = opts.frame_index >= 0;
-    std::int64_t pen_y = y;
-    for (const auto& line : to_nodes(text)) {
-        std::int64_t pen_x = x;
-        for (const auto& node : line) {
-            const std::int64_t text_width = font.text_width(node.content);
-            if (!node.is_emoji) {
-                if (animated) {
-                    std::size_t idx = 0;
-                    for (char32_t ch : utf8_decode(node.content)) {
-                        std::string one;
-                        utf8_append(one, ch);
-                        draw_str(pen_x, pen_y, one, frame_color(opts.frame_index, idx), font, ascent);
-                        pen_x += font.text_width(one);
-                        ++idx;
+    TextMetrics metrics;
+    paint_lines(x, y, metrics.lines(text, font, opts), fill, font, opts, false);
+}
+
+void Canvas::draw_centered(std::int64_t x, std::int64_t center, std::string_view text, Rgb fill,
+                           const KoiFont& font, const TextOpts& opts, TextMetrics& metrics) {
+    if (opts.frame_index < 0 && is_ascii(text) && text.find('\n') == std::string_view::npos) {
+        std::string_view body = strip_cr(text);
+        const std::int64_t baseline = metrics.bounds(font, body).origin(center) + opts.font_offset_y;
+        draw_str(x, baseline, body, fill, font, 0.0f);
+        return;
+    }
+    auto lines = metrics.lines(text, font, opts);
+    const std::int64_t top = center - block_height(lines, opts.spacing) / 2;
+    paint_lines(x, top, lines, fill, font, opts, true);
+}
+
+void Canvas::paint_lines(std::int64_t x, std::int64_t top, const std::vector<TextLine>& lines, Rgb fill,
+                         const KoiFont& font, const TextOpts& opts, bool centered) {
+    const float ascent = centered ? 0.0f : font.ascent();
+    for (const auto& line : lines) {
+        std::int64_t pen = x;
+        const std::int64_t center = top + line.height / 2;
+        const std::int64_t y = (centered ? line.text.origin(center) : top) + opts.font_offset_y;
+        auto emoji_y = [&](TextBounds b) { return (centered ? b.origin(center) : top) + opts.emoji_offset_y; };
+        for (const auto& run : line.runs) {
+            switch (run.kind) {
+                case TextRun::Kind::Text:
+                    if (opts.frame_index >= 0) {
+                        std::size_t idx = 0;
+                        for (char32_t ch : utf8_decode(run.text)) {
+                            std::string one;
+                            utf8_append(one, ch);
+                            draw_str(pen, y, one, frame_color(opts.frame_index, idx), font, ascent);
+                            pen += std::int64_t(font.h_advance(ch));
+                            ++idx;
+                        }
+                    } else {
+                        draw_str(pen, y, run.text, fill, font, ascent);
+                        pen += font.text_width(run.text);
                     }
-                } else {
-                    draw_str(pen_x, pen_y, node.content, fill, font, ascent);
-                    pen_x += text_width;
+                    break;
+                case TextRun::Kind::Fallback:
+                    draw_str(pen, emoji_y(run.bounds), run.text, fill, font, ascent);
+                    pen += font.text_width(run.text);
+                    break;
+                case TextRun::Kind::Emoji: {
+                    const std::int64_t left = pen + opts.emoji_offset_x;
+                    const std::int64_t ey = emoji_y(run.sprite.bounds);
+                    if (opts.invert_emoji) {
+                        RgbaImage inv = *run.sprite.bitmap;
+                        for (std::size_t i = 0; i < inv.data.size(); i += 4) {
+                            inv.data[i] = 255 - inv.data[i];
+                            inv.data[i + 1] = 255 - inv.data[i + 1];
+                            inv.data[i + 2] = 255 - inv.data[i + 2];
+                        }
+                        paste_masked(inv, left, ey);
+                    } else {
+                        paste_masked(*run.sprite.bitmap, left, ey);
+                    }
+                    pen += std::int64_t(run.sprite.bitmap->width);
+                    break;
                 }
-                continue;
             }
-            std::optional<fs::path> path;
-            if (opts.emoji_source) path = opts.emoji_source->get_file_path(node.content);
-            std::shared_ptr<ImageAsset> asset = path ? image_asset(*path) : nullptr;
-            if (!asset) {
-                draw_str(pen_x, pen_y, node.content, fill, font, ascent);
-                pen_x += text_width;
-                continue;
-            }
-            const auto width = std::int64_t(1.0f * float(font_size));
-            const auto size_w = std::uint32_t(std::max<std::int64_t>(width, 1));
-            const auto& orig = asset->original;
-            const auto size_h = std::uint32_t(
-                std::ceil((float(orig.height) / float(std::max<std::uint32_t>(orig.width, 1))) * float(size_w)));
-            auto bitmap = resized_asset(asset, size_w, size_h);
-            if (opts.invert_emoji) {
-                RgbaImage inv = *bitmap;
-                for (std::size_t i = 0; i < inv.data.size(); i += 4) {
-                    inv.data[i] = 255 - inv.data[i];
-                    inv.data[i + 1] = 255 - inv.data[i + 1];
-                    inv.data[i + 2] = 255 - inv.data[i + 2];
-                }
-                paste(inv, pen_x + opts.emoji_offset_x, pen_y + opts.emoji_offset_y);
-            } else {
-                paste_masked(*bitmap, pen_x + opts.emoji_offset_x, pen_y + opts.emoji_offset_y);
-            }
-            pen_x += width;
         }
-        pen_y += opts.spacing + font_size;
+        top += opts.spacing + (centered ? line.height : font.size());
     }
 }
 

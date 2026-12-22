@@ -314,18 +314,14 @@ struct BackGroundColor {
     Color inbound;
     Color outbound;
     Color speed;
-    Color speedTitle = Color::with("#EAEAEA");
     Color scriptTitle = Color::with("#EAEAEA");
-    Color topoTitle = Color::with("#EAEAEA");
     template <class V>
     void serde_fields(V& v) {
         v("script", script);
         v("inbound", inbound);
         v("outbound", outbound);
         v("speed", speed);
-        v("speedTitle", speedTitle);
         v("scriptTitle", scriptTitle);
-        v("topoTitle", topoTitle);
     }
 };
 
@@ -428,8 +424,10 @@ struct ImageCfg {
     std::string speedFormat = std::string(SPEED_FORMAT_BYTE_DECIMAL);
     std::string pixelThreshold = "2500x3500";
     std::string font = std::string(DEFAULT_FONT_PATH);
+    // Vertical offsets applied after centering text and emoji (omitted when zero).
+    std::int32_t fontOffsetY = 0;
+    std::int32_t emojiOffsetY = 0;
     EmojiCfg emoji;
-    bool speedEndColorSwitch = false;
     bool endColorsSwitch = false;
     bool compress = false;
     bool invert = false;
@@ -451,8 +449,9 @@ struct ImageCfg {
         v("speedFormat", speedFormat);
         v("pixelThreshold", pixelThreshold);
         v("font", font);
+        v.skip_if_zero("fontOffsetY", fontOffsetY);
+        v.skip_if_zero("emojiOffsetY", emojiOffsetY);
         v("emoji", emoji);
-        v("speedEndColorSwitch", speedEndColorSwitch);
         v("endColorsSwitch", endColorsSwitch);
         v("compress", compress);
         v("invert", invert);
@@ -628,7 +627,6 @@ struct SlaveConfig {
     bool showID = true;
     std::optional<std::vector<Value>> slaves;
     std::string speedScheduling = "pipeline";
-    bool geoClustering = true;
 
     /// The configured backends in parsed form (merged by id and type).
     std::vector<ParsedSlave> parsed_slaves() const;
@@ -639,7 +637,6 @@ struct SlaveConfig {
         v("showID", showID);
         v("slaves", slaves);
         v("speedScheduling", speedScheduling);
-        v("geoClustering", geoClustering);
     }
 };
 
@@ -702,12 +699,10 @@ struct TranslationCfg {
 
 struct NetworkCfg {
     KOIPY_SERDE_NAME(NetworkCfg);
-    std::optional<std::string> socks5Proxy;
     std::optional<std::string> httpProxy;
     std::optional<std::string> userAgent;
     template <class V>
     void serde_fields(V& v) {
-        v("socks5Proxy", socks5Proxy);
         v("httpProxy", httpProxy);
         v("userAgent", userAgent);
     }
@@ -809,7 +804,7 @@ struct KoiConfig {
     void apply_patch(const Value& patch);
     /// Redacts secrets for API and callback use while keeping the license.
     KoiConfig safe_copy() const;
-    /// Writes YAML atomically (temp file + fsync + rename, previous file kept as .backup).
+    /// Saves the configuration with a backup of the previous contents (see config/save.hpp).
     void save(const std::string& path) const;
 
     template <class V>

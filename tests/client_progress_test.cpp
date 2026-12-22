@@ -44,8 +44,9 @@ struct ScriptedSocket final : ms::TaskSocket {
     std::deque<ms::SocketFrame> frames;
     std::shared_ptr<Log> log = std::make_shared<Log>();
     bool fail_send = false;
+    bool reverse = false;
 
-    bool is_reverse() const override { return false; }
+    bool is_reverse() const override { return reverse; }
     void send_text(const std::string& text) override {
         if (fail_send) throw Error::transport("send request failed: broken pipe");
         log->sent.push_back(text);
@@ -293,6 +294,25 @@ TEST(ClientSession, CompletesAndReportsProgress) {
     EXPECT_TRUE(registry->is_empty());  // the guard removed the connection
 }
 
+TEST(ClientSession, ReverseProgressShowsFirstAndLastWithinTheThrottle) {
+    for (bool reverse : {false, true}) {
+        auto socket = std::make_unique<ScriptedSocket>();
+        socket->reverse = reverse;
+        for (int i = 0; i < 4; ++i) socket->frames.push_back(ms::SocketFrame::make_text(progress_frame(i, 3 - i)));
+        socket->frames.push_back(ms::SocketFrame::make_text(result_frame(4)));
+        std::vector<Value> nodes;
+        for (int i = 0; i < 4; ++i) nodes.push_back(Value{{"name", "n" + std::to_string(i)}, {"type", "ss"}});
+        MiaoSpeedClient client(local_slave(), ping_request(), nodes);
+        client.opener = opener_for(socket);
+        RecordingObserver observer;
+        client.start("k", std::make_shared<ConnectionRegistry>(ConnectionRegistry::isolated()), &observer, Lang{});
+        // Frames arrive faster than 250 ms apart, so a reverse backend shows only the milestones.
+        const std::vector<std::int64_t> expected = reverse ? std::vector<std::int64_t>{3, 0}
+                                                           : std::vector<std::int64_t>{3, 2, 1, 0};
+        EXPECT_EQ(observer.queuing, expected) << (reverse ? "reverse" : "direct");
+    }
+}
+
 TEST(ClientSession, RemoteErrorReachesResultAndObserver) {
     auto socket = std::make_unique<ScriptedSocket>();
     socket->frames = {ms::SocketFrame::make_text(R"({"Error":"no slots"})")};
@@ -483,13 +503,16 @@ TEST(Progress, PipelineSchedulerReleasesOnFirstProgress) {
     EXPECT_EQ(waiter.wait_for(1s), std::future_status::ready);
 }
 
+// Upstream eb10413: progress never releases the next backend, only the finish does.
 TEST(Progress, SequentialSchedulerReleasesOnlyAfterCompletion) {
     const auto scheduler = create_scheduler("sequential", 2);
+    scheduler->wait(0);
     auto waiter = std::async(std::launch::async, [&] { scheduler->wait(1); });
-    std::this_thread::sleep_for(20ms);
-    scheduler->on_progress(0, 5, 10);
-    EXPECT_EQ(waiter.wait_for(20ms), std::future_status::timeout);
-    scheduler->on_progress(0, 10, 10);
+    for (std::size_t current : {0u, 5u, 10u}) {
+        scheduler->on_progress(0, current, 10);
+        EXPECT_EQ(waiter.wait_for(20ms), std::future_status::timeout);
+    }
+    scheduler->on_finished(0);
     EXPECT_EQ(waiter.wait_for(1s), std::future_status::ready);
 }
 

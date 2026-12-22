@@ -294,14 +294,19 @@ TaskResult koi_result() {
 TEST(PublishingDraw, TableSkipsUnderscoreKeysAndNestsLists) {
     auto data = data_koi();
     data["_slave_names"] = Value::array({"A", "B"});
+    const Value styles = Value::parse(R"({"IP类型3":[{"bg":"#ee6b73"},{"bg":"#bae67e"}]})");
+    data[std::string(STYLE_KEY)] = styles;
     data["非列表"] = "x";
     const auto table = info_table_from_data(data);
-    EXPECT_EQ(table.get("_slave_names"), nullptr) << "keys starting with '_' stay out";
+    EXPECT_EQ(table.get("_slave_names"), nullptr) << "other keys starting with '_' stay out";
+    ASSERT_NE(table.get(STYLE_KEY), nullptr) << "script styles are kept (upstream 94f0efa)";
+    EXPECT_EQ(Value::parse((*table.get(STYLE_KEY))[0].display()), styles);
     EXPECT_EQ(table.get("非列表"), nullptr);
     ASSERT_NE(table.get("节点名称"), nullptr);
     EXPECT_EQ((*table.get("节点名称"))[0], exporter::CellValue::make_scalar("香港01"));
     EXPECT_EQ((*table.get("地区解锁"))[0], exporter::CellValue::make_nested({"解锁", "N/A"}));
-    EXPECT_EQ(table.keys(), (std::vector<std::string>{"节点名称", "类型", "HTTP(S)延迟", "地区解锁"}));
+    EXPECT_EQ(table.keys(),
+              (std::vector<std::string>{"节点名称", "类型", "HTTP(S)延迟", "地区解锁", std::string(STYLE_KEY)}));
 }
 
 TEST(PublishingDraw, CellTextMatchesPythonStr) {
@@ -420,17 +425,39 @@ TEST(PublishingDraw, ThreadNumFollowsRequestConfigs) {
               "↓4");
 }
 
-TEST(PublishingDraw, ReverseBackendsAreNotMarkedReady) {
+TEST(PublishingDraw, ReadyBackendsGetTransportWarnings) {
     TaskRequest request;
     config::MiaoSpeedSlave slave;
     slave.id = "r";
     slave.reverse = true;
     request.slave = slave;
     request.runtime.pingURL = "https://example.com";
+    // A reverse backend without a token is not ready, so no warning is shown.
     auto cfg = build_draw_config(request, TaskResult{}, config::KoiConfig{}, zh(), "resources", "x");
     EXPECT_FALSE(cfg.slavereq.slave_ready);
     EXPECT_EQ(cfg.slavereq.ping_url, "https://example.com");
-    request.slave->reverse = false;
+    // A ready reverse backend is flagged only when it runs without TLS (upstream 89bac28).
+    for (bool tls : {false, true}) {
+        config::MiaoSpeedSlave reverse;
+        reverse.reverse = true;
+        reverse.reverseTLS = tls;
+        reverse.comment = "local";
+        reverse.token = "test";
+        request.slave = reverse;
+        cfg = build_draw_config(request, TaskResult{}, config::KoiConfig{}, zh(), "resources", "x");
+        EXPECT_TRUE(cfg.slavereq.slave_ready);
+        EXPECT_EQ(cfg.is_unsafe_backend(), !tls);
+    }
+    // A direct backend needs an id, type, address and token.
+    config::MiaoSpeedSlave direct;
+    direct.id = "d";
+    request.slave = direct;
+    cfg = build_draw_config(request, TaskResult{}, config::KoiConfig{}, zh(), "resources", "x");
+    EXPECT_FALSE(cfg.slavereq.slave_ready);
+    direct.type = "miaospeed";
+    direct.address = "127.0.0.1:8765";
+    direct.token = "t";
+    request.slave = direct;
     cfg = build_draw_config(request, TaskResult{}, config::KoiConfig{}, zh(), "resources", "x");
     EXPECT_TRUE(cfg.slavereq.slave_ready);
 }

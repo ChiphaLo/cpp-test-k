@@ -1,10 +1,11 @@
 #include "koipy/collector/collector.hpp"
 
 #include "koipy/strutil.hpp"
+#include "koipy/version.hpp"
 
 namespace koipy::collector {
 
-std::string default_ua() { return "koipy/3.0.0 curl/7.81.0"; }
+std::string default_ua() { return std::string("koipy/") + koipy::VERSION + " curl/7.81.0"; }
 
 std::string second_level_domain(std::string_view netloc) {
     if (netloc.find('.') == std::string_view::npos) {

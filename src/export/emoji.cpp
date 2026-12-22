@@ -1,6 +1,12 @@
 // Port of utils/src/export/emoji.rs.
 #include "koipy/export/emoji.hpp"
 
+#include <unistd.h>
+
+#include <chrono>
+
+#include <thread>
+
 #include <zlib.h>
 
 #include <algorithm>
@@ -292,18 +298,13 @@ std::optional<std::string> extract_twemoji_zip(const fs::path& zip_path, const f
         auto slash = name.find('/');
         if (slash == std::string::npos) continue;
         std::string rest = name.substr(slash + 1);
-        if (rest.empty() || rest.front() == '/') continue;
-        bool dotdot = false;
+        if (name.back() == '/' || rest.find_first_of("\\:") != std::string::npos) continue;
+        bool bad_segment = false;
         for (const auto& seg : split(rest, "/"))
-            if (seg == "..") dotdot = true;
-        if (dotdot) continue;
+            if (seg.empty() || seg == "." || seg == "..") bad_segment = true;
+        if (bad_segment) continue;
         fs::path out = target_root / rest;
         std::error_code ec;
-        if (name.back() == '/') {
-            fs::create_directories(out, ec);
-            if (ec) return "创建目录 " + out.string() + " 失败: " + ec.message();
-            continue;
-        }
         fs::create_directories(out.parent_path(), ec);
         if (ec) return "创建目录 " + out.parent_path().string() + " 失败: " + ec.message();
         if (loff + 30 > n || rd32(d + loff) != 0x04034b50) return std::string("读取 zip 条目失败: bad local header");
@@ -322,10 +323,40 @@ std::optional<std::string> extract_twemoji_zip(const fs::path& zip_path, const f
         o.write(body.data(), std::streamsize(body.size()));
         if (!o) return "写入 " + out.string() + " 失败";
     }
-    std::error_code ec;
-    if (!fs::is_directory(target_root, ec)) return std::string("解压后未找到 twemoji 目录");
+    if (!twemoji_is_complete(emoji_dir)) return std::string("解压后的 Twemoji 资源不完整");
     return std::nullopt;
 }
+
+bool twemoji_is_complete(const fs::path& emoji_dir) {
+    static constexpr std::string_view required[] = {"1f600.png", "2705.png", "274c.png", "26a0.png"};
+    const fs::path assets = emoji_dir / "twemoji" / "assets" / "72x72";
+    std::error_code ec;
+    for (auto name : required)
+        if (!fs::is_regular_file(assets / name, ec)) return false;
+    std::size_t count = 0;
+    for (fs::directory_iterator it(assets, ec), end; !ec && it != end && count < MIN_TWEMOJI_ASSETS; it.increment(ec))
+        if (it->path().extension() == ".png") ++count;
+    return count >= MIN_TWEMOJI_ASSETS;
+}
+
+namespace {
+
+bool install_local_twemoji(const fs::path& emoji_dir) {
+    for (auto name : TWEMOJI_ARCHIVES) {
+        const fs::path path = emoji_dir / name;
+        std::error_code ec;
+        if (!fs::is_regular_file(path, ec)) continue;
+        log::info("正在解压本地 emoji 资源包：" + path.string());
+        if (auto err = extract_twemoji_zip(path, emoji_dir)) {
+            log::warn("本地 emoji 资源包 " + path.string() + " 不可用，已跳过：" + *err);
+            continue;
+        }
+        return true;
+    }
+    return false;
+}
+
+}  // namespace
 
 #ifdef KOIPY_WITH_CURL
 namespace {
@@ -336,61 +367,78 @@ std::size_t write_file(char* data, std::size_t size, std::size_t count, void* us
 }  // namespace
 #endif
 
-bool ensure_twemoji(const fs::path& resources_dir, std::optional<std::string> proxy) {
-    const fs::path emoji_dir = resources_dir / "emoji";
+namespace {
+
+// Downloads the archive to a private name so a manual download is never overwritten.
+std::optional<std::string> download_and_extract_twemoji(const fs::path& emoji_dir,
+                                                        const std::optional<std::string>& proxy) {
     std::error_code ec;
-    if (fs::is_directory(emoji_dir / "twemoji", ec)) return true;
-    std::optional<std::string> err;
+    fs::create_directories(emoji_dir, ec);
+    if (ec) return "创建 " + emoji_dir.string() + " 失败: " + ec.message();
 #ifdef KOIPY_WITH_CURL
-    [&] {
-        fs::create_directories(emoji_dir, ec);
-        if (ec) {
-            err = "创建 " + emoji_dir.string() + " 失败: " + ec.message();
-            return;
-        }
-        const fs::path zip_path = emoji_dir / "twemoji.zip";
-        std::FILE* f = std::fopen(zip_path.c_str(), "wb");
-        if (!f) {
-            err = "写入 " + zip_path.string() + " 失败";
-            return;
-        }
-        static std::once_flag init;
-        std::call_once(init, [] { curl_global_init(CURL_GLOBAL_DEFAULT); });
-        std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> curl(curl_easy_init(), &curl_easy_cleanup);
-        CURLcode code = CURLE_FAILED_INIT;
-        long status = 0;
-        if (curl) {
-            curl_easy_setopt(curl.get(), CURLOPT_URL, std::string(TWEMOJI_DOWNLOAD_URL).c_str());
-            curl_easy_setopt(curl.get(), CURLOPT_USERAGENT, "curl/8.0 koipy/1.0");
-            curl_easy_setopt(curl.get(), CURLOPT_FOLLOWLOCATION, 1L);
-            curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, 600L);
-            std::string px = proxy ? std::string(trim(*proxy)) : std::string();
-            if (!px.empty()) curl_easy_setopt(curl.get(), CURLOPT_PROXY, px.c_str());
-            curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, &write_file);
-            curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, f);
-            code = curl_easy_perform(curl.get());
-            curl_easy_getinfo(curl.get(), CURLINFO_RESPONSE_CODE, &status);
-        }
-        std::fclose(f);
-        if (code != CURLE_OK) {
-            err = std::string("下载 emoji 资源包失败: ") + curl_easy_strerror(code);
-        } else if (status < 200 || status >= 300) {
-            err = "下载 emoji 资源包失败: HTTP status " + std::to_string(status);
-        } else {
-            err = extract_twemoji_zip(zip_path, emoji_dir);
-        }
-        fs::remove(zip_path, ec);
-    }();
+    const fs::path zip_path = emoji_dir / (".twemoji-download-" + std::to_string(::getpid()) + ".zip");
+    std::FILE* f = std::fopen(zip_path.c_str(), "wb");
+    if (!f) return "写入 " + zip_path.string() + " 失败";
+    static std::once_flag init;
+    std::call_once(init, [] { curl_global_init(CURL_GLOBAL_DEFAULT); });
+    std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> curl(curl_easy_init(), &curl_easy_cleanup);
+    CURLcode code = CURLE_FAILED_INIT;
+    long status = 0;
+    if (curl) {
+        curl_easy_setopt(curl.get(), CURLOPT_URL, std::string(TWEMOJI_DOWNLOAD_URL).c_str());
+        curl_easy_setopt(curl.get(), CURLOPT_USERAGENT, "curl/8.0 koipy/1.0");
+        curl_easy_setopt(curl.get(), CURLOPT_FOLLOWLOCATION, 1L);
+        curl_easy_setopt(curl.get(), CURLOPT_CONNECTTIMEOUT, 20L);
+        curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, 180L);
+        std::string px = proxy ? std::string(trim(*proxy)) : std::string();
+        if (!px.empty()) curl_easy_setopt(curl.get(), CURLOPT_PROXY, px.c_str());
+        curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, &write_file);
+        curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, f);
+        code = curl_easy_perform(curl.get());
+        curl_easy_getinfo(curl.get(), CURLINFO_RESPONSE_CODE, &status);
+    }
+    std::fclose(f);
+    std::optional<std::string> err;
+    if (code != CURLE_OK)
+        err = std::string("下载 emoji 资源包失败: ") + curl_easy_strerror(code);
+    else if (status < 200 || status >= 300)
+        err = "下载 emoji 资源包失败: HTTP status " + std::to_string(status);
+    else
+        err = extract_twemoji_zip(zip_path, emoji_dir);
+    fs::remove(zip_path, ec);
+    return err;
 #else
     (void)proxy;
-    err = "下载 emoji 资源包失败: built without libcurl";
+    return std::string("下载 emoji 资源包失败: built without libcurl");
 #endif
-    if (err) {
-        log::warn("初始化 emoji 资源包失败（图片里的 emoji 将退化为方块） error=" + *err);
-        return false;
+}
+
+}  // namespace
+
+bool ensure_twemoji(const fs::path& resources_dir, std::optional<std::string> proxy) {
+    const fs::path emoji_dir = resources_dir / "emoji";
+    if (twemoji_is_complete(emoji_dir)) return true;
+    constexpr int max_attempts = 3;
+    for (int attempt = 1; attempt <= max_attempts; ++attempt) {
+        if (install_local_twemoji(emoji_dir)) {
+            log::info("已从本地压缩包初始化 emoji 资源，无需下载");
+            return true;
+        }
+        log::info("正在下载 emoji 资源包，下载地址：" + std::string(TWEMOJI_DOWNLOAD_URL) +
+                  " attempt=" + std::to_string(attempt));
+        auto err = download_and_extract_twemoji(emoji_dir, proxy);
+        if (!err) {
+            log::info("emoji 资源包初始化完成 attempt=" + std::to_string(attempt));
+            return true;
+        }
+        log::warn("初始化 emoji 资源包失败：" + *err + " attempt=" + std::to_string(attempt));
+        if (attempt == 1)
+            log::warn("可在配置文件中设置 HTTP 代理 network.httpProxy，或手动下载 " + std::string(TWEMOJI_DOWNLOAD_URL) +
+                      " 并保存为 " + (emoji_dir / std::string(TWEMOJI_ARCHIVES[0])).string() + "。重启后自动解压。");
+        if (attempt < max_attempts) std::this_thread::sleep_for(std::chrono::seconds(attempt));
     }
-    log::info("emoji 资源包初始化完成");
-    return true;
+    log::warn("emoji 资源仍未就绪，图片中的非内置 emoji 将退化显示");
+    return false;
 }
 
 }  // namespace koipy::exporter
