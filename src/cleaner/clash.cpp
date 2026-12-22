@@ -6,6 +6,7 @@
 #include <fstream>
 #include <memory>
 #include <sstream>
+#include <stdexcept>
 
 #include "koipy/cleaner/cleaner.hpp"
 #include "koipy/log.hpp"
@@ -40,8 +41,10 @@ std::optional<std::string> read_file(std::string_view path) {
 }
 
 // compile_pattern: empty -> no filter; throws on an invalid pattern.
+// Patterns that Rust's regex crate rejects are invalid here too.
 std::unique_ptr<Regex> compile_pattern(std::string_view pattern) {
     if (pattern.empty()) return nullptr;
+    if (uses_non_rust_regex_features(pattern)) throw std::invalid_argument("unsupported regex feature");
     return std::make_unique<Regex>(pattern);
 }
 
@@ -254,48 +257,40 @@ std::optional<std::vector<std::string>> ClashCleaner::nodes_name() const {
 
 std::optional<std::vector<std::string>> ClashCleaner::node_filter(std::string_view include, std::string_view exclude,
                                                                    bool issave) {
-    log::debug("Node filter text>> included: " + std::string(include) + ", excluded: " + std::string(exclude));
-    // As get_proxies(), but the list is moved out once the patterns compile:
-    // yaml["proxies"] is replaced by the filtered list anyway.
-    Value* source = nullptr;
-    if (yaml.is_object()) {
-        auto it = yaml.find("proxies");
-        if (it == yaml.end()) {
-            log::warn("读取节点信息失败！");
-        } else if (it->is_array()) {
-            source = &*it;
-        }
+    if (!try_node_filter(include, exclude, issave)) {
+        log::error("Invalid node filter expression");
+        return nodes_name();
     }
+    return std::nullopt;
+}
+
+bool ClashCleaner::try_node_filter(std::string_view include, std::string_view exclude, bool issave) {
+    log::debug("Node filter text>> included: " + std::string(include) + ", excluded: " + std::string(exclude));
     std::unique_ptr<Regex> p1, p2;
     try {
         p1 = compile_pattern(include);
         p2 = compile_pattern(exclude);
     } catch (const std::exception&) {
-        log::error("Regular Error. Please check the regular expression!");
-        return nodes_name();
+        return false;
     }
-    Value nodelist = source ? std::move(*source) : Value::array();
-    Value result = Value::array();
-    if (!p1) {
-        result = std::move(nodelist);
-    } else {
-        for (auto& node : nodelist) {
-            auto name = node_name_for_regex(node);
-            if (!name || p1->is_match(*name)) result.push_back(std::move(node));
+    Value* nodes = nullptr;
+    if (yaml.is_object())
+        if (auto it = yaml.find("proxies"); it != yaml.end() && it->is_array()) nodes = &*it;
+    if (nodes) {
+        if (p1 || p2) {
+            Value kept = Value::array();
+            for (auto& node : *nodes) {
+                auto name = node_name_for_regex(node);
+                const bool keep = name ? (!p1 || p1->is_match(*name)) && (!p2 || !p2->is_match(*name)) : !p2;
+                if (keep) kept.push_back(std::move(node));
+            }
+            *nodes = std::move(kept);
         }
-    }
-    Value result2 = Value::array();
-    if (!p2) {
-        result2 = std::move(result);
     } else {
-        for (auto& node : result) {
-            auto name = node_name_for_regex(node);
-            if (name && !p2->is_match(*name)) result2.push_back(std::move(node));
-        }
+        set_proxies(Value::array());
     }
-    if (yaml.is_object()) yaml["proxies"] = std::move(result2);
     if (issave) save("./sub.yaml");
-    return std::nullopt;
+    return true;
 }
 
 bool ClashCleaner::save(const std::string& save_path) const {

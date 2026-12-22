@@ -3,6 +3,7 @@
 
 #include "koipy/bot/state.hpp"
 #include "koipy/bot/submit.hpp"
+#include "koipy/regex.hpp"
 
 using namespace koipy;
 using namespace koipy::bot;
@@ -122,4 +123,36 @@ TEST(Submit, DnsInjectionDefaultsOnForConfiguredUsers) {
     stranger.task.creator = 9;
     f.svc.apply_dns(stranger, c, false);
     EXPECT_FALSE(stranger.runtime.enableDNSInject.has_value());
+}
+
+// Port of invalid_filters_abort_submission_without_reusing_nodes (upstream 45f5284).
+TEST(Submit, InvalidFiltersAbortSubmissionWithoutReusingNodes) {
+    const std::pair<const char*, const char*> cases[] = {
+        {"(?=.*A)(?=.*B).*", ""}, {"HK", "["}, {"", R"((A)\1)"}};
+    for (const auto& [include, exclude] : cases) {
+        Fixture f;
+        TaskRequest request;
+        request.runtime.includeFilter = include;
+        request.runtime.excludeFilter = exclude;
+        request.proxies.push_back(Value{{"name", "stale"}});
+        auto c = make_cleaner(CLASH);
+        auto err = f.svc.prepare_for_execution(request, c, false);
+        ASSERT_TRUE(err.has_value()) << include << " / " << exclude;
+        EXPECT_EQ(*err, text(f.lang, "regex_err"));
+        EXPECT_EQ(request.error, err);
+        EXPECT_TRUE(request.proxies.empty());
+        EXPECT_TRUE(request.task.name.empty());
+        EXPECT_EQ(c.get_proxies().size(), 2u);
+    }
+}
+
+TEST(Submit, RustRegexFeatureCheck) {
+    EXPECT_TRUE(uses_non_rust_regex_features("(?=a)"));
+    EXPECT_TRUE(uses_non_rust_regex_features("a(?<!b)"));
+    EXPECT_TRUE(uses_non_rust_regex_features(R"((a)\1)"));
+    EXPECT_TRUE(uses_non_rust_regex_features("(?>a)"));
+    EXPECT_FALSE(uses_non_rust_regex_features("(?<name>a)"));
+    EXPECT_FALSE(uses_non_rust_regex_features("[(?=]"));
+    EXPECT_FALSE(uses_non_rust_regex_features(R"(\(?=)"));
+    EXPECT_FALSE(uses_non_rust_regex_features("(?i)hk|jp"));
 }

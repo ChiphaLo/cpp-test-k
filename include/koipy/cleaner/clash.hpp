@@ -34,8 +34,11 @@ public:
     Value hosts() const;
     Value get_proxies() const;
     std::optional<std::vector<std::string>> nodes_name() const;
+    // Returns nodes_name() for invalid patterns, otherwise std::nullopt.
     std::optional<std::vector<std::string>> node_filter(std::string_view include, std::string_view exclude,
                                                         bool issave);
+    // Validates both patterns before changing the node list; false when either is invalid.
+    bool try_node_filter(std::string_view include, std::string_view exclude, bool issave);
     bool save(const std::string& save_path) const;
 
     Value yaml = Value::object();
