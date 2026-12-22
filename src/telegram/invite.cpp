@@ -91,7 +91,7 @@ void BotRunner::run_invite_pass(const IncomingMessage& message, const std::strin
         return;
     }
 
-    const auto config = state_.config();
+    auto config = state_.config();
     const auto lang = state_.language();
     const auto task_types = bot::get_invite_task_types(config->bot.commands, bot::invite_builtin_texts(*lang));
     if (std::find(task_types.begin(), task_types.end(), subtext[1]) == task_types.end()) {
@@ -128,7 +128,13 @@ void BotRunner::run_invite_pass(const IncomingMessage& message, const std::strin
     pass.task_type = subtext[1];
     pass.msg_key = std::to_string(origin->chat_id) + ":" + std::to_string(origin->command_message_id);
     pass.entry = bot::selection_cache(pass.msg_key).value_or(bot::SelectionCache{});
-    pass.request = pass.entry.request.value_or(bot::TaskRequest{});
+    if (pass.entry.request) {
+        pass.request = *pass.entry.request;
+    } else {
+        pass.request.runtime.from_runtime(config->runtime);
+        pass.request.snapshot = config;
+    }
+    config = pass.request.config(state_);
     pass.bot_msg = *session->bot_msg;
     pass.origin = *origin;
     pass.start_message_id = message_id;
@@ -249,7 +255,7 @@ void BotRunner::finish_invite(const IncomingMessage& message, const bot::InviteS
         log::debug(std::string("删除邀请消息失败: ") + e.what());
     }
 
-    const auto config = state_.config();
+    const auto config = pass.request.config(state_);
     bot::TaskRequest request = bot::build_invite_request(pass, invite_key, input, *config);
     SentMessage receipt;
     try {

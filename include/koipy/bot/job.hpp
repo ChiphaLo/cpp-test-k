@@ -72,11 +72,16 @@ struct TaskJobEnv {
     std::shared_ptr<const config::KoiConfig> config;
     std::shared_ptr<const localization::LanguagePack> lang;
     std::shared_ptr<const TaskExecutor> executor;  // null: "任务执行链路尚未接入"
+    // Builds an executor for a task's pinned configuration; unset keeps `executor`.
+    std::function<std::shared_ptr<const TaskExecutor>(std::shared_ptr<const config::KoiConfig>)> executor_for;
     std::shared_ptr<CronHub> hub;
     std::string invoker;
     std::optional<std::string> data_dir;
     std::optional<std::string> resources_dir;  // drawing assets; "resources" when unset
     OpsPoster post;
+
+    // A copy that uses the configuration the request was created with.
+    TaskJobEnv pinned(const TaskRequest& request) const;
 };
 
 // Edits the task message, or queues the edit when Telegram asked to wait,

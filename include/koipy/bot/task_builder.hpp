@@ -68,6 +68,8 @@ struct TaskInvocation {
 struct TaskRequestBuildResult {
     TaskRequest request;
     TaskRuleResolution resolution;
+    // True when the command, a rule or an option chose the sort order.
+    bool sort_selected = false;
     std::vector<std::string> selected_items;
     std::vector<std::string> slave_ids;
 
@@ -89,7 +91,8 @@ private:
     static bool is_explicit_source(std::string_view value);
     bool is_rule_name(std::string_view value) const;
     void initialize_request(TaskRequest& req, const TaskInvocation& invocation, const config::Command* command_cfg) const;
-    void apply_runtime(TaskRequest& req, const std::vector<const config::Rule*>& rules, const TaskProfile& profile,
+    // Returns true when the profile, a rule or an option chose the sort order.
+    bool apply_runtime(TaskRequest& req, const std::vector<const config::Rule*>& rules, const TaskProfile& profile,
                        std::vector<std::string>& arguments, const Value& options) const;
     void resolve_source(TaskRequest& req, const std::string& candidate, const TaskRuleResolution& resolution,
                         const TaskDocument* document) const;

@@ -483,13 +483,16 @@ TEST(Progress, PipelineSchedulerReleasesOnFirstProgress) {
     EXPECT_EQ(waiter.wait_for(1s), std::future_status::ready);
 }
 
+// Upstream eb10413: progress never releases the next backend, only the finish does.
 TEST(Progress, SequentialSchedulerReleasesOnlyAfterCompletion) {
     const auto scheduler = create_scheduler("sequential", 2);
+    scheduler->wait(0);
     auto waiter = std::async(std::launch::async, [&] { scheduler->wait(1); });
-    std::this_thread::sleep_for(20ms);
-    scheduler->on_progress(0, 5, 10);
-    EXPECT_EQ(waiter.wait_for(20ms), std::future_status::timeout);
-    scheduler->on_progress(0, 10, 10);
+    for (std::size_t current : {0u, 5u, 10u}) {
+        scheduler->on_progress(0, current, 10);
+        EXPECT_EQ(waiter.wait_for(20ms), std::future_status::timeout);
+    }
+    scheduler->on_finished(0);
     EXPECT_EQ(waiter.wait_for(1s), std::future_status::ready);
 }
 

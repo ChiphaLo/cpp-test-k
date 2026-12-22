@@ -142,15 +142,23 @@ TaskRequestBuildResult TaskRequestBuilder::build_with(const TaskInvocation& invo
     if (enforce_rule_owner && resolved.positional_rule) check_rule_owner(*resolved.positional_rule, invocation.actor_id);
 
     const TaskProfile profile = get_builtin_task_profile(invocation.command);
-    TaskRequest req = request ? std::move(*request) : TaskRequest{};
+    bool sort_selected = request && request->runtime.sort.has_value();
+    TaskRequest req;
+    if (request) {
+        req = std::move(*request);
+    } else {
+        // Chat and guest tasks start from the global runtime settings.
+        req.runtime.from_runtime(config_.runtime);
+    }
     initialize_request(req, invocation, resolved.command_cfg ? &*resolved.command_cfg : nullptr);
 
     const auto rules = resolved.rules();
-    apply_runtime(req, rules, profile, arguments, options);
+    sort_selected |= apply_runtime(req, rules, profile, arguments, options);
     resolve_source(req, candidate, resolved, invocation.document ? &*invocation.document : nullptr);
     auto [selected_items, slave_ids] = resolve_items_and_slaves(rules, profile, options);
 
-    TaskRequestBuildResult result{std::move(req), std::move(resolved), std::move(selected_items), std::move(slave_ids)};
+    TaskRequestBuildResult result{std::move(req), std::move(resolved), sort_selected, std::move(selected_items),
+                                  std::move(slave_ids)};
     if (do_materialize) result.materialize(config_);
     return result;
 }
@@ -179,9 +187,11 @@ void TaskRequestBuilder::initialize_request(TaskRequest& req, const TaskInvocati
     req.task.addons["is_invite"] = false;
 }
 
-void TaskRequestBuilder::apply_runtime(TaskRequest& req, const std::vector<const config::Rule*>& rules,
+bool TaskRequestBuilder::apply_runtime(TaskRequest& req, const std::vector<const config::Rule*>& rules,
                                        const TaskProfile& profile, std::vector<std::string>& arguments,
                                        const Value& options) const {
+    bool sort_selected = profile.sort.has_value();
+    if (auto it = options.find("sort"); it != options.end() && it->is_string()) sort_selected = true;
     if (profile.sort) req.runtime.sort = profile.sort;
     for (const auto* rule : rules) {
         if (!rule->runtime || !rule->runtime->is_object()) continue;
@@ -191,6 +201,7 @@ void TaskRequestBuilder::apply_runtime(TaskRequest& req, const std::vector<const
         } catch (const std::exception&) {
             continue;
         }
+        if (rt.sort && !rt.sort->empty()) sort_selected = true;
         req.runtime.from_runtime(rt);
     }
     static constexpr std::string_view OPTION_FIELDS[] = {"sort",     "thread", "duration", "output",
@@ -205,6 +216,7 @@ void TaskRequestBuilder::apply_runtime(TaskRequest& req, const std::vector<const
         req.runtime.excludeFilter = arguments.front();
         arguments.erase(arguments.begin());
     }
+    return sort_selected;
 }
 
 void TaskRequestBuilder::resolve_source(TaskRequest& req, const std::string& candidate,

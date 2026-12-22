@@ -178,7 +178,7 @@ void BotRunner::submit_from_cache(const CallbackQuery& query, const std::string&
         return;
     }
     bot::TaskRequest request = *cache->request;
-    const auto config = state_.config();
+    const auto config = request.config(state_);
     const auto lang = state_.language();
     apply_selection_cache(*cache, request, *config);
 

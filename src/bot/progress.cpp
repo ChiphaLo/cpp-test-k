@@ -88,10 +88,15 @@ SingleBackendProgressObserver::SingleBackendProgressObserver(std::shared_ptr<con
                                                              ResultKeys keys_in)
     : lang(std::move(lang_in)), keys(std::move(keys_in)) {}
 
+// The realtime option of the task applies until someone presses the toggle.
+bool SingleBackendProgressObserver::realtime_on() const {
+    return realtime_enabled_or(chat_id, message_id, request && request->runtime.realtime);
+}
+
 Keyboard SingleBackendProgressObserver::progress_keyboard(const MiaoSpeedClient& client) const {
     const std::size_t limit = realtime_limit(client.metadata.total, REALTIME_LIMIT);
     if (!realtime_possible || client.metadata.total > 1 || client.nodes.size() > limit) return stop_ikm(*lang);
-    return realtime_enabled(chat_id, message_id) ? conntest_ikm2(*lang) : conntest_ikm(*lang);
+    return realtime_on() ? conntest_ikm2(*lang) : conntest_ikm(*lang);
 }
 
 std::string SingleBackendProgressObserver::progress_text(const MiaoSpeedClient& client, std::int64_t queuing,
@@ -129,7 +134,7 @@ void SingleBackendProgressObserver::on_progress(MiaoSpeedClient& client, const m
     }
     if (realtime_possible && client.metadata.total <= 1 &&
         client.nodes.size() <= realtime_limit(client.metadata.total, REALTIME_LIMIT) &&
-        realtime_enabled(chat_id, message_id) && realtime && request) {
+        realtime_on() && realtime && request) {
         const std::string text = progress_text(client, response.Progress.Queuing, client.slave.comment);
         try {
             realtime->render(client, *request, text);
@@ -279,9 +284,8 @@ void PipelineScheduler::on_progress(std::size_t index, std::size_t current, std:
     if (current >= 1) on_finished(index);
 }
 
-void SequentialScheduler::on_progress(std::size_t index, std::size_t current, std::size_t total) {
-    if (total > 0 && current >= total) on_finished(index);
-}
+// Sequential backends start only after the previous one has finished.
+void SequentialScheduler::on_progress(std::size_t, std::size_t, std::size_t) {}
 
 std::shared_ptr<BackendScheduler> create_scheduler(std::optional<std::string_view> mode, std::size_t backend_count) {
     if (mode == "pipeline") return std::make_shared<PipelineScheduler>(backend_count);

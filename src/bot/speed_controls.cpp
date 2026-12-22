@@ -58,11 +58,13 @@ void set_realtime_enabled(std::int64_t chat_id, std::int64_t message_id, bool en
     realtime_states()[{chat_id, message_id}] = enabled;
 }
 
-bool realtime_enabled(std::int64_t chat_id, std::int64_t message_id) {
+bool realtime_enabled(std::int64_t chat_id, std::int64_t message_id) { return realtime_enabled_or(chat_id, message_id, false); }
+
+bool realtime_enabled_or(std::int64_t chat_id, std::int64_t message_id, bool fallback) {
     std::lock_guard lock(realtime_mu());
     const auto& states = realtime_states();
     const auto it = states.find({chat_id, message_id});
-    return it != states.end() && it->second;
+    return it != states.end() ? it->second : fallback;
 }
 
 void clear_realtime_state(std::int64_t chat_id, std::int64_t message_id) {

@@ -4,6 +4,7 @@
 // options and the result container.
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -64,7 +65,11 @@ inline constexpr std::string_view OUTPUT_IMAGE = "image";
 inline constexpr std::string_view OUTPUT_TEXT = "text";
 inline constexpr std::string_view OUTPUT_VIDEO = "video";
 
+class AppState;
+
 struct TaskRequest {
+    // The configuration the task was created with; reloads do not change it.
+    std::shared_ptr<const config::KoiConfig> snapshot;
     std::optional<config::MiaoSpeedSlave> slave;
     std::vector<config::MiaoSpeedSlave> slaves;
     std::optional<std::string> command;
@@ -79,6 +84,8 @@ struct TaskRequest {
     std::optional<std::string> error;
     std::optional<miaospeed::SlaveRequestConfigs> configs;
 
+    // The pinned configuration, else the current one.
+    std::shared_ptr<const config::KoiConfig> config(const AppState& state) const;
     bool contain_speed() const;
     bool contain_uspeed() const;
     bool contain_geo() const;

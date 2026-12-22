@@ -1510,7 +1510,9 @@ TEST(TelegramGuest, ButtonsWalkToTheResult) {
         EXPECT_EQ(request.task.taskID, "guest-1");
         ASSERT_EQ(request.slaves.size(), 1u);
         EXPECT_EQ(request.slaves[0].id, "local");
-        EXPECT_EQ(request.runtime.sort, "RTT升序");
+        // Guest tasks start from runtime.sort (upstream 55405c7), so the sort page is
+        // skipped and the late o:rtt press changes nothing.
+        EXPECT_EQ(request.runtime.sort, "订阅原序");
         EXPECT_FALSE(request.items.empty());
     }
     const auto texts = f.inline_texts();

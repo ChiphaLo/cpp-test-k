@@ -120,6 +120,15 @@ Value load_proxies(const config::KoiConfig& config, const std::string& url) {
     return proxies.is_array() ? proxies : Value::array();
 }
 
+TaskJobEnv TaskJobEnv::pinned(const TaskRequest& request) const {
+    TaskJobEnv out = *this;
+    if (request.snapshot && request.snapshot != config) {
+        out.config = request.snapshot;
+        if (executor_for) out.executor = executor_for(out.config);
+    }
+    return out;
+}
+
 namespace {
 
 void edit_or_warn(MessageOps& ops, std::int64_t chat_id, std::int32_t msg_id, const std::string& text) {
@@ -269,8 +278,10 @@ PublishOutcome publish_result(const TaskJobEnv& env, const TaskRequest& request,
 
 namespace {
 
-void run_request_job(const TaskJobEnv& env, const MessageContext& ctx, std::int64_t chat_id, std::int32_t bot_msg_id,
-                     TaskRequest request, bool is_invite) {
+void run_request_job(const TaskJobEnv& base_env, const MessageContext& ctx, std::int64_t chat_id,
+                     std::int32_t bot_msg_id, TaskRequest request, bool is_invite) {
+    // Reloads after the task was created do not change its settings.
+    const TaskJobEnv env = base_env.pinned(request);
     if (!env.executor) {
         post_edit(env, chat_id, bot_msg_id, "❌任务执行链路尚未接入");
         return;

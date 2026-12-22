@@ -154,6 +154,7 @@ void BotRunner::handle_guest_query(const GuestQuery& query) {
     if (bot::realtime_requested(invocation->options, request))
         return answer_only(lang->get_or("realtime_guest", "❌内联模式不支持实时渲染"));
 
+    request.snapshot = config;
     request.task.taskID = "guest-" + std::to_string(query.query_id);
     bot::SelectionCache selection;
     auto [stage, view] = bot::guest_initial_view(request, selection, *config, *lang);
@@ -241,7 +242,7 @@ void BotRunner::start_guest_execution(const std::string& inline_id) {
             log::warn(std::string("编辑访客内联消息失败: ") + e.what());
         }
     };
-    if (!executor_) return try_edit("❌任务执行链路尚未接入");
+    if (!state_.has_task_executor()) return try_edit("❌任务执行链路尚未接入");
     bot::TaskRequest request = it->second.request;
     const auto lang = state_.language();
 
@@ -272,7 +273,9 @@ void BotRunner::start_guest_execution(const std::string& inline_id) {
         }
     }
 
-    spawn_job([this, inline_id, request = std::move(request)](const bot::TaskJobEnv& env) mutable {
+    spawn_job([this, inline_id, request = std::move(request)](const bot::TaskJobEnv& base_env) mutable {
+        // The guest task keeps the configuration it was created with.
+        const bot::TaskJobEnv env = base_env.pinned(request);
         bot::ActiveWorkGuard active(bot::ActiveWork::Guest);
         // Edits go back to the TDLib thread; the session goes when the job ends.
         auto edit = [&env, this, inline_id](std::string text) {

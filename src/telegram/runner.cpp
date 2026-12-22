@@ -125,12 +125,11 @@ BotRunner::BotRunner(Transport& transport, bot::AppState& state, bot::Registry r
       clock_(clock),
       ops_(transport, resolve_parse_mode(*state.config())) {
     // Live result images edit the task message from this thread, like the job calls.
-    executor_ = bot::make_task_executor(state, std::make_shared<bot::ConnectionRegistry>(), hub_,
-                                        [jobs = jobs_](bot::OpsTask call) {
-                                            std::lock_guard lock(jobs->mu);
-                                            jobs->calls.push_back(std::move(call));
-                                        });
-    state_.set_task_executor(executor_);
+    bot::install_task_executor(state, std::make_shared<bot::ConnectionRegistry>(), hub_,
+                               [jobs = jobs_](bot::OpsTask call) {
+                                   std::lock_guard lock(jobs->mu);
+                                   jobs->calls.push_back(std::move(call));
+                               });
 }
 
 void BotRunner::start() {
@@ -416,14 +415,15 @@ void BotRunner::handle_config_update(const IncomingMessage& message) {
 void BotRunner::submit_task(const IncomingMessage& message, const bot::action::SubmitTask& task) {
     const std::int64_t chat_id = message.ctx.chat_id;
     const std::int32_t reply_to = message.ctx.message_id;
-    if (!executor_) {
+    const auto executor = state_.task_executor();
+    if (!executor) {
         ops_.send_text(chat_id, reply_to, "❌任务执行链路尚未接入", bot::Format::Plain, nullptr);
         return;
     }
     // Build the task first so the receipt carries the right progress controls.
     bot::TaskPlan plan;
     try {
-        plan = executor_->plan(message.ctx, state_, task.command, task.args, task.options);
+        plan = executor->plan(message.ctx, state_, task.command, task.args, task.options);
     } catch (const std::exception& e) {
         ops_.send_text(chat_id, reply_to, e.what(), bot::Format::Plain, nullptr);
         return;
@@ -453,7 +453,10 @@ void BotRunner::spawn_job(std::function<void(const bot::TaskJobEnv&)> job) {
     bot::TaskJobEnv env;
     env.config = state_.config();
     env.lang = state_.language();
-    env.executor = executor_;
+    env.executor = state_.task_executor_for(env.config);
+    env.executor_for = [&state = state_](std::shared_ptr<const config::KoiConfig> config) {
+        return state.task_executor_for(std::move(config));
+    };
     env.hub = hub_;
     env.invoker = state_.default_invoker();
     env.data_dir = state_.data_dir();

@@ -3,6 +3,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -49,8 +50,15 @@ public:
 
     // Null until the runner installs one; task commands then answer
     // TASK_NOT_INTEGRATED, as upstream does.
+    using ExecutorFactory = std::function<std::shared_ptr<const TaskExecutor>(
+        const AppState&, std::shared_ptr<const config::KoiConfig>)>;
     void set_task_executor(std::shared_ptr<const TaskExecutor> executor);
+    // Builds an executor per task so each task runs with the configuration it was created with.
+    void set_task_executor_factory(ExecutorFactory factory);
+    bool has_task_executor() const;
+    // An executor for the current configuration.
     std::shared_ptr<const TaskExecutor> task_executor() const;
+    std::shared_ptr<const TaskExecutor> task_executor_for(std::shared_ptr<const config::KoiConfig> config) const;
 
     std::chrono::steady_clock::duration uptime() const { return std::chrono::steady_clock::now() - started_at_; }
     std::chrono::system_clock::time_point started_at() const { return started_wall_; }
@@ -66,7 +74,7 @@ private:
     std::string bot_username_;
     std::vector<std::string> bot_usernames_;
     std::optional<std::int64_t> bot_id_;
-    std::shared_ptr<const TaskExecutor> task_executor_;
+    ExecutorFactory task_executor_;
     std::chrono::steady_clock::time_point started_at_;
     std::chrono::system_clock::time_point started_wall_;
 };

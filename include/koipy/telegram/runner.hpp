@@ -103,7 +103,6 @@ public:
 
     // Replaces the executor made from the state (tests); null disables tasks.
     void set_task_executor(std::shared_ptr<const bot::TaskExecutor> executor) {
-        executor_ = executor;
         state_.set_task_executor(std::move(executor));
     }
     // Task jobs still running on worker threads.
@@ -191,7 +190,6 @@ private:
     TelegramOps ops_;
     bot::FloodLimiter flood_;
     std::shared_ptr<bot::CronHub> hub_ = std::make_shared<bot::CronHub>();
-    std::shared_ptr<const bot::TaskExecutor> executor_;
     std::shared_ptr<JobCalls> jobs_ = std::make_shared<JobCalls>();
     std::vector<std::string> bot_usernames_;
     std::optional<bot::action::Shutdown> last_shutdown_;

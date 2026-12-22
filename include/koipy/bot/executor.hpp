@@ -75,8 +75,17 @@ public:
 // With `post` set, image and video tasks also get live result images
 // (realtime.rs), whose photo edits run where `post` hands them.
 class TaskJobOps;
-std::shared_ptr<MiaoSpeedTaskExecutor> make_task_executor(
-    const AppState& state, std::shared_ptr<ConnectionRegistry> registry, std::shared_ptr<CronHub> hub,
-    std::function<void(std::function<void(TaskJobOps&)>)> post = {});
+using TaskOpsPoster = std::function<void(std::function<void(TaskJobOps&)>)>;
+// The service for one configuration, including its speed scheduling mode.
+std::shared_ptr<MiaoSpeedTaskService> task_service(const AppState& state, std::shared_ptr<ConnectionRegistry> registry,
+                                                  std::shared_ptr<CronHub> hub, const TaskOpsPoster& post,
+                                                  std::shared_ptr<const config::KoiConfig> config);
+// An executor for the current configuration.
+std::shared_ptr<MiaoSpeedTaskExecutor> make_task_executor(const AppState& state,
+                                                          std::shared_ptr<ConnectionRegistry> registry,
+                                                          std::shared_ptr<CronHub> hub, TaskOpsPoster post = {});
+// Installs a factory so every task gets an executor for the configuration it was created with.
+void install_task_executor(AppState& state, std::shared_ptr<ConnectionRegistry> registry,
+                           std::shared_ptr<CronHub> hub, TaskOpsPoster post = {});
 
 }  // namespace koipy::bot

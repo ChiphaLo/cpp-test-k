@@ -100,6 +100,7 @@ public:
     SingleBackendProgressObserver(std::shared_ptr<const ProgressLang> lang, ResultKeys keys);
 
     Keyboard progress_keyboard(const MiaoSpeedClient& client) const;
+    bool realtime_on() const;
     // Publishes when at most one node is done, when all are, or every fourth
     // node once `update_interval_secs` has passed since the last publish.
     void publish_text_if_due(MiaoSpeedClient& client, std::int64_t queuing, std::optional<Keyboard> keyboard,
