@@ -346,7 +346,7 @@ exporter::DrawConfig build_draw_config(const TaskRequest& request, const TaskRes
     cfg.slavereq.task_create_time = request.task.createTime;
     cfg.slavereq.contain_geo = request.contain_geo();
     cfg.slavereq.contain_ping = request.contain_ping();
-    cfg.slavereq.slave_ready = request.slave && !request.slave->is_reverse();
+    cfg.slavereq.slave_ready = request.slave && request.slave->ready();
     cfg.slavereq.ping_url = request.runtime.pingURL.value_or("");
     return cfg;
 }

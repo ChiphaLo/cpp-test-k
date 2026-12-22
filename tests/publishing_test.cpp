@@ -425,17 +425,39 @@ TEST(PublishingDraw, ThreadNumFollowsRequestConfigs) {
               "↓4");
 }
 
-TEST(PublishingDraw, ReverseBackendsAreNotMarkedReady) {
+TEST(PublishingDraw, ReadyBackendsGetTransportWarnings) {
     TaskRequest request;
     config::MiaoSpeedSlave slave;
     slave.id = "r";
     slave.reverse = true;
     request.slave = slave;
     request.runtime.pingURL = "https://example.com";
+    // A reverse backend without a token is not ready, so no warning is shown.
     auto cfg = build_draw_config(request, TaskResult{}, config::KoiConfig{}, zh(), "resources", "x");
     EXPECT_FALSE(cfg.slavereq.slave_ready);
     EXPECT_EQ(cfg.slavereq.ping_url, "https://example.com");
-    request.slave->reverse = false;
+    // A ready reverse backend is flagged only when it runs without TLS (upstream 89bac28).
+    for (bool tls : {false, true}) {
+        config::MiaoSpeedSlave reverse;
+        reverse.reverse = true;
+        reverse.reverseTLS = tls;
+        reverse.comment = "local";
+        reverse.token = "test";
+        request.slave = reverse;
+        cfg = build_draw_config(request, TaskResult{}, config::KoiConfig{}, zh(), "resources", "x");
+        EXPECT_TRUE(cfg.slavereq.slave_ready);
+        EXPECT_EQ(cfg.is_unsafe_backend(), !tls);
+    }
+    // A direct backend needs an id, type, address and token.
+    config::MiaoSpeedSlave direct;
+    direct.id = "d";
+    request.slave = direct;
+    cfg = build_draw_config(request, TaskResult{}, config::KoiConfig{}, zh(), "resources", "x");
+    EXPECT_FALSE(cfg.slavereq.slave_ready);
+    direct.type = "miaospeed";
+    direct.address = "127.0.0.1:8765";
+    direct.token = "t";
+    request.slave = direct;
     cfg = build_draw_config(request, TaskResult{}, config::KoiConfig{}, zh(), "resources", "x");
     EXPECT_TRUE(cfg.slavereq.slave_ready);
 }
