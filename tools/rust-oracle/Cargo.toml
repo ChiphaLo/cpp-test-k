@@ -6,8 +6,8 @@ publish = false
 description = "Runs golden test cases through upstream koipy-core (Rust) to produce expected outputs for the C++ port."
 
 [dependencies]
-koipy-core = { git = "https://github.com/koipy-org/koipy", rev = "ff7198eb9476366313fc01cb491ee922e6b4c13d" }
-koipy-bot = { git = "https://github.com/koipy-org/koipy", rev = "ff7198eb9476366313fc01cb491ee922e6b4c13d" }
+koipy-core = { git = "https://github.com/koipy-org/koipy", rev = "89bac28ea93fcd455547eb7a074d990d807ed2f7" }
+koipy-bot = { git = "https://github.com/koipy-org/koipy", rev = "89bac28ea93fcd455547eb7a074d990d807ed2f7" }
 serde_json = { version = "1", features = ["preserve_order"] }
 serde_yaml = "0.9"
 ab_glyph = "0.2"

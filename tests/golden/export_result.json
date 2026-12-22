@@ -85,9 +85,9 @@
         "png": {
           "w": 2104,
           "h": 520,
-          "fnv": "4ff005019a8b8f90",
-          "file_len": 232080,
-          "file_fnv": "420032e12b6f5cbe"
+          "fnv": "d5524dcf2f8025de",
+          "file_len": 232413,
+          "file_fnv": "c401fb16e3086af1"
         },
         "size": [
           2104,
@@ -154,14 +154,14 @@
     "expected": {
       "ok": {
         "png": {
-          "w": 1650,
+          "w": 2122,
           "h": 455,
-          "fnv": "f7946ea21ed14a3e",
-          "file_len": 170800,
-          "file_fnv": "f681a8ea1b895abd"
+          "fnv": "132fc8ce3df98e00",
+          "file_len": 179727,
+          "file_fnv": "6198369fada623bd"
         },
         "size": [
-          1650,
+          2122,
           455
         ],
         "force_document": false
@@ -199,9 +199,9 @@
         "png": {
           "w": 1471,
           "h": 390,
-          "fnv": "be66e4504fbe7ce6",
-          "file_len": 120708,
-          "file_fnv": "b861fb999632323d"
+          "fnv": "3b42aded270e03ed",
+          "file_len": 120877,
+          "file_fnv": "b0de402ec623f8c9"
         },
         "size": [
           1471,
@@ -246,9 +246,9 @@
         "png": {
           "w": 1471,
           "h": 455,
-          "fnv": "14c8aae0cfc74471",
-          "file_len": 133822,
-          "file_fnv": "60313a1f1a85368f"
+          "fnv": "1d32e24c7d0365a7",
+          "file_len": 134454,
+          "file_fnv": "89773ed54dcbc818"
         },
         "size": [
           1471,
@@ -318,9 +318,9 @@
         "png": {
           "w": 1471,
           "h": 585,
-          "fnv": "7b3894884376d0e7",
-          "file_len": 174289,
-          "file_fnv": "cb412c6400322148"
+          "fnv": "afbf55a4e7bfa05f",
+          "file_len": 175143,
+          "file_fnv": "e86d8971f5a900b2"
         },
         "size": [
           1471,
@@ -396,9 +396,9 @@
         "png": {
           "w": 1471,
           "h": 715,
-          "fnv": "ecea8b46f8fe2443",
-          "file_len": 170587,
-          "file_fnv": "7d9a47a21d33ba2f"
+          "fnv": "e6fcd8e908646acd",
+          "file_len": 170988,
+          "file_fnv": "bc3dfaf1ad3ab5c5"
         },
         "size": [
           1471,
@@ -468,9 +468,9 @@
         "png": {
           "w": 2575,
           "h": 1430,
-          "fnv": "31f9237227050629",
-          "file_len": 750957,
-          "file_fnv": "3e94c03a548011ad"
+          "fnv": "743bb54de9465357",
+          "file_len": 748770,
+          "file_fnv": "19bb43d7c21f5948"
         }
       }
     }
@@ -483,9 +483,9 @@
         "png": {
           "w": 2579,
           "h": 1430,
-          "fnv": "fc26511a069e248f",
-          "file_len": 747905,
-          "file_fnv": "5fb33779e444bf6a"
+          "fnv": "1c0f5f2d98546eb9",
+          "file_len": 746448,
+          "file_fnv": "5696c4fb103b7f87"
         }
       }
     }

@@ -122,22 +122,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -238,22 +240,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [
@@ -310,22 +314,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -380,22 +386,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -471,22 +479,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -548,22 +558,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 9,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "only-inc",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -622,22 +634,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -767,22 +781,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -858,22 +874,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -947,22 +965,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 9,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "HK",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -1064,22 +1084,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "oi",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -1155,22 +1177,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -1314,22 +1338,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "oi",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -1398,22 +1424,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 9,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "only-inc",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -1522,22 +1550,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "inc",
           "excludeFilter": "exc",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -1597,22 +1627,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -1763,22 +1795,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -1853,22 +1887,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 9,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "only-inc",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -1933,22 +1969,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "oi",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -1994,22 +2032,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -2070,22 +2110,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "oi",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -2145,22 +2187,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 9,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "only-inc",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -2255,22 +2299,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -2320,22 +2366,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -2501,22 +2549,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -2580,22 +2630,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -2685,22 +2737,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 9,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "HK",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -2836,22 +2890,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "oi",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -2931,22 +2987,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [
@@ -3001,22 +3059,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 9,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "only-inc",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -3087,22 +3147,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "inc",
           "excludeFilter": "exc",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [
@@ -3155,22 +3217,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -3276,22 +3340,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -3400,22 +3466,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [
@@ -3466,22 +3534,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -3570,22 +3640,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -3656,22 +3728,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "only-inc",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -3756,22 +3830,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -3841,22 +3917,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "oi",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -3980,22 +4058,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "mine",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -4069,22 +4149,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "inc",
           "excludeFilter": "exc",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -4131,22 +4213,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "inc",
           "excludeFilter": "exc",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -4204,22 +4288,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "mine",
           "excludeFilter": "only-inc",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -4281,22 +4367,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 9,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "HK",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -4375,22 +4463,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -4458,22 +4548,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "nourl",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -4529,22 +4621,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -4649,22 +4743,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "oi",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -4725,22 +4821,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -4794,22 +4892,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -4869,22 +4969,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -4937,22 +5039,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "mine",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -5045,22 +5149,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "/start",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -5115,22 +5221,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -5244,22 +5352,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "oi",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -5341,22 +5451,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -5419,22 +5531,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -5559,22 +5673,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -5659,22 +5775,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -5764,22 +5882,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -5835,22 +5955,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -5916,22 +6038,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -6039,22 +6163,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -6119,22 +6245,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "HK",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -6205,22 +6333,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "/start",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -6281,22 +6411,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "oi",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -6360,22 +6492,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -6497,22 +6631,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -6563,22 +6699,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -6643,22 +6781,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "oi",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -6715,22 +6855,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -6819,22 +6961,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "inc",
           "excludeFilter": "exc",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -6886,22 +7030,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [
@@ -7019,22 +7165,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -7109,22 +7257,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -7167,22 +7317,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -7285,22 +7437,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -7377,22 +7531,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "r_cmd",
           "excludeFilter": "HK",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -7455,22 +7611,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -7579,22 +7737,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -7654,22 +7814,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -7740,22 +7902,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "/start",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -7873,22 +8037,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -7964,22 +8130,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "/start",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -8107,22 +8275,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -8203,22 +8373,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -8273,22 +8445,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "oi",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -8418,22 +8592,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -8498,22 +8674,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -8616,22 +8794,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -8683,22 +8863,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "HK",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -8756,22 +8938,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -8873,22 +9057,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "just text",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -8964,22 +9150,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "HK",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -9080,22 +9268,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -9162,22 +9352,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -9241,22 +9433,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 9,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "HK",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -9339,22 +9533,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -9417,22 +9613,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 9,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "only-inc",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -9490,22 +9688,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -9587,22 +9787,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -9732,22 +9934,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -9856,22 +10060,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "just text",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -10004,22 +10210,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -10075,22 +10283,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -10231,22 +10441,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "only-inc",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -10307,22 +10519,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -10398,22 +10612,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -10490,22 +10706,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -10559,22 +10777,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 9,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "HK",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -10646,22 +10866,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -10741,22 +10963,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -10868,22 +11092,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -10960,22 +11186,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -11059,22 +11287,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -11135,22 +11365,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "/start",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -11241,22 +11473,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "inc",
           "excludeFilter": "exc",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -11319,22 +11553,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -11416,22 +11652,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "oi",
           "excludeFilter": "oe",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -11519,22 +11757,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 12,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
+          "ipstack": true,
           "duration": 3,
-          "entrance": null,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
           "sort": "speed",
           "output": "text",
           "realtime": true,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -11584,22 +11824,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "HK",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -11825,22 +12067,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "香港",
           "excludeFilter": "IPLC",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -11908,22 +12152,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -12065,22 +12311,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 9,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "only-inc",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -12130,22 +12378,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -12202,22 +12452,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -12312,22 +12564,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "inc",
           "excludeFilter": "exc",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -12430,22 +12684,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "mine",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -12555,22 +12811,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [
@@ -12620,22 +12878,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -12707,22 +12967,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -12765,22 +13027,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -12902,22 +13166,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -12980,22 +13246,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "mine",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -13046,22 +13314,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "inc",
           "excludeFilter": "exc",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
@@ -13146,22 +13416,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 8,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
           "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -13244,22 +13516,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
-          "speedThreads": null,
-          "speedNodes": null,
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
+          "speedThreads": 4,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "",
           "excludeFilter": "",
-          "sort": null,
+          "sort": "订阅原序",
           "output": null,
           "realtime": false,
           "disableSubCvt": false,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [],
         "slaves": [],
@@ -13321,22 +13595,24 @@
           }
         },
         "runtime": {
-          "pingURL": null,
-          "speedFiles": [],
+          "pingURL": "https://www.gstatic.com/generate_204",
+          "speedFiles": [
+            "https://dl.google.com/dl/android/studio/install/3.4.1.0/android-studio-ide-183.5522156-windows.exe"
+          ],
           "speedThreads": 9,
-          "speedNodes": null,
+          "speedNodes": 300,
           "stunURL": null,
-          "ipstack": null,
-          "duration": null,
-          "entrance": null,
+          "ipstack": true,
+          "duration": 10,
+          "entrance": true,
           "includeFilter": "only-inc",
           "excludeFilter": "",
           "sort": "rtt",
           "output": "json",
           "realtime": false,
           "disableSubCvt": true,
-          "protectContent": null,
-          "enableDNSInject": null
+          "protectContent": false,
+          "enableDNSInject": false
         },
         "items": [
           [
