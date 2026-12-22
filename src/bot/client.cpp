@@ -83,6 +83,7 @@ MiaoSpeedClient::MiaoSpeedClient(config::MiaoSpeedSlave slave_in, miaospeed::Sla
       last_progress(std::chrono::steady_clock::now()) {
     if (request.Options.Matrices.empty())
         throw BackendError(BackendErrorKind::Configuration, "SlaveRequest.Options.Matrices is empty");
+    request.Configs.patch_version();
     if (!nodes.empty() && request.Nodes.empty()) {
         for (std::size_t i = 0; i < nodes.size(); ++i) {
             miaospeed::SlaveRequestNode node;
@@ -124,9 +125,10 @@ std::string MiaoSpeedClient::sign_request() {
 }
 
 std::unique_ptr<miaospeed::TaskSocket> MiaoSpeedClient::open_socket(const Headers& headers,
-                                                                    std::chrono::milliseconds timeout) const {
+                                                                    std::chrono::milliseconds timeout,
+                                                                    bool retry) const {
     if (opener) return opener(headers, timeout);
-    return transport_->open(headers, timeout);
+    return transport_->open(headers, timeout, retry);
 }
 
 TaskResult MiaoSpeedClient::start(const std::string& task_key, const std::shared_ptr<ConnectionRegistry>& registry,
@@ -166,7 +168,7 @@ void MiaoSpeedClient::run_session(const std::string& task_key, const std::shared
 
     std::unique_ptr<miaospeed::TaskSocket> socket;
     try {
-        socket = open_socket(headers, std::chrono::seconds(15));
+        socket = open_socket(headers, std::chrono::seconds(15), true);
     } catch (const BackendError&) {
         throw;
     } catch (const std::exception& e) {
@@ -227,6 +229,16 @@ void MiaoSpeedClient::read_frames(miaospeed::TaskSocket& socket, const CancelTok
                         break;
                     case FrameAction::Progress:
                         watchdog.record(accumulator.completed_nodes());
+                        if (observer && socket.is_reverse()) {
+                            // Reverse backends keep streaming while a display is drawn, so
+                            // progress is shown at most every 250 ms, plus the first and last node.
+                            const std::size_t completed = accumulator.completed_nodes();
+                            const bool milestone = last_display_count != completed &&
+                                                   (completed == 1 || completed == nodes.size());
+                            if (!milestone && std::chrono::steady_clock::now() < next_display) break;
+                            last_display_count = completed;
+                            next_display = std::chrono::steady_clock::now() + std::chrono::milliseconds(250);
+                        }
                         if (observer) {
                             try {
                                 observer->on_progress(*this, response);
@@ -335,7 +347,7 @@ PingResult MiaoSpeedClient::ping_result(std::chrono::milliseconds connect, std::
         if (reason.find("timed out") != std::string::npos) {
             result.error = "connect_timeout";
         } else if (transport_->is_reverse()) {
-            const std::string id = slave.id.value_or("");
+            const std::string id = slave.transport_key();
             const auto registered = g_registered.load();
             const auto connected = g_connected_count.load();
             if (!registered || !registered(id))

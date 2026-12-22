@@ -126,6 +126,9 @@ public:
     miaospeed::SslType ssl_type = miaospeed::SslType::None;
     ResultAccumulator accumulator;
     std::chrono::steady_clock::time_point last_progress;
+    // Throttles progress displays for reverse backends (upstream 89bac28).
+    std::chrono::steady_clock::time_point next_display{};
+    std::optional<std::size_t> last_display_count;
     bool realtime_flag = false;
     bool realtime_flag2 = false;
     SocketOpener opener;
@@ -135,8 +138,9 @@ private:
                      ProgressObserver* observer, const LangTexts& lang);
     void read_frames(miaospeed::TaskSocket& socket, const CancelToken& cancel, ProgressObserver* observer,
                      const LangTexts& lang, ProgressWatchdog& watchdog);
-    std::unique_ptr<miaospeed::TaskSocket> open_socket(const Headers& headers,
-                                                       std::chrono::milliseconds timeout) const;
+    // `retry` allows one retry of a transient dial failure (task connections only).
+    std::unique_ptr<miaospeed::TaskSocket> open_socket(const Headers& headers, std::chrono::milliseconds timeout,
+                                                       bool retry = false) const;
 
     std::shared_ptr<miaospeed::MiaoSpeedTransport> transport_;
 };
