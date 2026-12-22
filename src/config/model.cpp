@@ -209,7 +209,8 @@ Pixel Pixel::from_threshold(std::string_view raw) {
 }
 
 std::string MiaoSpeedSlave::transport_key() const {
-    return std::string(trim(id ? *id : comment));
+    if (id && !trim(*id).empty()) return std::string(trim(*id));
+    return std::string(trim(comment));
 }
 
 bool MiaoSpeedSlave::is_unsafe() const {
@@ -236,6 +237,18 @@ Value id_of(const Value& item) {
     return Value(nullptr);
 }
 
+// A reverse miaospeed backend without an id is matched by its comment.
+Value slave_merge_key(const Value& item) {
+    const Value id = id_of(item);
+    const Value* reverse = get(item, "reverse");
+    const bool blank_id = id.is_null() || (id.is_string() && trim(id.get_ref<const std::string&>()).empty());
+    if (type_of(item) == "miaospeed" && reverse && reverse->is_boolean() && reverse->get<bool>() && blank_id) {
+        if (const Value* comment = get(item, "comment")) return *comment;
+        return Value(nullptr);
+    }
+    return id;
+}
+
 void merge_patch(Value& base, const Value& patch);
 
 // Merges backend entries by id and type; incoming fields take precedence.
@@ -244,9 +257,9 @@ void merge_slave_entries(std::vector<Value>& existing, const std::vector<Value>&
         if (!item.is_object()) continue;
         std::string slave_type = type_of(item);
         if (slave_type != "miaospeed" && slave_type != "fulltclash") continue;
-        Value slave_id = id_of(item);
+        Value slave_id = slave_merge_key(item);
         auto position = std::find_if(existing.begin(), existing.end(), [&](const Value& candidate) {
-            return candidate.is_object() && id_of(candidate) == slave_id && type_of(candidate) == slave_type;
+            return candidate.is_object() && slave_merge_key(candidate) == slave_id && type_of(candidate) == slave_type;
         });
         if (position != existing.end()) {
             merge_patch(*position, item);
@@ -260,7 +273,12 @@ std::optional<ParsedSlave> parse_slave(const Value& item) {
     if (!item.is_object()) return std::nullopt;
     std::string slave_type = type_of(item);
     try {
-        if (slave_type == "miaospeed") return serde::from_value<MiaoSpeedSlave>(item);
+        if (slave_type == "miaospeed") {
+            auto slave = serde::from_value<MiaoSpeedSlave>(item);
+            // Reverse backends without an id are keyed by their comment.
+            if (slave.is_reverse() && (!slave.id || trim(*slave.id).empty())) slave.id = slave.transport_key();
+            return slave;
+        }
         if (slave_type == "fulltclash") {
             auto slave = serde::from_value<AiohttpWsSlave>(item);
             slave.option = Value::object();

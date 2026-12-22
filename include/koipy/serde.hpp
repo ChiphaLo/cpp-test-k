@@ -37,6 +37,7 @@ std::string unexpected(const Value& value);
 void de(const Value& v, bool& out);
 void de(const Value& v, std::int64_t& out);
 void de(const Value& v, std::uint32_t& out);
+void de(const Value& v, std::int32_t& out);
 void de(const Value& v, double& out);
 void de(const Value& v, std::string& out);
 inline void de(const Value& v, Value& out) { out = v; }
@@ -44,6 +45,7 @@ inline void de(const Value& v, Value& out) { out = v; }
 Value ser(bool v);
 Value ser(std::int64_t v);
 Value ser(std::uint32_t v);
+Value ser(std::int32_t v);
 Value ser(double v);
 Value ser(const std::string& v);
 inline Value ser(const Value& v) { return v; }
@@ -93,6 +95,10 @@ struct FieldDe {
     void skip_if_false(std::string_view name, T& field) {
         (*this)(name, field);
     }
+    template <class T>
+    void skip_if_zero(std::string_view name, T& field) {
+        (*this)(name, field);
+    }
 };
 
 // Field visitor that serializes every field in declaration order.
@@ -110,6 +116,11 @@ struct FieldSer {
     // #[serde(skip_serializing_if = "Not::not")]
     void skip_if_false(std::string_view name, const bool& field) {
         if (field) out[std::string(name)] = ser(field);
+    }
+    // #[serde(skip_serializing_if = "zero_offset")]
+    template <class T>
+    void skip_if_zero(std::string_view name, const T& field) {
+        if (field != 0) out[std::string(name)] = ser(field);
     }
 };
 
