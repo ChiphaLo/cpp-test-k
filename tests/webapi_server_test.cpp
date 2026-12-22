@@ -123,7 +123,7 @@ TEST(WebApiServer, ServesHttpWithKeepAliveAndHeaders) {
     server->stop();  // idempotent
 }
 
-TEST(WebApiServer, LockoutCountsPerConnectionAddress) {
+TEST(WebApiServer, LockoutCountsPerAddress) {
     auto state = make_state();
     auto server = WebApiServer::listen(state, "127.0.0.1", 0, std::nullopt);
     asio::io_context ioc;
@@ -137,11 +137,12 @@ TEST(WebApiServer, LockoutCountsPerConnectionAddress) {
     EXPECT_EQ(locked.result_int(), 429u);
     EXPECT_EQ(locked["Retry-After"], "300");
 
-    // Upstream keys the lockout by the peer's ip:port, so a new connection starts clean.
+    // A new connection from the same address is still locked (upstream keyed by ip:port,
+    // so reconnecting reset the count and the lockout never held).
     beast::tcp_stream fresh(ioc);
     fresh.connect(tcp::endpoint(asio::ip::make_address("127.0.0.1"), server->port()));
     beast::flat_buffer buffer2;
-    EXPECT_EQ(roundtrip(fresh, buffer2, request(http::verb::get, "/api/config")).result_int(), 200u);
+    EXPECT_EQ(roundtrip(fresh, buffer2, request(http::verb::get, "/api/config")).result_int(), 429u);
 }
 
 TEST(WebApiServer, ServesHttpsWithTheConfiguredCertificate) {

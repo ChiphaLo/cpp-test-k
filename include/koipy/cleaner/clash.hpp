@@ -25,6 +25,8 @@ public:
 
     Value extras() const;
     void load(std::string_view data);
+    // Parses subscription text; never treats it as a file path.
+    void load_inline(std::string_view data);
     void check();
     void set_proxies(Value proxyinfo);
     void check_proxy();

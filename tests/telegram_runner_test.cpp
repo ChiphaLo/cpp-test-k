@@ -538,7 +538,10 @@ TEST(TelegramRunner, SubmittedTaskRunsOnWorkerAndEditsReceipt) {
     Fixture f(std::move(config));
     f.state.set_resources_dir((std::filesystem::temp_directory_path() / "koipy-no-resources").string());
     auto executor = std::make_shared<PlanningExecutor>();
-    executor->url = sub.string();
+    // Tasks never read local files: serve the nodes from the subscription cache.
+    executor->url = "https://koipy-runner-job.invalid/sub";
+    koipy::bot::store_sub_raw(executor->url, std::string("proxies:\n  - name: HK-01\n    type: ss\n    server: 1.2.3.4\n    port: 8388\n"
+        "    cipher: aes-256-gcm\n    password: pw\n"), koipy::bot::now_secs());
     f.runner.set_task_executor(executor);
 
     f.runner.handle_update(msg("/analyze?slave=local https://a.b/sub"));
@@ -624,7 +627,10 @@ TEST(TelegramCallback, SelectorPagesLeadToASubmittedTask) {
     // Read the nodes from a local file instead of the network.
     auto cached = bot::selection_cache("42:5");
     ASSERT_TRUE(cached && cached->request);
-    cached->request->task.url = sub.string();
+    // Tasks never read local files: serve the nodes from the subscription cache.
+    cached->request->task.url = "https://koipy-callback-job.invalid/sub";
+    bot::store_sub_raw(cached->request->task.url, std::string("proxies:\n  - name: HK-01\n    type: ss\n    server: 1.2.3.4\n    port: 8388\n"
+        "    cipher: aes-256-gcm\n    password: pw\n"), bot::now_secs());
     bot::set_selection_cache("42:5", *cached);
 
     f.runner.handle_update(press("/api/gsid?c=local", selector));

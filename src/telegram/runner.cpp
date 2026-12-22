@@ -473,6 +473,17 @@ void BotRunner::spawn_job(std::function<void(const bot::TaskJobEnv&)> job) {
     }).detach();
 }
 
+bool BotRunner::wait_jobs(std::chrono::milliseconds timeout) {
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while (jobs_->active.load() > 0) {
+        drain_job_calls();
+        if (std::chrono::steady_clock::now() >= deadline) return false;
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    drain_job_calls();
+    return true;
+}
+
 void BotRunner::drain_job_calls() {
     std::deque<bot::OpsTask> calls;
     {

@@ -1,6 +1,7 @@
 // koipy command-line tool: `koipy run` starts the Telegram bot (see
 // bot_main.cpp); the other commands expose the core library offline.
 
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -8,6 +9,10 @@
 #include <sstream>
 #include <string>
 #include <vector>
+
+#if defined(__GLIBC__)
+#include <malloc.h>
+#endif
 
 #include "bot_main.hpp"
 #include "koipy/cleaner/cleaner.hpp"
@@ -125,6 +130,12 @@ int cmd_yaml(const std::vector<std::string>& args) {
 }  // namespace
 
 int main(int argc, char** argv) {
+#if defined(__GLIBC__)
+    // Every task runs on its own thread, and glibc gives threads their own
+    // arenas that keep freed memory: RSS then grows run after run although
+    // little is in use. Two arenas keep it flat (MALLOC_ARENA_MAX overrides).
+    if (std::getenv("MALLOC_ARENA_MAX") == nullptr) mallopt(M_ARENA_MAX, 2);
+#endif
     std::vector<std::string> args(argv + 1, argv + argc);
     if (args.empty() || args[0] == "-h" || args[0] == "--help") {
         std::cout << kUsage;

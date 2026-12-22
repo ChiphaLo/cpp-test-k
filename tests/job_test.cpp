@@ -45,29 +45,38 @@ TEST(Job, ValidResultContinuesToRender) {
     EXPECT_EQ(pre_render_fallback_text(builtin_language(), TaskRequest{}, result), std::nullopt);
 }
 
-TEST(Job, LoadProxiesReadsClashFile) {
+// Upstream 32c8e73: task inputs never load local files.
+TEST(Job, TaskInputsNeverLoadLocalFiles) {
     const auto dir = std::filesystem::temp_directory_path() / "koipy-job-test";
     std::filesystem::create_directories(dir);
     const auto path = dir / "sub.yaml";
     std::ofstream(path) << kClashSub;
-    const auto proxies = load_proxies(config::KoiConfig{}, path.string());
-    ASSERT_EQ(proxies.size(), 1u) << proxies.dump();
-    EXPECT_EQ(proxies[0]["name"], "HK-01");
-    EXPECT_EQ(proxies[0]["type"], "ss");
+    config::KoiConfig config;
+    config.subconverter.enable = true;
+    config.subconverter.mode = "builtin";
+    EXPECT_THROW(load_proxies(config, path.string()), JobError);
+    // A subscription body that names a file is parsed as text, not opened.
+    EXPECT_TRUE(cleaner_from_raw(path.string()).get_proxies().empty());
     std::filesystem::remove(path);
+}
+
+TEST(Job, InlineLinkNeedsBuiltinConverter) {
+    const std::string link = "trojan://demo@example.org:443?sni=example.com#HK-01";
+    EXPECT_THROW(load_proxies(config::KoiConfig{}, link), JobError);
+    config::KoiConfig config;
+    config.subconverter.enable = true;
+    config.subconverter.mode = "builtin";
+    for (const std::string l : {link, std::string("trojan\xEF\xBC\x9A//demo@example.org:443?sni=example.com#HK-01")}) {
+        const auto proxies = load_proxies(config, l);
+        ASSERT_EQ(proxies.size(), 1u) << proxies.dump();
+        EXPECT_EQ(proxies[0]["type"], "trojan");
+        EXPECT_EQ(proxies[0]["name"], "HK-01");
+        EXPECT_EQ(proxies[0]["server"], "example.org");
+    }
 }
 
 TEST(Job, LoadProxiesRejectsEmptyUrl) {
     EXPECT_THROW(load_proxies(config::KoiConfig{}, "  "), JobError);
-}
-
-TEST(Job, MissingFileReportsReadError) {
-    try {
-        load_proxies(config::KoiConfig{}, "/nonexistent/koipy-sub.yaml");
-        FAIL() << "expected JobError";
-    } catch (const JobError& e) {
-        EXPECT_EQ(std::string(e.what()).rfind("读取 /nonexistent/koipy-sub.yaml 失败: ", 0), 0u) << e.what();
-    }
 }
 
 // Regression upstream: a cached subscription must not be fetched again.
@@ -164,6 +173,7 @@ public:
 
 struct Pipeline {
     std::filesystem::path sub;
+    std::string url;  // served from the subscription cache: tasks never read local files
     std::shared_ptr<config::KoiConfig> config = std::make_shared<config::KoiConfig>();
     std::shared_ptr<FixedExecutor> executor = std::make_shared<FixedExecutor>();
     RecordingOps ops;
@@ -174,6 +184,8 @@ struct Pipeline {
         std::filesystem::create_directories(dir);
         sub = dir / "sub.yaml";
         std::ofstream(sub) << kClashSub;
+        url = "https://koipy-job-pipeline-" + tag + ".invalid/sub";
+        store_sub_raw(url, kClashSub, now_secs());
         executor->result.data["节点名称"] = Value::array({"HK-01"});
         env.config = config;
         env.lang = std::make_shared<localization::LanguagePack>(builtin_language());
@@ -198,7 +210,7 @@ struct Pipeline {
         r.slave = slave;
         r.merge_items({"TEST_PING_RTT"}, *config);
         r.task.taskID = new_task_id();
-        r.task.url = sub.string();
+        r.task.url = url;
         r.task.site = "local";
         r.task.creator = 2;
         r.task.messageID = 7;

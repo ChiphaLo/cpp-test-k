@@ -54,6 +54,8 @@ public:
     // With delay > 0 the stop runs after `delay` seconds on a background thread
     // and the waiting text is returned at once.
     std::string stop(const std::string& key, std::uint64_t delay);
+    // Cancels every registered connection; returns how many were signalled.
+    std::size_t stop_all();
     bool contains(const std::string& key) const;
     std::size_t len() const;
     bool is_empty() const { return len() == 0; }

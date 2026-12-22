@@ -125,6 +125,22 @@ void ClashCleaner::load(std::string_view data) {
     if (parsed) yaml = std::move(*parsed);
 }
 
+void ClashCleaner::load_inline(std::string_view data) {
+    const std::string raw = strip_bom(data);
+    pass_info = extract_pass_info(raw);
+    std::optional<Value> parsed;
+    try {
+        parsed = load_yaml(raw);
+    } catch (const std::exception&) {
+        try {
+            parsed = load_yaml(notag(raw));
+        } catch (const std::exception& e) {
+            log::error(e.what());
+        }
+    }
+    if (parsed) yaml = std::move(*parsed);
+}
+
 void ClashCleaner::check() {
     if (yaml.is_null()) {
         yaml = Value::object();

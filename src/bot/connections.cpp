@@ -96,6 +96,18 @@ std::string ConnectionRegistry::stop_now(Table& table, const std::string& key) {
     return errors;
 }
 
+std::size_t ConnectionRegistry::stop_all() {
+    std::map<std::string, std::vector<std::shared_ptr<CancelToken>>> entries;
+    {
+        std::lock_guard lock(table_->mu);
+        entries.swap(table_->entries);
+    }
+    std::size_t signalled = 0;
+    for (const auto& [key, connections] : entries)
+        for (const auto& ws : connections) signalled += ws->send() ? 1 : 0;
+    return signalled;
+}
+
 bool ConnectionRegistry::contains(const std::string& key) const {
     std::lock_guard lock(table_->mu);
     return table_->entries.contains(key);
