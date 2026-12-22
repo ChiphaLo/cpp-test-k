@@ -351,11 +351,16 @@ void add_secrets(AppState& state) {
     cfg.bot.bot_token = "123456:secret-bot-token";
     cfg.bot.api_hash = "secret-api-hash";
     cfg.subscription.age.secretKey = "AGE-SECRET-KEY-1SECRET";
+    cfg.slaveConfig.slaves = std::vector<Value>{
+        Value::parse(R"({"id":"msA","type":"miaospeed","address":"127.0.0.1:8765","token":"secret-slave-token"})"),
+        Value::parse(R"({"id":"ws1","type":"fulltclash","address":"127.0.0.1:8766","token":"secret-ws-token"})"),
+    };
     state.replace_config(std::move(cfg));
 }
 
 void expect_no_secret(const std::string& text) {
-    for (const auto* secret : {"secret-bot-token", "secret-api-hash", "AGE-SECRET-KEY-1SECRET", "\"pw\""}) {
+    for (const auto* secret : {"secret-bot-token", "secret-api-hash", "AGE-SECRET-KEY-1SECRET", "\"pw\"",
+                               "secret-slave-token", "secret-ws-token"}) {
         EXPECT_EQ(text.find(secret), std::string::npos) << secret << " leaked in " << text;
     }
 }
@@ -374,13 +379,16 @@ TEST(WebApi, ConfigReadsMaskSecrets) {
     EXPECT_EQ(cfg["bot"]["api-hash"], "***");
     EXPECT_EQ(cfg["subscription"]["age"]["secretKey"], "***");
     EXPECT_EQ(cfg["webapi"]["password"], "***");
+    ASSERT_EQ(cfg["slaveConfig"]["slaves"].size(), 2u);
+    for (const auto& slave : cfg["slaveConfig"]["slaves"]) EXPECT_EQ(slave["token"], "***") << slave;
 
     const auto exported = handle_request(state, api, authed("GET", "/api/config/export"), "c", 0.0);
     ASSERT_EQ(exported.status, 200);
     expect_no_secret(exported.body);
     EXPECT_NE(exported.body.find("***"), std::string::npos);
 
-    for (const auto* path : {"bot", "bot.bot-token", "bot.api-hash", "webapi.password", "subscription.age"}) {
+    for (const auto* path : {"bot", "bot.bot-token", "bot.api-hash", "webapi.password", "subscription.age", "slaveConfig",
+                              "slaveConfig.slaves"}) {
         const auto got = handle_request(
             state, api, authed("PATCH", "/api/config/path", std::string(R"({"op":"get","path":")") + path + R"("})"),
             "c", 0.0);
@@ -415,6 +423,9 @@ TEST(WebApi, SavingMaskedConfigKeepsSecrets) {
     EXPECT_EQ(live->bot.api_hash, "secret-api-hash");
     EXPECT_EQ(live->subscription.age.secretKey, "AGE-SECRET-KEY-1SECRET");
     EXPECT_EQ(live->webapi.password, "pw");
+    const auto slave_token = [&](std::size_t i) { return (*state.config()->slaveConfig.slaves)[i]["token"]; };
+    EXPECT_EQ(slave_token(0), "secret-slave-token");
+    EXPECT_EQ(slave_token(1), "secret-ws-token");
 
     // Validating a masked config checks the values in effect, and changes nothing.
     resp = handle_request(state, api, authed("POST", "/api/config/validate", payload.dump()), "c", 0.0);
@@ -433,6 +444,22 @@ TEST(WebApi, SavingMaskedConfigKeepsSecrets) {
     ASSERT_EQ(resp.status, 200) << resp.body;
     EXPECT_EQ(state.config()->bot.bot_token, "123456:secret-bot-token");
     EXPECT_EQ(state.config()->bot.api_hash, "secret-api-hash");
+
+    // Writing the whole backend list back keeps each backend's own token.
+    auto slaves = body_of(handle_request(state, api,
+                                         authed("PATCH", "/api/config/path", R"({"op":"get","path":"slaveConfig.slaves"})"),
+                                         "c", 0.0))["data"]["value"];
+    ASSERT_EQ(slaves.size(), 2u);
+    slaves[1]["comment"] = "edited";
+    Value set = Value::object();
+    set["op"] = "set";
+    set["path"] = "slaveConfig.slaves";
+    set["value"] = slaves;
+    resp = handle_request(state, api, authed("PATCH", "/api/config/path", set.dump()), "c", 0.0);
+    ASSERT_EQ(resp.status, 200) << resp.body;
+    EXPECT_EQ(slave_token(0), "secret-slave-token");
+    EXPECT_EQ(slave_token(1), "secret-ws-token");
+    EXPECT_EQ((*state.config()->slaveConfig.slaves)[1]["comment"], "edited");
 }
 
 TEST(WebApi, NewSecretValuesAreApplied) {
@@ -446,11 +473,20 @@ TEST(WebApi, NewSecretValuesAreApplied) {
     EXPECT_EQ(state.config()->bot.bot_token, "999:new");
     EXPECT_EQ(state.config()->webapi.password, "pw2");
     EXPECT_EQ(state.config()->bot.api_hash, "secret-api-hash");
+    EXPECT_EQ((*state.config()->slaveConfig.slaves)[0]["token"], "secret-slave-token");
     auto req = authed("PATCH", "/api/config/path", R"({"op":"set","path":"subscription.age.secretKey","value":"AGE-NEW"})");
     req.headers["X-Access-Password"] = "pw2";
     resp = handle_request(state, api, req, "c", 0.0);
     ASSERT_EQ(resp.status, 200) << resp.body;
     EXPECT_EQ(state.config()->subscription.age.secretKey, "AGE-NEW");
+
+    req = authed("PUT", "/api/config",
+                 R"({"config":{"slaveConfig":{"slaves":[{"id":"msA","type":"miaospeed","token":"new-slave-token"}]}}})");
+    req.headers["X-Access-Password"] = "pw2";
+    resp = handle_request(state, api, req, "c", 0.0);
+    ASSERT_EQ(resp.status, 200) << resp.body;
+    EXPECT_EQ((*state.config()->slaveConfig.slaves)[0]["token"], "new-slave-token");
+    EXPECT_EQ((*state.config()->slaveConfig.slaves)[1]["token"], "secret-ws-token");
 }
 
 TEST(WebApi, PutConfigAppliesThePatchInMemory) {

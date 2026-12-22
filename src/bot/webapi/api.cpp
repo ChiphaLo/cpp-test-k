@@ -47,8 +47,8 @@ Value extract_config_candidate(const Value& payload) {
     return payload;
 }
 
-// Settings the Web API never hands out in clear text (upstream sends them as
-// they are). A client that read "***" and sends it back keeps the value in
+// Settings the Web API never hands out in clear text, backend tokens included
+// (upstream sends them as they are). A client that read "***" and sends it back keeps the value in
 // effect, so a panel can load, edit and save the whole config.
 constexpr const char* kMasked = "***";
 
@@ -83,12 +83,46 @@ void for_each_secret(Value& node, const std::vector<std::string>& path, std::siz
     }
 }
 
-void mask_secrets(Value& dict) {
-    for (const auto& path : secret_paths()) {
-        for_each_secret(dict, path, 0, [](Value& v) {
-            if (v.is_string() && !v.get_ref<const std::string&>().empty()) v = kMasked;
-        });
+// Each backend entry under slaveConfig.slaves (backends carry their own token).
+template <typename Fn>
+void for_each_slave(Value& dict, const Fn& fn) {
+    if (!dict.is_object()) return;
+    const auto config = dict.find("slaveConfig");
+    if (config == dict.end() || !config->is_object()) return;
+    const auto slaves = config->find("slaves");
+    if (slaves == config->end() || !slaves->is_array()) return;
+    for (auto& slave : *slaves) {
+        if (slave.is_object()) fn(slave);
     }
+}
+
+void mask_value(Value& v) {
+    if (v.is_string() && !v.get_ref<const std::string&>().empty()) v = kMasked;
+}
+
+void mask_secrets(Value& dict) {
+    for (const auto& path : secret_paths()) for_each_secret(dict, path, 0, mask_value);
+    for_each_slave(dict, [](Value& slave) {
+        if (const auto it = slave.find("token"); it != slave.end()) mask_value(*it);
+    });
+}
+
+bool is_masked(const Value& v) { return v.is_string() && v.get_ref<const std::string&>() == kMasked; }
+
+// The live token of the backend with the same id and type, or null.
+Value live_slave_token(const config::KoiConfig& cfg, const Value& slave) {
+    if (!cfg.slaveConfig.slaves) return nullptr;
+    const auto field = [](const Value& item, const char* key) {
+        const auto it = item.find(key);
+        return it == item.end() ? Value(nullptr) : *it;
+    };
+    for (const auto& live : *cfg.slaveConfig.slaves) {
+        if (!live.is_object()) continue;
+        if (field(live, "id") == field(slave, "id") && field(live, "type") == field(slave, "type")) {
+            return field(live, "token");
+        }
+    }
+    return nullptr;
 }
 
 Value current_secret(const config::KoiConfig& cfg, std::size_t index) {
@@ -106,9 +140,14 @@ void restore_secrets(Value& candidate, const config::KoiConfig& current) {
     const auto& paths = secret_paths();
     for (std::size_t i = 0; i < paths.size(); ++i) {
         for_each_secret(candidate, paths[i], 0, [&](Value& v) {
-            if (v.is_string() && v.get_ref<const std::string&>() == kMasked) v = current_secret(current, i);
+            if (is_masked(v)) v = current_secret(current, i);
         });
     }
+    for_each_slave(candidate, [&](Value& slave) {
+        if (const auto it = slave.find("token"); it != slave.end() && is_masked(*it)) {
+            *it = live_slave_token(current, slave);
+        }
+    });
 }
 
 Value masked_cfg(const config::KoiConfig& cfg) {
